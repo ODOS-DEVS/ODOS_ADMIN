@@ -102,6 +102,7 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/vouchers/full": "promotions",
   "/promo-banners": "promotions",
   "/merchandising-campaigns": "promotions",
+  "/negotiations": "promotions",
   "/flash-sale-events": "promotions",
   "/promo-analytics": "promotions",
   "/orders": "orders",

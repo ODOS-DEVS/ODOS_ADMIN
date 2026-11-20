@@ -37,6 +37,9 @@ const FullServicesPage = lazy(() =>
 const FullFlashSaleEventsPage = lazy(() =>
   import("@/pages/full/FullFlashSaleEventsPage").then((module) => ({ default: module.FullFlashSaleEventsPage })),
 );
+const FullNegotiationsPage = lazy(() =>
+  import("@/pages/full/FullNegotiationsPage").then((module) => ({ default: module.FullNegotiationsPage })),
+);
 const FullMerchandisingCampaignsPage = lazy(() =>
   import("@/pages/full/FullMerchandisingCampaignsPage").then((module) => ({ default: module.FullMerchandisingCampaignsPage })),
 );
@@ -139,6 +142,7 @@ export function AdminFullRoutes() {
       <Route path="/services/full" element={<FullServicesPage />} />
       <Route path="/flash-sale-events/full" element={<FullFlashSaleEventsPage />} />
       <Route path="/merchandising-campaigns/full" element={<FullMerchandisingCampaignsPage />} />
+      <Route path="/negotiations/full" element={<FullNegotiationsPage />} />
       <Route path="/promo-analytics/full" element={<FullPromoAnalyticsPage />} />
       <Route path="/support-chats/full" element={<FullSupportChatsPage />} />
       <Route path="/support-chats/full/:threadId" element={<SupportThreadDetailPage />} />
