@@ -71,6 +71,14 @@ function formatDashboardDay(value: string) {
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(parsed);
 }
 
+/**
+ * The headline figures, each tagged with the module that entitles someone to
+ * see it.
+ *
+ * Money is not general-interest information: a Vendor Manager has no business
+ * reading platform GMV, and this row used to show it to every administrator
+ * regardless of role. Order counts stay with "orders" for the same reason.
+ */
 const heroStats = [
   {
     key: "revenueToday",
@@ -79,6 +87,7 @@ const heroStats = [
     hint: "Gross revenue since midnight UTC",
     tone: "success" as const,
     route: "/finance/full",
+    feature: "finance" as const,
   },
   {
     key: "ordersToday",
@@ -87,6 +96,7 @@ const heroStats = [
     hint: "Orders placed today",
     tone: "default" as const,
     route: "/orders/full",
+    feature: "orders" as const,
   },
   {
     key: "pendingOrders",
@@ -95,6 +105,7 @@ const heroStats = [
     hint: "Needs fulfillment attention",
     tone: "warning" as const,
     route: "/orders/full",
+    feature: "orders" as const,
   },
   {
     key: "totalRevenue",
@@ -103,6 +114,7 @@ const heroStats = [
     hint: "All-time marketplace GMV",
     tone: "default" as const,
     route: "/finance/full",
+    feature: "finance" as const,
   },
 ] as const;
 
@@ -274,6 +286,11 @@ export function DashboardPage() {
     );
   }, [canAccess, canAccessRoute, data, payoutSummary.pendingCount]);
 
+  const visibleHeroStats = useMemo(
+    () => heroStats.filter((item) => canAccess(item.feature)),
+    [canAccess],
+  );
+
   if (isLoading) {
     return <DashboardSkeleton />;
   }
@@ -364,7 +381,7 @@ export function DashboardPage() {
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {heroStats.map((item, index) => (
+        {visibleHeroStats.map((item, index) => (
           <MetricStat
             key={item.key}
             label={item.label}
