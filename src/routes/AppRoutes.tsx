@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { BootstrapAdminPage } from "@/pages/BootstrapAdminPage";
+import { AcceptInvitationPage } from "@/pages/AcceptInvitationPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { AdminFullRoutes } from "@/routes/adminFullRoutes";
@@ -113,6 +114,9 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {/* Public on purpose: the account does not exist until the token is
+          accepted, so there is no session to protect this with. */}
+      <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
       <Route path="/setup-admin" element={<BootstrapAdminPage />} />
       <Route
         element={

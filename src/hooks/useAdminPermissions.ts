@@ -103,6 +103,7 @@ export const ROUTE_FEATURES: Record<string, string> = {
   // The administration screens: gated on the "admins" module, which only the
   // super admin and anyone explicitly granted admins.* holds.
   "/administrators": "admins",
+  "/roles": "admins",
   "/payouts": "payouts",
   "/returns": "returns",
   "/reviews": "reviews",

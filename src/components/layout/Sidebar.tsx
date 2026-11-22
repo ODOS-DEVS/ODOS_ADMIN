@@ -27,6 +27,7 @@ import {
   Wallet,
   Warehouse,
   ShieldCheck,
+  KeyRound,
   ScrollText,
   Wrench,
   X,
@@ -172,6 +173,7 @@ const navGroups: NavGroup[] = [
     label: "Administration",
     items: [
       { to: "/administrators/full", label: "Administrators", icon: ShieldCheck },
+      { to: "/roles/full", label: "Roles & permissions", icon: KeyRound },
       { to: "/audit", label: "Activity & audit", icon: ScrollText },
     ],
   },

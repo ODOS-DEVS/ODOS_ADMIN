@@ -48,6 +48,9 @@ const FullAdministratorsPage = lazy(() =>
     default: module.FullAdministratorsPage,
   })),
 );
+const FullRolesPage = lazy(() =>
+  import("@/pages/full/FullRolesPage").then((module) => ({ default: module.FullRolesPage })),
+);
 const FullMerchandisingCampaignsPage = lazy(() =>
   import("@/pages/full/FullMerchandisingCampaignsPage").then((module) => ({ default: module.FullMerchandisingCampaignsPage })),
 );
@@ -153,6 +156,7 @@ export function AdminFullRoutes() {
       <Route path="/negotiations/full" element={<FullNegotiationsPage />} />
       <Route path="/refunds/full" element={<FullRefundsPage />} />
       <Route path="/administrators/full" element={<FullAdministratorsPage />} />
+      <Route path="/roles/full" element={<FullRolesPage />} />
       <Route path="/promo-analytics/full" element={<FullPromoAnalyticsPage />} />
       <Route path="/support-chats/full" element={<FullSupportChatsPage />} />
       <Route path="/support-chats/full/:threadId" element={<SupportThreadDetailPage />} />
