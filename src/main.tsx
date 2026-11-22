@@ -6,6 +6,7 @@ import App from "@/App";
 import { warmBackendIfNeeded } from "@/api/client";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AdminAuthProvider } from "@/hooks/useAdminAuth";
+import { EffectivePermissionsProvider } from "@/hooks/useEffectivePermissions";
 import { AdminRealtimeProvider } from "@/hooks/useAdminRealtime";
 import { ToastProvider } from "@/hooks/useToast";
 import "@/index.css";
@@ -20,9 +21,14 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <ToastProvider>
           <AdminAuthProvider>
-            <AdminRealtimeProvider>
-              <App />
-            </AdminRealtimeProvider>
+            {/* Inside AdminAuthProvider because it needs the token, and above
+                App so every page can ask what the signed-in administrator may
+                actually do. */}
+            <EffectivePermissionsProvider>
+              <AdminRealtimeProvider>
+                <App />
+              </AdminRealtimeProvider>
+            </EffectivePermissionsProvider>
           </AdminAuthProvider>
         </ToastProvider>
       </BrowserRouter>

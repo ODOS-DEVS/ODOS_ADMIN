@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useEffectivePermissions } from "@/hooks/useEffectivePermissions";
 
 export type AdminPermissionLevel =
   | "super_admin"
@@ -99,6 +100,9 @@ export const ROUTE_FEATURES: Record<string, string> = {
   // cancellations (orders admin); "finance" is the narrower of the two bands
   // and is what the money side of the page needs.
   "/refunds": "finance",
+  // The administration screens: gated on the "admins" module, which only the
+  // super admin and anyone explicitly granted admins.* holds.
+  "/administrators": "admins",
   "/payouts": "payouts",
   "/returns": "returns",
   "/reviews": "reviews",
@@ -129,14 +133,30 @@ function normalizePermission(value: string | null | undefined): AdminPermissionL
   return "analyst";
 }
 
+/**
+ * What the signed-in administrator may reach.
+ *
+ * Prefers the server's answer (`useEffectivePermissions`, which calls
+ * `/admin/me/permissions`) and falls back to the permission band baked into the
+ * tables above only while that request is in flight or has failed. The band
+ * copy is kept for exactly that reason and for nothing else — it is a
+ * duplicate of backend rules and will drift, so it must never be the first
+ * answer once a real one is available.
+ *
+ * Either way this only decides what is rendered. Every protected call is
+ * checked again by the API, which is the actual boundary.
+ */
 export function useAdminPermissions() {
   const { adminUser } = useAdminAuth();
+  const live = useEffectivePermissions();
 
   return useMemo(() => {
     const level = normalizePermission(adminUser?.adminPermission);
     const allowed = PERMISSION_FEATURES[level];
 
     const canAccess = (feature: string) => {
+      // Server first.
+      if (!live.isUnknown) return live.hasModule(feature);
       if (allowed === "*") return true;
       return allowed.has(feature);
     };
@@ -159,9 +179,15 @@ export function useAdminPermissions() {
 
     return {
       level,
-      isSuperAdmin: level === "super_admin",
+      isSuperAdmin: live.isUnknown ? level === "super_admin" : live.data!.isSuperAdmin,
       canAccess,
       canAccessRoute,
+      /** One specific action, e.g. "vendors.approve". Server-only — the band
+       *  cannot answer at this granularity, so it reports false while unknown. */
+      can: (code: string) => (live.isUnknown ? false : live.has(code)),
+      canAny: (...codes: string[]) => (live.isUnknown ? false : live.hasAny(...codes)),
+      roles: live.data?.roles ?? [],
+      isLoadingPermissions: live.isLoading && live.isUnknown,
     };
-  }, [adminUser?.adminPermission]);
+  }, [adminUser?.adminPermission, live]);
 }

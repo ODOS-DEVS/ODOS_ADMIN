@@ -1,9 +1,9 @@
-import { Bell, Menu } from "lucide-react";
+import { Bell, Menu, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useOpsQueueBadges } from "@/hooks/useOpsQueueBadges";
 import { resolvePageTitle } from "@/utils/pageTitles";
@@ -32,6 +32,15 @@ export function Topbar({ onMenu }: TopbarProps) {
   const { pathname } = useLocation();
   const { badges } = useOpsQueueBadges();
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const submitSearch = () => {
+    const target = resolveSearchTarget(query);
+    if (target) {
+      navigate(target);
+      setQuery("");
+    }
+  };
 
   const pageTitle = resolvePageTitle(pathname);
   const alertCount = useMemo(
@@ -53,85 +62,111 @@ export function Topbar({ onMenu }: TopbarProps) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-canvas/95 px-4 py-2.5 backdrop-blur xl:px-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            onClick={onMenu}
-            className="p-2 lg:hidden"
-            aria-label="Open navigation"
-          >
-            <Menu className="size-5" />
-          </Button>
-          <div>
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13.5px]">
-              <span className="text-textMuted">Admin</span>
-              <span aria-hidden className="text-line">/</span>
-              <span className="font-medium text-textStrong">{pageTitle}</span>
-            </nav>
-          </div>
-        </div>
+    <header className="sticky top-0 z-20 border-b border-line bg-surface/85 backdrop-blur">
+      {/* One row at every width, like the Vendor Dashboard's header. The search
+          field is the thing that does not fit on a phone, so below `md` it
+          collapses behind a toggle and expands into a second row only when
+          asked for — rather than permanently making the header two rows tall
+          and pushing the page content down. */}
+      <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          onClick={onMenu}
+          aria-label="Open navigation"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-textStrong transition hover:border-ink lg:hidden"
+        >
+          <Menu className="size-4" aria-hidden />
+        </button>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <form
-            className="w-full sm:w-80"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const target = resolveSearchTarget(query);
-              if (target) {
-                navigate(target);
-                setQuery("");
-              }
-            }}
-          >
-            <SearchInput
-              placeholder="Search users, orders, vendors..."
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Search marketplace"
-            />
-          </form>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => navigate("/dashboard")}
-              className="relative p-3"
-              aria-label={
-                alertCount > 0
-                  ? `Open attention queues, ${alertCount} alerts`
-                  : "Open attention queues"
-              }
-            >
-              <Bell className="size-4" />
-              {alertCount > 0 ? (
-                <span className="absolute -right-1 -top-1 rounded-full bg-warning px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                  {alertCount > 99 ? "99+" : alertCount}
-                </span>
-              ) : null}
-            </Button>
-            <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2 py-1.5">
-              {adminUser?.avatarUrl ? (
-                <img
-                  src={adminUser.avatarUrl}
-                  alt={adminUser.fullName}
-                  className="size-9 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex size-9 items-center justify-center rounded-full bg-accentSoft text-xs font-semibold text-accent">
-                  {initials ?? "OA"}
-                </div>
-              )}
-              <div className="hidden min-w-0 pr-1 sm:block">
-                <p className="truncate text-sm font-medium text-textStrong">
-                  {adminUser?.fullName ?? "Admin"}
-                </p>
-                <p className="truncate text-xs text-textMuted">{adminUser?.email ?? ""}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
+          <span className="hidden text-textMuted sm:inline">Admin</span>
+          <span aria-hidden className="hidden text-line sm:inline">
+            /
+          </span>
+          <span className="truncate font-semibold text-textStrong">{pageTitle}</span>
+        </nav>
+
+        <form
+          className="hidden md:block md:w-64 lg:w-80"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitSearch();
+          }}
+        >
+          <SearchInput
+            placeholder="Search users, orders, vendors..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Search marketplace"
+          />
+        </form>
+
+        <button
+          type="button"
+          onClick={() => setSearchOpen((open) => !open)}
+          aria-label="Search"
+          aria-expanded={searchOpen}
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-textStrong transition hover:border-ink md:hidden"
+        >
+          <Search className="size-4" aria-hidden />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate("/dashboard")}
+          aria-label={
+            alertCount > 0
+              ? `Open attention queues, ${alertCount} alerts`
+              : "Open attention queues"
+          }
+          className="relative grid size-10 shrink-0 place-items-center rounded-full border border-line text-textStrong transition hover:border-ink"
+        >
+          <Bell className="size-4" aria-hidden />
+          {alertCount > 0 ? (
+            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold tabular-nums text-accentForeground">
+              {alertCount > 99 ? "99+" : alertCount}
+            </span>
+          ) : null}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate("/settings")}
+          className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface p-1 pr-1 transition hover:border-ink sm:pr-3"
+          aria-label="Your account and settings"
+        >
+          <UserAvatar
+            name={adminUser?.fullName ?? "Admin"}
+            imageUrl={adminUser?.avatarUrl}
+            size="sm"
+            className="size-8 shrink-0 text-[11px]"
+          />
+          <span className="hidden min-w-0 text-left sm:block">
+            <span className="block max-w-[10rem] truncate text-sm font-medium text-textStrong">
+              {adminUser?.fullName ?? "Admin"}
+            </span>
+          </span>
+        </button>
       </div>
+
+      {searchOpen ? (
+        <form
+          className="border-t border-line px-4 py-3 md:hidden"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitSearch();
+            setSearchOpen(false);
+          }}
+        >
+          <SearchInput
+            autoFocus
+            placeholder="Search users, orders, vendors..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Search marketplace"
+          />
+        </form>
+      ) : null}
     </header>
   );
 }

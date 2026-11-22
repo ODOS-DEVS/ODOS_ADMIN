@@ -27,7 +27,12 @@ export function SectionCard({
       style={{ animationDelay: `${animationDelay}ms` }}
       className={clsx(
         "animate-fade-up opacity-0",
-        "rounded-2xl border border-line bg-surface shadow-card",
+        // min-w-0 because a SectionCard is almost always a grid or flex child,
+        // and those default to min-width:auto — so a wide table inside would
+        // push the whole column past the viewport instead of scrolling within
+        // its own overflow-x-auto. This is the single most common cause of
+        // horizontal page scroll on a phone.
+        "min-w-0 rounded-2xl border border-line bg-surface shadow-card",
         className,
       )}
     >

@@ -10,17 +10,22 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 /**
- * BRIEF.md section 4: 36px controls, 6px radius, 1px borders, no shadows.
+ * Matches the Vendor Dashboard's buttons: pill-shaped, 40px tall, the accent
+ * filled for the primary action and a 1px border for the rest.
  *
- * `` is dropped here rather than left to the token layer, because it
- * is a Tailwind built-in rather than one of this project's named shadows — the
- * token override that silenced shadow-card does not reach it.
+ * `rounded-full` is written literally rather than taken from the radius tokens
+ * because it is not a step on that scale — it is the shape, at any height, and
+ * `rounded-control` is for inputs and nav items.
+ *
+ * Previously 36px tall with a 6px radius and shadows suppressed, per a brief
+ * that specified a squarer tool aesthetic. That is the one thing about these
+ * buttons that is now deliberately different.
  */
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "border border-accent bg-accent text-accentForeground hover:bg-accent/90 focus-visible:ring-accent/30",
   secondary:
-    "border border-line bg-surface text-textStrong hover:bg-surfaceMuted focus-visible:ring-accent/20",
+    "border border-line bg-surface text-textStrong hover:border-ink focus-visible:ring-accent/20",
   ghost:
     "border border-transparent bg-transparent text-textMuted hover:bg-surfaceMuted hover:text-textStrong focus-visible:ring-accent/15",
   danger:
@@ -41,7 +46,7 @@ export function Button({
     <button
       type={type}
       className={clsx(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-control px-3.5 text-sm font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-medium transition duration-150 select-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60",
         variantClasses[variant],
         className,
       )}

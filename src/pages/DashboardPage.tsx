@@ -517,7 +517,7 @@ export function DashboardPage() {
           />
         </SectionCard>
 
-        <div className="space-y-4 xl:col-span-5">
+        <div className="min-w-0 space-y-4 xl:col-span-5">
           {canAccess("payouts") || canAccess("finance") ? (
             <SectionCard
               compact

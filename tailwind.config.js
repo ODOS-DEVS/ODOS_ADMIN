@@ -4,50 +4,54 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Values come from BRIEF.md section 2. The NAMES are deliberately
-        // unchanged: 236 usages of `accent`, 66 of `shadow-*` and 37 of
-        // `rounded-card` already exist across 29 pages, and redefining the
-        // token moves all of them at once. Renaming would have meant touching
-        // every page to achieve the same result, and would have left the
-        // undesigned pages behind — which is exactly the unevenness this is
-        // meant to remove.
-        canvas: "#F4F4F1",
-        surface: "#FFFFFF",
-        surfaceMuted: "#FAFAF8",
-        line: "#E3E2DD",
-        lineSoft: "#EEEDE8",
-        panel: "#FFFFFF",
-        panelMuted: "#FAFAF8",
-        borderSubtle: "#E3E2DD",
+        // Ported from web_odos's `app/globals.css`, which is the Vendor
+        // Dashboard's token layer, so the two surfaces read as one product.
+        // The NAMES are deliberately unchanged: 236 usages of `accent`, 66 of
+        // `shadow-*` and 37 of `rounded-card` already exist across 29 pages,
+        // and repointing the token moves all of them at once. Renaming would
+        // mean editing every page to achieve the same result.
+        //
+        // Each value below names the web_odos custom property it mirrors. When
+        // that file changes, change these — they are a copy, not a coincidence,
+        // because the two apps are separate builds on different Tailwind
+        // majors and cannot share a stylesheet.
+        canvas: "#fbfaf7", // --background
+        surface: "#ffffff", // --surface
+        surfaceMuted: "#f3f1ea", // --surface-muted
+        line: "#e8e4da", // --line
+        lineSoft: "#f1ede3", // between --line and --surface-muted
+        panel: "#ffffff",
+        panelMuted: "#f3f1ea",
+        borderSubtle: "#e8e4da",
 
-        ink: "#15171A",
-        ink2: "#3B4047",
-        // textStrong/textMuted/textSubtle keep their names so existing pages
-        // inherit the new ink scale untouched.
-        textStrong: "#15171A",
-        textMuted: "#61666F",
-        textSubtle: "#61666F",
+        ink: "#16140f", // --foreground
+        ink2: "#413d35", // --foreground lightened toward --muted
+        textStrong: "#16140f", // --foreground
+        textMuted: "#6b675e", // --muted
+        textSubtle: "#8a8578",
 
-        navSelected: "#E4E3DD",
-        navHover: "#EAE9E4",
+        // The active nav item is tinted with the accent on the Vendor
+        // Dashboard rather than shaded grey, which is most of why the two
+        // sidebars used to feel like different products.
+        navSelected: "#fdebe3", // --accent-soft
+        navHover: "#f3f1ea", // --surface-muted
 
-        // Was #7C5CFC. The purple is the single most template-looking thing
-        // in the UI, and it appears on every primary button and active nav
-        // item; one value change retires it everywhere.
-        accent: "#1E5B47",
-        accentSoft: "#E6EDE9",
-        accentForeground: "#FFFFFF",
+        accent: "#cf4310", // --accent
+        accentSoft: "#fdebe3", // --accent-soft
+        accentForeground: "#ffffff", // --accent-foreground
 
-        success: { DEFAULT: "#2F8F5B", soft: "#E8F1EC", text: "#1E6B3F" },
-        warning: { DEFAULT: "#C27C0E", soft: "#F7EFE0", text: "#8A4B08" },
-        danger: { DEFAULT: "#D1453B", soft: "#F7E7E6", text: "#A12A21" },
-        info: { DEFAULT: "#1E5B47", soft: "#E6EDE9" },
-        neutral: "#A3A6AC",
-        neutralBadge: { DEFAULT: "#61666F", soft: "#F1F0EC" },
+        success: { DEFAULT: "#1f7a4d", soft: "#e3f4ea", text: "#1a6741" },
+        warning: { DEFAULT: "#8a5a00", soft: "#fbf0d6", text: "#704900" },
+        danger: { DEFAULT: "#b3261e", soft: "#fbe6e4", text: "#8f1e17" },
+        info: { DEFAULT: "#cf4310", soft: "#fdebe3" },
+        neutral: "#8a8578",
+        neutralBadge: { DEFAULT: "#6b675e", soft: "#f3f1ea" },
       },
       fontFamily: {
+        // Montserrat, matching the Vendor Dashboard (web_odos loads it through
+        // next/font; here it comes from the stylesheet link in index.html).
         sans: [
-          "IBM Plex Sans",
+          "Montserrat",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -55,26 +59,27 @@ export default {
           "Segoe UI",
           "sans-serif",
         ],
-        // Reserved for live/console-style moments (support queue, ops rails) — used deliberately, not app-wide.
-        display: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Montserrat", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
-        // The brief specifies 6px controls / 8px containers. These two names
-        // are used 37 times; repointing them is what makes the soft, rounded
-        // look give way to the squarer tool aesthetic everywhere at once.
-        control: "6px",
-        card: "8px",
-        panel: "8px",
+        // The Vendor Dashboard's scale: rounded-xl on inputs and nav items,
+        // rounded-2xl on cards, rounded-3xl on modals. These three names are
+        // used 37 times between them, so repointing them is what turns the
+        // squared-off tool look back into the softer product look everywhere at
+        // once. Buttons are a separate case — see components/ui/Button.tsx.
+        control: "0.75rem", // rounded-xl
+        card: "1rem", // rounded-2xl
+        panel: "1.5rem", // rounded-3xl
       },
       boxShadow: {
-        // "No box-shadows anywhere. 1px borders only." Rather than edit 66
-        // call sites across pages this redesign does not otherwise touch,
-        // the tokens resolve to nothing — so every existing `shadow-card`
-        // silently stops painting and no page is left with a stray shadow.
-        card: "none",
-        "nav-active": "none",
-        soft: "none",
+        // Previously all three resolved to "none", on the old brief's "1px
+        // borders only" rule. The Vendor Dashboard does use elevation, so these
+        // paint again — and every existing `shadow-card` call site starts
+        // working without being touched.
+        card: "0 1px 2px 0 rgb(22 20 15 / 0.04)",
+        "nav-active": "0 1px 2px 0 rgb(207 67 16 / 0.10)",
+        soft: "0 10px 30px -12px rgb(22 20 15 / 0.12)",
       },
       keyframes: {
         fadeUp: {
