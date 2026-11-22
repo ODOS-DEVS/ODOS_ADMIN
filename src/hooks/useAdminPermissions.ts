@@ -95,6 +95,10 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/categories": "categories",
   "/products": "products",
   "/finance": "finance",
+  // The page reads /admin/order-refunds (finance admin) and resolves held
+  // cancellations (orders admin); "finance" is the narrower of the two bands
+  // and is what the money side of the page needs.
+  "/refunds": "finance",
   "/payouts": "payouts",
   "/returns": "returns",
   "/reviews": "reviews",

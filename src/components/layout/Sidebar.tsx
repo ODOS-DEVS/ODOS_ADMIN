@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BanknoteArrowDown,
   BarChart3,
   Bell,
   Boxes,
@@ -146,6 +147,7 @@ const navGroups: NavGroup[] = [
     label: "Finance",
     items: [
       { to: "/finance/full", label: "Finance", icon: Landmark },
+      { to: "/refunds/full", label: "Refunds & cancellations", icon: BanknoteArrowDown },
     ],
   },
   {

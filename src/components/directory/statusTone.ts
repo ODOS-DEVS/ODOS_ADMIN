@@ -21,6 +21,17 @@ const TONES: Record<string, StateTone> = {
   failed: "danger",
   refunded: "danger",
   partially_refunded: "warning",
+  // refund lifecycle. "successful" is the only one that means the money is
+  // actually back; everything before it is still a promise.
+  approved: "info",
+  successful: "success",
+  not_applicable: "neutral",
+  // cancellation
+  requested: "warning",
+  completed: "danger",
+  rejected: "neutral",
+  expired: "neutral",
+  payment_failed: "danger",
   // product
   active: "success",
   hidden: "neutral",
@@ -32,6 +43,9 @@ const LABELS: Record<string, string> = {
   out_for_delivery: "Out for delivery",
   pending_payment: "Awaiting payment",
   partially_refunded: "Part refunded",
+  not_applicable: "No refund due",
+  successful: "Paid back",
+  payment_failed: "Payment failed",
 };
 
 export function toneForStatus(status: string): StateTone {
