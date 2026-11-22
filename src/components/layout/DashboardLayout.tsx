@@ -2,6 +2,7 @@ import { Suspense, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import { Sidebar } from "@/components/layout/Sidebar";
+import { RouteGuard } from "@/components/layout/RouteGuard";
 import { Topbar } from "@/components/layout/Topbar";
 
 export function DashboardLayout() {
@@ -28,7 +29,9 @@ export function DashboardLayout() {
               </div>
             }
           >
-            <Outlet />
+            <RouteGuard>
+              <Outlet />
+            </RouteGuard>
           </Suspense>
         </main>
       </div>

@@ -1,0 +1,69 @@
+import { ShieldOff } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
+import { useEffectivePermissions } from "@/hooks/useEffectivePermissions";
+import { resolvePageTitle } from "@/utils/pageTitles";
+
+/**
+ * Refuses a route the signed-in administrator may not open.
+ *
+ * Rendered inside the shell rather than instead of it, so someone who follows
+ * a stale link keeps their sidebar and can go somewhere useful. The previous
+ * version replaced the whole dashboard with a bare page, which left no way out
+ * but the browser's back button.
+ *
+ * This is presentation only. The API refuses the same request independently,
+ * and that is the boundary that matters — this just avoids rendering a screen
+ * that would be empty of data anyway.
+ */
+export function RouteGuard({ children }: { children: ReactNode }) {
+  const { canAccessRoute } = useAdminPermissions();
+  const { isUnknown, isLoading } = useEffectivePermissions();
+  const location = useLocation();
+
+  // Until the server has said what this person can do, showing a denial would
+  // be a guess — and the fallback band is a duplicate of the real rules that
+  // can disagree with them.
+  if (isUnknown && isLoading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <span
+          className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent"
+          role="status"
+          aria-label="Checking your access"
+        />
+      </div>
+    );
+  }
+
+  if (canAccessRoute(location.pathname)) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
+      <span className="grid size-12 place-items-center rounded-full bg-warning-soft text-warning-text">
+        <ShieldOff className="size-6" aria-hidden />
+      </span>
+      <p className="text-xs font-semibold uppercase tracking-wide text-textSubtle">
+        Access restricted
+      </p>
+      <h1 className="text-xl font-semibold text-textStrong sm:text-2xl">
+        You don&apos;t have access to {resolvePageTitle(location.pathname)}
+      </h1>
+      <p className="text-sm text-textMuted">
+        Your roles don&apos;t include this area. If you need it, ask a super admin to add the
+        matching permission — they can do that from Administrators without creating you a new
+        account.
+      </p>
+      <Link
+        to="/dashboard"
+        className="mt-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-textStrong transition hover:border-ink"
+      >
+        Back to the dashboard
+      </Link>
+    </div>
+  );
+}
