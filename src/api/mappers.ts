@@ -1,4 +1,5 @@
 import type {
+  BusinessOffering,
   AdminSession,
   AdminOrderDetail,
   AdminReturnRequest,
@@ -206,6 +207,7 @@ export type BackendVendorApplication = {
   full_name?: string;
   email?: string;
   status: VendorApplication["status"];
+  offerings?: string[];
   business_name: string;
   business_category: string;
   business_description: string;
@@ -840,6 +842,14 @@ export function mapVendorApplication(application: BackendVendorApplication): Ven
     userId: application.user_id,
     fullName: application.full_name ?? "Unknown applicant",
     email: application.email ?? "No email on file",
+    // Falls back to products exactly as the API does, so an application
+    // submitted before the business-type step reads as what it was.
+    offerings:
+      (application.offerings ?? []).filter(
+        (value): value is BusinessOffering => value === "products" || value === "services",
+      ).length > 0
+        ? (application.offerings as BusinessOffering[])
+        : ["products"],
     businessName: application.business_name,
     businessCategory: application.business_category,
     businessDescription: application.business_description,

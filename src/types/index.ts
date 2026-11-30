@@ -232,11 +232,16 @@ export type AdminUserDetail = AdminUser & {
   behaviorEventCount: number;
 };
 
+/** What a business trades in. Mirrors `offerings` on the API. */
+export type BusinessOffering = "products" | "services";
+
 export type VendorApplication = {
   id: string;
   userId: string;
   fullName: string;
   email: string;
+  /** What they applied to run: products, services, or both. */
+  offerings: BusinessOffering[];
   businessName: string;
   businessCategory: string;
   businessDescription: string;

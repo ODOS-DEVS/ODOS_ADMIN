@@ -58,6 +58,15 @@ const statusOptions = [
 const TOOLBAR_CONTROL_CLASS =
   "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
 
+/** The business type in a reviewer's words, from the API's own vocabulary. */
+function businessTypeLabel(offerings: string[]): string {
+  const products = offerings.includes("products");
+  const services = offerings.includes("services");
+  if (products && services) return "Products & services";
+  if (services) return "Services";
+  return "Products";
+}
+
 export function FullVendorApplicationsPage() {
   const { token } = useAdminAuth();
   const navigate = useNavigate();
@@ -192,6 +201,15 @@ export function FullVendorApplicationsPage() {
             <div className="min-w-0">
               <p className="truncate font-medium text-textStrong">{application.businessName}</p>
               <p className="truncate text-xs text-textMuted">{application.storeName}</p>
+              {/* What approving this actually grants. Without it a reviewer
+                  cannot tell a plumber from a shop, and the two need
+                  different things checked. */}
+              <span className="mt-1 inline-flex items-center gap-1">
+                <StatePill
+                  tone={application.offerings.includes("services") ? "info" : "neutral"}
+                  label={businessTypeLabel(application.offerings)}
+                />
+              </span>
             </div>
           </div>
         ),
