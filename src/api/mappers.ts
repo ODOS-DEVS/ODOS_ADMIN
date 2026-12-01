@@ -232,6 +232,16 @@ export type BackendVendorApplication = {
   logo_image_url?: string | null;
   banner_image_url?: string | null;
   shop_image_url?: string | null;
+  // The service half of the intake. Optional because a deployed backend that
+  // predates it sends none of these, and nullable because a product-only
+  // application answers none of them.
+  service_category_ids?: string[] | null;
+  service_areas?: string[] | null;
+  service_location_modes?: string[] | null;
+  years_experience?: number | null;
+  qualifications?: string[] | null;
+  has_physical_premises?: boolean | null;
+  portfolio_image_urls?: string[] | null;
   rejection_reason?: string | null;
   reviewed_at?: string | null;
   submitted_at?: string;
@@ -874,6 +884,17 @@ export function mapVendorApplication(application: BackendVendorApplication): Ven
     logoImageUrl: application.logo_image_url ?? null,
     bannerImageUrl: application.banner_image_url ?? null,
     shopImageUrl: application.shop_image_url ?? null,
+    // Null on every product-only application, and absent entirely from an
+    // API that predates the service intake, so both have to fall to [].
+    serviceCategoryIds: application.service_category_ids ?? [],
+    serviceAreas: application.service_areas ?? [],
+    serviceLocationModes: application.service_location_modes ?? [],
+    yearsExperience: application.years_experience ?? null,
+    qualifications: application.qualifications ?? [],
+    // Kept as null rather than coerced: "not asked" and "no premises" are
+    // different answers, and a reviewer needs to tell them apart.
+    hasPhysicalPremises: application.has_physical_premises ?? null,
+    portfolioImageUrls: application.portfolio_image_urls ?? [],
     status: application.status,
     rejectionReason: application.rejection_reason ?? null,
     reviewedAt: application.reviewed_at ?? null,

@@ -266,6 +266,22 @@ export type VendorApplication = {
   logoImageUrl?: string | null;
   bannerImageUrl?: string | null;
   shopImageUrl?: string | null;
+
+  /* -- Answered only by a business that offers services -- */
+
+  /** Slugs from the real `service_categories` taxonomy; the first is the primary trade. */
+  serviceCategoryIds: string[];
+  /** Towns and areas they travel to, as they typed them. */
+  serviceAreas: string[];
+  /** Subset of `provider | customer | remote | agreed`. */
+  serviceLocationModes: string[];
+  yearsExperience?: number | null;
+  qualifications: string[];
+  /** `null` means the question was never asked; `false` is a real answer. */
+  hasPhysicalPremises?: boolean | null;
+  /** Photographs of finished work — evidence for the verification team. */
+  portfolioImageUrls: string[];
+
   status: VendorStatus;
   rejectionReason?: string | null;
   reviewedAt?: string | null;
