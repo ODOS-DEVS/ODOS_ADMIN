@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Both tsconfigs: the app and the Vite/node config. A type error in the
+      # build config breaks the deploy just as surely as one in a component.
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint:hooks
+
+      - name: Build
+        run: npm run build
