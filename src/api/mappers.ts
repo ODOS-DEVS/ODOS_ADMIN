@@ -280,6 +280,14 @@ type BackendStore = {
   logo_image?: string | null;
   status: Store["status"];
   created_at: string;
+  /** unverified | pending | verified -- whether ODOS read this business's certificate. */
+  verification_status?: string | null;
+  verified_at?: string | null;
+  has_business_certificate?: boolean | null;
+  /** Deletion is reversible for a grace period; the deadline is computed server-side. */
+  deleted_at?: string | null;
+  restore_deadline?: string | null;
+  can_restore?: boolean | null;
 };
 
 type BackendStoreDetail = BackendStore & {
@@ -938,6 +946,12 @@ export function mapStore(store: BackendStore): Store {
     logoImage: store.logo_image ?? null,
     status: store.status,
     createdAt: store.created_at,
+    verificationStatus: (store.verification_status ?? "unverified") as Store["verificationStatus"],
+    verifiedAt: store.verified_at ?? null,
+    hasBusinessCertificate: Boolean(store.has_business_certificate),
+    deletedAt: store.deleted_at ?? null,
+    restoreDeadline: store.restore_deadline ?? null,
+    canRestore: Boolean(store.can_restore),
   };
 }
 
