@@ -321,7 +321,32 @@ export type Store = {
   logoImage?: string | null;
   status: StoreStatus;
   createdAt: string;
+
+  /**
+   * Whether ODOS has read this business's certificate and accepted it.
+   *
+   * Separate from `status`: a suspended shop can be a verified business, and an
+   * active one can be a business nobody has checked. An unverified shop carries
+   * no badge, cannot join campaigns or flash sales, and cannot withdraw.
+   */
+  verificationStatus: StoreVerificationStatus;
+  verifiedAt: string | null;
+  /** Whether a certificate is on file. Never the document -- that is streamed. */
+  hasBusinessCertificate: boolean;
+
+  /**
+   * Deletion is reversible for a grace period.
+   *
+   * `canRestore` is what a restore button should appear on, rather than
+   * `deletedAt` alone: a shop past its window should offer nothing instead of a
+   * button that fails when pressed.
+   */
+  deletedAt: string | null;
+  restoreDeadline: string | null;
+  canRestore: boolean;
 };
+
+export type StoreVerificationStatus = "unverified" | "pending" | "verified";
 
 export type AdminStoreProduct = {
   id: string;
