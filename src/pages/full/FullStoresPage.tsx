@@ -21,6 +21,10 @@ import {
   getStore,
   getStoresPage,
   updateStoreStatus,
+  updateStoreVerification,
+  fetchStoreCertificate,
+  deleteStore,
+  restoreStore,
   type CreateStoreInput,
 } from "@/api/storesApi";
 import { AdminHeaderActions, HeaderActionButton } from "@/components/admin/AdminShell";
@@ -37,6 +41,7 @@ import {
   StoreMarketBadge,
   StoresDirectorySkeleton,
   StoreTableActions,
+  StoreVerificationCell,
 } from "@/components/stores/StoresDirectoryUi";
 import { TABLE_ACTIONS_COLUMN_CLASS } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -65,6 +70,11 @@ const STORE_TABS = [
   { id: "active", label: "Active" },
   { id: "draft", label: "Draft" },
   { id: "suspended", label: "Suspended" },
+  // The two jobs with a clock on them. A certificate nobody reads leaves a shop
+  // unable to withdraw, and a closed shop stops being recoverable once its
+  // grace period runs out -- neither should need looking for.
+  { id: "awaiting-review", label: "Awaiting review" },
+  { id: "closed", label: "Closed" },
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
@@ -154,6 +164,9 @@ export function FullStoresPage() {
   const [detailError, setDetailError] = useState<string | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [statusTarget, setStatusTarget] = useState<Store | null>(null);
+  const [verificationTarget, setVerificationTarget] = useState<Store | null>(null);
+  const [closeTarget, setCloseTarget] = useState<Store | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<Store | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
@@ -353,6 +366,96 @@ export function FullStoresPage() {
     }
   }
 
+  async function handleVerificationUpdate() {
+    if (!token || !verificationTarget) return;
+    const granting = verificationTarget.verificationStatus !== "verified";
+    setActionLoading(true);
+    try {
+      replaceItem(await updateStoreVerification(token, verificationTarget.id, granting));
+      showToast({
+        title: granting ? "Business verified" : "Verified badge removed",
+        description: granting
+          ? `${verificationTarget.name} now carries the verified badge and can withdraw.`
+          : `${verificationTarget.name} no longer carries the badge. Its certificate is kept on file.`,
+        tone: "success",
+      });
+      setVerificationTarget(null);
+    } catch (error) {
+      // The server refuses to verify a shop with no certificate. That message
+      // is worth showing verbatim rather than replacing with a generic one.
+      showToast({
+        title: "Unable to update verification",
+        description: error instanceof Error ? error.message : "Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleViewCertificate(store: Store) {
+    if (!token) return;
+    try {
+      const { url } = await fetchStoreCertificate(token, store.id);
+      window.open(url, "_blank", "noopener,noreferrer");
+      // Freed once the new tab has had the chance to read it. Revoking straight
+      // away races the open and the tab lands on nothing.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      showToast({
+        title: "Unable to open the certificate",
+        description: error instanceof Error ? error.message : "Please try again.",
+        tone: "error",
+      });
+    }
+  }
+
+  async function handleCloseStore() {
+    if (!token || !closeTarget) return;
+    setActionLoading(true);
+    try {
+      replaceItem(await deleteStore(token, closeTarget.id));
+      showToast({
+        title: "Store closed",
+        description: `${closeTarget.name} and its products are off the marketplace. You can restore it from the Closed tab.`,
+        tone: "success",
+      });
+      setCloseTarget(null);
+    } catch (error) {
+      // Refusals here are deliberate: an undelivered order or an unpaid balance
+      // is an obligation that outlives the decision to close the shop.
+      showToast({
+        title: "Unable to close this store",
+        description: error instanceof Error ? error.message : "Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleRestoreStore() {
+    if (!token || !restoreTarget) return;
+    setActionLoading(true);
+    try {
+      replaceItem(await restoreStore(token, restoreTarget.id));
+      showToast({
+        title: "Store restored",
+        description: `${restoreTarget.name} is back, suspended, so you can check it before it trades again.`,
+        tone: "success",
+      });
+      setRestoreTarget(null);
+    } catch (error) {
+      showToast({
+        title: "Unable to restore this store",
+        description: error instanceof Error ? error.message : "Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
   async function handleStatusUpdate(nextStatus: StoreStatus) {
     if (!token || !statusTarget) return;
     setActionLoading(true);
@@ -425,6 +528,12 @@ export function FullStoresPage() {
         ),
       },
       {
+        key: "verification",
+        header: "Verification",
+        className: "w-[10rem]",
+        render: (store) => <StoreVerificationCell store={store} />,
+      },
+      {
         key: "actions",
         header: "Action",
         className: TABLE_ACTIONS_COLUMN_CLASS,
@@ -434,6 +543,10 @@ export function FullStoresPage() {
             onPreview={() => void handleViewStore(store)}
             onDossier={() => navigate(`/stores/full/${store.id}`)}
             onToggleStatus={() => setStatusTarget(store)}
+            onViewCertificate={() => void handleViewCertificate(store)}
+            onToggleVerification={() => setVerificationTarget(store)}
+            onDelete={() => setCloseTarget(store)}
+            onRestore={() => setRestoreTarget(store)}
           />
         ),
       },
@@ -975,6 +1088,58 @@ export function FullStoresPage() {
         }
         confirmLabel={statusTarget?.status === "suspended" ? "Activate store" : "Suspend store"}
         confirmVariant={statusTarget?.status === "suspended" ? "primary" : "danger"}
+        isLoading={actionLoading}
+      />
+
+      {/* Granting says what it unlocks, because the three limits are the whole
+          point of the badge and an admin should know what they are handing over.
+          Removing says the certificate is kept -- it is the record of what was
+          accepted, and that matters most when the decision is being reversed. */}
+      <ConfirmDialog
+        open={Boolean(verificationTarget)}
+        onClose={() => setVerificationTarget(null)}
+        onConfirm={() => void handleVerificationUpdate()}
+        title={
+          verificationTarget?.verificationStatus === "verified"
+            ? "Remove verified badge"
+            : "Verify this business"
+        }
+        description={
+          verificationTarget?.verificationStatus === "verified"
+            ? `${verificationTarget.name} loses its badge and can no longer join campaigns or withdraw. Its certificate stays on file.`
+            : `Confirm you have read ${verificationTarget?.name}'s business certificate. They get the verified badge, and can join campaigns and withdraw their earnings.`
+        }
+        confirmLabel={
+          verificationTarget?.verificationStatus === "verified" ? "Remove badge" : "Verify business"
+        }
+        confirmVariant={
+          verificationTarget?.verificationStatus === "verified" ? "danger" : "primary"
+        }
+        isLoading={actionLoading}
+      />
+
+      {/* Named "close" rather than "delete": the rows stay, past orders keep
+          their records, and it can be undone for a grace period. Calling it
+          deletion would describe something more final than what happens. */}
+      <ConfirmDialog
+        open={Boolean(closeTarget)}
+        onClose={() => setCloseTarget(null)}
+        onConfirm={() => void handleCloseStore()}
+        title="Close this store"
+        description={`${closeTarget?.name} and all of its products come off the marketplace immediately. Past orders keep their records. You can restore it from the Closed tab for a short period, after which it is permanent.`}
+        confirmLabel="Close store"
+        confirmVariant="danger"
+        isLoading={actionLoading}
+      />
+
+      <ConfirmDialog
+        open={Boolean(restoreTarget)}
+        onClose={() => setRestoreTarget(null)}
+        onConfirm={() => void handleRestoreStore()}
+        title="Restore this store"
+        description={`${restoreTarget?.name} comes back suspended rather than live, so you can check it over before it trades again. Its products return with it.`}
+        confirmLabel="Restore store"
+        confirmVariant="primary"
         isLoading={actionLoading}
       />
 
