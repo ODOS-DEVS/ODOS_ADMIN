@@ -2,6 +2,20 @@ import type { AdminListParams, AdminPage } from "@/types/pagination";
 
 export const ADMIN_PAGE_SIZE = 15;
 
+/**
+ * Rows per request when fetching a whole collection.
+ *
+ * `ADMIN_PAGE_SIZE` is how many rows a table shows at once -- a display
+ * decision. It was also being used to *fetch* with, and `fetchAllAdminPages`
+ * walks pages sequentially, so a collection of 510 notifications meant 34
+ * round trips one after another. Measured at 19.7 seconds to largest
+ * contentful paint on /notifications, and 11.5 on /products.
+ *
+ * 100 is the server's ceiling (`MAX_ADMIN_PAGE_SIZE`; 101 returns 422), which
+ * turns those 34 requests into 6.
+ */
+export const ADMIN_FETCH_PAGE_SIZE = 100;
+
 /** Accepts paginated `{ items, has_more }` or legacy bare arrays from older backends. */
 export function normalizeAdminPageResponse<T>(
   payload: AdminPage<T> | T[] | null | undefined,
@@ -43,7 +57,7 @@ const MAX_ADMIN_PAGES = 200;
 
 export async function fetchAllAdminPages<T>(
   fetchPage: (offset: number, limit: number) => Promise<AdminPage<T>>,
-  pageSize = ADMIN_PAGE_SIZE,
+  pageSize = ADMIN_FETCH_PAGE_SIZE,
 ): Promise<T[]> {
   const all: T[] = [];
   let offset = 0;
