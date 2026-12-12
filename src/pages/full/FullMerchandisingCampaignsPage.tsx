@@ -479,6 +479,15 @@ export function FullMerchandisingCampaignsPage() {
         .split(",")
         .map((value) => value.trim())
         .filter(Boolean),
+      // Picking a file means replacing the picture, so the old link must not go
+      // with the save. Saving and uploading are two steps -- the record first,
+      // the artwork after -- and leaving the previous URL in the payload meant
+      // step one still carried the address the admin had just chosen to
+      // replace. Once outside image hosts were refused, that stale link failed
+      // the save and the upload never ran: the form rejected the very fix it
+      // was asking for. The upload overwrites this a moment later anyway.
+      ...(bannerFile ? { bannerImageUrl: "" } : {}),
+      ...(thumbnailFile ? { thumbnailImageUrl: "" } : {}),
     };
 
     setActionLoading(true);
