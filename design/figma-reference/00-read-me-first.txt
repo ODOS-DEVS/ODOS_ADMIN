@@ -1,0 +1,152 @@
+[frame: 00 · Read me first]  ·1440x1904 @-1640,0
+  [frame: Title]  ·1296x137 @72,64
+    "ODOS · ADMIN CONSOLE · REDESIGN PROPOSAL · DEC 2026"  ·367x16 @0,0
+    "A console that tells operators what to do next"  ·756x47 @0,26
+    "ODOS runs a multi-vendor marketplace in Accra: shoppers buy from local stores, riders deliver, and the team approves vendors and products, keeps orders moving and pays vendors. This proposal redesigns the admin console those people use every day. All 26 screens are linked — press Present and start from “Sign in”."  ·1296x54 @0,83
+  [frame: What’s wrong with the current console]  ·1296x304 @72,249
+    [frame: Heading]  ·1296x24 @0,0
+      "What’s wrong with the current console"  ·322x23 @0,0
+    [frame: Item 1]  ·1296x42 @0,38
+      "01"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Too many places to look"  ·154x18 @0,0
+        "33 menu items. The work an admin actually does — approving vendors and products, answering support, sending payouts — is spread over 8 pages."  ·1252x21 @0,21
+    [frame: Item 2]  ·1296x42 @0,94
+      "02"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Numbers that mislead"  ·143x18 @0,0
+        "“Revenue today: GH₵210” counted a payment that failed. The store count included deleted drafts (20 vs 15)."  ·1252x21 @0,21
+    [frame: Item 3]  ·1296x42 @0,150
+      "03"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Conflicting order states"  ·150x18 @0,0
+        "One order shows “pending” to the store, “cancelled” internally and “pending” to the vendor, with no explanation."  ·1252x21 @0,21
+    [frame: Item 4]  ·1296x42 @0,206
+      "04"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Same layout everywhere"  ·158x18 @0,0
+        "Every page opens with four tinted stat cards, whatever the page is for. Real tasks are pushed below the fold."  ·1252x21 @0,21
+    [frame: Item 5]  ·1296x42 @0,262
+      "05"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Errors instead of guidance"  ·168x18 @0,0
+        "Admins without a permission see “You don’t have access” with no way forward."  ·1252x21 @0,21
+  [frame: Design principles]  ·1296x248 @72,601
+    [frame: Heading]  ·1296x24 @0,0
+      "Design principles"  ·144x23 @0,0
+    [frame: Item 1]  ·1296x42 @0,38
+      "—"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Queues first"  ·78x18 @0,0
+        "Every page starts with what needs a decision, oldest first, with the decision buttons on screen."  ·1252x21 @0,21
+    [frame: Item 2]  ·1296x42 @0,94
+      "—"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Honest numbers"  ·106x18 @0,0
+        "Paid means paid. Every figure says what it counts, and data problems are flagged where they appear."  ·1252x21 @0,21
+    [frame: Item 3]  ·1296x42 @0,150
+      "—"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "One status, explained"  ·139x18 @0,0
+        "Orders show one plain status and a timeline. Internal mismatches become a warning with a fix."  ·1252x21 @0,21
+    [frame: Item 4]  ·1296x42 @0,206
+      "—"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Quiet interface"  ·96x18 @0,0
+        "Plain type (IBM Plex), thin lines, orange only for the main action. Statuses are words with a dot, not coloured pills."  ·1252x21 @0,21
+  [frame: How the console is organised]  ·1296x165 @72,897
+    [frame: Heading]  ·1296x24 @0,0
+      "How the console is organised"  ·243x23 @0,0
+    [frame: Groups]  ·1296x127 @0,38
+      [frame: Daily work]  ·171x127 @0,0
+        "Daily work"  ·64x17 @15,15
+        "02 Dashboard"  ·80x14 @15,38
+        "10 Analytics"  ·80x14 @15,58
+        "03 Review queue"  ·99x14 @15,78
+        "04 Orders"  ·60x14 @15,98
+      [frame: Catalog]  ·171x127 @187,0
+        "Catalog"  ·46x17 @15,15
+        "14 Products"  ·73x14 @15,38
+        "15 Stores"  ·60x14 @15,58
+        "16 Categories & markets"  ·152x14 @15,78
+      [frame: People]  ·171x127 @375,0
+        "People"  ·42x17 @15,15
+        "17 Customers"  ·80x14 @15,38
+        "18 Vendors"  ·66x14 @15,58
+        "06 Vendor application"  ·139x14 @15,78
+      [frame: Money]  ·171x127 @562,0
+        "Money"  ·40x17 @15,15
+        "19 Finance"  ·66x14 @15,38
+        "07 Payouts"  ·66x14 @15,58
+        "20 Refunds"  ·66x14 @15,78
+      [frame: Growth]  ·171x127 @750,0
+        "Growth"  ·45x17 @15,15
+        "21 Vouchers & campaigns"  ·152x14 @15,38
+        "22 Flash sales"  ·93x14 @15,58
+        "23 Negotiations"  ·99x14 @15,78
+      [frame: Support]  ·171x127 @937,0
+        "Support"  ·49x17 @15,15
+        "08 Inbox"  ·53x14 @15,38
+        "24 Reviews"  ·66x14 @15,58
+        "25 Notifications"  ·106x14 @15,78
+      [frame: Settings]  ·171x127 @1125,0
+        "Settings"  ·50x17 @15,15
+        "12 General"  ·66x14 @15,38
+        "09 Delivery"  ·73x14 @15,58
+        "13 Admins & roles"  ·113x14 @15,78
+        "11 Audit log"  ·80x14 @15,98
+  [frame: Problems found in live data (for the engineering team)]  ·1296x360 @72,1110
+    [frame: Heading]  ·1296x24 @0,0
+      "Problems found in live data (for the engineering team)"  ·449x23 @0,0
+    [frame: Item 1]  ·1296x42 @0,38
+      "01"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Telecel Cash payments failing"  ·190x18 @0,0
+        "4 of 5 attempts through Kutanapay failed in the last 30 days. Shoppers rarely retry. — screens 10, 12"  ·1252x21 @0,21
+    [frame: Item 2]  ·1296x42 @0,94
+      "02"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Vendor status not syncing on cancel"  ·230x18 @0,0
+        "ORD-210662 is cancelled but still “pending” in the vendor app. — screen 05"  ·1252x21 @0,21
+    [frame: Item 3]  ·1296x42 @0,150
+      "03"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Free-delivery threshold set to GH₵0"  ·230x18 @0,0
+        "Every order ships free; the GH₵1 standard fee never applies. Changed on 06 Dec. — screens 09, 11"  ·1252x21 @0,21
+    [frame: Item 4]  ·1296x42 @0,206
+      "04"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Unshipped paid order"  ·139x18 @0,0
+        "ORD-619538 (Avantex) paid 6 days ago and not shipped; one vendor SMS wasn’t delivered. — screens 02, 08, 25"  ·1252x21 @0,21
+    [frame: Item 5]  ·1296x42 @0,262
+      "05"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Avantex has no payout account"  ·199x18 @0,0
+        "They can’t withdraw their GH₵4.00 balance. — screens 07, 18"  ·1252x21 @0,21
+    [frame: Item 6]  ·1296x42 @0,318
+      "06"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Contact details in listings"  ·162x18 @0,0
+        "A product description and a review contain phone numbers, which moves sales off ODOS. — screens 03, 24"  ·1252x21 @0,21
+  [frame: What’s real and what’s illustrative]  ·1296x82 @72,1518
+    [frame: Heading]  ·1296x24 @0,0
+      "What’s real and what’s illustrative"  ·284x23 @0,0
+    "Orders, stores, vendors, products waiting review, counts, statuses and payment methods come from admin.odos.market on 12 Dec 2026. App-event figures (product views, carts), vendor ID details, admin names other than Paulson, vouchers, flash sales and per-vendor balance splits are illustrative and should be replaced with real data before build."  ·1296x44 @0,38
+  [frame: Decisions needed from stakeholders]  ·1296x192 @72,1648
+    [frame: Heading]  ·1296x24 @0,0
+      "Decisions needed from stakeholders"  ·303x23 @0,0
+    [frame: Item 1]  ·1296x42 @0,38
+      "01"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Approve the combined Review queue"  ·238x18 @0,0
+        "Replaces Vendor applications, Product review, Support, Payouts and Refunds as separate first-level pages."  ·1252x21 @0,21
+    [frame: Item 2]  ·1296x42 @0,94
+      "02"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Commission and balance hold"  ·192x18 @0,0
+        "Screens assume 10% commission and a 3-day hold after delivery before vendors can withdraw."  ·1252x21 @0,21
+    [frame: Item 3]  ·1296x42 @0,150
+      "03"  ·28x17 @0,0
+      [frame: Text]  ·1252x42 @44,0
+        "Two-person rule"  ·106x18 @0,0
+        "Maintenance mode and payout sending need a second admin or two-step sign-in."  ·1252x21 @0,21

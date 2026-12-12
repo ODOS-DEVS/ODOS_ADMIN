@@ -1,0 +1,176 @@
+[frame: 02 · Dashboard]  ·1440x1076 @1540,0
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x1076 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Home"  ·65x17 @0,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x1021 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1001x50 @0,0
+          "Dashboard"  ·111x29 @0,0
+          "79 things are waiting on an admin. Product review is the biggest backlog."  ·423x17 @0,33
+        [frame: Button · Open review queue]  ·139x31 @1013,19
+          "Open review queue"  ·115x17 @12,7
+      [frame: Row 1]  ·1152x364 @28,74
+        [frame: Waiting on you]  ·712x344 @0,0
+          [frame: Header]  ·710x42 @1,1
+            "Waiting on you"  ·622x17 @16,12
+            "Header link"  ·48x16 @646,12
+          [frame: Queue · Products to review]  ·710x60 @1,43
+            "56"  ·44x26 @16,16
+            [frame: Text]  ·434x35 @76,12
+              "Products to review"  ·112x17 @0,0
+              "All from King of Antique Furniture and 3 other stores"  ·281x16 @0,19
+            "Oldest 2 days"  ·96x16 @526,22
+            [frame: Action]  ·56x18 @638,20
+              "Review →"  ·53x16 @3,0
+          [frame: Queue · Low-stock products]  ·710x60 @1,103
+            "21"  ·44x26 @16,16
+            [frame: Text]  ·434x35 @76,12
+              "Low-stock products"  ·118x17 @0,0
+              "Shoppers still see these; 6 are under 2 units"  ·237x16 @0,19
+            "—"  ·96x16 @526,22
+            [frame: Action]  ·56x18 @638,20
+              "View →"  ·40x16 @16,0
+          [frame: Queue · Vendor application]  ·710x60 @1,163
+            "1"  ·44x26 @16,16
+            [frame: Text]  ·434x35 @76,12
+              "Vendor application"  ·112x17 @0,0
+              "High thinking motors · Ricky · Accra"  ·191x16 @0,19
+            "12 days"  ·96x16 @526,22
+            [frame: Action]  ·56x18 @638,20
+              "Review →"  ·53x16 @3,0
+          [frame: Queue · Support thread]  ·710x60 @1,223
+            "1"  ·44x26 @16,16
+            [frame: Text]  ·434x35 @76,12
+              "Support thread"  ·91x17 @0,0
+              "Emmanuel Sackey-Mensah · no reply yet"  ·219x16 @0,19
+            "1 day"  ·96x16 @526,22
+            [frame: Action]  ·56x18 @638,20
+              "Reply →"  ·45x16 @11,0
+          [frame: Queue · Payout requests]  ·710x60 @1,283
+            "0"  ·44x26 @16,16
+            [frame: Text]  ·434x35 @76,12
+              "Payout requests"  ·97x17 @0,0
+              "Nothing to approve"  ·103x16 @0,19
+            "—"  ·96x16 @526,22
+            [frame: Action]  ·56x18 @638,20
+        [frame: Money]  ·420x364 @732,0
+          [frame: Header]  ·418x42 @1,1
+            "Money"  ·323x17 @16,12
+            "Header link"  ·55x16 @347,12
+          [frame: Figures]  ·418x320 @1,43
+            [frame: Paid today]  ·386x60 @16,16
+              "Paid today"  ·57x16 @0,0
+              "GH₵0.00"  ·76x23 @0,18
+              "1 order attempted for GH₵210 — Telecel Cash payment failed"  ·386x17 @0,43
+            [frame: Lifetime paid GMV]  ·386x60 @16,92
+              "Lifetime paid GMV"  ·99x16 @0,0
+              "GH₵85,849"  ·98x23 @0,18
+              "Across 291 products, 20 stores"  ·386x17 @0,43
+            [frame: Owed to vendors]  ·386x60 @16,168
+              "Owed to vendors"  ·91x16 @0,0
+              "GH₵18.00"  ·87x23 @0,18
+              "Available for withdrawal, no requests open"  ·386x17 @0,43
+            [frame: Held by ODOS]  ·386x60 @16,244
+              "Held by ODOS"  ·76x16 @0,0
+              "GH₵19.00"  ·87x23 @0,18
+              "After fees, refunds and payouts"  ·386x17 @0,43
+      [frame: Row 2]  ·1152x339 @28,462
+        [frame: Orders that need action]  ·712x229 @0,0
+          [frame: Header]  ·710x42 @1,1
+            "Orders that need action"  ·605x17 @16,12
+            "Header link"  ·65x16 @629,12
+          [frame: Columns]  ·710x35 @1,43
+            [frame: Order]  ·110x18 @16,8
+              "Order"  ·29x14 @0,2
+            [frame: Customer · store]  ·218x14 @126,8
+              "Customer · store"  ·84x14 @0,0
+            [frame: Problem]  ·150x18 @344,8
+              "Problem"  ·43x14 @0,2
+            [frame: Amount]  ·90x18 @494,8
+              "Amount"  ·40x14 @50,2
+            [frame: Action]  ·110x18 @584,8
+              "Text"  ·0x14 @110,2
+          [frame: Order · ORD-210662]  ·710x57 @1,78
+            [frame: Order]  ·110x18 @16,19
+              "ORD-210662"  ·72x16 @0,1
+            [frame: Customer · store]  ·218x34 @126,11
+              [frame: Who]  ·47x34 @0,0
+                "Paulson"  ·47x17 @0,0
+                "Avantex"  ·44x16 @0,18
+            [frame: Problem]  ·150x18 @344,19
+              [frame: Status · Payment failed]  ·93x16 @0,1
+                [ellipse: Dot]  ·6x6 @0,5
+                "Payment failed"  ·81x16 @12,0
+            [frame: Amount]  ·90x18 @494,19
+              "GH₵210.00"  ·65x16 @25,1
+            [frame: Action]  ·110x18 @584,19
+              "Contact buyer →"  ·91x16 @19,1
+          [frame: Order · ORD-619538]  ·710x57 @1,135
+            [frame: Order]  ·110x18 @16,19
+              "ORD-619538"  ·72x16 @0,1
+            [frame: Customer · store]  ·218x34 @126,11
+              [frame: Who]  ·158x34 @0,0
+                "Emmanuel Sackey-Mensah"  ·158x17 @0,0
+                "Avantex"  ·44x16 @0,18
+            [frame: Problem]  ·150x18 @344,19
+              [frame: Status · Paid, not shipped · 6 days]  ·151x16 @0,1
+                [ellipse: Dot]  ·6x6 @0,5
+                "Paid, not shipped · 6 days"  ·139x16 @12,0
+            [frame: Amount]  ·90x18 @494,19
+              "GH₵1.00"  ·51x16 @39,1
+            [frame: Action]  ·110x18 @584,19
+              "Chase vendor →"  ·88x16 @22,1
+          [frame: Footnote]  ·710x36 @1,192
+            "13 other orders this month are delivered or closed."  ·273x16 @16,10
+        [frame: Paid orders · last 30 days]  ·420x339 @732,0
+          [frame: Header]  ·418x42 @1,1
+            "Paid orders · last 30 days"  ·356x17 @16,12
+            "Header link"  ·22x16 @380,12
+          [frame: Chart]  ·418x179 @1,43
+            [frame: Summary]  ·251x23 @16,16
+              "11 orders"  ·98x23 @0,0
+              "GH₵13 paid · 4 cancelled"  ·137x16 @114,5
+            [frame: Bars]  ·388x90 @16,49
+            [frame: Axis]  ·386x14 @16,149
+              "13 Nov"  ·346x14 @0,0
+              "12 Dec"  ·40x14 @346,0
+          [frame: Top stores]  ·418x116 @1,222
+            "Top stores by paid orders"  ·139x16 @16,0
+            [frame: Dimar Beauty Hub]  ·386x17 @16,24
+              "Dimar Beauty Hub"  ·378x17 @0,0
+              "6"  ·8x16 @378,0
+            [frame: Avantex]  ·386x17 @16,49
+              "Avantex"  ·378x17 @0,0
+              "3"  ·8x16 @378,0
+            [frame: Izzy_fits]  ·386x17 @16,74
+              "Izzy_fits"  ·378x17 @0,0
+              "1"  ·8x16 @378,0
+            [frame: Nunya Naturals]  ·386x17 @16,99
+              "Nunya Naturals"  ·378x17 @0,0
+              "1"  ·8x16 @378,0
+      [frame: Recent activity]  ·1152x196 @28,825
+        [frame: Header]  ·1150x42 @1,1
+          "Recent activity"  ·1049x17 @16,12
+          "Header link"  ·61x16 @1073,12
+        [frame: Event · 18:48]  ·1150x38 @1,43
+          "18:48"  ·60x16 @16,10
+          "System"  ·190x17 @92,10
+          "Cancelled ORD-210662 after the buyer’s payment failed (“Changed my mind”)"  ·836x17 @298,10
+        [frame: Event · 18:42]  ·1150x38 @1,81
+          "18:42"  ·60x16 @16,10
+          "Paulson"  ·190x17 @92,10
+          "Placed ORD-210662 · Men African Made Slipper · GH₵210"  ·836x17 @298,10
+        [frame: Event · 11 Dec]  ·1150x38 @1,119
+          "11 Dec"  ·60x16 @16,10
+          "King of Antique Furniture"  ·190x17 @92,10
+          "Submitted 4 products for review"  ·836x17 @298,10
+        [frame: Event · 06 Dec]  ·1150x38 @1,157
+          "06 Dec"  ·60x16 @16,10
+          "Admin"  ·190x17 @92,10
+          "Rejected odos-community-inc vendor application"  ·836x17 @298,10

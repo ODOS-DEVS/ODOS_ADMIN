@@ -1,0 +1,217 @@
+[frame: 13 · Admins & roles]  ·1440x900 @4620,1100
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x833 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Settings"  ·48x17 @0,0
+        "/"  ·5x17 @54,0
+        "Crumb · Admins & roles"  ·91x17 @65,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x778 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·952x50 @0,0
+          "Admins & roles"  ·155x29 @0,0
+          "Who can use this console and what each role can do."  ·307x17 @0,33
+        [frame: Button · New role]  ·80x33 @962,17
+          "New role"  ·54x17 @13,8
+        [frame: Button · Invite admin]  ·100x31 @1052,19
+          "Invite admin"  ·76x17 @12,7
+      [frame: Admins]  ·1152x246 @28,66
+        [frame: Header]  ·1150x42 @1,1
+          "Admins"  ·1062x17 @16,12
+          "3 people"  ·48x16 @1086,12
+        [frame: Columns]  ·1150x37 @1,43
+          [frame: Name]  ·568x14 @16,9
+            "Name"  ·30x14 @0,0
+          [frame: Role]  ·160x18 @584,9
+            "Role"  ·23x14 @0,2
+          [frame: Two-step sign-in]  ·150x18 @744,9
+            "Two-step sign-in"  ·85x14 @0,2
+          [frame: Last active]  ·150x18 @894,9
+            "Last active"  ·54x14 @0,2
+          [frame: Col]  ·90x18 @1044,9
+            "Text"  ·0x14 @74,2
+        [frame: Row 1]  ·1150x55 @1,80
+          [frame: Name]  ·568x34 @16,10
+            [frame: Name]  ·154x34 @0,0
+              "Paulson"  ·47x17 @0,0
+              "agyekumpaul07@gmail.com"  ·154x16 @0,18
+          [frame: Role]  ·160x18 @584,18
+            "Super admin"  ·74x17 @0,0
+          [frame: Two-step sign-in]  ·150x18 @744,18
+            [frame: Status · On]  ·28x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "On"  ·16x16 @12,0
+          [frame: Last active]  ·150x18 @894,18
+            "Today 19:40"  ·80x16 @0,1
+          [frame: Col]  ·90x18 @1044,18
+            "Edit"  ·22x16 @52,1
+        [frame: Row 2]  ·1150x55 @1,135
+          [frame: Name]  ·568x34 @16,10
+            [frame: Name]  ·102x34 @0,0
+              "Ama Ofori"  ·59x17 @0,0
+              "ama@odos.market"  ·102x16 @0,18
+          [frame: Role]  ·160x18 @584,18
+            "Operations"  ·65x17 @0,0
+          [frame: Two-step sign-in]  ·150x18 @744,18
+            [frame: Status · On]  ·28x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "On"  ·16x16 @12,0
+          [frame: Last active]  ·150x18 @894,18
+            "Today 14:12"  ·80x16 @0,1
+          [frame: Col]  ·90x18 @1044,18
+            "Edit"  ·22x16 @52,1
+        [frame: Row 3]  ·1150x55 @1,190
+          [frame: Name]  ·568x34 @16,10
+            [frame: Name]  ·101x34 @0,0
+              "Kojo Boateng"  ·78x17 @0,0
+              "kojo@odos.market"  ·101x16 @0,18
+          [frame: Role]  ·160x18 @584,18
+            "Finance"  ·46x17 @0,0
+          [frame: Two-step sign-in]  ·150x18 @744,18
+            [frame: Status · Off — remind]  ·82x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Off — remind"  ·70x16 @12,0
+          [frame: Last active]  ·150x18 @894,18
+            "09 Dec"  ·44x16 @0,1
+          [frame: Col]  ·90x18 @1044,18
+            "Edit"  ·22x16 @52,1
+      [frame: What each role can do]  ·1152x450 @28,328
+        [frame: Header]  ·1150x42 @1,1
+          "What each role can do"  ·997x17 @16,12
+          "Click a cell to change"  ·113x16 @1021,12
+        [frame: Columns]  ·1150x37 @1,43
+          [frame: Area]  ·190x18 @16,9
+            "Area"  ·24x14 @0,2
+          [frame: Super admin]  ·186x14 @206,9
+            "Super admin"  ·64x14 @61,0
+          [frame: Operations]  ·186x14 @392,9
+            "Operations"  ·56x14 @65,0
+          [frame: Finance]  ·186x14 @577,9
+            "Finance"  ·40x14 @73,0
+          [frame: Support]  ·186x14 @763,9
+            "Support"  ·41x14 @72,0
+          [frame: Catalog reviewer]  ·186x14 @948,9
+            "Catalog reviewer"  ·85x14 @50,0
+        [frame: Row 1]  ·1150x37 @1,80
+          [frame: Area]  ·190x18 @16,9
+            "Orders"  ·41x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "Manage"  ·43x16 @71,0
+          [frame: Finance]  ·186x16 @577,10
+            "View"  ·27x16 @79,0
+          [frame: Support]  ·186x16 @763,10
+            "View & message"  ·89x16 @48,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Row 2]  ·1150x37 @1,117
+          [frame: Area]  ·190x18 @16,9
+            "Product review"  ·90x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "Manage"  ·43x16 @71,0
+          [frame: Finance]  ·186x16 @577,10
+            "—"  ·10x16 @88,0
+          [frame: Support]  ·186x16 @763,10
+            "—"  ·10x16 @88,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "Manage"  ·43x16 @71,0
+        [frame: Row 3]  ·1150x37 @1,154
+          [frame: Area]  ·190x18 @16,9
+            "Vendors & applications"  ·138x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "Approve"  ·45x16 @70,0
+          [frame: Finance]  ·186x16 @577,10
+            "View"  ·27x16 @79,0
+          [frame: Support]  ·186x16 @763,10
+            "View"  ·27x16 @79,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "View"  ·27x16 @79,0
+        [frame: Row 4]  ·1150x37 @1,191
+          [frame: Area]  ·190x18 @16,9
+            "Payouts"  ·48x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Approve & send"  ·86x16 @50,0
+          [frame: Operations]  ·186x16 @392,10
+            "—"  ·10x16 @88,0
+          [frame: Finance]  ·186x16 @577,10
+            "Approve & send"  ·86x16 @50,0
+          [frame: Support]  ·186x16 @763,10
+            "—"  ·10x16 @88,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Row 5]  ·1150x37 @1,228
+          [frame: Area]  ·190x18 @16,9
+            "Finance"  ·47x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "View & export"  ·75x16 @55,0
+          [frame: Operations]  ·186x16 @392,10
+            "—"  ·10x16 @88,0
+          [frame: Finance]  ·186x16 @577,10
+            "View & export"  ·75x16 @55,0
+          [frame: Support]  ·186x16 @763,10
+            "—"  ·10x16 @88,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Row 6]  ·1150x37 @1,265
+          [frame: Area]  ·190x18 @16,9
+            "Marketing"  ·60x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "Manage"  ·43x16 @71,0
+          [frame: Finance]  ·186x16 @577,10
+            "—"  ·10x16 @88,0
+          [frame: Support]  ·186x16 @763,10
+            "—"  ·10x16 @88,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Row 7]  ·1150x37 @1,302
+          [frame: Area]  ·190x18 @16,9
+            "Support"  ·48x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "Manage"  ·43x16 @71,0
+          [frame: Finance]  ·186x16 @577,10
+            "—"  ·10x16 @88,0
+          [frame: Support]  ·186x16 @763,10
+            "Manage"  ·43x16 @71,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Row 8]  ·1150x37 @1,339
+          [frame: Area]  ·190x18 @16,9
+            "Settings"  ·49x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "Delivery only"  ·70x16 @58,0
+          [frame: Finance]  ·186x16 @577,10
+            "—"  ·10x16 @88,0
+          [frame: Support]  ·186x16 @763,10
+            "—"  ·10x16 @88,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Row 9]  ·1150x37 @1,376
+          [frame: Area]  ·190x18 @16,9
+            "Admins"  ·46x17 @0,0
+          [frame: Super admin]  ·186x16 @206,10
+            "Manage"  ·43x16 @71,0
+          [frame: Operations]  ·186x16 @392,10
+            "—"  ·10x16 @88,0
+          [frame: Finance]  ·186x16 @577,10
+            "—"  ·10x16 @88,0
+          [frame: Support]  ·186x16 @763,10
+            "—"  ·10x16 @88,0
+          [frame: Catalog reviewer]  ·186x16 @948,10
+            "—"  ·10x16 @88,0
+        [frame: Note]  ·1150x36 @1,413
+          "People without access to a page see a short explanation and who to ask, instead of an error. Payout sending always needs two-step sign-in."  ·1118x16 @16,10

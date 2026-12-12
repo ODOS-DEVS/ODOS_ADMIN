@@ -1,0 +1,23 @@
+[frame: Admin nav]  ·2600x2780 @-462,-2907
+  [symbol: Active=Dashboard]  ·232x900 @20,20
+  [symbol: Active=Analytics]  ·232x900 @272,20
+  [symbol: Active=Review queue]  ·232x900 @524,20
+  [symbol: Active=Orders]  ·232x900 @776,20
+  [symbol: Active=Products]  ·232x900 @1028,20
+  [symbol: Active=Stores]  ·232x900 @1280,20
+  [symbol: Active=Categories & markets]  ·232x900 @1532,20
+  [symbol: Active=Customers]  ·232x900 @1784,20
+  [symbol: Active=Vendors]  ·232x900 @2036,20
+  [symbol: Active=Finance]  ·232x900 @2288,20
+  [symbol: Active=Payouts]  ·232x900 @20,940
+  [symbol: Active=Refunds]  ·232x900 @272,940
+  [symbol: Active=Vouchers & campaigns]  ·232x900 @524,940
+  [symbol: Active=Flash sales]  ·232x900 @776,940
+  [symbol: Active=Negotiations]  ·232x900 @1028,940
+  [symbol: Active=Inbox]  ·232x900 @1280,940
+  [symbol: Active=Reviews]  ·232x900 @1532,940
+  [symbol: Active=Notifications]  ·232x900 @1784,940
+  [symbol: Active=General]  ·232x900 @2036,940
+  [symbol: Active=Delivery]  ·232x900 @2288,940
+  [symbol: Active=Admins & roles]  ·232x900 @20,1860
+  [symbol: Active=Audit log]  ·232x900 @272,1860
