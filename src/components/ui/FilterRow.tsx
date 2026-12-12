@@ -75,12 +75,14 @@ export function FilterChip({ label, options, selected, onChange }: FilterChipPro
         {isFiltering && active ? `: ${active.label}` : ""}
       </span>
       {/* A native select keeps keyboard, screen-reader and mobile behaviour
-          for free; it is laid over the chip rather than restyled. */}
+          for free; it is laid over the chip rather than restyled.
+          `appearance-none` matters as well as `opacity-0` — without it the
+          engine still paints the control's own chrome above the chip. */}
       <select
         value={selected}
         onChange={(event) => onChange(event.target.value)}
         aria-label={label}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className="absolute inset-0 w-full cursor-pointer appearance-none border-0 bg-transparent p-0 text-transparent opacity-0 outline-none"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
