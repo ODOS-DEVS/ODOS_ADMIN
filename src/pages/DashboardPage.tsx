@@ -6,7 +6,7 @@ import { Panel } from "@/components/ui/Panel";
 import { getDashboardOverview, getSalesChart, getTopVendors } from "@/api/dashboardApi";
 import type { SalesChart, TopVendor } from "@/api/dashboardApi";
 import { getFinanceOverview, getPaymentTransactionsPage } from "@/api/financeApi";
-import { getProductsPage } from "@/api/productsApi";
+import { getPendingProducts } from "@/api/productsApi";
 import { listEventLogs, type SystemEventLog } from "@/api/auditApi";
 import { humanizeAuditAction, humanizeActorLabel } from "@/utils/auditEvents";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -116,27 +116,60 @@ function MoneyFigure({
 }
 
 /**
- * Thirty daily bars drawn as plain elements.
+ * One bar per day across the whole window, drawn as plain elements.
  *
  * recharts is already a 384kB chunk on the analytics pages; a bar per day
  * with no axes, tooltip or legend does not need it, and the dashboard should
  * not pull a charting library to draw thirty rectangles.
+ *
+ * The endpoint returns only the days that had orders, so the series is
+ * re-expanded over every day in the period first. Drawing the sparse rows
+ * alone would space thirteen bars evenly across a month and quietly imply
+ * business on seventeen days that had none.
  */
-function Bars({ data }: { data: SalesChart["data"] }) {
-  const peak = Math.max(1, ...data.map((point) => point.orders));
+function expandDays(data: SalesChart["data"], days: number) {
+  const byDate = new Map(data.map((point) => [point.date.slice(0, 10), point.orders]));
+  const out: Array<{ key: string; date: Date; orders: number }> = [];
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+
+  for (let index = 0; index < days; index += 1) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const key = date.toISOString().slice(0, 10);
+    out.push({ key, date, orders: byDate.get(key) ?? 0 });
+  }
+  return out;
+}
+
+const DAY_LABEL = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+function Bars({ data, days }: { data: SalesChart["data"]; days: number }) {
+  const series = expandDays(data, days);
+  const peak = Math.max(1, ...series.map((point) => point.orders));
+
   return (
-    <div className="flex h-[90px] items-end gap-[3px]" aria-hidden>
-      {data.map((point) => (
-        <span
-          key={point.date}
-          title={`${point.date}: ${point.orders} order${point.orders === 1 ? "" : "s"}`}
-          style={{ height: `${Math.max(2, (point.orders / peak) * 100)}%` }}
-          className={`min-w-0 flex-1 rounded-sm ${
-            point.orders > 0 ? "bg-ink" : "bg-lineSoft"
-          }`}
-        />
-      ))}
-    </div>
+    <>
+      <div className="flex h-[90px] items-end gap-[2px]">
+        {series.map((point) => (
+          <span
+            key={point.key}
+            title={`${DAY_LABEL.format(point.date)}: ${point.orders} order${
+              point.orders === 1 ? "" : "s"
+            }`}
+            style={{ height: `${Math.max(2, (point.orders / peak) * 100)}%` }}
+            className={`min-w-0 flex-1 rounded-[1px] ${
+              point.orders > 0 ? "bg-ink" : "bg-lineSoft"
+            }`}
+          />
+        ))}
+      </div>
+      <div className="mt-2 flex justify-between text-label text-textSubtle">
+        <span>{DAY_LABEL.format(series[0].date)}</span>
+        <span>{DAY_LABEL.format(series[series.length - 1].date)}</span>
+      </div>
+    </>
   );
 }
 
@@ -159,7 +192,7 @@ export function DashboardPage() {
           canAccess("finance") ? getFinanceOverview(token) : Promise.reject(new Error("skip")),
           getSalesChart(token, 30),
           getTopVendors(token, { limit: 4, days: 30 }),
-          getProductsPage(token, { status: "pending", limit: 50 }),
+          getPendingProducts(token),
           canAccess("finance")
             ? getPaymentTransactionsPage(token, { limit: 100 })
             : Promise.reject(new Error("skip")),
@@ -174,7 +207,7 @@ export function DashboardPage() {
         finance: finance.status === "fulfilled" ? finance.value : null,
         chart: chart.status === "fulfilled" ? chart.value : null,
         topStores: topStores.status === "fulfilled" ? topStores.value : [],
-        pendingProducts: pending.status === "fulfilled" ? pending.value.items : [],
+        pendingProducts: pending.status === "fulfilled" ? pending.value : [],
         today: payments.status === "fulfilled" ? summariseTodaysMoney(payments.value.items) : null,
         activity: activity.status === "fulfilled" ? activity.value.items : [],
       });
@@ -435,11 +468,7 @@ export function DashboardPage() {
                 </span>
               </p>
               <div className="mt-4">
-                <Bars data={data.chart.data} />
-                <div className="mt-2 flex justify-between text-label text-textSubtle">
-                  <span>{data.chart.data[0]?.date.slice(0, 10) ?? ""}</span>
-                  <span>{data.chart.data.at(-1)?.date.slice(0, 10) ?? ""}</span>
-                </div>
+                <Bars data={data.chart.data} days={data.chart.periodDays} />
               </div>
             </>
           ) : (

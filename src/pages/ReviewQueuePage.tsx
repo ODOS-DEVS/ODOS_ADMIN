@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { Views } from "@/components/ui/Views";
-import { getProductsPage, updateProductStatus } from "@/api/productsApi";
+import { getPendingProducts, updateProductStatus } from "@/api/productsApi";
 import { getVendorApplicationsPage } from "@/api/vendorApplicationsApi";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
@@ -211,13 +211,13 @@ function ProductsQueue() {
     if (!token) return;
     setIsLoading(true);
     try {
-      const page = await getProductsPage(token, { status: "pending", limit: 50 });
-      setProducts(page.items);
-      setTotal(page.items.length + (page.has_more ? 1 : 0));
+      const pending = await getPendingProducts(token);
+      setProducts(pending);
+      setTotal(pending.length);
       setSelectedId((current) =>
-        current && page.items.some((item) => item.id === current)
+        current && pending.some((item) => item.id === current)
           ? current
-          : (page.items[0]?.id ?? null),
+          : (pending[0]?.id ?? null),
       );
     } finally {
       setIsLoading(false);

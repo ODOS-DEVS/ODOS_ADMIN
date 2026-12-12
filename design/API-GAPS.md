@@ -122,7 +122,18 @@ Not API gaps — these are bugs or bad data in production, listed in
 | 5 | Avantex has no payout account and cannot withdraw | 07, 18 | Blocked by gap #1. |
 | 6 | Phone numbers in a product description and a review | 03, 24 | **Surfaced.** The review queue's checklist flags contact details in listing copy (`utils/reviewChecks.ts`). |
 
-## Two more found while building
+## Three more found while building
+
+**`/admin/products` ignores its own `status` filter.** The route declares
+`status_filter: str | None = Query(default=None, alias="status")` and never
+applies it. Verified against staging on 12 Dec 2026: `status=active`,
+`status=pending` and `status=hidden` each returned the identical page of 14
+pending + 86 active rows. Any screen that filters products by status through
+the API is showing the whole catalogue. The review queue and the dashboard
+now filter client-side (`getPendingProducts`), which is correct but fetches
+the full catalogue to do it — worth fixing server-side.
+
+**Two more in the dashboard aggregate:**
 
 **`revenue_today` and `total_revenue` count failed payments.**
 `admin_controller.get_admin_dashboard` sums `Order.total_amount` with no
