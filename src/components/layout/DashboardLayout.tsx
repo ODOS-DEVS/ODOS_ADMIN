@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { RecordCrumbProvider } from "@/components/layout/RecordCrumb";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { RouteGuard } from "@/components/layout/RouteGuard";
 import { Topbar } from "@/components/layout/Topbar";
@@ -25,6 +26,7 @@ export function DashboardLayout() {
   }, []);
 
   return (
+    <RecordCrumbProvider>
     <div className="min-h-screen bg-canvas text-textStrong">
       <Sidebar
         isOpen={isSidebarOpen}
@@ -58,5 +60,6 @@ export function DashboardLayout() {
       </div>
       <CommandPalette isOpen={isPaletteOpen} onClose={closePalette} />
     </div>
+    </RecordCrumbProvider>
   );
 }

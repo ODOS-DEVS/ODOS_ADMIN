@@ -3,6 +3,7 @@ import { Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { resolveCrumbs } from "@/components/layout/navigation";
+import { useRecordCrumbLabel } from "@/components/layout/RecordCrumb";
 
 type TopbarProps = {
   onMenu: () => void;
@@ -54,7 +55,8 @@ function useWallClock() {
 
 export function Topbar({ onMenu, onOpenCommandPalette }: TopbarProps) {
   const { pathname } = useLocation();
-  const crumbs = resolveCrumbs(pathname);
+  const recordLabel = useRecordCrumbLabel();
+  const crumbs = resolveCrumbs(pathname, recordLabel ?? undefined);
   const clock = useWallClock();
 
   return (

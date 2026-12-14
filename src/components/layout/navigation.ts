@@ -168,7 +168,13 @@ export function resolveCrumbs(pathname: string, recordLabel?: string): Crumb[] {
   // A trailing segment that is not part of the nav entry is a record id.
   const tail = path.slice(match.item.to.length).split("/").filter(Boolean);
   if (tail.length > 0) {
-    crumbs.push({ label: recordLabel ?? decodeURIComponent(tail[tail.length - 1]) });
+    const last = decodeURIComponent(tail[tail.length - 1]);
+    // Pages publish a human name through useRecordCrumb once the record
+    // loads. Until then — and if one forgets — an opaque id is shortened
+    // rather than printed in full: a 36-character UUID in the breadcrumb
+    // tells the reader nothing and takes a whole line doing it.
+    const isOpaqueId = /^[0-9a-f-]{16,}$/i.test(last);
+    crumbs.push({ label: recordLabel ?? (isOpaqueId ? `${last.slice(0, 8)}…` : last) });
   }
 
   return crumbs;
