@@ -41,6 +41,10 @@ const PayoutsPage = named(() => import("@/pages/full/FullPayoutsPage"), "FullPay
 const ProductsPage = named(() => import("@/pages/full/FullProductsPage"), "FullProductsPage");
 const ProductStudioPage = named(() => import("@/pages/full/ProductStudioPage"), "ProductStudioPage");
 const PromoBannersPage = named(() => import("@/pages/full/FullPromoBannersPage"), "FullPromoBannersPage");
+const HomepageLayoutPage = named(
+  () => import("@/pages/full/FullHomepageLayoutPage"),
+  "FullHomepageLayoutPage",
+);
 const PromoBannerStudioPage = named(() => import("@/pages/full/PromoBannerStudioPage"), "PromoBannerStudioPage");
 const PromoAnalyticsPage = named(() => import("@/pages/full/FullPromoAnalyticsPage"), "FullPromoAnalyticsPage");
 const CampaignsPage = named(() => import("@/pages/full/FullMerchandisingCampaignsPage"), "FullMerchandisingCampaignsPage");
@@ -156,6 +160,7 @@ export function AppRoutes() {
 
           {/* Growth */}
           <Route path="/vouchers" element={<VouchersPage />} />
+          <Route path="/homepage" element={<HomepageLayoutPage />} />
           <Route path="/vouchers/banners" element={<PromoBannersPage />} />
           <Route path="/vouchers/banners/new" element={<PromoBannerStudioPage />} />
           <Route path="/vouchers/banners/:bannerId" element={<PromoBannerStudioPage />} />

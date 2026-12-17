@@ -102,6 +102,7 @@ export const NAV_GROUPS: NavGroup[] = [
         feature: "promotions",
         matches: ["/promo-banners", "/merchandising-campaigns", "/promo-analytics"],
       },
+      { label: "Home page", to: "/homepage", feature: "promotions" },
       { label: "Flash sales", to: "/flash-sales", feature: "promotions" },
       { label: "Negotiations", to: "/negotiations", feature: "promotions" },
     ],
