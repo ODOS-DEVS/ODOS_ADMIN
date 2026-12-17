@@ -1,25 +1,26 @@
-import { ShieldOff } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
+import { NAV_GROUPS, resolvePageTitle } from "@/components/layout/navigation";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useEffectivePermissions } from "@/hooks/useEffectivePermissions";
-import { resolvePageTitle } from "@/utils/pageTitles";
 
 /**
  * Refuses a route the signed-in administrator may not open.
  *
  * Rendered inside the shell rather than instead of it, so someone who follows
- * a stale link keeps their sidebar and can go somewhere useful. The previous
- * version replaced the whole dashboard with a bare page, which left no way out
- * but the browser's back button.
+ * a stale link keeps their sidebar and can go somewhere useful.
+ *
+ * The redesign names this screen as a problem to fix — "Admins without a
+ * permission see 'You don't have access' with no way forward" — so it says
+ * which permission is missing, who can grant it, and what this account *can*
+ * open, rather than stopping at the refusal.
  *
  * This is presentation only. The API refuses the same request independently,
- * and that is the boundary that matters — this just avoids rendering a screen
- * that would be empty of data anyway.
+ * and that is the boundary that matters.
  */
 export function RouteGuard({ children }: { children: ReactNode }) {
-  const { canAccessRoute } = useAdminPermissions();
+  const { canAccessRoute, canAccess, level } = useAdminPermissions();
   const { isUnknown, isLoading } = useEffectivePermissions();
   const location = useLocation();
 
@@ -42,28 +43,45 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
+  const pageName = resolvePageTitle(location.pathname);
+  const openable = NAV_GROUPS.flatMap((group) => group.items)
+    .filter((item) => canAccess(item.feature))
+    .slice(0, 6);
+
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-warning-soft text-warning-text">
-        <ShieldOff className="size-6" aria-hidden />
-      </span>
-      <p className="text-xs font-semibold uppercase tracking-wide text-textSubtle">
-        Access restricted
-      </p>
-      <h1 className="text-xl font-semibold text-textStrong sm:text-2xl">
-        You don&apos;t have access to {resolvePageTitle(location.pathname)}
+    <div className="mx-auto max-w-xl py-16">
+      <p className="text-label text-textMuted">Access restricted</p>
+      <h1 className="mt-2 text-h1 font-semibold text-textStrong">
+        {pageName} isn&apos;t part of your access
       </h1>
-      <p className="text-sm text-textMuted">
-        Your roles don&apos;t include this area. If you need it, ask a super admin to add the
-        matching permission — they can do that from Administrators without creating you a new
-        account.
+      <p className="mt-2 text-section text-ink2">
+        You&apos;re signed in as <span className="text-textStrong">{level.replace(/_/g, " ")}</span>,
+        which doesn&apos;t include this area. A super admin can add it from Admins &amp; roles —
+        they don&apos;t need to create you a new account.
       </p>
-      <Link
-        to="/dashboard"
-        className="mt-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-textStrong transition hover:border-ink"
-      >
-        Back to the dashboard
-      </Link>
+
+      {openable.length > 0 ? (
+        <div className="mt-8 rounded-card border border-line bg-surface">
+          <p className="border-b border-line px-4 py-3 text-section font-semibold text-textStrong">
+            What you can open
+          </p>
+          <ul>
+            {openable.map((item) => (
+              <li key={item.to} className="border-b border-lineSoft last:border-b-0">
+                <Link
+                  to={item.to}
+                  className="flex items-center justify-between px-4 py-2.5 text-body text-ink2 transition hover:bg-surfaceMuted hover:text-textStrong"
+                >
+                  <span>{item.label}</span>
+                  <span aria-hidden className="text-textSubtle">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,174 @@
+[frame: 17 · Customers]  ·1440x900 @10780,1100
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x608 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · People"  ·41x17 @0,0
+        "/"  ·5x17 @47,0
+        "Crumb · Customers"  ·65x17 @58,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x553 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1076x50 @0,0
+          "Customers"  ·110x29 @0,0
+          "154 shopper accounts · 23 joined in the last 30 days"  ·305x17 @0,33
+        [frame: Button · Export]  ·66x33 @1086,17
+          "Export"  ·40x17 @13,8
+      [frame: Views]  ·1152x20 @28,66
+        [frame: View · All]  ·42x19 @0,0
+          "All"  ·16x17 @0,0
+          "154"  ·20x14 @22,2
+        [frame: View · Ordered]  ·68x17 @62,0
+          "Ordered"  ·48x17 @0,0
+          "31"  ·14x14 @54,2
+        [frame: View · Never ordered]  ·110x17 @150,0
+          "Never ordered"  ·84x17 @0,0
+          "123"  ·20x14 @90,2
+        [frame: View · Blocked]  ·61x17 @280,0
+          "Blocked"  ·48x17 @0,0
+          "0"  ·7x14 @54,2
+      [frame: Filters]  ·1152x30 @28,102
+        [frame: Search]  ·260x30 @0,0
+          "Name, phone or email"  ·119x16 @11,7
+        [frame: Filter · Joined]  ·57x28 @268,1
+          "Joined"  ·37x16 @10,6
+        [frame: Filter · Area]  ·46x28 @333,1
+          "Area"  ·26x16 @10,6
+        [frame: Filter · Has failed payment]  ·124x28 @387,1
+          "Has failed payment"  ·104x16 @10,6
+      [frame: Table]  ·1152x405 @28,148
+        [frame: Columns]  ·1150x37 @1,1
+          [frame: Customer]  ·398x14 @16,9
+            "Customer"  ·49x14 @0,0
+          [frame: Phone]  ·140x18 @414,9
+            "Phone"  ·32x14 @0,2
+          [frame: Orders]  ·80x18 @554,9
+            "Orders"  ·35x14 @29,2
+          [frame: Paid]  ·110x18 @634,9
+            "Paid"  ·23x14 @71,2
+          [frame: Last order]  ·130x18 @744,9
+            "Last order"  ·51x14 @0,2
+          [frame: Joined]  ·110x18 @874,9
+            "Joined"  ·34x14 @0,2
+          [frame: Status]  ·150x18 @984,9
+            "Status"  ·33x14 @0,2
+        [frame: Row 1]  ·1150x55 @1,38
+          [frame: Customer]  ·398x34 @16,10
+            [frame: Name]  ·158x34 @0,0
+              "Emmanuel Sackey-Mensah"  ·158x17 @0,0
+              "odos.support@gmail.com"  ·138x16 @0,18
+          [frame: Phone]  ·140x18 @414,18
+            "024 •••• 118"  ·87x16 @0,1
+          [frame: Orders]  ·80x18 @554,18
+            "9"  ·8x16 @56,1
+          [frame: Paid]  ·110x18 @634,18
+            "GH₵9.00"  ·51x16 @43,1
+          [frame: Last order]  ·130x18 @744,18
+            "06 Dec"  ·44x16 @0,1
+          [frame: Joined]  ·110x18 @874,18
+            "Oct 2026"  ·58x16 @0,1
+          [frame: Status]  ·150x18 @984,18
+            [frame: Status · Open support thread]  ·124x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Open support thread"  ·112x16 @12,0
+        [frame: Row 2]  ·1150x55 @1,93
+          [frame: Customer]  ·398x34 @16,10
+            [frame: Name]  ·137x34 @0,0
+              "Paulson"  ·47x17 @0,0
+              "pypaulson07@gmail.com"  ·137x16 @0,18
+          [frame: Phone]  ·140x18 @414,18
+            "020 297 2072"  ·87x16 @0,1
+          [frame: Orders]  ·80x18 @554,18
+            "6"  ·8x16 @56,1
+          [frame: Paid]  ·110x18 @634,18
+            "GH₵1.00"  ·51x16 @43,1
+          [frame: Last order]  ·130x18 @744,18
+            "12 Dec"  ·44x16 @0,1
+          [frame: Joined]  ·110x18 @874,18
+            "Oct 2026"  ·58x16 @0,1
+          [frame: Status]  ·150x18 @984,18
+            [frame: Status · 3 failed payments]  ·109x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "3 failed payments"  ·97x16 @12,0
+        [frame: Row 3]  ·1150x55 @1,148
+          [frame: Customer]  ·398x34 @16,10
+            [frame: Name]  ·118x34 @0,0
+              "Abel"  ·27x17 @0,0
+              "felm•••@gotypes.com"  ·118x16 @0,18
+          [frame: Phone]  ·140x18 @414,18
+            "—"  ·8x16 @0,1
+          [frame: Orders]  ·80x18 @554,18
+            "0"  ·8x16 @56,1
+          [frame: Paid]  ·110x18 @634,18
+            "—"  ·8x16 @86,1
+          [frame: Last order]  ·130x18 @744,18
+            "—"  ·8x16 @0,1
+          [frame: Joined]  ·110x18 @874,18
+            "30 Nov"  ·44x16 @0,1
+          [frame: Status]  ·150x18 @984,18
+            [frame: Status · Active]  ·46x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Active"  ·34x16 @12,0
+        [frame: Row 4]  ·1150x55 @1,203
+          [frame: Customer]  ·398x34 @16,10
+            [frame: Name]  ·95x34 @0,0
+              "Ricky"  ·32x17 @0,0
+              "gb•••@gmail.com"  ·95x16 @0,18
+          [frame: Phone]  ·140x18 @414,18
+            "024 485 7103"  ·87x16 @0,1
+          [frame: Orders]  ·80x18 @554,18
+            "0"  ·8x16 @56,1
+          [frame: Paid]  ·110x18 @634,18
+            "—"  ·8x16 @86,1
+          [frame: Last order]  ·130x18 @744,18
+            "—"  ·8x16 @0,1
+          [frame: Joined]  ·110x18 @874,18
+            "30 Nov"  ·44x16 @0,1
+          [frame: Status]  ·150x18 @984,18
+            [frame: Status · Vendor application pending]  ·160x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Vendor application pending"  ·148x16 @12,0
+        [frame: Row 5]  ·1150x55 @1,258
+          [frame: Customer]  ·398x34 @16,10
+            [frame: Name]  ·148x34 @0,0
+              "emmanuel mensah"  ·112x17 @0,0
+              "youzaw•••@dcodesign.com"  ·148x16 @0,18
+          [frame: Phone]  ·140x18 @414,18
+            "054 187 4005"  ·87x16 @0,1
+          [frame: Orders]  ·80x18 @554,18
+            "0"  ·8x16 @56,1
+          [frame: Paid]  ·110x18 @634,18
+            "—"  ·8x16 @86,1
+          [frame: Last order]  ·130x18 @744,18
+            "—"  ·8x16 @0,1
+          [frame: Joined]  ·110x18 @874,18
+            "06 Dec"  ·44x16 @0,1
+          [frame: Status]  ·150x18 @984,18
+            [frame: Status · Vendor application rejected]  ·161x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Vendor application rejected"  ·149x16 @12,0
+        [frame: Row 6]  ·1150x55 @1,313
+          [frame: Customer]  ·398x34 @16,10
+            [frame: Name]  ·61x34 @0,0
+              "Akosua M."  ·61x17 @0,0
+              "—"  ·10x16 @0,18
+          [frame: Phone]  ·140x18 @414,18
+            "027 •••• 402"  ·87x16 @0,1
+          [frame: Orders]  ·80x18 @554,18
+            "1"  ·8x16 @56,1
+          [frame: Paid]  ·110x18 @634,18
+            "GH₵85.00"  ·58x16 @36,1
+          [frame: Last order]  ·130x18 @744,18
+            "09 Dec"  ·44x16 @0,1
+          [frame: Joined]  ·110x18 @874,18
+            "Nov 2026"  ·58x16 @0,1
+          [frame: Status]  ·150x18 @984,18
+            [frame: Status · Active]  ·46x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Active"  ·34x16 @12,0
+        [frame: Pagination]  ·1150x36 @1,368
+          "1–6 of 154"  ·1012x16 @16,10
+          "← Previous Next →"  ·106x16 @1028,10

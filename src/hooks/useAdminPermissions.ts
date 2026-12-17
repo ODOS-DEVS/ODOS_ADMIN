@@ -85,41 +85,56 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
 };
 
 export const ROUTE_FEATURES: Record<string, string> = {
+  // Canonical paths only — legacy URLs are rewritten by routeAliases.ts before
+  // a route is ever matched, so there is one entry per destination.
+  //
+  // Lookup is longest-prefix, so a nested path inherits its parent's feature
+  // unless it names its own: /categories/markets is gated on markets while
+  // /categories is gated on categories.
   "/dashboard": "dashboard",
   "/analytics": "analytics",
-  "/audit": "audit_log",
-  "/users": "users",
-  "/vendors": "vendors",
-  "/vendor-applications": "vendors",
-  "/stores": "stores",
-  "/markets": "markets",
-  "/categories": "categories",
+  // The review queue is a view onto five other modules. Opening it needs no
+  // more than the dashboard; each tab is hidden unless you can act on it.
+  "/review-queue": "dashboard",
+  "/review-queue/vendor-applications": "vendors",
+  "/orders": "orders",
+
   "/products": "products",
+  "/stores": "stores",
+  "/categories": "categories",
+  "/categories/markets": "markets",
+
+  "/customers": "users",
+  "/vendors": "vendors",
+
   "/finance": "finance",
+  "/payouts": "payouts",
   // The page reads /admin/order-refunds (finance admin) and resolves held
   // cancellations (orders admin); "finance" is the narrower of the two bands
   // and is what the money side of the page needs.
   "/refunds": "finance",
-  // The administration screens: gated on the "admins" module, which only the
-  // super admin and anyone explicitly granted admins.* holds.
-  "/administrators": "admins",
-  "/roles": "admins",
-  "/payouts": "payouts",
-  "/returns": "returns",
-  "/reviews": "reviews",
+  "/refunds/returns": "returns",
+
   "/vouchers": "promotions",
-  "/vouchers/full": "promotions",
-  "/promo-banners": "promotions",
-  "/merchandising-campaigns": "promotions",
+  "/flash-sales": "promotions",
   "/negotiations": "promotions",
-  "/flash-sale-events": "promotions",
-  "/promo-analytics": "promotions",
-  "/orders": "orders",
-  "/delivery-settings": "delivery",
-  "/guide-videos": "guides",
-  "/support-chats": "support",
+
+  "/inbox": "support",
+  "/reviews": "reviews",
   "/notifications": "notifications",
+
   "/settings": "dashboard",
+  "/settings/guides": "guides",
+  "/delivery": "delivery",
+  // Gated on the "admins" module, which only the super admin and anyone
+  // explicitly granted admins.* holds.
+  "/admins": "admins",
+  "/audit": "audit_log",
+
+  // Off the sidebar but routed. /services had no entry at all before, so
+  // canAccessRoute fell through to its fail-closed default and the page was
+  // unreachable for everyone including the super admin.
+  "/services": "products",
 };
 
 function normalizePermission(value: string | null | undefined): AdminPermissionLevel {

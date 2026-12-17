@@ -1,0 +1,160 @@
+[frame: 06 · Review queue · vendor application]  ·1440x987 @7700,0
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x987 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Review queue"  ·82x17 @0,0
+        "/"  ·5x17 @88,0
+        "Crumb · Vendor applications"  ·116x17 @99,0
+        "/"  ·5x17 @221,0
+        "Crumb · High thinking motors"  ·124x17 @232,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Queue tabs]  ·1208x20 @0,55
+      [frame: Tab · Products]  ·73x17 @28,0
+        "Products"  ·53x17 @0,0
+        "56"  ·14x14 @59,2
+      [frame: Tab · Vendor applications]  ·132x19 @125,0
+        "Vendor applications"  ·119x17 @0,0
+        "1"  ·7x14 @125,2
+      [frame: Tab · Support]  ·60x17 @281,0
+        "Support"  ·47x17 @0,0
+        "1"  ·7x14 @53,2
+      [frame: Tab · Payouts]  ·60x17 @365,0
+        "Payouts"  ·47x17 @0,0
+        "0"  ·7x14 @53,2
+      [frame: Tab · Refunds]  ·62x17 @449,0
+        "Refunds"  ·49x17 @0,0
+        "0"  ·7x14 @55,2
+    [frame: Content]  ·1208x912 @0,75
+      [frame: Page header]  ·1152x72 @28,0
+        [frame: Title]  ·752x72 @0,0
+          "APP-0014 · submitted 30 Nov 2026 · waiting 12 days"  ·330x14 @0,0
+          "High thinking motors"  ·213x29 @0,20
+          "Ricky · Accra, Greater Accra · wants to sell vehicle parts"  ·324x17 @0,55
+        [frame: Button · Reject]  ·79x33 @764,0
+          "Reject"  ·38x17 @13,8
+          "X"  ·7x14 @59,10
+        [frame: Button · Ask for documents]  ·151x31 @855,0
+          "Ask for documents"  ·112x17 @12,7
+          "R"  ·7x14 @132,8
+        [frame: Button · Approve vendor]  ·134x31 @1018,0
+          "Approve vendor"  ·95x17 @12,7
+          "A"  ·7x14 @115,8
+      [frame: Check summary]  ·1152x69 @28,92
+        [frame: Identity]  ·287x67 @1,1
+          "Identity"  ·43x16 @14,14
+          [frame: Status · Ghana Card matches selfie]  ·168x17 @14,36
+            [ellipse: Dot]  ·6x6 @0,6
+            "Ghana Card matches selfie"  ·156x17 @12,0
+        [frame: Business]  ·288x67 @288,1
+          "Business"  ·49x16 @15,14
+          [frame: Status · Registration certificate uploaded]  ·203x17 @15,36
+            [ellipse: Dot]  ·6x6 @0,6
+            "Registration certificate uploaded"  ·191x17 @12,0
+        [frame: Payout account]  ·288x67 @576,1
+          "Payout account"  ·83x16 @15,14
+          [frame: Status · MoMo name differs from owner]  ·195x17 @15,36
+            [ellipse: Dot]  ·6x6 @0,6
+            "MoMo name differs from owner"  ·183x17 @12,0
+        [frame: Contact]  ·288x67 @863,1
+          "Contact"  ·42x16 @15,14
+          [frame: Status · Phone verified by OTP]  ·141x17 @15,36
+            [ellipse: Dot]  ·6x6 @0,6
+            "Phone verified by OTP"  ·129x17 @12,0
+      [frame: Columns]  ·1152x731 @28,181
+        [frame: Left]  ·672x654 @0,0
+          [frame: Business]  ·672x241 @0,0
+            [frame: Header]  ·670x42 @1,1
+              "Business"  ·638x17 @16,12
+            [frame: Legal name]  ·670x33 @1,43
+              "Legal name"  ·140x16 @16,8
+              "High Thinking Motors Enterprise"  ·486x17 @168,8
+            [frame: Store name]  ·670x33 @1,76
+              "Store name"  ·140x16 @16,8
+              "High thinking motors"  ·486x17 @168,8
+            [frame: Category]  ·670x33 @1,109
+              "Category"  ·140x16 @16,8
+              "Vehicles & auto parts"  ·486x17 @168,8
+            [frame: Registration no.]  ·670x32 @1,142
+              "Registration no."  ·140x16 @16,8
+              "BN-48•••••21"  ·414x16 @168,8
+              "✓ matches"  ·60x14 @594,9
+            [frame: Location]  ·670x33 @1,174
+              "Location"  ·140x16 @16,8
+              "Abossey Okai, Accra"  ·486x17 @168,8
+            [frame: Expected catalogue]  ·670x33 @1,207
+              "Expected catalogue"  ·140x16 @16,8
+              "40–60 products"  ·486x17 @168,8
+          [frame: Owner]  ·672x175 @0,261
+            [frame: Header]  ·670x42 @1,1
+              "Owner"  ·638x17 @16,12
+            [frame: Name]  ·670x33 @1,43
+              "Name"  ·140x16 @16,8
+              "Ricky Gbeku"  ·486x17 @168,8
+            [frame: Ghana Card]  ·670x32 @1,76
+              "Ghana Card"  ·140x16 @16,8
+              "GHA-7•••••••-3"  ·414x16 @168,8
+              "✓ matches"  ·60x14 @594,9
+            [frame: Phone]  ·670x33 @1,108
+              "Phone"  ·140x16 @16,8
+              "024 485 7103 · verified"  ·486x17 @168,8
+            [frame: Email]  ·670x33 @1,141
+              "Email"  ·140x16 @16,8
+              "gb•••@gmail.com"  ·486x17 @168,8
+          [frame: Payout account]  ·672x198 @0,456
+            [frame: Header]  ·670x42 @1,1
+              "Payout account"  ·638x17 @16,12
+            [frame: Method]  ·670x33 @1,43
+              "Method"  ·140x16 @16,8
+              "MTN Mobile Money"  ·486x17 @168,8
+            [frame: Number]  ·670x32 @1,76
+              "Number"  ·140x16 @16,8
+              "024 485 7103"  ·486x16 @168,8
+            [frame: Registered name]  ·670x33 @1,108
+              "Registered name"  ·140x16 @16,8
+              "Richard Gbeku Ventures"  ·427x17 @168,8
+              "! check"  ·47x14 @607,10
+            [frame: Note]  ·670x56 @1,141
+              "MoMo names often differ from Ghana Card names. Ask Ricky to confirm the account is his before the first payout, or approve now and hold payouts until it’s confirmed."  ·638x36 @16,10
+        [frame: Right]  ·460x731 @692,0
+          [frame: Documents]  ·460x432 @0,0
+            [frame: Header]  ·458x42 @1,1
+              "Documents"  ·385x17 @16,12
+              "3 files"  ·33x16 @409,12
+            [frame: Grid]  ·458x388 @1,43
+              [frame: Doc · Ghana Card · front]  ·200x170 @16,16
+                [frame: Preview]  ·200x124 @0,0
+                  "GHANA CARD · FRONT"  ·108x13 @46,56
+                "Ghana Card · front"  ·101x16 @0,132
+                "Uploaded 30 Nov"  ·86x14 @0,156
+              [frame: Doc · Selfie]  ·200x170 @228,16
+                [frame: Preview]  ·200x124 @0,0
+                  "SELFIE"  ·36x13 @82,56
+                "Selfie"  ·32x16 @0,132
+                "Face match 96%"  ·83x14 @0,156
+              [frame: Doc · Business certificate]  ·200x170 @16,202
+                [frame: Preview]  ·200x124 @0,0
+                  "BUSINESS CERTIFICATE"  ·120x13 @40,56
+                "Business certificate"  ·108x16 @0,132
+                "PDF · 2 pages"  ·68x14 @0,156
+          [frame: History]  ·460x152 @0,452
+            [frame: Header]  ·458x42 @1,1
+              "History"  ·426x17 @16,12
+            [frame: Application submitted]  ·458x36 @1,43
+              "30 Nov 14:02"  ·96x14 @16,9
+              "Application submitted"  ·316x17 @126,9
+            [frame: Phone verified by OTP]  ·458x36 @1,79
+              "30 Nov 14:05"  ·96x14 @16,9
+              "Phone verified by OTP"  ·316x17 @126,9
+            [frame: No admin has opened this yet]  ·458x36 @1,115
+              "—"  ·96x14 @16,9
+              "No admin has opened this yet"  ·316x17 @126,9
+          [frame: Decision note]  ·460x107 @0,624
+            [frame: Header]  ·458x42 @1,1
+              "Decision note"  ·426x17 @16,12
+            [frame: Input]  ·458x63 @1,43
+              "Sent to the applicant by email and SMS with your decision."  ·314x16 @16,12
+              "e.g. “Please confirm the MoMo account belongs to you.”"  ·325x17 @16,34

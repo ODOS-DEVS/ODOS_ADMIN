@@ -1,0 +1,87 @@
+[frame: 08 · Support inbox]  ·1440x900 @10780,0
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x900 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Support"  ·47x17 @0,0
+        "/"  ·5x17 @53,0
+        "Crumb · Inbox"  ·35x17 @64,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Panes]  ·1208x845 @0,55
+      [frame: Threads]  ·320x845 @0,0
+        [frame: Header]  ·319x71 @0,0
+          "Inbox"  ·41x20 @16,12
+          [frame: Filters]  ·276x16 @16,42
+            [frame: Waiting on us]  ·86x16 @0,0
+              "Waiting on us"  ·74x16 @0,0
+              "1"  ·7x14 @79,1
+            [frame: Waiting on them]  ·100x16 @100,0
+              "Waiting on them"  ·88x16 @0,0
+              "0"  ·7x14 @93,1
+            [frame: Resolved]  ·62x16 @214,0
+              "Resolved"  ·50x16 @0,0
+              "0"  ·7x14 @55,1
+        [frame: Thread · Emmanuel]  ·319x82 @0,71
+          [frame: Top]  ·287x17 @16,12
+            "Emmanuel Sackey-Mensah"  ·247x17 @0,0
+            "11 Dec"  ·40x14 @247,2
+          "Customer · General support"  ·150x16 @16,33
+          "Opened a chat but hasn’t written yet"  ·196x16 @16,53
+        [frame: Spacer]  ·1x655 @0,153
+        [frame: Footer]  ·319x37 @0,808
+          "Average first reply this week: —"  ·168x16 @16,11
+      [frame: Conversation]  ·568x845 @320,0
+        [frame: Header]  ·568x67 @0,0
+          [frame: Who]  ·294x38 @24,14
+            "Emmanuel Sackey-Mensah"  ·188x20 @0,0
+            "General support · opened 11 Dec, 12:47 · via shopper app"  ·312x16 @0,22
+          [frame: Button · Assign: me]  ·92x33 @330,16
+            "Assign: me"  ·66x17 @13,8
+          [frame: Button · Mark resolved]  ·110x33 @434,16
+            "Mark resolved"  ·84x17 @13,8
+        [frame: Messages]  ·568x613 @0,67
+          "No messages yet"  ·109x18 @230,272
+          "The customer opened support but didn’t write anything. Most do this when checkout fails — he has an unshipped paid order (ORD-619538)."  ·460x38 @54,302
+        [frame: Composer]  ·568x165 @0,680
+          [frame: Suggested replies]  ·438x28 @24,17
+            [frame: Reply · Ask about ORD-619538]  ·152x28 @0,0
+              "Ask about ORD-619538"  ·130x16 @11,6
+            [frame: Reply · Ask what went wrong]  ·138x28 @160,0
+              "Ask what went wrong"  ·116x16 @11,6
+            [frame: Reply · Share delivery times]  ·132x28 @306,0
+              "Share delivery times"  ·110x16 @11,6
+          [frame: Input]  ·520x94 @24,55
+            "Hi Emmanuel, I see your order ORD-619538 from Avantex hasn’t shipped yet — I’m chasing the store now."  ·619x17 @13,11
+            [frame: Bar]  ·494x31 @13,52
+              "Sends as ODOS Support · customer gets a push notification"  ·427x14 @0,8
+              [frame: Button · Send]  ·55x31 @439,0
+                "Send"  ·31x17 @12,7
+      [frame: Context]  ·320x845 @888,0
+        [frame: Customer]  ·319x148 @1,16
+          [frame: Title]  ·319x16 @0,0
+            "Customer"  ·54x16 @16,0
+          [frame: Joined]  ·319x31 @0,18
+            "Joined"  ·90x16 @16,8
+            "Oct 2026"  ·185x17 @118,7
+          [frame: Orders]  ·319x31 @0,51
+            "Orders"  ·90x16 @16,8
+            "9 · all paid"  ·185x17 @118,7
+          [frame: Spent]  ·319x31 @0,84
+            "Spent"  ·90x16 @16,8
+            "GH₵9.00"  ·185x17 @118,7
+          [frame: Phone]  ·319x31 @0,117
+            "Phone"  ·90x16 @16,8
+            "024 •••• 118"  ·185x17 @118,7
+        [frame: Open order]  ·319x104 @1,180
+          "Open order"  ·63x16 @16,0
+          [frame: Card]  ·287x82 @16,22
+            [frame: Row]  ·261x16 @13,13
+              "ORD-619538"  ·210x16 @0,0
+              "GH₵1.00"  ·51x16 @210,0
+            "Avantex · paid 06 Dec"  ·117x16 @13,33
+            [frame: Status · Not shipped · 6 days]  ·123x16 @13,53
+              [ellipse: Dot]  ·6x6 @0,5
+              "Not shipped · 6 days"  ·111x16 @12,0

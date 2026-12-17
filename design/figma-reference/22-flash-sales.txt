@@ -1,0 +1,169 @@
+[frame: 22 · Flash sales]  ·1440x900 @4620,2200
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x663 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Growth"  ·43x17 @0,0
+        "/"  ·5x17 @49,0
+        "Crumb · Flash sales"  ·67x17 @60,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x608 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1031x50 @0,0
+          "Flash sales"  ·114x29 @0,0
+          "Time-limited prices. Vendors opt products in; you approve the line-up."  ·408x17 @0,33
+        [frame: Button · New flash sale]  ·111x31 @1041,19
+          "New flash sale"  ·87x17 @12,7
+      [frame: Views]  ·1152x20 @28,66
+        [frame: View · Upcoming]  ·73x19 @0,0
+          "Upcoming"  ·60x17 @0,0
+          "1"  ·7x14 @66,2
+        [frame: View · Live]  ·37x17 @93,0
+          "Live"  ·24x17 @0,0
+          "0"  ·7x14 @30,2
+        [frame: View · Ended]  ·51x17 @150,0
+          "Ended"  ·38x17 @0,0
+          "2"  ·7x14 @44,2
+      [frame: Christmas Eve deals]  ·1152x331 @28,102
+        [frame: Header]  ·1150x42 @1,1
+          "Christmas Eve deals"  ·967x17 @16,12
+          "Thu 24 Dec · 18:00–23:59"  ·143x16 @991,12
+        [frame: Key figures]  ·1150x94 @1,43
+          [frame: Products enrolled]  ·286x92 @1,1
+            "Products enrolled"  ·96x16 @14,14
+            "14"  ·24x26 @14,34
+            "from 5 stores"  ·66x14 @14,64
+          [frame: Average discount]  ·287x92 @287,1
+            "Average discount"  ·93x16 @15,14
+            "22%"  ·36x26 @15,34
+            "Minimum allowed 10%"  ·114x14 @15,64
+          [frame: Stock reserved]  ·287x92 @574,1
+            "Stock reserved"  ·81x16 @15,14
+            "86 units"  ·96x26 @15,34
+            "Held from normal sale"  ·110x14 @15,64
+          [frame: Waiting for you]  ·287x92 @862,1
+            "Waiting for you"  ·81x16 @15,14
+            "3"  ·12x26 @15,34
+            "Vendors asked to join"  ·106x14 @15,64
+        [frame: Columns]  ·1150x37 @1,137
+          [frame: Product]  ·438x14 @16,9
+            "Product"  ·40x14 @0,0
+          [frame: Store]  ·190x18 @454,9
+            "Store"  ·27x14 @0,2
+          [frame: Normal]  ·100x18 @644,9
+            "Normal"  ·38x14 @46,2
+          [frame: Sale]  ·100x18 @744,9
+            "Sale"  ·22x14 @62,2
+          [frame: Off]  ·70x18 @844,9
+            "Off"  ·16x14 @38,2
+          [frame: Reserved]  ·90x18 @914,9
+            "Reserved"  ·48x14 @26,2
+          [frame: Col]  ·130x18 @1004,9
+            "Text"  ·0x14 @0,2
+        [frame: Row 1]  ·1150x39 @1,174
+          [frame: Product]  ·438x17 @16,10
+            "Vitamin C Glow Serum 30ml"  ·164x17 @0,0
+          [frame: Store]  ·190x18 @454,10
+            "Dimar Beauty Hub"  ·107x17 @0,0
+          [frame: Normal]  ·100x18 @644,10
+            "GH₵120"  ·44x16 @40,1
+          [frame: Sale]  ·100x18 @744,10
+            "GH₵89"  ·36x16 @48,1
+          [frame: Off]  ·70x18 @844,10
+            "26%"  ·22x16 @32,1
+          [frame: Reserved]  ·90x18 @914,10
+            "20"  ·15x16 @59,1
+          [frame: Col]  ·130x18 @1004,10
+            [frame: Status · Approved]  ·64x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Approved"  ·52x16 @12,0
+        [frame: Row 2]  ·1150x39 @1,213
+          [frame: Product]  ·438x17 @16,10
+            "Kente Print Tote Bag"  ·119x17 @0,0
+          [frame: Store]  ·190x18 @454,10
+            "Izzy_fits"  ·49x17 @0,0
+          [frame: Normal]  ·100x18 @644,10
+            "GH₵95"  ·36x16 @48,1
+          [frame: Sale]  ·100x18 @744,10
+            "GH₵75"  ·36x16 @48,1
+          [frame: Off]  ·70x18 @844,10
+            "21%"  ·22x16 @32,1
+          [frame: Reserved]  ·90x18 @914,10
+            "10"  ·15x16 @59,1
+          [frame: Col]  ·130x18 @1004,10
+            [frame: Status · Approved]  ·64x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Approved"  ·52x16 @12,0
+        [frame: Row 3]  ·1150x39 @1,252
+          [frame: Product]  ·438x17 @16,10
+            "Teak Side Table, Hand-carved"  ·173x17 @0,0
+          [frame: Store]  ·190x18 @454,10
+            "King of Antique Furniture"  ·146x17 @0,0
+          [frame: Normal]  ·100x18 @644,10
+            "GH₵1,450"  ·58x16 @26,1
+          [frame: Sale]  ·100x18 @744,10
+            "GH₵1,390"  ·58x16 @26,1
+          [frame: Off]  ·70x18 @844,10
+            "4%"  ·15x16 @39,1
+          [frame: Reserved]  ·90x18 @914,10
+            "2"  ·8x16 @66,1
+          [frame: Col]  ·130x18 @1004,10
+            [frame: Status · Below 10% minimum]  ·128x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Below 10% minimum"  ·116x16 @12,0
+        [frame: Row 4]  ·1150x39 @1,291
+          [frame: Product]  ·438x17 @16,10
+            "Jollof Spice Mix 500g"  ·125x17 @0,0
+          [frame: Store]  ·190x18 @454,10
+            "Salbix Foods"  ·74x17 @0,0
+          [frame: Normal]  ·100x18 @644,10
+            "GH₵35"  ·36x16 @48,1
+          [frame: Sale]  ·100x18 @744,10
+            "GH₵28"  ·36x16 @48,1
+          [frame: Off]  ·70x18 @844,10
+            "20%"  ·22x16 @32,1
+          [frame: Reserved]  ·90x18 @914,10
+            "30"  ·15x16 @59,1
+          [frame: Col]  ·130x18 @1004,10
+            [frame: Status · Waiting for you]  ·93x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Waiting for you"  ·81x16 @12,0
+      [frame: Past flash sales]  ·1152x159 @28,449
+        [frame: Header]  ·1150x42 @1,1
+          "Past flash sales"  ·1118x17 @16,12
+        [frame: Columns]  ·1150x37 @1,43
+          [frame: Event]  ·598x14 @16,9
+            "Event"  ·29x14 @0,0
+          [frame: Ran]  ·200x18 @614,9
+            "Ran"  ·20x14 @0,2
+          [frame: Orders]  ·90x18 @814,9
+            "Orders"  ·35x14 @39,2
+          [frame: GMV]  ·110x18 @904,9
+            "GMV"  ·24x14 @70,2
+          [frame: Sell-through]  ·120x18 @1014,9
+            "Sell-through"  ·63x14 @41,2
+        [frame: Row 1]  ·1150x39 @1,80
+          [frame: Event]  ·598x17 @16,10
+            "12.12 Midnight deals"  ·124x17 @0,0
+          [frame: Ran]  ·200x18 @614,10
+            "12 Dec 00:00–02:00"  ·130x16 @0,1
+          [frame: Orders]  ·90x18 @814,10
+            "0"  ·8x16 @66,1
+          [frame: GMV]  ·110x18 @904,10
+            "GH₵0"  ·29x16 @65,1
+          [frame: Sell-through]  ·120x18 @1014,10
+            "0%"  ·15x16 @89,1
+        [frame: Row 2]  ·1150x39 @1,119
+          [frame: Event]  ·598x17 @16,10
+            "Black Friday"  ·72x17 @0,0
+          [frame: Ran]  ·200x18 @614,10
+            "28 Nov"  ·44x16 @0,1
+          [frame: Orders]  ·90x18 @814,10
+            "1"  ·8x16 @66,1
+          [frame: GMV]  ·110x18 @904,10
+            "GH₵1"  ·29x16 @65,1
+          [frame: Sell-through]  ·120x18 @1014,10
+            "3%"  ·15x16 @89,1

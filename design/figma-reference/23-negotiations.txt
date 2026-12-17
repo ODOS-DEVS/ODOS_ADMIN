@@ -1,0 +1,114 @@
+[frame: 23 · Negotiations]  ·1440x900 @6160,2200
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x627 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Growth"  ·43x17 @0,0
+        "/"  ·5x17 @49,0
+        "Crumb · Negotiations"  ·76x17 @60,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x572 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1014x50 @0,0
+          "Negotiations"  ·130x29 @0,0
+          "Shoppers can make an offer on products where the vendor allows it. You step in only when something goes wrong."  ·664x17 @0,33
+        [frame: Button · Negotiation rules]  ·128x33 @1024,17
+          "Negotiation rules"  ·102x17 @13,8
+      [frame: Key figures]  ·1152x94 @28,66
+        [frame: Open offers]  ·287x74 @1,1
+          "Open offers"  ·63x16 @14,14
+          "0"  ·12x26 @14,34
+        [frame: Agreements]  ·288x92 @288,1
+          "Agreements"  ·66x16 @15,14
+          "0"  ·12x26 @15,34
+          "None used or expired"  ·106x14 @15,64
+        [frame: Products open to offers]  ·288x92 @576,1
+          "Products open to offers"  ·126x16 @15,14
+          "25"  ·24x26 @15,34
+          "From 4 stores"  ·69x14 @15,64
+        [frame: Deepest agreed discount]  ·288x92 @863,1
+          "Deepest agreed discount"  ·134x16 @15,14
+          "—"  ·12x26 @15,34
+          "No completed deals yet"  ·117x14 @15,64
+      [frame: How an offer works]  ·1152x143 @28,176
+        [frame: Header]  ·1150x42 @1,1
+          "How an offer works"  ·1118x17 @16,12
+        [frame: Steps]  ·1150x99 @1,43
+          [frame: Shopper offers]  ·287x82 @0,0
+            "1"  ·7x14 @14,14
+            "Shopper offers"  ·88x17 @14,31
+            "Must be at least 60% of the price."  ·259x17 @14,51
+          [frame: Vendor replies]  ·288x99 @287,0
+            "2"  ·7x14 @15,14
+            "Vendor replies"  ·87x17 @15,31
+            "Accept, counter once, or decline within 12 hours."  ·259x34 @15,51
+          [frame: Agreement]  ·288x99 @574,0
+            "3"  ·7x14 @15,14
+            "Agreement"  ·66x17 @15,31
+            "The agreed price is held for that shopper for 24 hours."  ·259x34 @15,51
+          [frame: Checkout]  ·288x82 @862,0
+            "4"  ·7x14 @15,14
+            "Checkout"  ·57x17 @15,31
+            "Normal payment. If it lapses, the offer closes."  ·259x17 @15,51
+      [frame: Products open to offers]  ·1152x237 @28,335
+        [frame: Header]  ·1150x42 @1,1
+          "Products open to offers"  ·1044x17 @16,12
+          "25 products"  ·66x16 @1068,12
+        [frame: Columns]  ·1150x37 @1,43
+          [frame: Product]  ·558x14 @16,9
+            "Product"  ·40x14 @0,0
+          [frame: Store]  ·200x18 @574,9
+            "Store"  ·27x14 @0,2
+          [frame: Price]  ·110x18 @774,9
+            "Price"  ·26x14 @68,2
+          [frame: Lowest accepted]  ·140x18 @884,9
+            "Lowest accepted"  ·85x14 @39,2
+          [frame: Offers so far]  ·110x18 @1024,9
+            "Offers so far"  ·62x14 @32,2
+        [frame: Row 1]  ·1150x39 @1,80
+          [frame: Product]  ·558x17 @16,10
+            "Teak Side Table, Hand-carved"  ·173x17 @0,0
+          [frame: Store]  ·200x18 @574,10
+            "King of Antique Furniture"  ·146x17 @0,0
+          [frame: Price]  ·110x18 @774,10
+            "GH₵1,450"  ·58x16 @36,1
+          [frame: Lowest accepted]  ·140x18 @884,10
+            "GH₵1,100"  ·58x16 @66,1
+          [frame: Offers so far]  ·110x18 @1024,10
+            "0"  ·8x16 @86,1
+        [frame: Row 2]  ·1150x39 @1,119
+          [frame: Product]  ·558x17 @16,10
+            "Bronze Quill Feather Sculpture"  ·179x17 @0,0
+          [frame: Store]  ·200x18 @574,10
+            "King of Antique Furniture"  ·146x17 @0,0
+          [frame: Price]  ·110x18 @774,10
+            "GH₵500"  ·44x16 @50,1
+          [frame: Lowest accepted]  ·140x18 @884,10
+            "GH₵400"  ·44x16 @80,1
+          [frame: Offers so far]  ·110x18 @1024,10
+            "0"  ·8x16 @86,1
+        [frame: Row 3]  ·1150x39 @1,158
+          [frame: Product]  ·558x17 @16,10
+            "Retro Denim Jacket"  ·115x17 @0,0
+          [frame: Store]  ·200x18 @574,10
+            "Retro&Thrive"  ·77x17 @0,0
+          [frame: Price]  ·110x18 @774,10
+            "GH₵190"  ·44x16 @50,1
+          [frame: Lowest accepted]  ·140x18 @884,10
+            "GH₵150"  ·44x16 @80,1
+          [frame: Offers so far]  ·110x18 @1024,10
+            "0"  ·8x16 @86,1
+        [frame: Row 4]  ·1150x39 @1,197
+          [frame: Product]  ·558x17 @16,10
+            "Men African Made Slipper"  ·150x17 @0,0
+          [frame: Store]  ·200x18 @574,10
+            "Avantex"  ·47x17 @0,0
+          [frame: Price]  ·110x18 @774,10
+            "GH₵210"  ·44x16 @50,1
+          [frame: Lowest accepted]  ·140x18 @884,10
+            "Not set"  ·51x16 @73,1
+          [frame: Offers so far]  ·110x18 @1024,10
+            "0"  ·8x16 @86,1

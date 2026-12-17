@@ -1,0 +1,154 @@
+[frame: 05 · Order ORD-210662]  ·1440x976 @6160,0
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x976 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Orders"  ·40x17 @0,0
+        "/"  ·5x17 @46,0
+        "Crumb · ORD-210662"  ·79x17 @57,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x921 @0,55
+      [frame: Page header]  ·1152x52 @28,0
+        [frame: Title]  ·954x52 @0,0
+          [frame: Title row]  ·214x29 @0,0
+            "ORD-210662"  ·132x29 @0,0
+            [frame: Status · Cancelled]  ·70x17 @144,6
+              [ellipse: Dot]  ·6x6 @0,6
+              "Cancelled"  ·58x17 @12,0
+          "Placed 12 Dec 2026, 18:42 by Paulson at Avantex · GH₵210.00 · Telecel Cash payment failed, then the buyer cancelled."  ·699x17 @0,35
+        [frame: Button · Contact buyer]  ·110x33 @966,0
+          "Contact buyer"  ·84x17 @13,8
+        [frame: Button · More ▾]  ·64x33 @1088,0
+          "More ▾"  ·38x17 @13,8
+      [frame: Mismatch]  ·1152x39 @28,72
+        "The vendor app still shows this order as pending. Avantex may try to pack it."  ·982x17 @15,11
+        "Sync vendor status →"  ·128x17 @1009,11
+      [frame: Columns]  ·1152x790 @28,131
+        [frame: Left]  ·772x790 @0,0
+          [frame: Items]  ·772x266 @0,0
+            [frame: Header]  ·770x42 @1,1
+              "Items"  ·695x17 @16,12
+              "1 item"  ·35x16 @719,12
+            [frame: Item]  ·770x69 @1,43
+              [frame: Image]  ·44x44 @16,12
+              [frame: Text]  ·576x33 @72,18
+                "Men African Made Slipper"  ·153x17 @0,0
+                "vendor-product-eefd664b3584 · no variant"  ·264x14 @0,19
+              "1 × GH₵210.00"  ·94x16 @660,26
+            [frame: Subtotal]  ·770x29 @1,112
+              "Subtotal"  ·673x17 @16,6
+              "GH₵210.00"  ·65x16 @689,6
+            [frame: Shipping]  ·770x29 @1,141
+              "Shipping"  ·687x17 @16,6
+              "GH₵0.00"  ·51x16 @703,6
+            [frame: Voucher]  ·770x29 @1,170
+              "Voucher"  ·730x17 @16,6
+              "—"  ·8x16 @746,6
+            [frame: Total]  ·770x29 @1,199
+              "Total"  ·673x17 @16,6
+              "GH₵210.00"  ·65x16 @689,6
+            [frame: Paid]  ·770x29 @1,228
+              "Paid"  ·687x17 @16,6
+              "GH₵0.00"  ·51x16 @703,6
+          [frame: Timeline]  ·772x276 @0,286
+            [frame: Header]  ·770x42 @1,1
+              "Timeline"  ·738x17 @16,12
+            [frame: Event · Order placed]  ·770x58 @1,43
+              "18:42:10"  ·64x14 @16,11
+              [frame: Dot wrap]  ·7x7 @94,11
+                [ellipse: Dot]  ·7x7 @0,0
+              [frame: Text]  ·639x35 @115,11
+                "Order placed"  ·78x17 @0,0
+                "From cart · 1 item · delivery to University of Ghana, Legon"  ·639x16 @0,19
+            [frame: Event · Payment started]  ·770x58 @1,101
+              "18:42:31"  ·64x14 @16,11
+              [frame: Dot wrap]  ·7x7 @94,11
+                [ellipse: Dot]  ·7x7 @0,0
+              [frame: Text]  ·639x35 @115,11
+                "Payment started"  ·99x17 @0,0
+                "Telecel Cash via Kutanapay · 020 297 2072"  ·639x16 @0,19
+            [frame: Event · Payment failed]  ·770x58 @1,159
+              "18:44:05"  ·64x14 @16,11
+              [frame: Dot wrap]  ·7x7 @94,11
+                [ellipse: Dot]  ·7x7 @0,0
+              [frame: Text]  ·639x35 @115,11
+                "Payment failed"  ·90x17 @0,0
+                "Provider returned “not approved”. Nothing was charged."  ·639x16 @0,19
+            [frame: Event · Cancelled by buyer]  ·770x58 @1,217
+              "18:48:12"  ·64x14 @16,11
+              [frame: Dot wrap]  ·7x7 @94,11
+                [ellipse: Dot]  ·7x7 @0,0
+              [frame: Text]  ·639x35 @115,11
+                "Cancelled by buyer"  ·114x17 @0,0
+                "Reason: “Changed my mind”"  ·639x16 @0,19
+          [frame: Payment attempts]  ·772x208 @0,582
+            [frame: Header]  ·770x42 @1,1
+              "Payment attempts"  ·677x17 @16,12
+              "1 attempt"  ·53x16 @701,12
+            [frame: Status]  ·770x33 @1,43
+              "Status"  ·110x16 @16,8
+              "Failed · not charged"  ·616x17 @138,8
+            [frame: Method]  ·770x33 @1,76
+              "Method"  ·110x16 @16,8
+              "Telecel Cash (MoMo)"  ·616x17 @138,8
+            [frame: Provider]  ·770x33 @1,109
+              "Provider"  ·110x16 @16,8
+              "Kutanapay"  ·616x17 @138,8
+            [frame: Reference]  ·770x32 @1,142
+              "Reference"  ·110x16 @16,8
+              "odos-e28a978b4d4f40e7acd713d22fcbeb19"  ·616x16 @138,8
+            [frame: Payer phone]  ·770x33 @1,174
+              "Payer phone"  ·110x16 @16,8
+              "Not returned by provider"  ·616x17 @138,8
+        [frame: Right]  ·360x657 @792,0
+          [frame: Customer]  ·360x176 @0,0
+            [frame: Header]  ·358x42 @1,1
+              "Customer"  ·270x17 @16,12
+              "Profile →"  ·48x16 @294,12
+            [frame: Name]  ·358x33 @1,43
+              "Name"  ·110x16 @16,8
+              "Paulson"  ·204x17 @138,8
+            [frame: Email]  ·358x33 @1,76
+              "Email"  ·110x16 @16,8
+              "pypaulson07@gmail.com"  ·204x17 @138,8
+            [frame: Phone]  ·358x33 @1,109
+              "Phone"  ·110x16 @16,8
+              "020 297 2072"  ·204x17 @138,8
+            [frame: History]  ·358x33 @1,142
+              "History"  ·110x16 @16,8
+              "6 orders · 3 paid · 3 failed"  ·204x17 @138,8
+          [frame: Delivery]  ·360x193 @0,196
+            [frame: Header]  ·358x42 @1,1
+              "Delivery"  ·326x17 @16,12
+            [frame: Recipient]  ·358x33 @1,43
+              "Recipient"  ·110x16 @16,8
+              "Paulson · 020 297 2072"  ·204x17 @138,8
+            [frame: Address]  ·358x50 @1,76
+              "Address"  ·110x16 @16,17
+              "University of Ghana campus, Legon, Greater Accra"  ·204x34 @138,8
+            [frame: Method]  ·358x33 @1,126
+              "Method"  ·110x16 @16,8
+              "Standard · free over GH₵0"  ·204x17 @138,8
+            [frame: Rider]  ·358x33 @1,159
+              "Rider"  ·110x16 @16,8
+              "Not assigned"  ·204x17 @138,8
+          [frame: Store]  ·360x143 @0,409
+            [frame: Header]  ·358x42 @1,1
+              "Store"  ·326x17 @16,12
+            [frame: Store]  ·358x33 @1,43
+              "Store"  ·110x16 @16,8
+              "Avantex"  ·204x17 @138,8
+            [frame: Vendor status]  ·358x33 @1,76
+              "Vendor status"  ·110x16 @16,8
+              "Pending (out of date)"  ·204x17 @138,8
+            [frame: Payout effect]  ·358x33 @1,109
+              "Payout effect"  ·110x16 @16,8
+              "None — order was never paid"  ·204x17 @138,8
+          [frame: Internal note]  ·360x85 @0,572
+            [frame: Header]  ·358x42 @1,1
+              "Internal note"  ·326x17 @16,12
+            [frame: Input]  ·358x41 @1,43
+              "Add a note only admins can see…"  ·195x17 @16,12

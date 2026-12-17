@@ -1,0 +1,88 @@
+[frame: 24 · Reviews]  ·1440x900 @7700,2200
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x430 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Support"  ·47x17 @0,0
+        "/"  ·5x17 @53,0
+        "Crumb · Reviews"  ·50x17 @64,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x375 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1152x50 @0,0
+          "Reviews"  ·86x29 @0,0
+          "Product and store reviews from shoppers. Only reported reviews need your attention."  ·495x17 @0,33
+      [frame: Views]  ·1152x20 @28,66
+        [frame: View · Reported]  ·69x19 @0,0
+          "Reported"  ·56x17 @0,0
+          "1"  ·7x14 @62,2
+        [frame: View · All]  ·36x17 @89,0
+          "All"  ·16x17 @0,0
+          "12"  ·14x14 @22,2
+        [frame: View · Hidden]  ·56x17 @145,0
+          "Hidden"  ·43x17 @0,0
+          "0"  ·7x14 @49,2
+      [frame: Columns]  ·1152x273 @28,102
+        [frame: Table]  ·712x216 @0,0
+          [frame: Columns]  ·710x37 @1,1
+            [frame: Review]  ·268x14 @16,9
+              "Review"  ·37x14 @0,0
+            [frame: Rating]  ·70x18 @284,9
+              "Rating"  ·33x14 @21,2
+            [frame: Product]  ·190x18 @354,9
+              "Product"  ·40x14 @0,2
+            [frame: Reported for]  ·150x18 @544,9
+              "Reported for"  ·64x14 @0,2
+          [frame: Row 1]  ·710x59 @1,38
+            [frame: Review]  ·268x34 @16,12
+              [frame: Name]  ·329x34 @0,0
+                "“Call me on 055 xxx xxxx, I sell the same thing cheaper”"  ·329x17 @0,0
+                "Kwame A. · 10 Dec"  ·102x16 @0,18
+            [frame: Rating]  ·70x18 @284,20
+              "5"  ·8x16 @46,1
+            [frame: Product]  ·190x18 @354,20
+              "Vitamin C Glow Serum"  ·130x17 @0,0
+            [frame: Reported for]  ·150x18 @544,20
+              "Advertising"  ·66x17 @0,0
+          [frame: Row 2]  ·710x59 @1,97
+            [frame: Review]  ·268x34 @16,12
+              [frame: Name]  ·181x34 @0,0
+                "“Came late but quality is good”"  ·181x17 @0,0
+                "Akosua M. · 09 Dec"  ·103x16 @0,18
+            [frame: Rating]  ·70x18 @284,20
+              "4"  ·8x16 @46,1
+            [frame: Product]  ·190x18 @354,20
+              "Shea Butter Body Cream"  ·143x17 @0,0
+            [frame: Reported for]  ·150x18 @544,20
+              "—"  ·11x17 @0,0
+          [frame: Row 3]  ·710x59 @1,156
+            [frame: Review]  ·268x34 @16,12
+              [frame: Name]  ·151x34 @0,0
+                "“Exactly like the pictures”"  ·151x17 @0,0
+                "Emmanuel S. · 29 Nov"  ·119x16 @0,18
+            [frame: Rating]  ·70x18 @284,20
+              "5"  ·8x16 @46,1
+            [frame: Product]  ·190x18 @354,20
+              "Kente Print Tote Bag"  ·119x17 @0,0
+            [frame: Reported for]  ·150x18 @544,20
+              "—"  ·11x17 @0,0
+        [frame: Reported review]  ·420x273 @732,0
+          [frame: Header]  ·418x42 @1,1
+            "Reported review"  ·386x17 @16,12
+          [frame: Body]  ·418x229 @1,43
+            "★★★★★ 5 of 5"  ·125x17 @16,16
+            "“Call me on 055 xxx xxxx, I sell the same thing cheaper”"  ·386x21 @16,45
+            "Kwame A. · verified buyer · 10 Dec"  ·185x16 @16,78
+            [frame: Report]  ·386x62 @16,106
+              "Reported by Dimar Beauty Hub"  ·170x16 @13,13
+              "“This is a competitor trying to take our customers.”"  ·360x16 @13,33
+            [frame: Actions]  ·386x33 @16,180
+              [frame: Button · Keep]  ·57x33 @0,0
+                "Keep"  ·31x17 @13,8
+              [frame: Button · Hide review]  ·95x31 @65,0
+                "Hide review"  ·71x17 @12,7
+              [frame: Button · Hide and warn shopper]  ·162x31 @168,0
+                "Hide and warn shopper"  ·138x17 @12,7

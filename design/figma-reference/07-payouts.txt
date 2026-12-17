@@ -1,0 +1,129 @@
+[frame: 07 · Payouts]  ·1440x900 @9240,0
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x717 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Money"  ·39x17 @0,0
+        "/"  ·5x17 @45,0
+        "Crumb · Payouts"  ·48x17 @56,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x662 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1022x50 @0,0
+          "Payouts"  ·82x29 @0,0
+          "Vendors request a withdrawal from their balance. You approve it, then send it."  ·452x17 @0,33
+        [frame: Button · Payout settings]  ·118x33 @1034,17
+          "Payout settings"  ·92x17 @13,8
+      [frame: How it works]  ·1152x83 @28,70
+        [frame: Step 1]  ·287x81 @1,1
+          "1"  ·8x16 @14,14
+          [frame: Text]  ·241x53 @32,14
+            "Vendor requests"  ·98x17 @0,0
+            "From their available balance in the vendor app."  ·241x34 @0,19
+        [frame: Step 2]  ·288x64 @288,1
+          "2"  ·8x16 @15,14
+          [frame: Text]  ·241x36 @33,14
+            "You approve"  ·74x17 @0,0
+            "Check the order history and payout account."  ·241x17 @0,19
+        [frame: Step 3]  ·288x81 @576,1
+          "3"  ·8x16 @15,14
+          [frame: Text]  ·241x53 @33,14
+            "Send"  ·31x17 @0,0
+            "Via Paystack transfer, or send by MoMo/bank yourself and record it."  ·241x34 @0,19
+        [frame: Step 4]  ·288x64 @863,1
+          "4"  ·8x16 @15,14
+          [frame: Text]  ·241x36 @33,14
+            "Vendor is notified"  ·105x17 @0,0
+            "Balance drops; receipt in their app."  ·241x17 @0,19
+      [frame: Requests]  ·1152x157 @28,173
+        [frame: Header]  ·1150x42 @1,1
+          "Requests"  ·1072x17 @16,12
+          "0 open"  ·38x16 @1096,12
+        [frame: Empty]  ·1150x113 @1,43
+          "No payout requests"  ·125x18 @512,36
+          "Vendors haven’t asked to withdraw yet. GH₵18.00 is available across 5 vendors."  ·466x17 @342,60
+      [frame: Vendor balances]  ·1152x312 @28,350
+        [frame: Header]  ·1150x42 @1,1
+          "Vendor balances"  ·934x17 @16,12
+          "Owed GH₵18.00 · held GH₵0.00"  ·176x16 @958,12
+        [frame: Columns]  ·1150x37 @1,43
+          [frame: Vendor]  ·508x14 @16,9
+            "Vendor"  ·36x14 @0,0
+          [frame: Available]  ·140x18 @524,9
+            "Available"  ·47x14 @93,2
+          [frame: On hold]  ·140x18 @664,9
+            "On hold"  ·40x14 @76,2
+          [frame: Last payout]  ·160x18 @804,9
+            "Last payout"  ·59x14 @0,2
+          [frame: Payout account]  ·170x18 @964,9
+            "Payout account"  ·78x14 @0,2
+        [frame: Vendor · Dimar Beauty Hub]  ·1150x39 @1,80
+          [frame: Vendor]  ·508x17 @16,10
+            "Dimar Beauty Hub"  ·107x17 @0,0
+          [frame: Available]  ·140x18 @524,10
+            "GH₵6.00"  ·51x16 @89,1
+          [frame: On hold]  ·140x18 @664,10
+            "GH₵0.00"  ·51x16 @65,1
+          [frame: Last payout]  ·160x18 @804,10
+            "Never"  ·35x17 @0,0
+          [frame: Payout account]  ·170x18 @964,10
+            [frame: Status · MoMo · verified]  ·95x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "MoMo · verified"  ·83x16 @12,0
+        [frame: Vendor · King of Antique Furniture]  ·1150x39 @1,119
+          [frame: Vendor]  ·508x17 @16,10
+            "King of Antique Furniture"  ·146x17 @0,0
+          [frame: Available]  ·140x18 @524,10
+            "GH₵4.00"  ·51x16 @89,1
+          [frame: On hold]  ·140x18 @664,10
+            "GH₵0.00"  ·51x16 @65,1
+          [frame: Last payout]  ·160x18 @804,10
+            "Never"  ·35x17 @0,0
+          [frame: Payout account]  ·170x18 @964,10
+            [frame: Status · MoMo · verified]  ·95x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "MoMo · verified"  ·83x16 @12,0
+        [frame: Vendor · Avantex]  ·1150x39 @1,158
+          [frame: Vendor]  ·508x17 @16,10
+            "Avantex"  ·47x17 @0,0
+          [frame: Available]  ·140x18 @524,10
+            "GH₵4.00"  ·51x16 @89,1
+          [frame: On hold]  ·140x18 @664,10
+            "GH₵0.00"  ·51x16 @65,1
+          [frame: Last payout]  ·160x18 @804,10
+            "Never"  ·35x17 @0,0
+          [frame: Payout account]  ·170x18 @964,10
+            [frame: Status · Not set up]  ·68x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Not set up"  ·56x16 @12,0
+        [frame: Vendor · Izzy_fits]  ·1150x39 @1,197
+          [frame: Vendor]  ·508x17 @16,10
+            "Izzy_fits"  ·49x17 @0,0
+          [frame: Available]  ·140x18 @524,10
+            "GH₵2.00"  ·51x16 @89,1
+          [frame: On hold]  ·140x18 @664,10
+            "GH₵0.00"  ·51x16 @65,1
+          [frame: Last payout]  ·160x18 @804,10
+            "Never"  ·35x17 @0,0
+          [frame: Payout account]  ·170x18 @964,10
+            [frame: Status · Bank · verified]  ·90x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Bank · verified"  ·78x16 @12,0
+        [frame: Vendor · Salbix Foods]  ·1150x39 @1,236
+          [frame: Vendor]  ·508x17 @16,10
+            "Salbix Foods"  ·74x17 @0,0
+          [frame: Available]  ·140x18 @524,10
+            "GH₵2.00"  ·51x16 @89,1
+          [frame: On hold]  ·140x18 @664,10
+            "GH₵0.00"  ·51x16 @65,1
+          [frame: Last payout]  ·160x18 @804,10
+            "Never"  ·35x17 @0,0
+          [frame: Payout account]  ·170x18 @964,10
+            [frame: Status · MoMo · verified]  ·95x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "MoMo · verified"  ·83x16 @12,0
+        [frame: Footnote]  ·1150x36 @1,275
+          "Avantex can’t withdraw until they add a payout account. Balances count paid, delivered orders only."  ·1118x16 @16,10

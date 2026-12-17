@@ -1,0 +1,129 @@
+[frame: 21 · Vouchers & campaigns]  ·1440x900 @3080,2200
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x574 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Growth"  ·43x17 @0,0
+        "/"  ·5x17 @49,0
+        "Crumb · Vouchers & campaigns"  ·136x17 @60,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x519 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·932x50 @0,0
+          "Vouchers & campaigns"  ·232x29 @0,0
+          "Discount codes, home-screen banners and featured collections in the shopper app."  ·484x17 @0,33
+        [frame: Button · New banner]  ·98x33 @942,17
+          "New banner"  ·72x17 @13,8
+        [frame: Button · New voucher]  ·102x31 @1050,19
+          "New voucher"  ·78x17 @12,7
+      [frame: Views]  ·1152x20 @28,66
+        [frame: View · Vouchers]  ·69x19 @0,0
+          "Vouchers"  ·56x17 @0,0
+          "3"  ·7x14 @62,2
+        [frame: View · Banners]  ·62x17 @89,0
+          "Banners"  ·49x17 @0,0
+          "2"  ·7x14 @55,2
+        [frame: View · Campaigns]  ·78x17 @171,0
+          "Campaigns"  ·65x17 @0,0
+          "1"  ·7x14 @71,2
+        [frame: View · Performance]  ·76x17 @269,0
+          "Performance"  ·76x17 @0,0
+      [frame: Table]  ·1152x156 @28,102
+        [frame: Columns]  ·1150x37 @1,1
+          [frame: Code]  ·150x18 @16,9
+            "Code"  ·26x14 @0,2
+          [frame: Offer]  ·318x14 @166,9
+            "Offer"  ·26x14 @0,0
+          [frame: Who]  ·150x18 @484,9
+            "Who"  ·23x14 @0,2
+          [frame: Runs]  ·180x18 @634,9
+            "Runs"  ·26x14 @0,2
+          [frame: Used]  ·90x18 @814,9
+            "Used"  ·26x14 @48,2
+          [frame: Cost]  ·100x18 @904,9
+            "Cost"  ·23x14 @61,2
+          [frame: Status]  ·130x18 @1004,9
+            "Status"  ·33x14 @0,2
+        [frame: Row 1]  ·1150x39 @1,38
+          [frame: Code]  ·150x18 @16,10
+            "WELCOME10"  ·65x16 @0,1
+          [frame: Offer]  ·318x17 @166,10
+            "10% off first order, max GH₵20"  ·183x17 @0,0
+          [frame: Who]  ·150x18 @484,10
+            "New customers"  ·91x17 @0,0
+          [frame: Runs]  ·180x18 @634,10
+            "From 01 Nov"  ·80x16 @0,1
+          [frame: Used]  ·90x18 @814,10
+            "4"  ·8x16 @66,1
+          [frame: Cost]  ·100x18 @904,10
+            "GH₵0.40"  ·51x16 @33,1
+          [frame: Status]  ·130x18 @1004,10
+            [frame: Status · Live]  ·34x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Live"  ·22x16 @12,0
+        [frame: Row 2]  ·1150x39 @1,77
+          [frame: Code]  ·150x18 @16,10
+            "XMAS26"  ·44x16 @0,1
+          [frame: Offer]  ·318x17 @166,10
+            "GH₵15 off orders over GH₵150"  ·183x17 @0,0
+          [frame: Who]  ·150x18 @484,10
+            "Everyone"  ·55x17 @0,0
+          [frame: Runs]  ·180x18 @634,10
+            "20–26 Dec"  ·65x16 @0,1
+          [frame: Used]  ·90x18 @814,10
+            "—"  ·8x16 @66,1
+          [frame: Cost]  ·100x18 @904,10
+            "—"  ·8x16 @76,1
+          [frame: Status]  ·130x18 @1004,10
+            [frame: Status · Scheduled]  ·70x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Scheduled"  ·58x16 @12,0
+        [frame: Row 3]  ·1150x39 @1,116
+          [frame: Code]  ·150x18 @16,10
+            "FREEDEL"  ·51x16 @0,1
+          [frame: Offer]  ·318x17 @166,10
+            "Free standard delivery"  ·131x17 @0,0
+          [frame: Who]  ·150x18 @484,10
+            "Everyone"  ·55x17 @0,0
+          [frame: Runs]  ·180x18 @634,10
+            "Ended 30 Nov"  ·87x16 @0,1
+          [frame: Used]  ·90x18 @814,10
+            "2"  ·8x16 @66,1
+          [frame: Cost]  ·100x18 @904,10
+            "GH₵2.00"  ·51x16 @33,1
+          [frame: Status]  ·130x18 @1004,10
+            [frame: Status · Ended]  ·47x16 @0,1
+              [ellipse: Dot]  ·6x6 @0,5
+              "Ended"  ·35x16 @12,0
+      [frame: Columns]  ·1152x245 @28,274
+        [frame: Home screen right now]  ·712x245 @0,0
+          [frame: Header]  ·710x42 @1,1
+            "Home screen right now"  ·601x17 @16,12
+            "Shopper app"  ·69x16 @625,12
+          [frame: Slots]  ·710x201 @1,43
+            [frame: Slot 1 · Christmas gifts]  ·333x169 @16,16
+              [frame: Banner]  ·333x120 @0,0
+                "1200 × 400"  ·60x13 @136,54
+              "Slot 1 · Christmas gifts"  ·135x17 @0,128
+              "Links to: campaign “Gifts under GH₵100” · until 26 Dec"  ·298x16 @0,153
+            [frame: Slot 2 · Empty]  ·333x169 @361,16
+              [frame: Banner]  ·333x120 @0,0
+                "1200 × 400"  ·60x13 @136,54
+              "Slot 2 · Empty"  ·84x17 @0,128
+              "Shows the default ODOS banner"  ·173x16 @0,153
+        [frame: Before XMAS26 goes live]  ·420x172 @732,0
+          [frame: Header]  ·418x42 @1,1
+            "Before XMAS26 goes live"  ·386x17 @16,12
+          [frame: Checks]  ·418x128 @1,43
+            [frame: Budget cap set (GH₵500)]  ·386x19 @16,16
+              "✓"  ·8x16 @0,0
+              "Budget cap set (GH₵500)"  ·370x19 @16,0
+            [frame: Excludes products already on flash sale]  ·386x19 @16,45
+              "✓"  ·8x16 @0,0
+              "Excludes products already on flash sale"  ·370x19 @16,0
+            [frame: Free-delivery threshold is GH₵0 — stacking makes most orders nearly free]  ·386x38 @16,74
+              "!"  ·8x16 @0,0
+              "Free-delivery threshold is GH₵0 — stacking makes most orders nearly free"  ·370x38 @16,0

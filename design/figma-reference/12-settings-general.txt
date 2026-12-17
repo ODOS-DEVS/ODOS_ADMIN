@@ -1,0 +1,120 @@
+[frame: 12 · Settings · general]  ·1440x997 @3080,1100
+  [Admin nav — see _shell.txt]
+  [frame: Main]  ·1208x997 @232,0
+    [frame: Top bar]  ·1208x55 @0,0
+      [frame: Breadcrumb]  ·682x17 @28,18
+        "Crumb · Settings"  ·48x17 @0,0
+        "/"  ·5x17 @54,0
+        "Crumb · General"  ·47x17 @65,0
+      [frame: Search]  ·300x30 @722,12
+        "Search orders, products, vendors"  ·256x16 @10,7
+        "⌘K"  ·16x14 @274,8
+      "Sat 12 Dec · 19:40 GMT"  ·146x14 @1034,20
+    [frame: Content]  ·1208x942 @0,55
+      [frame: Page header]  ·1152x50 @28,0
+        [frame: Title]  ·1152x50 @0,0
+          "Settings"  ·85x29 @0,0
+          "Marketplace-wide rules. Changes apply to the shopper, vendor and rider apps immediately."  ·529x17 @0,33
+      [frame: Columns]  ·1152x872 @28,70
+        [frame: Settings menu]  ·200x196 @0,0
+          [frame: Menu · Marketplace]  ·200x31 @0,0
+            "Marketplace"  ·74x17 @10,7
+          [frame: Menu · Payments]  ·200x31 @0,33
+            "Payments"  ·58x17 @10,7
+          [frame: Menu · Commission & fees]  ·200x31 @0,66
+            "Commission & fees"  ·112x17 @10,7
+          [frame: Menu · Notifications]  ·200x31 @0,99
+            "Notifications"  ·74x17 @10,7
+          [frame: Menu · App & branding]  ·200x31 @0,132
+            "App & branding"  ·91x17 @10,7
+          [frame: Menu · Legal & policies]  ·200x31 @0,165
+            "Legal & policies"  ·91x17 @10,7
+        [frame: Form]  ·928x872 @224,0
+          [frame: Marketplace]  ·928x338 @0,0
+            [frame: Header]  ·926x42 @1,1
+              "Marketplace"  ·894x17 @16,12
+            [frame: Field · Marketplace name]  ·926x65 @1,43
+              [frame: Label]  ·260x36 @16,14
+                "Marketplace name"  ·111x17 @0,0
+                "Shown in emails, receipts and the app."  ·260x17 @0,19
+              [frame: Input]  ·610x35 @300,14
+                "ODOS"  ·588x17 @11,9
+            [frame: Field · Support contact]  ·926x82 @1,108
+              [frame: Label]  ·260x53 @16,14
+                "Support contact"  ·96x17 @0,0
+                "Shoppers and vendors see this when they need help."  ·260x34 @0,19
+              [frame: Input]  ·610x35 @300,14
+                "support@odos.market · 020 000 0000"  ·588x17 @11,9
+            [frame: Field · Currency]  ·926x82 @1,190
+              [frame: Label]  ·260x53 @16,14
+                "Currency"  ·54x17 @0,0
+                "Prices and payouts. Changing it needs a migration."  ·260x34 @0,19
+              [frame: Input]  ·610x35 @300,14
+                "GHS — Ghana cedi"  ·541x17 @11,9
+                "Locked"  ·39x16 @560,10
+            [frame: Field · Time zone]  ·926x65 @1,272
+              [frame: Label]  ·260x36 @16,14
+                "Time zone"  ·61x17 @0,0
+                "Used for reports, cut-off times and the audit log."  ·260x17 @0,19
+              [frame: Input]  ·610x35 @300,14
+                "Africa/Accra (GMT)"  ·588x17 @11,9
+          [frame: Commission]  ·928x208 @0,358
+            [frame: Header]  ·926x42 @1,1
+              "Commission"  ·894x17 @16,12
+            [frame: Field · Default commission]  ·926x82 @1,43
+              [frame: Label]  ·260x53 @16,14
+                "Default commission"  ·118x17 @0,0
+                "Taken from each paid order before it reaches the vendor balance."  ·260x34 @0,19
+              [frame: Input]  ·610x35 @300,14
+                "10"  ·568x17 @11,9
+                "%"  ·12x16 @587,10
+            [frame: Field · Vendor balance release]  ·926x82 @1,125
+              [frame: Label]  ·260x53 @16,14
+                "Vendor balance release"  ·140x17 @0,0
+                "How long after delivery a sale becomes withdrawable."  ·260x34 @0,19
+              [frame: Input]  ·610x35 @300,14
+                "3"  ·481x17 @11,9
+                "days after delivery"  ·99x16 @500,10
+          [frame: Payment providers]  ·928x159 @0,586
+            [frame: Header]  ·926x42 @1,1
+              "Payment providers"  ·894x17 @16,12
+            [frame: Columns]  ·926x37 @1,43
+              [frame: Provider]  ·444x14 @16,9
+                "Provider"  ·43x14 @0,0
+              [frame: Used for]  ·220x18 @460,9
+                "Used for"  ·43x14 @0,2
+              [frame: Mode]  ·90x18 @680,9
+                "Mode"  ·28x14 @0,2
+              [frame: Col]  ·140x18 @770,9
+                "Text"  ·0x14 @0,2
+            [frame: Row 1]  ·926x39 @1,80
+              [frame: Provider]  ·444x17 @16,10
+                "Kutanapay"  ·64x17 @0,0
+              [frame: Used for]  ·220x18 @460,10
+                "MTN MoMo, Telecel Cash"  ·146x17 @0,0
+              [frame: Mode]  ·90x18 @680,10
+                "Live"  ·22x16 @0,1
+              [frame: Col]  ·140x18 @770,10
+                [frame: Status · Telecel failing]  ·86x16 @0,1
+                  [ellipse: Dot]  ·6x6 @0,5
+                  "Telecel failing"  ·74x16 @12,0
+            [frame: Row 2]  ·926x39 @1,119
+              [frame: Provider]  ·444x17 @16,10
+                "Paystack"  ·54x17 @0,0
+              [frame: Used for]  ·220x18 @460,10
+                "Cards, vendor payouts"  ·131x17 @0,0
+              [frame: Mode]  ·90x18 @680,10
+                "Live"  ·22x16 @0,1
+              [frame: Col]  ·140x18 @770,10
+                [frame: Status · Connected]  ·71x16 @0,1
+                  [ellipse: Dot]  ·6x6 @0,5
+                  "Connected"  ·59x16 @12,0
+          [frame: Danger zone]  ·928x107 @0,765
+            [frame: Header]  ·926x42 @1,1
+              "Danger zone"  ·894x17 @16,12
+            [frame: Maintenance]  ·926x63 @1,43
+              [frame: Text]  ·796x35 @16,14
+                "Maintenance mode"  ·114x17 @0,0
+                "Pauses checkout in all apps. Browsing still works. Requires a second admin to confirm."  ·464x16 @0,19
+              [frame: Button · Turn on maintenance]  ·82x33 @828,15
+                "Turn on…"  ·56x17 @13,8

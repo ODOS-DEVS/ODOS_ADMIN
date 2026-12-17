@@ -1,0 +1,29 @@
+[frame: 01 · Sign in]  ·360x900 @0,0
+  [frame: Sign in]  ·360x10 @0,445
+    [frame: Brand]  ·119x28 @0,0
+      [frame: Logo]  ·28x28 @0,0
+        "o"  ·10x22 @9,3
+      "odos admin"  ·81x20 @38,4
+    [frame: Heading]  ·360x54 @0,50
+      "Sign in"  ·75x31 @0,0
+      "For ODOS staff only. Use your work email."  ·242x17 @0,37
+    [frame: Field · Email]  ·360x62 @0,126
+      [frame: Label]  ·360x16 @0,0
+        "Email"  ·360x16 @0,0
+      [frame: Input]  ·360x40 @0,22
+        "agyekumpaul07@gmail.com"  ·334x18 @13,11
+    [frame: Field · Password]  ·360x62 @0,210
+      [frame: Label]  ·360x16 @0,0
+        "Password"  ·264x16 @0,0
+        "Link"  ·96x16 @264,0
+      [frame: Input]  ·360x40 @0,22
+        "••••••••••••"  ·304x18 @13,11
+        "Show"  ·30x16 @317,12
+    [frame: Keep signed in]  ·268x16 @0,294
+      [frame: Checkbox]  ·16x16 @0,0
+        [frame: Frame]  ·10x10 @3,3
+      "Keep me signed in on this device for 12 hours"  ·244x16 @24,0
+    [frame: Button · Sign in]  ·360x40 @0,332
+      "Sign in"  ·43x18 @158,11
+    "New admins are invited by a super admin. Every sign-in is recorded in the audit log."  ·360x36 @0,417
+  "admin.odos.market"  ·113x14 @40,860

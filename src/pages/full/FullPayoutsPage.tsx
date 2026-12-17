@@ -1,551 +1,258 @@
-import { Clock3, Eye, Hourglass, Inbox, RefreshCcw, Wallet } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
-import {
-  getVendorWithdrawalRequestsPage,
-  updateVendorWithdrawalRequest,
-} from "@/api/payoutsApi";
 import { Button } from "@/components/ui/Button";
-import { FilterSelect } from "@/components/ui/FilterSelect";
-import { Modal } from "@/components/ui/Modal";
-import { DirectoryPage } from "@/components/directory/DirectoryPage";
-import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
-import { StatePill } from "@/components/directory/StatePill";
-import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Panel } from "@/components/ui/Panel";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { getVendorWithdrawalRequests, updateVendorWithdrawalRequest } from "@/api/payoutsApi";
+import { getFinanceOverview } from "@/api/financeApi";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
+import { useOpsQueueBadges } from "@/hooks/useOpsQueueBadges";
 import { useToast } from "@/hooks/useToast";
-import type { AdminVendorWithdrawalRequest, VendorWithdrawalStatus } from "@/types";
-import { formatCurrency, formatDateTime } from "@/utils/format";
+import type { AdminFinanceOverview, AdminVendorWithdrawalRequest } from "@/types";
+import { formatAgeLong, formatMoney, formatShortDateTime } from "@/utils/format";
 
-type StatusFilter = "all" | VendorWithdrawalStatus;
-
-const statusOptions: Array<{ label: string; value: VendorWithdrawalStatus }> = [
-  { label: "Pending", value: "pending" },
-  { label: "Approved", value: "approved" },
-  { label: "Processing", value: "processing" },
-  { label: "Failed", value: "failed" },
-  { label: "Rejected", value: "rejected" },
-  { label: "Paid", value: "paid" },
+const STEPS = [
+  {
+    title: "Vendor requests",
+    detail: "From their available balance in the vendor app.",
+  },
+  { title: "You approve", detail: "Check the order history and payout account." },
+  {
+    title: "Send",
+    detail: "Via Paystack transfer, or send by MoMo/bank yourself and record it.",
+  },
+  { title: "Vendor is notified", detail: "Balance drops; receipt in their app." },
 ];
 
-import { DetailField, DetailFields, DetailSection, DetailStack } from "@/components/ui/DetailList";
-
-function nextStatusOptions(
-  request: AdminVendorWithdrawalRequest,
-): Array<{ label: string; value: VendorWithdrawalStatus }> {
-  if (request.status === "pending") {
-    return [
-      { label: "Pending", value: "pending" },
-      { label: "Approved", value: "approved" },
-      { label: "Rejected", value: "rejected" },
-    ];
-  }
-  if (request.status === "approved") {
-    return [
-      { label: "Approved", value: "approved" },
-      { label: "Start Paystack payout", value: "paid" },
-      { label: "Rejected", value: "rejected" },
-    ];
-  }
-  return [{ label: request.status.replace(/_/g, " "), value: request.status }];
-}
+/** Requests still waiting on an admin, as opposed to settled history. */
+const OPEN_STATUSES = new Set(["pending", "approved", "processing"]);
 
 export function FullPayoutsPage() {
   const { token } = useAdminAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
   const { showToast } = useToast();
-  const isMainPayoutsRoute =
-    location.pathname === "/payouts" || location.pathname === "/payouts/full";
-  const {
-    items: requests,
-    isLoading,
-    page,
-    pageSize,
-    isLoadingPage,
-    hasMore,
-    error,
-    goToPage,
-    refresh,
-    replaceItem,
-  } = useInfiniteAdminList({
-    loadPage: getVendorWithdrawalRequestsPage,
-    getId: (request) => request.id,
-  });
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [selectedRequest, setSelectedRequest] =
-    useState<AdminVendorWithdrawalRequest | null>(null);
-  const [draftStatus, setDraftStatus] =
-    useState<VendorWithdrawalStatus>("pending");
-  const [draftAdminNote, setDraftAdminNote] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [quickActionId, setQuickActionId] = useState<string | null>(null);
+  const { refresh: refreshBadges } = useOpsQueueBadges();
+  const [requests, setRequests] = useState<AdminVendorWithdrawalRequest[]>([]);
+  const [finance, setFinance] = useState<AdminFinanceOverview | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!token) return;
+    const [list, overview] = await Promise.allSettled([
+      getVendorWithdrawalRequests(token),
+      getFinanceOverview(token),
+    ]);
+    if (list.status === "fulfilled") setRequests(list.value);
+    if (overview.status === "fulfilled") setFinance(overview.value);
+    setIsLoading(false);
+  }, [token]);
 
   useEffect(() => {
-    const requestedStatus = searchParams.get("status");
-    if (
-      requestedStatus === "pending" ||
-      requestedStatus === "approved" ||
-      requestedStatus === "paid"
-    ) {
-      setStatusFilter(requestedStatus);
-    }
-  }, [searchParams]);
+    void load();
+  }, [load]);
 
-  const filteredRequests = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return requests.filter((request) => {
-      const matchesStatus =
-        statusFilter === "all" ? true : request.status === statusFilter;
-      if (!matchesStatus) {
-        return false;
-      }
-
-      if (!normalizedQuery) {
-        return true;
-      }
-
-      const haystack = [
-        request.vendorName,
-        request.vendorEmail,
-        request.storeName ?? "",
-        request.payoutProvider ?? "",
-        request.payoutAccountName,
-        request.payoutAccountNumberMasked,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(normalizedQuery);
-    });
-  }, [query, requests, statusFilter]);
-
-  const summary = useMemo(() => {
-    const pendingCount = requests.filter(
-      (request) => request.status === "pending",
-    ).length;
-    const paidTotal = requests.reduce((sum, request) => {
-      if (request.status !== "paid") {
-        return sum;
-      }
-      return sum + request.amount;
-    }, 0);
-    const pendingTotal = requests.reduce((sum, request) => {
-      if (!["pending", "approved"].includes(request.status)) {
-        return sum;
-      }
-      return sum + request.amount;
-    }, 0);
-
-    return {
-      total: requests.length,
-      pendingCount,
-      paidTotal,
-      pendingTotal,
-    };
-  }, [requests]);
-
-  function openRequest(request: AdminVendorWithdrawalRequest) {
-    setSelectedRequest(request);
-    setDraftStatus(request.status);
-    setDraftAdminNote(request.adminNote ?? "");
-  }
-
-  async function handleSave() {
-    if (!token || !selectedRequest) {
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const updated = await updateVendorWithdrawalRequest(
-        token,
-        selectedRequest.id,
-        {
-          status: draftStatus,
-          adminNote: draftAdminNote.trim() || null,
-        },
-      );
-      replaceItem(updated);
-      setSelectedRequest(updated);
-      showToast({
-        title: "Withdrawal updated",
-        description: `${updated.vendorName} is now marked ${updated.status}.`,
-        tone: "success",
-      });
-    } catch (updateError) {
-      showToast({
-        title: "Unable to update withdrawal",
-        description:
-          updateError instanceof Error
-            ? updateError.message
-            : "Please try again.",
-        tone: "error",
-      });
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  async function handleQuickUpdate(
-    request: AdminVendorWithdrawalRequest,
-    status: VendorWithdrawalStatus,
-    options?: { confirmManualPayout?: boolean },
-  ) {
-    if (!token) {
-      return;
-    }
-
-    setQuickActionId(request.id);
-    try {
-      const updated = await updateVendorWithdrawalRequest(token, request.id, {
-        status,
-        adminNote: request.adminNote ?? null,
-        confirmManualPayout: options?.confirmManualPayout,
-      });
-      replaceItem(updated);
-      if (selectedRequest?.id === request.id) {
-        setSelectedRequest(updated);
-        setDraftStatus(updated.status);
-      }
-      showToast({
-        title: status === "approved" ? "Withdrawal approved" : "Withdrawal updated",
-        description: `${updated.vendorName} is now marked ${updated.status}.`,
-        tone: "success",
-      });
-    } catch (updateError) {
-      showToast({
-        title: "Unable to update withdrawal",
-        description:
-          updateError instanceof Error
-            ? updateError.message
-            : "Please try again.",
-        tone: "error",
-      });
-    } finally {
-      setQuickActionId(null);
-    }
-  }
-
-  const columns = useMemo<Array<DirectoryColumn<AdminVendorWithdrawalRequest>>>(
-    () => [
-      {
-        key: "vendor",
-        header: "Vendor",
-        sortable: true,
-        className: "min-w-[12rem] max-w-[16rem]",
-        render: (request) => (
-          <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{request.vendorName}</p>
-            <p className="truncate text-xs text-textMuted">{request.vendorEmail}</p>
-          </div>
-        ),
-      },
-      {
-        key: "store",
-        header: "Store",
-        className: "min-w-[9rem] max-w-[13rem]",
-        render: (request) => (
-          <p className="truncate text-sm text-textStrong">
-            {request.storeName ?? "Store not linked"}
-          </p>
-        ),
-      },
-      {
-        key: "amount",
-        header: "Amount",
-        sortable: true,
-        className: "w-[8rem] whitespace-nowrap",
-        render: (request) => (
-          <p className="font-semibold tabular-nums text-textStrong">
-            {request.currency} {request.amount.toFixed(2)}
-          </p>
-        ),
-      },
-      {
-        key: "created",
-        header: "Requested",
-        sortable: true,
-        className: "w-[9rem] whitespace-nowrap text-sm text-textMuted",
-        render: (request) => formatDateTime(request.createdAt),
-      },
-      {
-        key: "status",
-        header: "Status",
-        className: "w-[8.5rem]",
-        render: (request) => (
-          <StatePill label={labelForStatus(request.status)} tone={toneForStatus(request.status)} />
-        ),
-      },
-      {
-        key: "actions",
-        header: "Action",
-        className: "w-[19rem] text-right",
-        render: (request) => (
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            {request.status === "pending" ? (
-              <>
-                <Button
-                  variant="primary"
-                  className="h-9 px-3 py-0 text-[13px]"
-                  isLoading={quickActionId === request.id}
-                  onClick={() => void handleQuickUpdate(request, "approved")}
-                >
-                  Approve
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="h-9 px-3 py-0 text-[13px]"
-                  isLoading={quickActionId === request.id}
-                  onClick={() => void handleQuickUpdate(request, "rejected")}
-                >
-                  Reject
-                </Button>
-              </>
-            ) : null}
-            {request.status === "approved" ? (
-              <>
-                <Button
-                  variant="primary"
-                  className="h-9 px-3 py-0 text-[13px]"
-                  isLoading={quickActionId === request.id}
-                  onClick={() => void handleQuickUpdate(request, "paid")}
-                >
-                  Send via Paystack
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="h-9 px-3 py-0 text-[13px]"
-                  isLoading={quickActionId === request.id}
-                  onClick={() =>
-                    void handleQuickUpdate(request, "paid", { confirmManualPayout: true })
-                  }
-                >
-                  Confirm manual
-                </Button>
-              </>
-            ) : null}
-            <Button
-              variant="secondary"
-              className="h-9 px-2.5 py-0"
-              aria-label="Review request"
-              onClick={() => openRequest(request)}
-            >
-              <Eye className="size-4" />
-            </Button>
-          </div>
-        ),
-      },
-    ],
-    [quickActionId],
+  const open = useMemo(
+    () =>
+      requests
+        .filter((request) => OPEN_STATUSES.has(request.status))
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    [requests],
+  );
+  const settled = useMemo(
+    () =>
+      requests
+        .filter((request) => !OPEN_STATUSES.has(request.status))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 10),
+    [requests],
   );
 
+  const decide = async (
+    request: AdminVendorWithdrawalRequest,
+    status: AdminVendorWithdrawalRequest["status"],
+  ) => {
+    if (!token) return;
+    setSavingId(request.id);
+    try {
+      await updateVendorWithdrawalRequest(token, request.id, { status });
+      await load();
+      void refreshBadges();
+      showToast({
+        title: status === "approved" ? "Payout approved" : "Payout rejected",
+        description: `${request.vendorName} · ${formatMoney(request.amount)}`,
+        tone: status === "approved" ? "success" : "info",
+      });
+    } catch (error) {
+      showToast({
+        title: "Could not update that request",
+        description: error instanceof Error ? error.message : "Try again.",
+        tone: "error",
+      });
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   return (
-    <DirectoryPage
-      eyebrow="Payouts"
-      title="Vendor withdrawal queue"
-      description="Review cash-out requests, approve or reject them, then confirm payout once the vendor has been paid."
-      backRoute={isMainPayoutsRoute ? "/dashboard" : "/payouts"}
-      onRefresh={() => void refresh()}
-      refreshing={isLoading}
-      metrics={[
-        { label: "Total requests", value: summary.total.toLocaleString(), icon: Inbox, caption: "All time" },
-        { label: "Pending review", value: summary.pendingCount.toLocaleString(), icon: Clock3, tone: "warning", caption: "Waiting on a decision" },
-        { label: "Awaiting payout", value: formatCurrency(summary.pendingTotal), icon: Hourglass, tone: "info", caption: "Approved, not yet sent" },
-        { label: "Paid out", value: formatCurrency(summary.paidTotal), icon: Wallet, tone: "success", caption: "Settled to vendors" },
-      ]}
-      notice={
-        <div className="rounded-2xl border border-info/20 bg-info-soft px-4 py-3.5 text-sm">
-          <p className="font-medium text-info">How vendor payouts work</p>
-          <p className="mt-1.5 text-textMuted">
-            Approve first, then pay the vendor. Use{" "}
-            <span className="font-medium text-textStrong">Send via Paystack</span> only if your
-            Paystack business is Registered and transfers are enabled. If Paystack shows a
-            Starter-business error, send the money yourself by mobile money or bank transfer, then
-            click <span className="font-medium text-textStrong">Confirm manual</span> so ODOS
-            deducts the vendor wallet and records the payout.
-          </p>
-        </div>
-      }
-      search={
-        <SearchInput
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Vendor, store, provider or account"
-          className="h-10 py-0"
-        />
-      }
-      filters={
-        <FilterSelect
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-          options={[{ label: "All statuses", value: "all" }, ...statusOptions]}
-          className="h-10"
-        />
-      }
-      cardTitle="Withdrawal queue"
-      count={filteredRequests.length}
-      columns={columns}
-      data={filteredRequests}
-      keyExtractor={(request) => request.id}
-      isLoading={isLoading}
-      error={error}
-      onRetry={() => void refresh()}
-      emptyTitle="No withdrawal requests"
-      emptyDescription="Vendor cash-out requests appear here for review."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${requests.length} loaded` }}
-    >
-      <Modal
-        open={Boolean(selectedRequest)}
-        onClose={() => {
-          if (!isSaving) {
-            setSelectedRequest(null);
-          }
-        }}
-        title={
-          selectedRequest
-            ? `Withdrawal · ${selectedRequest.vendorName}`
-            : "Vendor withdrawal"
-        }
-        description="Review the payout details, current wallet balances, and the request note before updating the withdrawal status."
-        size="xl"
-        footer={
-          <div className="flex justify-end gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => setSelectedRequest(null)}
-              disabled={isSaving}
+    <div className="space-y-4">
+      <PageHeader
+        title="Payouts"
+        description="Vendors request a withdrawal from their balance. You approve it, then send it."
+      />
+
+      {/* Four steps, because the order of operations is the part people get
+          wrong — approving is not sending, and the money does not move until
+          someone sends it. */}
+      <ol className="grid rounded-card border border-line bg-surface sm:grid-cols-2 xl:grid-cols-4">
+        {STEPS.map((step, index) => (
+          <li
+            key={step.title}
+            className={`flex gap-3 px-4 py-3.5 ${
+              index > 0 ? "border-t border-line sm:border-t-0 xl:border-l" : ""
+            } ${index === 1 ? "sm:border-l" : ""} ${index === 2 ? "sm:border-t xl:border-t-0" : ""} ${
+              index === 3 ? "sm:border-l sm:border-t xl:border-t-0" : ""
+            }`}
+          >
+            <span className="shrink-0 text-body tabular-nums text-textSubtle">{index + 1}</span>
+            <span className="min-w-0">
+              <span className="block text-body text-textStrong">{step.title}</span>
+              <span className="block text-label text-textMuted">{step.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <Panel
+        title="Requests"
+        meta={isLoading ? "Loading…" : `${open.length} open`}
+      >
+        {open.length === 0 ? (
+          <EmptyState
+            title="No payout requests"
+            description={
+              finance
+                ? `Vendors haven't asked to withdraw yet. ${formatMoney(
+                    finance.vendorLiabilityBalance,
+                  )} is owed across the marketplace.`
+                : "Vendors haven't asked to withdraw yet."
+            }
+          />
+        ) : (
+          open.map((request) => (
+            <div
+              key={request.id}
+              className="flex flex-wrap items-center gap-4 border-b border-lineSoft px-4 py-3 last:border-b-0"
             >
-              Close
-            </Button>
-            <Button
-              leftIcon={<RefreshCcw className="size-4" />}
-              onClick={() => void handleSave()}
-              isLoading={isSaving}
-              disabled={
-                !selectedRequest ||
-                ["paid", "processing", "rejected", "failed"].includes(
-                  selectedRequest.status,
-                )
-              }
-            >
-              Save update
-            </Button>
-          </div>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body text-textStrong">
+                  {request.storeName || request.vendorName}
+                </span>
+                <span className="block truncate text-label text-textMuted">
+                  {request.payoutMethodType} · {request.payoutAccountName}{" "}
+                  {request.payoutAccountNumberMasked} · asked {formatAgeLong(request.createdAt)} ago
+                </span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block text-body tabular-nums text-textStrong">
+                  {formatMoney(request.amount)}
+                </span>
+                <span className="block text-label text-textMuted">
+                  of {formatMoney(request.walletAvailableBalance)} available
+                </span>
+              </span>
+              <span className="w-28 shrink-0">
+                <StatusBadge status={request.status} />
+              </span>
+              {request.status === "pending" ? (
+                <span className="flex shrink-0 gap-2">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    disabled={savingId === request.id}
+                    onClick={() => void decide(request, "rejected")}
+                  >
+                    Reject
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    isLoading={savingId === request.id}
+                    onClick={() => void decide(request, "approved")}
+                  >
+                    Approve
+                  </Button>
+                </span>
+              ) : (
+                <span className="w-[8.5rem] shrink-0 text-right text-label text-textMuted">
+                  {request.status === "approved" ? "Waiting to be sent" : null}
+                </span>
+              )}
+            </div>
+          ))
+        )}
+      </Panel>
+
+      <Panel
+        title="Vendor balances"
+        meta={
+          finance
+            ? `Owed ${formatMoney(finance.vendorLiabilityBalance)} · requested ${formatMoney(
+                finance.pendingWithdrawalTotal,
+              )}`
+            : undefined
         }
       >
-        {selectedRequest ? (
-          <DetailStack>
-            <DetailSection title="Withdrawal">
-              <DetailFields columns={2}>
-              <DetailField label="Vendor" value={selectedRequest.vendorName} />
-              <DetailField label="Store" value={selectedRequest.storeName ?? "Store not linked"} />
-              <DetailField label="Requested amount" value={`${selectedRequest.currency} ${selectedRequest.amount.toFixed(2)}`} />
-              <DetailField label="Current status" value={selectedRequest.status.replace(/_/g, " ")} />
-              <DetailField label="Available balance" value={`${selectedRequest.currency} ${selectedRequest.walletAvailableBalance.toFixed(2)}`} />
-              <DetailField label="Held for withdrawals" value={`${selectedRequest.currency} ${selectedRequest.walletPendingWithdrawalBalance.toFixed(2)}`} />
-              <DetailField label="Payout method" value={selectedRequest.payoutMethodType.replace(/_/g, " ")} />
-              <DetailField label="Requested on" value={formatDateTime(selectedRequest.createdAt)} />
-              </DetailFields>
-            </DetailSection>
+        {/* The frame lists every vendor with available, on-hold, last payout
+            and payout account. There is no endpoint for it: /admin/payouts
+            only serves withdrawal *requests*, so a vendor who has never asked
+            to withdraw has no row anywhere in the API. The balances exist in
+            VendorWallet; nothing exposes them. See design/API-GAPS.md #1.
 
-            <DetailSection title="Bank details">
-              <DetailFields columns={2}>
-              <DetailField label="Account name" value={selectedRequest.payoutAccountName} />
-              <DetailField
-                label="Account number"
-                value={selectedRequest.payoutAccountNumberMasked}
-              />
-              <DetailField
-                label="Provider"
-                value={selectedRequest.payoutProvider ?? "Not specified"}
-              />
-              <DetailField
-                label="Transfer reference"
-                value={selectedRequest.paystackTransferReference ?? "Not started yet"}
-              />
-              <DetailField
-                label="Reviewed by"
-                value={selectedRequest.reviewedByName ?? "Not reviewed yet"}
-              />
-              </DetailFields>
-            </DetailSection>
+            Showing the few vendors who happen to have an open request would
+            read as the whole list and be wrong about everyone missing from
+            it, so the panel says what it cannot show instead. */}
+        <EmptyState
+          title="Per-vendor balances aren’t available yet"
+          description={
+            <>
+              The API serves withdrawal requests, not balances, so a vendor who
+              has never requested one has no row to show. Marketplace totals are
+              on{" "}
+              <Link to="/finance" className="text-accent hover:underline">
+                Finance
+              </Link>
+              .
+            </>
+          }
+        />
+      </Panel>
 
-            {selectedRequest.paystackTransferCode ? (
-              <DetailSection title="Paystack transfer">
-              <DetailFields columns={2}>
-                <DetailField
-                  label="Transfer code"
-                  value={selectedRequest.paystackTransferCode}
-                />
-                <DetailField
-                  label="Transfer started"
-                  value={
-                    selectedRequest.transferInitiatedAt
-                      ? formatDateTime(selectedRequest.transferInitiatedAt)
-                      : "Not started yet"
-                  }
-                />
-              </DetailFields>
-              </DetailSection>
-            ) : null}
-
-            {selectedRequest.note ? (
-              <DetailSection title="Vendor note">
-                <p className="text-sm leading-relaxed text-textStrong">{selectedRequest.note}</p>
-              </DetailSection>
-            ) : null}
-
-            {selectedRequest.transferFailureReason ? (
-              <DetailSection title="Transfer failure">
-                <p className="text-sm leading-relaxed text-danger">{selectedRequest.transferFailureReason}</p>
-              </DetailSection>
-            ) : null}
-
-            <div className="grid gap-4 md:grid-cols-[220px,1fr]">
-              <div>
-                <label className="mb-2 block text-xs tracking-[0.2em] text-textMuted">
-                  Update status
-                </label>
-                <FilterSelect
-                  value={draftStatus}
-                  onChange={(event) =>
-                    setDraftStatus(event.target.value as VendorWithdrawalStatus)
-                  }
-                  options={nextStatusOptions(selectedRequest)}
-                  disabled={
-                    ["paid", "processing", "rejected", "failed"].includes(
-                      selectedRequest.status,
-                    )
-                  }
-                />
-              </div>
-              <div>
-                <label className="mb-2 block text-xs tracking-[0.2em] text-textMuted">
-                  Admin note
-                </label>
-                <textarea
-                  value={draftAdminNote}
-                  onChange={(event) => setDraftAdminNote(event.target.value)}
-                  rows={4}
-                  className="app-textarea min-h-[120px]"
-                  placeholder="Explain the approval, rejection, retry, or payout decision."
-                  disabled={
-                    ["paid", "processing", "rejected", "failed"].includes(
-                      selectedRequest.status,
-                    )
-                  }
-                />
-              </div>
+      {settled.length > 0 ? (
+        <Panel title="Recently settled" meta={`${settled.length} shown`}>
+          {settled.map((request) => (
+            <div
+              key={request.id}
+              className="flex items-center gap-4 border-b border-lineSoft px-4 py-2.5 last:border-b-0"
+            >
+              <span className="w-32 shrink-0 text-label tabular-nums text-textMuted">
+                {formatShortDateTime(request.paidAt ?? request.updatedAt)}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-body text-textStrong">
+                {request.storeName || request.vendorName}
+              </span>
+              <span className="w-28 shrink-0">
+                <StatusBadge status={request.status} />
+              </span>
+              <span className="w-28 shrink-0 text-right text-body tabular-nums text-ink2">
+                {formatMoney(request.amount)}
+              </span>
             </div>
-          </DetailStack>
-        ) : null}
-      </Modal>
-    </DirectoryPage>
+          ))}
+        </Panel>
+      ) : null}
+    </div>
   );
 }
