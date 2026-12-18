@@ -1,40 +1,49 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+
+import { AuthBrandMark } from "@/components/auth/AuthBrandMark";
+import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
+
+export type AuthShowcaseContent = {
+  title: string;
+  description: string;
+  tagline?: string;
+};
 
 type AuthShellProps = {
   children: ReactNode;
   footer?: ReactNode;
+  showcase: AuthShowcaseContent;
+  brandLinkTo?: string;
 };
 
-/**
- * One centred column, 360px wide, on the page ground.
- *
- * The previous shell gave half the viewport to a purple panel showing a
- * mocked-up dashboard: GH₵48,210 of revenue, 128 orders, 12 queued payouts,
- * none of it real. It is the first thing anyone sees of this product and it
- * was inventing numbers, which is the habit the whole redesign is against.
- * The frames replace it with nothing at all.
- */
-export function AuthShell({ children, footer }: AuthShellProps) {
+export function AuthShell({ children, footer, showcase, brandLinkTo = "/login" }: AuthShellProps) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-6 py-12">
-      <div className="w-full max-w-[360px]">
-        <Link to="/login" className="flex items-center gap-2.5">
-          <span
-            aria-hidden
-            className="grid size-7 place-items-center rounded-control bg-accent text-section font-semibold lowercase text-accentForeground"
-          >
-            o
-          </span>
-          <span className="text-section font-semibold text-textStrong">odos admin</span>
-        </Link>
+    <div className="flex h-dvh w-full overflow-hidden bg-canvas">
+      <div className="flex w-full flex-1 flex-col overflow-y-auto lg:w-[54%] xl:w-[52%]">
+        <div className="px-8 pt-7 sm:px-10 lg:px-14 lg:pt-9">
+          <AuthBrandMark to={brandLinkTo} />
+        </div>
 
-        <div className="mt-12">{children}</div>
-
-        {footer ? <div className="mt-8 text-body text-textMuted">{footer}</div> : null}
+        <div className="flex flex-1 flex-col justify-center px-8 py-8 sm:px-10 lg:px-14">
+          <div className="mx-auto w-full max-w-[380px] animate-fade-up opacity-0">{children}</div>
+          {footer ? (
+            <div
+              className="mx-auto mt-8 w-full max-w-[380px] animate-fade-up border-t border-line pt-5 text-center text-sm text-textMuted opacity-0"
+              style={{ animationDelay: "140ms" }}
+            >
+              {footer}
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      <p className="mt-12 text-label text-textSubtle">admin.odos.market</p>
+      <div className="hidden shrink-0 border-l border-line lg:block lg:w-[46%] xl:w-[48%]">
+        <AuthShowcasePanel
+          title={showcase.title}
+          description={showcase.description}
+          tagline={showcase.tagline}
+        />
+      </div>
     </div>
   );
 }

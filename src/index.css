@@ -3,45 +3,36 @@
 @tailwind utilities;
 
 :root {
-  /* Sampled from the Figma redesign frames, and mirrored from
-     tailwind.config.js so non-Tailwind surfaces — recharts series, the few
-     inline styles, the remaining MUI bits — reach the same palette instead of
-     drifting to their own approximations. Change both together. */
-  --canvas: #f5f5f4;
+  /* BRIEF.md section 2. Mirrored as CSS variables so non-Tailwind surfaces —
+     chart series, inline styles, the few remaining MUI bits — can reach the
+     same palette instead of drifting to their own approximations. */
+  --canvas: #f4f4f1;
   --surface: #ffffff;
-  --surface-muted: #fafaf9;
-  --ink: #141414;
-  --ink-2: #4b4b4b;
-  --muted: #6b6b66;
-  --subtle: #8f8f88;
-  --line: #eaeae8;
-  --line-soft: #f1f1f0;
-
-  --sidebar: #141414;
-  --sidebar-hover: #1f1f1f;
-  --sidebar-active: #262626;
-  --sidebar-text: #a3a3a0;
-  --sidebar-label: #70706c;
-
-  --accent: #d9481c;
-  --accent-soft: #fdece6;
-  --success: #2f7d55;
-  --success-text: #1f6442;
-  --warning: #b4690e;
-  --warning-text: #8a4f08;
-  --danger: #c44538;
-  --danger-text: #9d3329;
-  --neutral: #8f8f88;
+  --ink: #15171a;
+  --ink-2: #3b4047;
+  --muted: #61666f;
+  --line: #e3e2dd;
+  --line-soft: #eeede8;
+  --nav-selected: #e4e3dd;
+  --nav-hover: #eae9e4;
+  --accent: #1e5b47;
+  --success: #2f8f5b;
+  --success-text: #1e6b3f;
+  --warning: #c27c0e;
+  --warning-text: #8a4b08;
+  --danger: #d1453b;
+  --danger-text: #a12a21;
+  --neutral: #a3a6ac;
 
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --radius-control: 6px;
   --radius-container: 8px;
-  --control-h: 32px;
-  --row-h: 48px;
-  --topbar-h: 55px;
-  --sidebar-w: 232px;
+  --control-h: 36px;
+  --row-h: 52px;
+  --topbar-h: 56px;
+  --sidebar-w: 220px;
 
   color: var(--ink);
   background: var(--canvas);
@@ -87,15 +78,15 @@ body {
   }
 
   .app-card {
-    @apply rounded-card border border-line bg-surface;
+    @apply rounded-2xl border border-line bg-surface shadow-card;
   }
 
   .app-card-muted {
-    @apply rounded-card border border-line bg-surfaceMuted;
+    @apply rounded-2xl border border-line bg-surfaceMuted;
   }
 
   .app-card-soft {
-    @apply rounded-control border border-line bg-surface;
+    @apply rounded-xl border border-line bg-surface;
   }
 
   .auth-showcase-grid {

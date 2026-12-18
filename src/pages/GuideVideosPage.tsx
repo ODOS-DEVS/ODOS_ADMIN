@@ -270,6 +270,7 @@ export function GuideVideosPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Content"
         title="Guide videos"
         description="Attach tutorial videos to the step-by-step guides in the app's resource center. A guide with no video simply shows no video section — shoppers never see an empty player."
         actions={

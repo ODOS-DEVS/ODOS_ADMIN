@@ -10,8 +10,6 @@ import {
 } from "@/utils/storage";
 
 type LoginPayload = {
-  /** Keep the session across a browser restart. See utils/storage.ts. */
-  persist?: boolean;
   email: string;
   password: string;
 };
@@ -67,14 +65,14 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     void hydrate();
   }, []);
 
-  const login = useCallback(async ({ persist = true, ...payload }: LoginPayload) => {
+  const login = useCallback(async (payload: LoginPayload) => {
     setIsSigningIn(true);
     try {
       const session: AdminSession = await loginAdmin(payload);
       if (!session.user.roles.includes("admin")) {
         throw new Error("This account does not have admin access.");
       }
-      setStoredAdminToken(session.token, persist);
+      setStoredAdminToken(session.token);
       setToken(session.token);
       setAdminUser(session.user);
     } finally {

@@ -12,21 +12,6 @@ export type OpsQueueBadges = {
   openReturnRequests: number;
   supportWaitingOnAdmin: number;
   pendingWithdrawals: number;
-  /**
-   * What the Review queue holds, which is the sum of its five tabs.
-   *
-   * The Figma frame shows 79 here, carried over from the dashboard's "79
-   * things are waiting on an admin" — but that total includes 21 low-stock
-   * products, and low stock is not something you review. A badge that
-   * promises 79 and opens on 58 is the kind of number the redesign is meant
-   * to stop printing, so this counts the tabs it actually links to.
-   */
-  reviewQueueTotal: number;
-};
-
-/** Totals rather than work waiting: how big a thing is, not how late it is. */
-export type OpsCounts = {
-  totalProducts: number;
 };
 
 const EMPTY: OpsQueueBadges = {
@@ -36,10 +21,7 @@ const EMPTY: OpsQueueBadges = {
   openReturnRequests: 0,
   supportWaitingOnAdmin: 0,
   pendingWithdrawals: 0,
-  reviewQueueTotal: 0,
 };
-
-const EMPTY_COUNTS: OpsCounts = { totalProducts: 0 };
 
 function fromStats(stats: DashboardStats): OpsQueueBadges {
   return {
@@ -49,25 +31,17 @@ function fromStats(stats: DashboardStats): OpsQueueBadges {
     openReturnRequests: stats.openReturnRequests,
     supportWaitingOnAdmin: stats.supportWaitingOnAdmin,
     pendingWithdrawals: stats.pendingWithdrawals,
-    reviewQueueTotal:
-      stats.pendingProducts +
-      stats.pendingVendorApplications +
-      stats.supportWaitingOnAdmin +
-      stats.pendingWithdrawals +
-      stats.openReturnRequests,
   };
 }
 
-/** Lightweight queue counts for the sidebar and the review queue's tabs. */
+/** Lightweight queue counts for sidebar badges / topbar alerts. */
 export function useOpsQueueBadges() {
   const { token } = useAdminAuth();
   const [badges, setBadges] = useState<OpsQueueBadges>(EMPTY);
-  const [counts, setCounts] = useState<OpsCounts>(EMPTY_COUNTS);
 
   const refresh = useCallback(async () => {
     if (!token) {
       setBadges(EMPTY);
-      setCounts(EMPTY_COUNTS);
       return;
     }
     try {
@@ -82,7 +56,6 @@ export function useOpsQueueBadges() {
         next.pendingWithdrawals = 0;
       }
       setBadges(next);
-      setCounts({ totalProducts: payload.stats.totalProducts });
     } catch {
       // Non-fatal — badges stay at last known / empty.
     }
@@ -94,5 +67,5 @@ export function useOpsQueueBadges() {
     return () => window.clearInterval(id);
   }, [refresh]);
 
-  return { badges, counts, refresh };
+  return { badges, refresh };
 }

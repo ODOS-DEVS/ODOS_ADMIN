@@ -8,9 +8,8 @@ type StatusBadgeProps = {
 /**
  * Status as a dot and a word, not a coloured pill.
  *
- * A 6px dot then the word, measured from the redesign's table rows. Text
- * stays ink except genuine failures, which take the danger tone, and dormant
- * states, which go muted.
+ * BRIEF.md section 4: "7px dot + word. Text stays ink except Failed/Blocked
+ * (danger text) and Deleted (muted)."
  *
  * A table of pills reads as a wall of colour where every row competes for
  * attention equally — which is the opposite of what status is for. A dot
@@ -93,7 +92,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-[6px] text-body",
+        "inline-flex items-center gap-2 text-[13.5px]",
         DANGER_TEXT.has(status)
           ? "text-danger-text"
           : MUTED_TEXT.has(status)
@@ -104,7 +103,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
     >
       <span
         aria-hidden
-        className={clsx("size-1.5 shrink-0 rounded-full", dotClasses[tone])}
+        className={clsx("size-[7px] shrink-0 rounded-full", dotClasses[tone])}
       />
       {toLabel(status)}
     </span>

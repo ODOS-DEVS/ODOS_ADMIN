@@ -174,27 +174,3 @@ export async function updateProductStatus(
   );
   return mapProduct(product);
 }
-
-/**
- * Products waiting to be reviewed.
- *
- * `/admin/products` declares a `status` query parameter and does not apply
- * it: asking for `status=active`, `status=pending` or `status=hidden`
- * returns the identical unfiltered page (verified against staging on
- * 12 Dec 2026 — all three answered with the same 14 pending and 86 active
- * rows). Passing the parameter therefore buys nothing, and a review queue
- * built on it lists the whole catalogue.
- *
- * So the filter happens here. The dashboard's `pending_products` stat is
- * computed server-side and is correct, which is what the queue's count must
- * agree with — a tab that says 14 and opens on 50 is exactly the kind of
- * number this redesign exists to stop printing.
- *
- * Oldest first, because that is the order the queue is worked in.
- */
-export async function getPendingProducts(token: string): Promise<Product[]> {
-  const everything = await getProducts(token);
-  return everything
-    .filter((product) => product.status === "pending")
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-}

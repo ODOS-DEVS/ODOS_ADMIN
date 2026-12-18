@@ -89,15 +89,22 @@ export function BootstrapAdminPage() {
   if (!bootstrapEnabled) {
     return (
       <AuthShell
+        brandLinkTo="/login"
+        showcase={{
+          tagline: "Secure workspace",
+          title: "Your ODOS admin team is already live",
+          description:
+            "Bootstrap is a one-time flow. Sign in with your staff credentials, or ask a super admin to invite you from Settings.",
+        }}
         footer={
           <Link to="/login" className="font-semibold text-accent hover:underline">
             Back to sign in
           </Link>
         }
       >
-        <div className="mb-8">
-          <h1 className="text-h1 font-semibold text-textStrong">Setup closed</h1>
-          <p className="mt-1.5 text-body text-textMuted">
+        <div className="mb-9">
+          <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-textStrong">Setup closed</h1>
+          <p className="mt-2.5 text-[15px] leading-relaxed text-textMuted">
             {error
               ? `We could not reach the backend: ${error}`
               : "An admin account already exists on this environment."}
@@ -113,6 +120,13 @@ export function BootstrapAdminPage() {
 
   return (
     <AuthShell
+      brandLinkTo="/login"
+      showcase={{
+        tagline: "One-time setup",
+        title: "Stand up the ODOS super admin",
+        description:
+          "Full access to every desk plus staff invites and permission bands. This path closes once the first account exists.",
+      }}
       footer={
         <p>
           Already have access?{" "}
@@ -122,9 +136,9 @@ export function BootstrapAdminPage() {
         </p>
       }
     >
-      <div className="mb-8">
-        <h1 className="text-h1 font-semibold text-textStrong">Super admin setup</h1>
-        <p className="mt-1.5 text-body text-textMuted">
+      <div className="mb-9">
+        <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-textStrong">Super admin setup</h1>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-textMuted">
           Register the platform owner. You can add finance, support, and ops staff next.
         </p>
       </div>
