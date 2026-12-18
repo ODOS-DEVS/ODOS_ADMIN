@@ -27,6 +27,7 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "stores",
     "markets",
     "categories",
+    "services",
     "guides",
     "promotions",
     "reviews",
@@ -94,6 +95,11 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/stores": "stores",
   "/markets": "markets",
   "/categories": "categories",
+  // Absent until now, which hid the services marketplace from everyone --
+  // including super admins. `canAccessRoute` returns false when a route has
+  // no feature at all, and the "*" band is only consulted *after* a feature
+  // has been found, so there was nothing for it to allow.
+  "/services": "services",
   "/products": "products",
   "/finance": "finance",
   // The page reads /admin/order-refunds (finance admin) and resolves held
