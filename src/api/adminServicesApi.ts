@@ -20,7 +20,19 @@ export type ServiceCategory = {
 export const SERVICE_LISTING_STATUSES = ["pending_review", "active", "paused", "rejected", "archived"] as const;
 export type ServiceListingStatus = (typeof SERVICE_LISTING_STATUSES)[number];
 
-export const PROVIDER_VERIFICATIONS = ["unverified", "pending", "verified"] as const;
+/**
+ * Where a provider application can stand.
+ *
+ * `changes_requested` is open and waiting on the vendor; `pending` is open and
+ * waiting on us. Keeping them apart is what lets the queue show the work
+ * separately from the stores that have already been answered.
+ */
+export const PROVIDER_VERIFICATIONS = [
+  "unverified",
+  "pending",
+  "changes_requested",
+  "verified",
+] as const;
 export type ProviderVerification = (typeof PROVIDER_VERIFICATIONS)[number];
 
 export type ServiceListing = {
@@ -317,6 +329,9 @@ export type ProviderApplication = {
   credentials: string[];
   portfolioUrls: string[];
   rejectionReason: string | null;
+  /** What a reviewer asked for. Separate from a refusal, deliberately. */
+  changesRequested: string | null;
+  reviewedAt: string | null;
 };
 
 type BackendProviderApplication = {
@@ -334,6 +349,8 @@ type BackendProviderApplication = {
   credentials: string[];
   portfolio_urls: string[];
   rejection_reason: string | null;
+  changes_requested?: string | null;
+  reviewed_at?: string | null;
 };
 
 function mapApplication(row: BackendProviderApplication): ProviderApplication {
@@ -352,6 +369,8 @@ function mapApplication(row: BackendProviderApplication): ProviderApplication {
     credentials: row.credentials ?? [],
     portfolioUrls: row.portfolio_urls ?? [],
     rejectionReason: row.rejection_reason,
+    changesRequested: row.changes_requested ?? null,
+    reviewedAt: row.reviewed_at ?? null,
   };
 }
 
@@ -372,8 +391,20 @@ export async function getProviderApplications(
   return rows.map(mapApplication);
 }
 
+/** What a reviewer can do with an application. */
+export const APPLICATION_DECISIONS = ["approve", "reject", "request_changes"] as const;
+export type ApplicationDecision = (typeof APPLICATION_DECISIONS)[number];
+
 /**
- * Approve a provider, or turn them down with a reason they can act on.
+ * Approve a provider, refuse them, or ask for one more thing.
+ *
+ * Three outcomes, because two forced every incomplete application into a
+ * refusal — and most are not bad applications. An unreadable certificate or a
+ * three-image portfolio is a question, and refusing it costs the vendor their
+ * standing while they retake one photograph.
+ *
+ * `reason` is required for anything but an approval: a refusal or a request a
+ * vendor cannot act on just produces an identical re-application.
  *
  * Distinct from `setProviderVerification`, which sets the flag directly and
  * carries no explanation. That one stays for corrections; this is the queue's.
@@ -381,7 +412,7 @@ export async function getProviderApplications(
 export async function decideProviderApplication(
   token: string,
   storeId: string,
-  approved: boolean,
+  decision: ApplicationDecision,
   reason?: string | null,
 ): Promise<ProviderApplication> {
   return mapApplication(
@@ -390,7 +421,7 @@ export async function decideProviderApplication(
       {
         method: "POST",
         token,
-        body: JSON.stringify({ approved, reason: reason?.trim() || null }),
+        body: JSON.stringify({ decision, reason: reason?.trim() || null }),
       },
     ),
   );
@@ -439,5 +470,209 @@ export async function resolveBookingDispute(
       `/admin/services/bookings/${bookingId}/resolve-dispute?${query}`,
       { method: "POST", token },
     ),
+  );
+}
+
+/* ---------- The dispute desk ---------- */
+
+export const DISPUTE_STATUSES = ["open", "resolved", "withdrawn"] as const;
+export type DisputeStatus = (typeof DISPUTE_STATUSES)[number];
+
+/** Readable labels for the API's reason codes. */
+export const DISPUTE_REASON_LABELS: Record<string, string> = {
+  work_not_done: "Work never done",
+  work_incomplete: "Started, not finished",
+  work_unsatisfactory: "Done badly",
+  not_as_described: "Not as described",
+  provider_no_show: "Provider no-show",
+  scope_disagreement: "Scope disagreement",
+  overcharged: "Overcharged",
+  other: "Other",
+};
+
+export const DISPUTE_OUTCOME_SOUGHT_LABELS: Record<string, string> = {
+  full_refund: "Full refund",
+  partial_refund: "Partial refund",
+  work_completed: "Job finished",
+  redo: "Work redone",
+  other: "Other",
+};
+
+export type DisputeEvidence = {
+  id: string;
+  actorRole: "customer" | "provider" | "admin";
+  fileUrl: string;
+  fileKind: "image" | "file";
+  fileName: string | null;
+  caption: string | null;
+  createdAt: string;
+};
+
+/**
+ * One dispute, with the booking it concerns.
+ *
+ * Flattened by the API on purpose: an administrator settling this is deciding
+ * where real money goes, and opening four screens to find out how much is held
+ * and who the provider is is how the wrong amount gets refunded.
+ */
+export type ServiceDispute = {
+  id: string;
+  reference: string;
+  bookingId: string;
+  raisedByRole: "customer" | "provider";
+  reasonCode: string;
+  description: string;
+  desiredOutcome: string | null;
+  respondentStatement: string | null;
+  respondentRespondedAt: string | null;
+  status: DisputeStatus;
+  resolution: DisputeOutcome | null;
+  resolutionNote: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  evidence: DisputeEvidence[];
+  bookingNumber: string | null;
+  bookingStatus: string | null;
+  serviceTitle: string | null;
+  storeId: string | null;
+  storeName: string | null;
+  customerName: string | null;
+  providerName: string | null;
+  currency: string;
+  totalAmount: number;
+  amountPaid: number;
+  /** What the resolution actually moves. Derived server-side from the escrow. */
+  amountHeld: number;
+  scheduledStartAt: string | null;
+  workCompletedAt: string | null;
+  earningsReleasedAt: string | null;
+};
+
+type BackendDisputeEvidence = {
+  id: string;
+  actor_role: string;
+  file_url: string;
+  file_kind: string;
+  file_name?: string | null;
+  caption?: string | null;
+  created_at: string;
+};
+
+type BackendDispute = {
+  id: string;
+  reference: string;
+  booking_id: string;
+  raised_by_role: string;
+  reason_code: string;
+  description: string;
+  desired_outcome?: string | null;
+  respondent_statement?: string | null;
+  respondent_responded_at?: string | null;
+  status: string;
+  resolution?: string | null;
+  resolution_note?: string | null;
+  resolved_at?: string | null;
+  created_at: string;
+  evidence?: BackendDisputeEvidence[];
+  booking_number?: string | null;
+  booking_status?: string | null;
+  service_title?: string | null;
+  store_id?: string | null;
+  store_name?: string | null;
+  customer_name?: string | null;
+  provider_name?: string | null;
+  currency?: string;
+  total_amount?: number;
+  amount_paid?: number;
+  amount_held?: number;
+  scheduled_start_at?: string | null;
+  work_completed_at?: string | null;
+  earnings_released_at?: string | null;
+};
+
+function mapDispute(row: BackendDispute): ServiceDispute {
+  return {
+    id: row.id,
+    reference: row.reference,
+    bookingId: row.booking_id,
+    raisedByRole: row.raised_by_role as ServiceDispute["raisedByRole"],
+    reasonCode: row.reason_code,
+    description: row.description,
+    desiredOutcome: row.desired_outcome ?? null,
+    respondentStatement: row.respondent_statement ?? null,
+    respondentRespondedAt: row.respondent_responded_at ?? null,
+    status: row.status as DisputeStatus,
+    resolution: (row.resolution ?? null) as DisputeOutcome | null,
+    resolutionNote: row.resolution_note ?? null,
+    resolvedAt: row.resolved_at ?? null,
+    createdAt: row.created_at,
+    evidence: (row.evidence ?? []).map((e) => ({
+      id: e.id,
+      actorRole: e.actor_role as DisputeEvidence["actorRole"],
+      fileUrl: e.file_url,
+      // Anything not called an image is offered as a download rather than
+      // rendered into a broken <img>.
+      fileKind: e.file_kind === "image" ? "image" : "file",
+      fileName: e.file_name ?? null,
+      caption: e.caption ?? null,
+      createdAt: e.created_at,
+    })),
+    bookingNumber: row.booking_number ?? null,
+    bookingStatus: row.booking_status ?? null,
+    serviceTitle: row.service_title ?? null,
+    storeId: row.store_id ?? null,
+    storeName: row.store_name ?? null,
+    customerName: row.customer_name ?? null,
+    providerName: row.provider_name ?? null,
+    currency: row.currency ?? "GHS",
+    totalAmount: row.total_amount ?? 0,
+    amountPaid: row.amount_paid ?? 0,
+    amountHeld: row.amount_held ?? 0,
+    scheduledStartAt: row.scheduled_start_at ?? null,
+    workCompletedAt: row.work_completed_at ?? null,
+    earningsReleasedAt: row.earnings_released_at ?? null,
+  };
+}
+
+/**
+ * The dispute queue, oldest first. Requires finance admin.
+ *
+ * Open cases by default, because that is the work: every day one sits is a day
+ * a provider's money is held and a customer has no answer.
+ */
+export async function getServiceDisputes(
+  token: string,
+  status: DisputeStatus | "" = "open",
+  limit = 50,
+  offset = 0,
+): Promise<ServiceDispute[]> {
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (status) query.set("status", status);
+  const rows = await requestJson<BackendDispute[]>(
+    `/admin/services/disputes?${query}`,
+    { token },
+  );
+  return rows.map(mapDispute);
+}
+
+/** One case: both accounts, all evidence, and the booking it concerns. */
+export async function getServiceDispute(token: string, disputeId: string): Promise<ServiceDispute> {
+  return mapDispute(
+    await requestJson<BackendDispute>(`/admin/services/disputes/${disputeId}`, { token }),
+  );
+}
+
+/** Record something learned off-platform — a phone call, an email. */
+export async function addDisputeNote(
+  token: string,
+  disputeId: string,
+  note: string,
+): Promise<ServiceDispute> {
+  return mapDispute(
+    await requestJson<BackendDispute>(`/admin/services/disputes/${disputeId}/notes`, {
+      method: "POST",
+      token,
+      body: JSON.stringify({ note }),
+    }),
   );
 }

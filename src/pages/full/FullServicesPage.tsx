@@ -23,6 +23,7 @@ import {
   type ServicesOverview,
 } from "@/api/adminServicesApi";
 import { AdminFullHeader } from "@/components/admin/AdminShell";
+import { DisputeDeskPanel } from "./DisputeDeskPanel";
 import { ProviderApplicationsPanel } from "./ProviderApplicationsPanel";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import { MetricStat } from "@/components/directory/MetricStat";
@@ -39,7 +40,7 @@ import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDate } from "@/utils/format";
 
-type PageView = "listings" | "providers" | "categories" | "bookings";
+type PageView = "listings" | "providers" | "categories" | "bookings" | "disputes";
 
 const EMPTY_CATEGORY = {
   slug: "",
@@ -341,10 +342,13 @@ export function FullServicesPage() {
             { value: "providers", label: "Providers" },
             { value: "categories", label: "Categories" },
             { value: "bookings", label: "Bookings" },
+            { value: "disputes", label: "Disputes" },
           ]}
         />
 
         {view === "providers" && <ProviderApplicationsPanel />}
+
+        {view === "disputes" && <DisputeDeskPanel />}
 
         {view === "listings" && (
           <>
