@@ -301,6 +301,101 @@ export async function setServiceListingStatus(
   );
 }
 
+/** One provider application, as an administrator reviews it. */
+export type ProviderApplication = {
+  storeId: string;
+  storeName: string;
+  slug: string;
+  verification: ProviderVerification;
+  appliedAt: string | null;
+  headline: string | null;
+  bio: string | null;
+  yearsExperience: number | null;
+  categoryIds: string[];
+  serviceAreas: string[];
+  locationModes: string[];
+  credentials: string[];
+  portfolioUrls: string[];
+  rejectionReason: string | null;
+};
+
+type BackendProviderApplication = {
+  store_id: string;
+  store_name: string;
+  slug: string;
+  verification: string;
+  applied_at: string | null;
+  headline: string | null;
+  bio: string | null;
+  years_experience: number | null;
+  category_ids: string[];
+  service_areas: string[];
+  location_modes: string[];
+  credentials: string[];
+  portfolio_urls: string[];
+  rejection_reason: string | null;
+};
+
+function mapApplication(row: BackendProviderApplication): ProviderApplication {
+  return {
+    storeId: row.store_id,
+    storeName: row.store_name,
+    slug: row.slug,
+    verification: row.verification as ProviderVerification,
+    appliedAt: row.applied_at,
+    headline: row.headline,
+    bio: row.bio,
+    yearsExperience: row.years_experience,
+    categoryIds: row.category_ids ?? [],
+    serviceAreas: row.service_areas ?? [],
+    locationModes: row.location_modes ?? [],
+    credentials: row.credentials ?? [],
+    portfolioUrls: row.portfolio_urls ?? [],
+    rejectionReason: row.rejection_reason,
+  };
+}
+
+/**
+ * The provider review queue, oldest ask first.
+ *
+ * Stores switched on before applications existed have no `appliedAt` and sort
+ * last: there is nothing on them to read, so they are not the work.
+ */
+export async function getProviderApplications(
+  token: string,
+  verification: ProviderVerification = "pending",
+): Promise<ProviderApplication[]> {
+  const rows = await requestJson<BackendProviderApplication[]>(
+    `/admin/services/providers/applications?verification=${verification}`,
+    { token },
+  );
+  return rows.map(mapApplication);
+}
+
+/**
+ * Approve a provider, or turn them down with a reason they can act on.
+ *
+ * Distinct from `setProviderVerification`, which sets the flag directly and
+ * carries no explanation. That one stays for corrections; this is the queue's.
+ */
+export async function decideProviderApplication(
+  token: string,
+  storeId: string,
+  approved: boolean,
+  reason?: string | null,
+): Promise<ProviderApplication> {
+  return mapApplication(
+    await requestJson<BackendProviderApplication>(
+      `/admin/services/providers/${storeId}/decision`,
+      {
+        method: "POST",
+        token,
+        body: JSON.stringify({ approved, reason: reason?.trim() || null }),
+      },
+    ),
+  );
+}
+
 export async function setProviderVerification(
   token: string,
   storeId: string,

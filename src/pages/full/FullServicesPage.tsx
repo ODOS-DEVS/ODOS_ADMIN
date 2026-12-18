@@ -23,6 +23,7 @@ import {
   type ServicesOverview,
 } from "@/api/adminServicesApi";
 import { AdminFullHeader } from "@/components/admin/AdminShell";
+import { ProviderApplicationsPanel } from "./ProviderApplicationsPanel";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import { MetricStat } from "@/components/directory/MetricStat";
 import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
@@ -38,7 +39,7 @@ import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDate } from "@/utils/format";
 
-type PageView = "listings" | "categories" | "bookings";
+type PageView = "listings" | "providers" | "categories" | "bookings";
 
 const EMPTY_CATEGORY = {
   slug: "",
@@ -337,10 +338,13 @@ export function FullServicesPage() {
           onChange={setView}
           tabs={[
             { value: "listings", label: "Listings" },
+            { value: "providers", label: "Providers" },
             { value: "categories", label: "Categories" },
             { value: "bookings", label: "Bookings" },
           ]}
         />
+
+        {view === "providers" && <ProviderApplicationsPanel />}
 
         {view === "listings" && (
           <>
