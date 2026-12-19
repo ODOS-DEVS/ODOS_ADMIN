@@ -66,6 +66,27 @@ export type ServiceBooking = {
   totalAmount: number;
   amountPaid: number;
   paymentStatus: string;
+  /**
+   * Who, what, and when they asked for.
+   *
+   * The table showed a booking number, an amount and "Not scheduled" — an
+   * operator investigating a complaint could not tell which customer or which
+   * service a row was, and "Not scheduled" was wrong besides: a by-request
+   * booking has no slot, but the customer did name a day.
+   */
+  customerName?: string | null;
+  serviceTitle?: string | null;
+  packageTitle?: string | null;
+  preferredDate?: string | null;
+  preferredTimeWindow?: string | null;
+};
+
+/** Readable labels for `preferredTimeWindow`. */
+export const TIME_WINDOW_LABELS: Record<string, string> = {
+  any: "Any time",
+  morning: "Morning",
+  afternoon: "Afternoon",
+  evening: "Evening",
 };
 
 /** Counts an operator acts on, straight from `services_marketplace_overview`. */
@@ -132,6 +153,11 @@ type BackendBooking = {
   total_amount: number;
   amount_paid: number;
   payment_status: string;
+  customer_name?: string | null;
+  service_title?: string | null;
+  package_title?: string | null;
+  preferred_date?: string | null;
+  preferred_time_window?: string | null;
 };
 
 type BackendOverview = {
@@ -199,6 +225,11 @@ function mapBooking(row: BackendBooking): ServiceBooking {
     totalAmount: row.total_amount,
     amountPaid: row.amount_paid,
     paymentStatus: row.payment_status,
+    customerName: row.customer_name ?? null,
+    serviceTitle: row.service_title ?? null,
+    packageTitle: row.package_title ?? null,
+    preferredDate: row.preferred_date ?? null,
+    preferredTimeWindow: row.preferred_time_window ?? null,
   };
 }
 

@@ -4,16 +4,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PROVIDER_VERIFICATIONS,
   SERVICE_LISTING_STATUSES,
+  TIME_WINDOW_LABELS,
   createServiceCategory,
   deactivateServiceCategory,
   getServiceBookingsPage,
   getServiceCategories,
   getServiceListingsPage,
   getServicesOverview,
-  setProviderVerification,
   resolveBookingDispute,
+  setProviderVerification,
   setServiceListingStatus,
-  updateServiceCategory,
   type DisputeOutcome,
   type ProviderVerification,
   type ServiceBooking,
@@ -21,6 +21,7 @@ import {
   type ServiceListing,
   type ServiceListingStatus,
   type ServicesOverview,
+  updateServiceCategory,
 } from "@/api/adminServicesApi";
 import { AdminFullHeader } from "@/components/admin/AdminShell";
 import { DisputeDeskPanel } from "./DisputeDeskPanel";
@@ -554,12 +555,42 @@ export function FullServicesPage() {
             {
               key: "number",
               header: "Booking",
-              render: (row) => <span className="font-medium text-textStrong">{row.bookingNumber}</span>,
+              render: (row) => (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-textStrong">
+                    {row.serviceTitle ?? row.bookingNumber}
+                    {row.packageTitle && (
+                      <span className="font-normal text-textMuted"> · {row.packageTitle}</span>
+                    )}
+                  </p>
+                  <p className="truncate text-xs text-textMuted">
+                    {row.customerName ?? "Customer"} · {row.bookingNumber}
+                  </p>
+                </div>
+              ),
             },
             {
               key: "when",
-              header: "Scheduled",
-              render: (row) => (row.scheduledStartAt ? formatDate(row.scheduledStartAt) : "Not scheduled"),
+              header: "When",
+              render: (row) => {
+                if (row.scheduledStartAt) return formatDate(row.scheduledStartAt);
+                // "Not scheduled" was wrong on a by-request booking: there is
+                // no slot, but the customer did name a day, and an operator
+                // reading a complaint needs to know which.
+                if (row.preferredDate) {
+                  const windowLabel = row.preferredTimeWindow
+                    ? TIME_WINDOW_LABELS[row.preferredTimeWindow]
+                    : null;
+                  return (
+                    <span className="text-xs text-textStrong">
+                      {formatDate(row.preferredDate)}
+                      {windowLabel ? ` · ${windowLabel}` : ""}
+                      <span className="block text-textMuted">requested</span>
+                    </span>
+                  );
+                }
+                return <span className="text-textMuted">No date chosen</span>;
+              },
             },
             {
               key: "amount",
