@@ -416,7 +416,11 @@ export function FullServicesPage() {
               render: (row) =>
                 row.pricingModel === "quote"
                   ? "On request"
-                  : `${formatCurrency(row.basePrice)}${row.pricingModel === "hourly" ? "/hr" : ""}`,
+                  : // The price a customer would actually see. `basePrice`
+                    // disagreed with the storefront wherever a menu existed.
+                    `${formatCurrency(row.fromPrice ?? row.basePrice)}${
+                      row.pricingModel === "hourly" ? "/hr" : ""
+                    }`,
             },
             {
               key: "bookings",

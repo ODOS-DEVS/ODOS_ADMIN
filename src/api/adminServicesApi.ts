@@ -46,6 +46,15 @@ export type ServiceListing = {
   pricingModel: string;
   bookingType: string;
   basePrice: number;
+  /**
+   * The lowest price actually on sale: the cheapest active package where
+   * there is a menu, the base price otherwise.
+   *
+   * The table showed `basePrice`, so PGL read GH₵1,000 against a storefront
+   * advertising GH₵1,500 — an operator moderating the listing saw a different
+   * price from the customer looking at it.
+   */
+  fromPrice: number | null;
   currency: string;
   durationMinutes?: number | null;
   rating?: number | null;
@@ -140,6 +149,7 @@ type BackendListing = {
   booking_count?: number;
   image_url?: string | null;
   service_areas?: string[] | null;
+  from_price?: number | null;
 };
 
 type BackendBooking = {
@@ -203,6 +213,7 @@ function mapListing(row: BackendListing): ServiceListing {
     pricingModel: row.pricing_model,
     bookingType: row.booking_type,
     basePrice: row.base_price,
+    fromPrice: row.from_price ?? null,
     currency: row.currency,
     durationMinutes: row.duration_minutes,
     rating: row.rating,
