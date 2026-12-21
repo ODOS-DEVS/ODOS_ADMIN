@@ -88,6 +88,8 @@ export type ServiceBooking = {
   packageTitle?: string | null;
   preferredDate?: string | null;
   preferredTimeWindow?: string | null;
+  /** The enquiry this booking was raised from, when it was quoted. */
+  quotationReference?: string | null;
 };
 
 /** Readable labels for `preferredTimeWindow`. */
@@ -168,6 +170,7 @@ type BackendBooking = {
   package_title?: string | null;
   preferred_date?: string | null;
   preferred_time_window?: string | null;
+  quotation_reference?: string | null;
 };
 
 type BackendOverview = {
@@ -241,6 +244,7 @@ function mapBooking(row: BackendBooking): ServiceBooking {
     packageTitle: row.package_title ?? null,
     preferredDate: row.preferred_date ?? null,
     preferredTimeWindow: row.preferred_time_window ?? null,
+    quotationReference: row.quotation_reference ?? null,
   };
 }
 

@@ -569,6 +569,10 @@ export function FullServicesPage() {
                   </p>
                   <p className="truncate text-xs text-textMuted">
                     {row.customerName ?? "Customer"} · {row.bookingNumber}
+                    {/* Where it came from, as the vendor and shopper lists
+                        already show. An operator reading a dispute needs to
+                        know whether a price was quoted or taken off the menu. */}
+                    {row.quotationReference ? ` · from ${row.quotationReference}` : ""}
                   </p>
                 </div>
               ),
