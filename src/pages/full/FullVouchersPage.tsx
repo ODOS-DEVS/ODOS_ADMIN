@@ -21,6 +21,7 @@ import { getStores } from "@/api/storesApi";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import { RowMenu } from "@/components/ui/RowMenu";
 import { Modal } from "@/components/ui/Modal";
 import { DirectoryPage } from "@/components/directory/DirectoryPage";
 import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
@@ -810,7 +811,9 @@ export function FullVouchersPage() {
         className: "min-w-[11rem]",
         render: (voucher) => (
           <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{voucher.rewardText}</p>
+            <p className="truncate text-ink">
+              {buildRewardPreview(voucher.discountType, voucher.discountValue)}
+            </p>
             <p className="truncate text-xs text-textMuted">
               Min spend {formatCurrency(voucher.minSubtotal)}
               {voucher.maxDiscount ? `, Cap ${formatCurrency(voucher.maxDiscount)}` : ""}
@@ -936,16 +939,20 @@ export function FullVouchersPage() {
       refreshing={isLoading}
       headerActions={
         <>
-          <Button
-            variant="secondary"
-            leftIcon={<Hash className="size-4" />}
-            onClick={() => setIsBulkOpen(true)}
-          >
-            Bulk generate
-          </Button>
           <Button leftIcon={<Plus className="size-4" />} onClick={openCreateModal}>
             Create voucher
           </Button>
+          <RowMenu
+            label="More voucher actions"
+            items={[
+              {
+                key: "bulk",
+                label: "Bulk generate codes",
+                icon: <Hash />,
+                onSelect: () => setIsBulkOpen(true),
+              },
+            ]}
+          />
         </>
       }
       metrics={[

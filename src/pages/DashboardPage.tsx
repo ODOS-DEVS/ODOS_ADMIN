@@ -334,6 +334,7 @@ export function DashboardPage() {
   const pendingApplications = data.stats.pendingVendorApplications;
   const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
   const openQueues = attentionItems.filter((item) => item.count > 0);
+  const clearQueues = attentionItems.filter((item) => item.count === 0);
 
   return (
     <div className="space-y-4">
@@ -386,33 +387,59 @@ export function DashboardPage() {
             <span className="text-[13px] text-textMuted">All queues are clear</span>
           )}
         </div>
-        <div className="kpi-strip [&>*]:basis-[12.5rem]">
-          {attentionItems.map((item) => {
-            const isClear = item.count === 0;
-            return (
+        {openQueues.length > 0 ? (
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line min-[480px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {openQueues.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => navigate(item.route)}
                 className="group bg-surface px-4 py-3.5 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
               >
-                <span className={`flex items-center gap-2 text-[13px] font-medium ${isClear ? "text-textMuted" : "text-ink"}`}>
-                  <span
-                    className={`size-1.5 shrink-0 rounded-full ${isClear ? "bg-neutral" : "bg-accent"}`}
-                    aria-hidden
-                  />
+                <span className="flex items-center gap-2 text-[13px] font-medium text-ink">
+                  <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
                   {item.label}
                 </span>
-                <span className={`figure mt-1 block text-[26px] font-semibold leading-[30px] ${isClear ? "text-textSubtle" : "text-ink"}`}>
+                <span className="figure mt-1 block text-[26px] font-semibold leading-[30px] text-ink">
                   {item.count}
                 </span>
-                <span className="mt-0.5 block truncate text-[12.5px] text-textMuted">
-                  {isClear ? "Clear" : item.caption}
+                <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-[18px] text-textMuted">
+                  {item.caption}
                 </span>
               </button>
-            );
-          })}
-        </div>
+            ))}
+            {/* Fill the last row at each column count so the grid never shows a grey gap. */}
+            {(
+              [
+                [2, "hidden min-[480px]:block lg:hidden"],
+                [3, "hidden lg:block 2xl:hidden"],
+                [4, "hidden 2xl:block"],
+              ] as const
+            ).flatMap(([columns, visibility]) =>
+              Array.from({ length: (columns - (openQueues.length % columns)) % columns }).map((_, index) => (
+                <div key={`pad-${columns}-${index}`} aria-hidden className={`bg-surface ${visibility}`} />
+              )),
+            )}
+          </div>
+        ) : null}
+        {clearQueues.length > 0 ? (
+          <p className="mt-2.5 text-[13px] leading-5 text-textMuted">
+            Nothing waiting in{" "}
+            {clearQueues.map((item, index) => (
+              <span key={item.key}>
+                <button
+                  type="button"
+                  onClick={() => navigate(item.route)}
+                  className="text-ink2 underline decoration-lineStrong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+                >
+                  {item.label.charAt(0).toLowerCase() + item.label.slice(1)}
+                </button>
+                {index < clearQueues.length - 2 ? ", " : index === clearQueues.length - 2 ? " or " : ""}
+              </span>
+            ))}
+            .
+          </p>
+        ) : null}
       </section>
 
       <div className="kpi-strip">
@@ -532,7 +559,7 @@ export function DashboardPage() {
                   <div className="flex flex-col items-start gap-0.5">
                     <StatusBadge status={order.status} />
                     <span className="text-[12.5px] text-textMuted">
-                      Payment: {labelForStatus(order.paymentStatus).toLowerCase()}
+                      {labelForStatus(order.paymentStatus)} payment
                     </span>
                   </div>
                 ),

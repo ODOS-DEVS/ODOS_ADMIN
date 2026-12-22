@@ -487,7 +487,7 @@ export function ProductDetailPage() {
         <DetailShell
           eyebrow="Product dossier"
           title={product.name}
-          description={`${product.storeName ?? "No store"}, ${labelForStatus(product.status).toLowerCase()}`}
+          description={`${product.storeName ?? "No store"}, ${product.status === "pending" ? "pending review" : labelForStatus(product.status).toLowerCase()}`}
           backRoute="/products/full"
           tabs={[
             { id: "overview", label: "Overview" },

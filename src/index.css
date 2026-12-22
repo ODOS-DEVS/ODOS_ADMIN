@@ -137,7 +137,7 @@ body {
   }
 
   .admin-header-actions {
-    @apply flex flex-wrap items-center gap-2;
+    @apply flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap;
   }
 
   .admin-header-actions > button {

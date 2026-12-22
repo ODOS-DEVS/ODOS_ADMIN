@@ -144,31 +144,6 @@ export function FullFinancePage() {
         />
       </div>
 
-      <SectionCard
-        title="Collection snapshot"
-        description="This shows the verified transaction stream coming in from the payment rail."
-      >
-        <div className="grid gap-4 xl:grid-cols-3">
-          <div className="rounded-card border border-line p-4">
-            <p className="text-xs text-textMuted">Paid orders</p>
-            <p className="mt-3 text-2xl font-semibold text-textStrong">{overview.paidOrderCount}</p>
-          </div>
-          <div className="rounded-card border border-line p-4">
-            <p className="text-xs text-textMuted">Paid order volume</p>
-            <p className="mt-3 text-2xl font-semibold text-textStrong">
-              {formatCurrency(overview.paidOrderVolume, overview.currency)}
-            </p>
-          </div>
-          <div className="rounded-card border border-line p-4">
-            <p className="text-xs text-textMuted">Vendor payouts sent</p>
-            <p className="mt-3 flex items-center gap-2 text-2xl font-semibold text-textStrong">
-              <Wallet className="size-5 text-accent" />
-              {formatCurrency(overview.totalPayoutsSent, overview.currency)}
-            </p>
-          </div>
-        </div>
-      </SectionCard>
-
       <DirectorySection
         cardTitle="Recent payments"
         count={payments.length}
@@ -179,7 +154,7 @@ export function FullFinancePage() {
               header: "Order",
               render: (payment) => (
                 <div className="space-y-1">
-                  <p className="font-semibold text-textStrong">#{payment.orderNumber}</p>
+                  <p className="ref-id">{payment.orderNumber}</p>
                   <p className="text-xs text-textMuted">{payment.customerEmail}</p>
                 </div>
               ),
@@ -203,9 +178,10 @@ export function FullFinancePage() {
             {
               key: "amount",
               header: "Amount",
+              className: "text-right",
               render: (payment) => (
-                <div className="space-y-1">
-                  <p className="font-semibold text-textStrong">
+                <div className="space-y-1 text-right">
+                  <p className="tabular-nums text-ink">
                     {formatCurrency(payment.amount, payment.currency)}
                   </p>
                   <p className="text-xs text-textMuted">
@@ -219,7 +195,7 @@ export function FullFinancePage() {
               header: "Reference",
               render: (payment) => (
                 <div className="space-y-1">
-                  <p className="text-xs text-textStrong">{payment.reference}</p>
+                  <p className="ref-id text-xs">{payment.reference}</p>
                   <p className="text-xs text-textMuted">
                     {payment.providerTransactionId ?? "Awaiting provider id"}
                   </p>
@@ -265,10 +241,7 @@ export function FullFinancePage() {
               header: "Entry",
               render: (entry) => (
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Landmark className="size-4 text-accent" />
-                    <p className="font-semibold text-textStrong">{entry.title}</p>
-                  </div>
+                  <p className="text-ink">{entry.title}</p>
                   <p className="text-xs text-textMuted">
                     {entry.description ?? entry.kind.replace(/_/g, " ")}
                   </p>
@@ -283,15 +256,25 @@ export function FullFinancePage() {
             {
               key: "amount",
               header: "Amount",
-              render: (entry) => (
-                <span className="font-semibold text-textStrong">
-                  {formatCurrency(entry.amount, overview.currency)}
-                </span>
-              ),
+              className: "whitespace-nowrap text-right",
+              render: (entry) => {
+                const sign = entry.direction === "debit" ? "−" : entry.direction === "credit" ? "+" : "";
+                return (
+                  <span
+                    className={`block text-right tabular-nums ${
+                      entry.direction === "credit" ? "text-success-text" : "text-ink"
+                    }`}
+                  >
+                    {sign}
+                    {formatCurrency(Math.abs(entry.amount), overview.currency)}
+                  </span>
+                );
+              },
             },
             {
               key: "balance",
               header: "Balance after",
+              className: "whitespace-nowrap",
               render: (entry) => (
                 <div className="space-y-1 text-xs text-textMuted">
                   <p>Cash {formatCurrency(entry.currentBalanceAfter, overview.currency)}</p>
@@ -305,7 +288,7 @@ export function FullFinancePage() {
               header: "Reference",
               render: (entry) => (
                 <div className="space-y-1 text-xs text-textMuted">
-                  <p>{entry.orderNumber ? `#${entry.orderNumber}` : "No order"}</p>
+                  <p className="ref-id text-xs">{entry.orderNumber ?? "No order"}</p>
                   <p>{entry.paymentReference ?? "No payment ref"}</p>
                 </div>
               ),

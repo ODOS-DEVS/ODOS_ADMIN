@@ -50,11 +50,11 @@ export function DataTable<T>({
             {actionsColumn ? <div className="-mr-2 -mt-1 shrink-0">{actionsColumn.render(row)}</div> : null}
           </div>
           {restColumns.length > 0 ? (
-            <dl className="mt-2 grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
               {restColumns.map((column) => (
-                <div key={column.key} className="contents">
-                  <dt className="truncate text-textMuted">{column.header}</dt>
-                  <dd className="min-w-0 text-ink [&_*]:text-left [&]:text-left">{column.render(row)}</dd>
+                <div key={column.key} className="min-w-0">
+                  <dt className="truncate text-xs text-textMuted">{column.header}</dt>
+                  <dd className="mt-0.5 min-w-0 text-ink [&_*]:text-left [&]:text-left">{column.render(row)}</dd>
                 </div>
               ))}
             </dl>

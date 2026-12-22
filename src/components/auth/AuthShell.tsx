@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 
 import { AuthBrandMark } from "@/components/auth/AuthBrandMark";
-import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
 import { resolveEnvironment } from "@/utils/environment";
 
 export type AuthShowcaseContent = {
-  /** Kept for callers; not rendered on the panel. */
+  /** Kept for callers; not rendered. */
   title: string;
-  /** One plain, factual sentence shown on the panel; must match the form state. */
+  /** One plain sentence about this screen; must match the form state. */
   description: string;
   /** Kept for callers; not rendered. */
   tagline?: string;
@@ -20,29 +19,35 @@ type AuthShellProps = {
   brandLinkTo?: string;
 };
 
+/**
+ * Auth screens: one centred column on the light canvas, the wordmark top-left.
+ * Outside production a small environment tag sits beside it, so nobody signs
+ * in to the wrong backend; production shows nothing about infrastructure.
+ */
 export function AuthShell({ children, footer, showcase, brandLinkTo = "/login" }: AuthShellProps) {
   const environment = resolveEnvironment();
+  const showEnvironment = environment.key !== "production";
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-canvas lg:h-dvh lg:flex-row lg:overflow-hidden">
-      {/* Below lg the panel collapses into a slim bar. */}
-      <div className="flex h-14 shrink-0 items-center justify-between bg-ink px-5 text-white lg:hidden">
-        <span className="flex items-center gap-2">
-          <AuthBrandMark to={brandLinkTo} tone="inverse" />
-          <span className="size-1.5 rounded-full bg-accent" aria-hidden />
-        </span>
-        <span className="text-[12.5px] text-white/70">{environment.label}</span>
-      </div>
+    <div className="flex min-h-dvh w-full flex-col bg-canvas">
+      <header className="flex h-14 shrink-0 items-center gap-3 px-5 sm:px-8">
+        <AuthBrandMark to={brandLinkTo} />
+        {showEnvironment ? (
+          <span className="inline-flex items-center gap-1.5 rounded-chip border border-line bg-surface px-2 py-0.5 text-xs text-textMuted">
+            <span className="size-1.5 rounded-full bg-warning" aria-hidden />
+            {environment.label}
+          </span>
+        ) : null}
+      </header>
 
-      <div className="hidden shrink-0 lg:block lg:w-[38%] lg:max-w-[520px]">
-        <AuthShowcasePanel description={showcase.description} brandLinkTo={brandLinkTo} environmentLabel={environment.label} />
-      </div>
-
-      <main className="flex w-full flex-1 flex-col lg:overflow-y-auto">
-        <div className="flex flex-1 flex-col px-5 pb-10 pt-10 sm:px-10 lg:justify-center lg:px-16 lg:py-12">
-          <div className="w-full max-w-[360px] lg:mx-auto">{children}</div>
+      <main className="flex flex-1 flex-col items-center px-5 pb-12 pt-8 sm:justify-center sm:pb-24 sm:pt-0">
+        <div className="w-full max-w-[380px]">
+          {children}
+          {showcase.description ? (
+            <p className="mt-8 text-[13px] leading-5 text-textMuted">{showcase.description}</p>
+          ) : null}
           {footer ? (
-            <div className="mt-8 w-full max-w-[360px] border-t border-line pt-5 text-left text-[13.5px] text-textMuted lg:mx-auto">
+            <div className="mt-5 border-t border-line pt-5 text-left text-[13.5px] text-textMuted">
               {footer}
             </div>
           ) : null}

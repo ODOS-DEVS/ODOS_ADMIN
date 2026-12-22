@@ -77,7 +77,7 @@ export function AdminBriefHeader({
             onClick={onRefresh}
             disabled={refreshing}
           >
-            Refresh
+            <span className="max-sm:sr-only">Refresh</span>
           </HeaderActionButton>
         ) : null}
         <HeaderActionButton leftIcon={<PanelsTopLeft className="size-4" />} onClick={() => navigate(fullRoute)}>
@@ -117,7 +117,7 @@ export function AdminFullHeader({
           leftIcon={<ArrowLeft className="size-4" />}
           onClick={() => navigate(backRoute)}
         >
-          {backLabel}
+          <span className="max-sm:sr-only">{backLabel}</span>
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -126,7 +126,7 @@ export function AdminFullHeader({
             onClick={onRefresh}
             disabled={refreshing}
           >
-            Refresh
+            <span className="max-sm:sr-only">Refresh</span>
           </HeaderActionButton>
         ) : null}
         {actions}
@@ -167,7 +167,7 @@ export function AdminDetailHeader({
           onClick={() => navigate(backRoute)}
           title={`Back to ${parentLabel.toLowerCase()}`}
         >
-          {parentLabel}
+          <span className="max-sm:sr-only">{parentLabel}</span>
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -176,7 +176,7 @@ export function AdminDetailHeader({
             onClick={onRefresh}
             disabled={refreshing}
           >
-            Refresh
+            <span className="max-sm:sr-only">Refresh</span>
           </HeaderActionButton>
         ) : null}
         {actions}
@@ -314,7 +314,7 @@ export function DecisionBar({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-line border-l-2 border-l-warning bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-card border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="text-[13.5px] font-medium text-ink">{title}</p>
         {description ? <p className="mt-0.5 text-[13px] text-textMuted">{description}</p> : null}
