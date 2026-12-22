@@ -85,10 +85,7 @@ export function AuditLogPage() {
         </div>
       ) : null}
 
-      <SectionCard title="Live activity" description="Real-time admin and security events">
-        <LiveEventFeed />
-      </SectionCard>
-
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
       <SectionCard
         title="Audit explorer"
         description="Filter by actor, event type, or free-text search"
@@ -103,12 +100,12 @@ export function AuditLogPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search action, entity, event type"
-            className="rounded-control border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
+            className="app-input"
           />
           <select
             value={actorType}
             onChange={(event) => setActorType(event.target.value)}
-            className="rounded-control border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
+            className="app-select"
           >
             <option value="">All actors</option>
             <option value="user">User</option>
@@ -119,7 +116,7 @@ export function AuditLogPage() {
           <select
             value={eventType}
             onChange={(event) => setEventType(event.target.value)}
-            className="rounded-control border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
+            className="app-select"
           >
             <option value="">All event types</option>
             <option value="user.login">User login</option>
@@ -142,13 +139,13 @@ export function AuditLogPage() {
                 {
                   key: "when",
                   header: "When",
-                  render: (row) => formatDateTime(row.createdAt),
+                  render: (row) => <span className="whitespace-nowrap tabular-nums text-textMuted">{formatDateTime(row.createdAt)}</span>,
                 },
                 {
                   key: "event",
                   header: "What happened",
                   render: (row) => (
-                    <p className="font-medium text-textStrong">
+                    <p className="text-ink">
                       {humanizeAuditAction(row.action, row.eventType)}
                     </p>
                   ),
@@ -181,6 +178,11 @@ export function AuditLogPage() {
           </>
         )}
       </SectionCard>
+
+      <SectionCard compact title="Live activity" description="Streams in as it happens; repeats are grouped.">
+        <LiveEventFeed compact />
+      </SectionCard>
+      </div>
     </div>
   );
 }

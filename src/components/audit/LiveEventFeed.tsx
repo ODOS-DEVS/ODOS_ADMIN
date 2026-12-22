@@ -88,34 +88,58 @@ export function LiveEventFeed({ compact = false }: LiveEventFeedProps) {
     );
   }
 
+  // Consecutive identical events (same action, actor and target) collapse
+  // into one row with a count, so a burst of the same failure reads as one
+  // line instead of twenty.
+  const groups: Array<{ first: SystemEventLog; last: SystemEventLog; count: number }> = [];
+  for (const event of events) {
+    const previous = groups[groups.length - 1];
+    const sameAsPrevious =
+      previous &&
+      humanizeAuditAction(previous.first.action, previous.first.eventType) ===
+        humanizeAuditAction(event.action, event.eventType) &&
+      summarizeEvent(previous.first) === summarizeEvent(event);
+    if (sameAsPrevious) {
+      previous.count += 1;
+      previous.last = event;
+    } else {
+      groups.push({ first: event, last: event, count: 1 });
+    }
+  }
+  const timeOnly = (value: string) =>
+    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  const isLive = connectionState === "connected";
+
   return (
-    <div className={compact ? "space-y-2" : "space-y-3"}>
-      <p className="text-xs text-textMuted">
-        Live stream, {connectionState === "connected" ? "connected" : "offline"}
+    <div className="space-y-2">
+      <p className="flex items-center gap-2 text-[12.5px] text-textMuted">
+        <span className={`size-1.5 rounded-full ${isLive ? "bg-success" : "bg-neutral"}`} aria-hidden />
+        {isLive ? "Live" : "Offline"}, last {events.length} events
       </p>
-      <div className={compact ? "max-h-[240px] space-y-2 overflow-y-auto pr-1" : "space-y-2"}>
-        {events.map((event) => (
-          <div
-            key={event.id}
-            className="rounded-card border border-line px-3 py-2.5"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-textStrong">
-                  {humanizeAuditAction(event.action, event.eventType)}
-                </p>
-                <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-textMuted">
-                  {summarizeEvent(event)}
-                </p>
-              </div>
-              <span className="shrink-0 rounded border border-line px-1.5 py-0.5 text-xs text-ink2">
-                {humanizeActorLabel(event.actorType)}
-              </span>
+      <ul
+        className={`divide-y divide-lineSoft overflow-y-auto overscroll-contain rounded-card border border-line ${
+          compact ? "max-h-[240px]" : "max-h-[420px]"
+        }`}
+      >
+        {groups.map(({ first, last, count }) => (
+          <li key={first.id} className="flex items-start justify-between gap-3 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="truncate text-[13.5px] text-ink">
+                {humanizeAuditAction(first.action, first.eventType)}
+                {count > 1 ? (
+                  <span className="ml-1.5 text-[12.5px] tabular-nums text-textMuted">{count} times</span>
+                ) : null}
+              </p>
+              <p className="mt-0.5 line-clamp-2 text-[12.5px] text-textMuted">
+                {summarizeEvent(first)}, {humanizeActorLabel(first.actorType).toLowerCase()}
+              </p>
             </div>
-            <p className="mt-1.5 text-xs text-textMuted">{formatDateTime(event.createdAt)}</p>
-          </div>
+            <span className="shrink-0 whitespace-nowrap text-[12.5px] tabular-nums text-textMuted" title={formatDateTime(first.createdAt)}>
+              {count > 1 ? `${timeOnly(last.createdAt)}–${timeOnly(first.createdAt)}` : formatDateTime(first.createdAt)}
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
