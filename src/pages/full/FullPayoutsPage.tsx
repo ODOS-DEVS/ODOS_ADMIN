@@ -362,8 +362,8 @@ export function FullPayoutsPage() {
         { label: "Paid out", value: formatCurrency(summary.paidTotal), icon: Wallet, tone: "success", caption: "Settled to vendors" },
       ]}
       notice={
-        <div className="rounded-control border border-info/25 bg-info-soft px-3.5 py-2.5 text-[13.5px]">
-          <p className="font-medium text-info-text">How vendor payouts work</p>
+        <div className="rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px]">
+          <p className="font-medium text-ink">How vendor payouts work</p>
           <p className="mt-1.5 text-textMuted">
             Approve first, then pay the vendor. Use{" "}
             <span className="font-medium text-textStrong">Send via Paystack</span> only if your

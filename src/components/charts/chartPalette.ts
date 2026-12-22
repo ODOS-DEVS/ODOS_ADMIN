@@ -1,3 +1,5 @@
+import { chart as chartTokens } from "@/theme/tokens";
+
 /**
  * Chart colour system.
  *
@@ -18,26 +20,23 @@
  * meaning wherever they appear, and reusing one as "series 4" would make a
  * neutral category read as a problem.
  */
-export const CATEGORICAL = [
-  "#1a78a6", // blue — series 1, so orange stays the "act here" colour
-  "#c4471a", // orange
-  "#7a4e9c", // plum
-  "#b8860b", // ochre (2.93:1 on canvas, so charts sit on white surfaces)
-  "#2f8f6b", // green
-] as const;
+// Values come from src/theme/tokens.json (chart.categorical), in this order:
+//   blue — series 1, so orange stays the "act here" colour
+//   orange · plum · ochre (2.93:1 on canvas, so charts sit on white) · green
+export const CATEGORICAL = chartTokens.categorical as readonly string[];
 
 /** Anything beyond the five named hues. Never a generated colour. */
-export const OVERFLOW_COLOR = "#a19d94";
+export const OVERFLOW_COLOR = chartTokens.overflow;
 
 /** Single-hue ramp for magnitude (light → dark). Validated as ordinal. */
-export const SEQUENTIAL = ["#8bb8d3", "#5e9ec4", "#1a78a6", "#11557a"] as const;
+export const SEQUENTIAL = chartTokens.sequential as readonly string[];
 
 /** Recessive chrome so the data stays the loudest thing in the frame. */
 export const CHART_INK = {
-  grid: "#ebeae6",
-  axis: "#cfccc5",
-  label: "#67645c",
-  surface: "#ffffff",
+  grid: chartTokens.grid,
+  axis: chartTokens.axis,
+  label: chartTokens.label,
+  surface: chartTokens.surface,
 } as const;
 
 export function colorAt(index: number) {

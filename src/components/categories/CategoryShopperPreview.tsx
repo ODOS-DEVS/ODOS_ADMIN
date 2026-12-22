@@ -44,7 +44,7 @@ export function CategoryShopperPreview({
       </div>
 
       <div className="space-y-4 p-4">
-        <div className="mx-auto w-full max-w-[280px] rounded-[32px] border border-white/15 bg-[#050b14] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <div className="mx-auto w-full max-w-[280px] rounded-[32px] border border-white/15 bg-[#050b14] p-3 shadow-[0_24px_60px_rgb(29_28_25/0.45)]">
           <div className="mb-3 flex items-center justify-between px-1">
             <span className="text-xs font-medium text-white/50">9:41</span>
             <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">

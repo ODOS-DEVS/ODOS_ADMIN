@@ -478,7 +478,7 @@ export function PromoBannerStudioPage() {
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <MousePointerClick className="mt-0.5 size-4 text-accent" />
+                      <MousePointerClick className="mt-0.5 size-4 text-textMuted" />
                       <div>
                         <p className="font-medium text-textStrong">{option.label}</p>
                         <p className="mt-1 text-sm text-textMuted">{option.description}</p>
@@ -655,7 +655,7 @@ export function PromoBannerStudioPage() {
         <aside className="space-y-4">
           <div className="rounded-3xl border border-line bg-surfaceMuted p-5">
             <div className="mb-4 flex items-center gap-2 text-sm font-medium text-textStrong">
-              <PenSquare className="size-4 text-accent" />
+              <PenSquare className="size-4 text-textMuted" />
               Shopper preview
             </div>
             <PromoBannerShopperPreview

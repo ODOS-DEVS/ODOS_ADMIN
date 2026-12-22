@@ -410,7 +410,7 @@ export function AnalyticsPage() {
             type="checkbox"
             checked={compare}
             onChange={(event) => setCompare(event.target.checked)}
-            className="size-4 rounded-[4px] accent-[#c23d0e]"
+            className="size-4 rounded-[4px] accent-accent"
           />
           Compare with the {rangeDays} days before
         </label>

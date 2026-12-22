@@ -16,7 +16,7 @@ import type { NotificationItem } from "@/types";
 export const PRIORITY_DOT: Record<AlertPriority, string> = {
   urgent: "bg-accent",
   attention: "bg-warning",
-  info: "bg-info",
+  info: "bg-ink2", // ordinary work: ink, like the bell badge. Blue means "in progress".
 };
 
 export const PRIORITY_LABEL: Record<AlertPriority, string> = {

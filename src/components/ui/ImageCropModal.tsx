@@ -124,7 +124,7 @@ export function ImageCropModal({
         </div>
 
         <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="relative h-[360px] overflow-hidden rounded-card bg-[#1d1c19] sm:h-[520px]">
+          <div className="relative h-[360px] overflow-hidden rounded-card bg-ink sm:h-[520px]">
             <Cropper
               image={imageUrl}
               crop={crop}

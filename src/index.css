@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  /* Mirrors tailwind.config.js so non-Tailwind surfaces (chart series, inline
+  /* Mirrors src/theme/tokens.json (also read by tailwind.config.cjs) so non-Tailwind surfaces (chart series, inline
      styles, the remaining MUI bits) reach the same palette. */
   --canvas: #f3f3f1;
   --surface: #ffffff;
@@ -20,6 +20,7 @@
   --accent: #c23d0e;
   --accent-hover: #a8330b;
   --accent-soft: #fbeee7;
+  --accent-line: #efd3c6;
   --success: #1f7a4d;
   --success-text: #1a6741;
   --warning: #c27c0e;
@@ -73,7 +74,7 @@ body {
 
 @layer base {
   :focus-visible {
-    outline: 2px solid #c23d0e;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
@@ -166,46 +167,46 @@ body {
     display: flex;
     flex-wrap: wrap;
     overflow: hidden;
-    border: 1px solid #dddbd5;
+    border: 1px solid var(--line);
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--surface);
   }
   .kpi-strip-flush {
     display: flex;
     flex-wrap: wrap;
     overflow: hidden;
-    background: #ffffff;
+    background: var(--surface);
   }
   .kpi-strip > *,
   .kpi-strip-flush > * {
     flex: 1 1 10.5rem;
     min-width: 0;
-    background: #ffffff;
-    box-shadow: -1px -1px 0 0 #ebeae6;
+    background: var(--surface);
+    box-shadow: -1px -1px 0 0 var(--line-soft);
   }
   .kpi-strip > * {
-    box-shadow: -1px -1px 0 0 #dddbd5;
+    box-shadow: -1px -1px 0 0 var(--line);
   }
 
   /* Native file inputs: the picker button matches the secondary button. */
   input[type="file"] {
     font-size: 13px;
-    color: #67645c;
+    color: var(--muted);
   }
   input[type="file"]::file-selector-button {
     margin-right: 12px;
     height: 36px;
     padding: 0 12px;
-    border: 1px solid #cfccc5;
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
-    background: #ffffff;
-    color: #1d1c19;
+    background: var(--surface);
+    color: var(--ink);
     font: 500 13.5px "IBM Plex Sans", system-ui, sans-serif;
     cursor: pointer;
     transition: background-color 150ms;
   }
   input[type="file"]::file-selector-button:hover {
-    background: #f8f8f6;
+    background: var(--surface-muted);
   }
 
   .figure {
@@ -248,12 +249,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cfccc5;
+  background: var(--line-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a19d94;
+  background: var(--neutral);
 }
 
 /* Phone stacked rows: long references, emails and IDs wrap inside the row

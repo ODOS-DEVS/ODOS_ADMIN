@@ -339,7 +339,7 @@ export const PaymentMonitoringDashboard: React.FC<Props> = ({
                       disabled={processingIds.has(withdrawal.id)}
                       style={{
                         backgroundColor: palette.success,
-                        color: '#fff',
+                        color: palette.textInverse,
                       }}
                     >
                       {processingIds.has(withdrawal.id) ? 'Processing...' : 'Approve'}
@@ -350,7 +350,7 @@ export const PaymentMonitoringDashboard: React.FC<Props> = ({
                       disabled={processingIds.has(withdrawal.id)}
                       style={{
                         backgroundColor: palette.error,
-                        color: '#fff',
+                        color: palette.textInverse,
                       }}
                     >
                       {processingIds.has(withdrawal.id) ? 'Processing...' : 'Reject'}

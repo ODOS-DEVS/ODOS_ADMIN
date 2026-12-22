@@ -8,7 +8,8 @@ const toneClasses: Record<Tone, string> = {
   danger: "border-danger/25 bg-danger-soft text-danger-text",
   warning: "border-warning/30 bg-warning-soft text-warning-text",
   success: "border-success/25 bg-success-soft text-success-text",
-  info: "border-info/25 bg-info-soft text-info-text",
+  // Neutral notes: blue is reserved for "in progress".
+  info: "border-line bg-surfaceMuted text-ink2",
 };
 
 /** Page notices and form errors: a quiet tinted line with an icon. */

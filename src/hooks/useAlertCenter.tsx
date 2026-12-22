@@ -75,6 +75,11 @@ type AlertCenterValue = {
   unreadCount: number;
   /** True when every loaded notification is unread and more exist. */
   unreadCapped: boolean;
+  /** Items waiting across every open (not snoozed) task. */
+  taskCount: number;
+  /** What the bell and the tab title show: open work only. Unread updates
+   *  are a dot on the bell and a count on the Updates tab, never added in —
+   *  most of the feed is copies of messages sent to shoppers and vendors. */
   badgeCount: number;
   lastUpdatedAt: number | null;
   isRefreshing: boolean;
@@ -436,7 +441,7 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
   const unreadCount = useMemo(() => notifications.filter((item) => !item.read).length, [notifications]);
   const unreadCapped = notificationsHasMore && unreadCount === notifications.length && unreadCount > 0;
   const taskCount = useMemo(() => openTasks.reduce((sum, task) => sum + task.count, 0), [openTasks]);
-  const badgeCount = taskCount + unreadCount;
+  const badgeCount = taskCount;
 
   /* ---------- arrivals: toasts, sound, desktop ---------- */
 
@@ -680,6 +685,7 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
       notificationsHasMore,
       unreadCount,
       unreadCapped,
+      taskCount,
       badgeCount,
       lastUpdatedAt,
       isRefreshing,
@@ -719,6 +725,7 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
       setPrefs,
       snooze,
       stats,
+      taskCount,
       tasks,
       unreadCapped,
       unreadCount,

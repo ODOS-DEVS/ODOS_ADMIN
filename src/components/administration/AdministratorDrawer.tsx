@@ -174,8 +174,8 @@ export function AdministratorDrawer({
         </div>
 
         {administrator.isSuperAdmin ? (
-          <div className="flex gap-3 rounded-control border border-info/30 bg-info-soft p-3 text-sm">
-            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+          <div className="flex gap-3 rounded-control border border-line bg-surfaceMuted p-3 text-sm">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-textMuted" aria-hidden />
             <p className="text-textMuted">
               Super admin access comes from the account itself, not from a role, so roles and
               overrides do not change what this person can do. That is deliberate: it means no

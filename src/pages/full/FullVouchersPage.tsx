@@ -1024,7 +1024,7 @@ export function FullVouchersPage() {
         }
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-card border border-accent/15 bg-accent/8 px-4 py-4 text-sm text-textMuted">
+          <div className="flex items-start gap-3 rounded-card border border-line bg-surfaceMuted px-4 py-4 text-sm text-textMuted">
             <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-textMuted">
               <Info className="size-4" />
             </div>
@@ -1591,7 +1591,7 @@ export function FullVouchersPage() {
         }
       >
         <div className="space-y-5">
-          <div className="rounded-control border border-info/25 bg-info-soft px-3.5 py-2.5 text-[13.5px] leading-6 text-info-text">
+          <div className="rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px] leading-6 text-ink2">
             Configure discount rules in the create voucher form first, then generate a batch using those settings.
             Set up a template in Create voucher, or edit the form below, then generate.
           </div>

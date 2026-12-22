@@ -66,7 +66,7 @@ export function StoreMark({ name, logoUrl }: { name: string; logoUrl?: string | 
 export function StoreVerificationCell({ store }: { store: Store }) {
   if (store.verificationStatus === "verified") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600">
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success-text">
         <BadgeCheck className="size-4 shrink-0" strokeWidth={2} />
         Verified
       </span>
@@ -75,7 +75,7 @@ export function StoreVerificationCell({ store }: { store: Store }) {
 
   if (store.verificationStatus === "pending") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-600">
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-warning-text">
         <FileText className="size-4 shrink-0" strokeWidth={2} />
         Awaiting review
       </span>

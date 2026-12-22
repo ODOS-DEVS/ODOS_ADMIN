@@ -379,7 +379,7 @@ export function StoreDetailPage() {
                       key={product.id}
                       type="button"
                       onClick={() => navigate(`/products/full/${product.id}`)}
-                      className="mb-2 flex w-full items-center justify-between rounded-card border border-line px-3 py-3 text-left transition hover:border-accent/30"
+                      className="mb-2 flex w-full items-center justify-between rounded-card border border-line px-3 py-3 text-left transition hover:border-lineStrong"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{product.name}</span>

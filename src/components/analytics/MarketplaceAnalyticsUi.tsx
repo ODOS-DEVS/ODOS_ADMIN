@@ -40,7 +40,7 @@ export function MiniBarTrend({
       ? "bg-success"
       : tone === "sky"
         ? "bg-info"
-        : "bg-accent";
+        : "bg-series-1"; // chart data, blue first; orange is for act-here
 
   return (
     <div className="rounded-card border border-line p-4">
@@ -188,7 +188,7 @@ export function MarketplaceHealthGrid({
     default: "border-line bg-surface",
     success: "border-success/20 bg-success-soft/60",
     warning: "border-warning/25 bg-warning-soft/70",
-    info: "border-info/25 bg-info-soft/70",
+    info: "border-line bg-surfaceMuted",
   };
 
   return (

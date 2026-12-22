@@ -98,7 +98,7 @@ export function DirectoryTable<T>({
                 aria-label={isSelected ? "Deselect row" : "Select row"}
                 checked={isSelected}
                 onChange={() => onToggleRow?.(id)}
-                className="mt-1 size-4 shrink-0 cursor-pointer rounded-[4px] border-lineStrong accent-[#c23d0e]"
+                className="mt-1 size-4 shrink-0 cursor-pointer rounded-[4px] border-lineStrong accent-accent"
               />
             ) : null}
             <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export function DirectoryTable<T>({
         sticks under the topbar while the page scrolls (no nested scroll box). */}
     <div className="hidden overflow-x-auto sm:block xl:overflow-x-visible">
       <table className="min-w-full text-[13.5px]">
-        <thead className="bg-surface shadow-[inset_0_-1px_0_#dddbd5] xl:sticky xl:top-14 xl:z-[2]">
+        <thead className="bg-surface shadow-[inset_0_-1px_0_theme(colors.line)] xl:sticky xl:top-14 xl:z-[2]">
           <tr>
             {selectable ? (
               <th scope="col" className="w-11 py-2 pl-4 pr-0">
@@ -138,7 +138,7 @@ export function DirectoryTable<T>({
                     if (node) node.indeterminate = someSelected;
                   }}
                   onChange={() => onToggleAll?.(rowIds)}
-                  className="size-4 cursor-pointer rounded-[4px] border-lineStrong accent-[#c23d0e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+                  className="size-4 cursor-pointer rounded-[4px] border-lineStrong accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                 />
               </th>
             ) : null}
@@ -203,7 +203,7 @@ export function DirectoryTable<T>({
                       aria-label={isSelected ? "Deselect row" : "Select row"}
                       checked={isSelected}
                       onChange={() => onToggleRow?.(id)}
-                      className="size-4 cursor-pointer rounded-[4px] border-lineStrong accent-[#c23d0e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+                      className="size-4 cursor-pointer rounded-[4px] border-lineStrong accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                     />
                   </td>
                 ) : null}

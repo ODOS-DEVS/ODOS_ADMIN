@@ -20,7 +20,9 @@ type StatusBadgeProps = {
  * The keys below are unchanged, so all 16 call sites keep working: only what
  * a key resolves to has moved, from a pill class to a dot tone.
  */
-type Tone = "success" | "danger" | "warning" | "accent" | "neutral";
+// One meaning per colour (SPEC amendment 2): green done/healthy, amber
+// waiting, red failed/blocked, blue in progress, orange unread, grey closed.
+type Tone = "success" | "danger" | "warning" | "info" | "accent" | "neutral";
 
 const toneMap: Record<string, Tone> = {
   active: "success",
@@ -31,36 +33,38 @@ const toneMap: Record<string, Tone> = {
   visible: "success",
   credit: "success",
   settled: "success",
-  eligible: "accent",
+  eligible: "success",
   not_eligible: "neutral",
   not_dispatched: "neutral",
   rescheduled: "warning",
   held: "danger",
   customer_problem: "danger",
   customer: "neutral",
-  vendor: "accent",
-  admin: "accent",
-  super_admin: "accent",
+  // Roles are not states, so they carry no colour.
+  vendor: "neutral",
+  admin: "neutral",
+  super_admin: "neutral",
   pending: "warning",
   pending_payment: "warning",
   requested: "warning",
   limit_reached: "warning",
   partially_refunded: "warning",
-  under_review: "accent",
-  processing: "accent",
-  ready: "accent",
-  out_for_delivery: "accent",
+  under_review: "info",
+  processing: "info",
+  ready: "info",
+  out_for_delivery: "info",
   unread: "accent",
-  scheduled: "accent",
-  confirmed: "accent",
+  scheduled: "info",
+  confirmed: "info",
   blocked: "danger",
   rejected: "danger",
   suspended: "danger",
   cancelled: "danger",
-  expired: "danger",
+  expired: "neutral",
   failed: "danger",
-  refunded: "danger",
-  debit: "danger",
+  // Money returned or paid out is a closed state, not a failure.
+  refunded: "neutral",
+  debit: "neutral",
   hidden: "neutral",
   disabled: "neutral",
   inactive: "neutral",
@@ -72,7 +76,8 @@ const dotClasses: Record<Tone, string> = {
   success: "bg-success",
   danger: "bg-danger",
   warning: "bg-warning",
-  accent: "bg-info",
+  info: "bg-info",
+  accent: "bg-accent",
   neutral: "bg-neutral",
 };
 

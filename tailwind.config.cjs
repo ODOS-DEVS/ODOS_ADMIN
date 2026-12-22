@@ -1,6 +1,8 @@
 // CommonJS on purpose: on Node 20.19+ Tailwind loads an ESM config through
 // require(esm), which it cannot evict from cache, so edits to an ESM config
 // are ignored until the dev server restarts. A .cjs config reloads on save.
+const tokens = require("./src/theme/tokens.json");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
@@ -10,36 +12,16 @@ module.exports = {
         // "The market office": a near-neutral stone canvas, white working
         // sheets, warm dark ink, and ODOS orange reserved for "act here"
         // (primary button, active nav marker, focus, unread markers).
-        canvas: "#f3f3f1",
-        surface: "#ffffff",
-        surfaceMuted: "#f8f8f6",
-        line: "#dddbd5",
-        lineSoft: "#ebeae6",
-        lineStrong: "#cfccc5",
-        panel: "#ffffff",
-        panelMuted: "#f8f8f6",
-        borderSubtle: "#dddbd5",
-
-        ink: "#1d1c19",
-        ink2: "#45433d",
-        textStrong: "#1d1c19",
-        textMuted: "#67645c",
-        textSubtle: "#8a867d",
-
-        navSelected: "#e6e5e0",
-        navHover: "#ecebe7",
-
-        accent: "#c23d0e", // ODOS brand orange (AA on white)
-        accentHover: "#a8330b",
-        accentSoft: "#fbeee7",
-        accentForeground: "#ffffff",
-
-        success: { DEFAULT: "#1f7a4d", soft: "#eaf4ee", text: "#1a6741" },
-        warning: { DEFAULT: "#c27c0e", soft: "#fbf3e3", text: "#8a5300" },
-        danger: { DEFAULT: "#c8372d", soft: "#fbecea", text: "#a8261d" },
-        info: { DEFAULT: "#2f6fae", soft: "#eaf1f8", text: "#235f96" },
-        neutral: "#a19d94",
-        neutralBadge: { DEFAULT: "#67645c", soft: "#ecebe7" },
+        // Values live in src/theme/tokens.json — the one source of truth that
+        // the MUI theme, chart palette and CSS variables also read from.
+        ...tokens.color,
+        // Legacy aliases kept so existing class names keep resolving.
+        panel: tokens.color.surface,
+        panelMuted: tokens.color.surfaceMuted,
+        borderSubtle: tokens.color.line,
+        textStrong: tokens.color.ink,
+        // Chart series, for the rare non-SVG data mark (bars drawn with divs).
+        series: Object.fromEntries(tokens.chart.categorical.map((value, index) => [index + 1, value])),
       },
       fontFamily: {
         // Lora for the voice of the product (wordmark, titles, section

@@ -183,7 +183,7 @@ export function FullReviewsPage() {
         className: "w-[6rem]",
         render: (review) => (
           <div className="flex items-center gap-1.5">
-            <Star className="size-4 fill-amber-300 text-amber-300" aria-hidden />
+            <Star className="size-3.5 fill-ink2 text-ink2" aria-hidden />
             <span className="font-semibold tabular-nums text-textStrong">
               {review.rating.toFixed(1)}
             </span>

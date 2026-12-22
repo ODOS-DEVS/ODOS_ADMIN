@@ -50,8 +50,10 @@ import {
   exportSegmentForCampaign,
 } from '@/api/advancedAnalyticsApi';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { CATEGORICAL, colorAt } from '@/components/charts/chartPalette';
+import { color } from '@/theme/tokens';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+// Not routed today; colours come from the system palette in case it is wired up.
 
 function TabPanel(props: any) {
   const { children, value, index, ...other } = props;
@@ -304,7 +306,7 @@ export function AdvancedAnalyticsDashboardPage() {
                 <CardContent>
                   <Grid container spacing={2}>
                     <Grid item xs={12} sm={6} md={3}>
-                      <Box sx={{ p: 2, bgcolor: '#f5f5f5', borderRadius: 1 }}>
+                      <Box sx={{ p: 2, bgcolor: color.surfaceMuted, borderRadius: 1 }}>
                         <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
                           Total Products
                         </Box>
@@ -314,31 +316,31 @@ export function AdvancedAnalyticsDashboardPage() {
                       </Box>
                     </Grid>
                     <Grid item xs={12} sm={6} md={3}>
-                      <Box sx={{ p: 2, bgcolor: '#fef3cd', borderRadius: 1 }}>
+                      <Box sx={{ p: 2, bgcolor: color.warning.soft, borderRadius: 1 }}>
                         <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
                           Low Stock
                         </Box>
-                        <Box sx={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ff9800' }}>
+                        <Box sx={{ fontSize: '1.5rem', fontWeight: 'bold', color: color.warning.text }}>
                           {productMetrics.low_stock_count}
                         </Box>
                       </Box>
                     </Grid>
                     <Grid item xs={12} sm={6} md={3}>
-                      <Box sx={{ p: 2, bgcolor: '#f8d7da', borderRadius: 1 }}>
+                      <Box sx={{ p: 2, bgcolor: color.danger.soft, borderRadius: 1 }}>
                         <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
                           Out of Stock
                         </Box>
-                        <Box sx={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#f44336' }}>
+                        <Box sx={{ fontSize: '1.5rem', fontWeight: 'bold', color: color.danger.text }}>
                           {productMetrics.out_of_stock_count}
                         </Box>
                       </Box>
                     </Grid>
                     <Grid item xs={12} sm={6} md={3}>
-                      <Box sx={{ p: 2, bgcolor: '#d4edda', borderRadius: 1 }}>
+                      <Box sx={{ p: 2, bgcolor: color.success.soft, borderRadius: 1 }}>
                         <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
                           Avg Rating
                         </Box>
-                        <Box sx={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#4caf50' }}>
+                        <Box sx={{ fontSize: '1.5rem', fontWeight: 'bold', color: color.success.text }}>
                           {productMetrics.avg_rating.toFixed(1)} ⭐
                         </Box>
                       </Box>
@@ -411,7 +413,7 @@ export function AdvancedAnalyticsDashboardPage() {
                       <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} />
                       <YAxis />
                       <Tooltip />
-                      <Bar dataKey="revenue" fill="#8884d8" />
+                      <Bar dataKey="revenue" fill={CATEGORICAL[0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -431,7 +433,7 @@ export function AdvancedAnalyticsDashboardPage() {
                       <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} />
                       <YAxis />
                       <Tooltip />
-                      <Line type="monotone" dataKey="growth_rate" stroke="#82ca9d" />
+                      <Line type="monotone" dataKey="growth_rate" stroke={CATEGORICAL[0]} />
                     </LineChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -571,7 +573,7 @@ export function AdvancedAnalyticsDashboardPage() {
                           label
                         >
                           {segments.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            <Cell key={`cell-${index}`} fill={colorAt(index)} />
                           ))}
                         </Pie>
                         <Tooltip />
@@ -592,7 +594,7 @@ export function AdvancedAnalyticsDashboardPage() {
                         <XAxis dataKey="segment" />
                         <YAxis />
                         <Tooltip />
-                        <Bar dataKey="engagement_score" fill="#82ca9d" />
+                        <Bar dataKey="engagement_score" fill={CATEGORICAL[0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </CardContent>

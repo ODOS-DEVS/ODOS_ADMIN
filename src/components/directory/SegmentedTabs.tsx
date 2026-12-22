@@ -31,7 +31,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="no-scrollbar flex min-w-0 max-w-full gap-5 overflow-x-auto shadow-[inset_0_-1px_0_#ebeae6]"
+      className="no-scrollbar flex min-w-0 max-w-full gap-5 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.lineSoft)]"
     >
       {tabs.map((tab) => {
         const isActive = tab.value === value;

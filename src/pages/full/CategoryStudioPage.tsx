@@ -305,7 +305,7 @@ export function CategoryStudioPage() {
                   {readiness.score} of {readiness.total} checks complete
                 </p>
               </div>
-              <div className="text-2xl font-semibold text-accent">
+              <div className="figure text-2xl font-semibold text-ink">
                 {Math.round((readiness.score / readiness.total) * 100)}%
               </div>
             </div>
@@ -592,7 +592,7 @@ export function CategoryStudioPage() {
                       key={suggestion}
                       type="button"
                       onClick={() => addSubcategory(suggestion)}
-                      className="rounded-card border border-line bg-surfaceMuted px-4 py-3 text-left text-sm text-textMuted transition hover:border-accent/30 hover:text-textStrong"
+                      className="rounded-card border border-line bg-surfaceMuted px-4 py-3 text-left text-sm text-textMuted transition hover:border-lineStrong hover:text-textStrong"
                     >
                       + {suggestion}
                     </button>

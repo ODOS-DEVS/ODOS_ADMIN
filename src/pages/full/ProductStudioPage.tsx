@@ -74,7 +74,7 @@ function TaxonomyChip({
       className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
         active
           ? "border-ink bg-navSelected text-ink"
-          : "border-line bg-surfaceMuted text-textMuted hover:border-accent/30 hover:text-textStrong"
+          : "border-line bg-surfaceMuted text-textMuted hover:border-lineStrong hover:text-textStrong"
       }`}
     >
       {label}
@@ -380,7 +380,7 @@ export function ProductStudioPage() {
                   {readiness.score} of {readiness.total} checks complete
                 </p>
               </div>
-              <div className="text-2xl font-semibold text-accent">
+              <div className="figure text-2xl font-semibold text-ink">
                 {Math.round((readiness.score / readiness.total) * 100)}%
               </div>
             </div>

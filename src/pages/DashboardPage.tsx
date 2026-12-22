@@ -931,7 +931,7 @@ export function DashboardPage() {
             description="Reviews and marketplace signals"
             bodyClassName="p-0"
           >
-            <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_#ebeae6]" role="tablist">
+            <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_theme(colors.lineSoft)]" role="tablist">
               {(
                 [
                   {

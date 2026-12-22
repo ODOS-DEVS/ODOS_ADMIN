@@ -16,7 +16,7 @@ export function UrgentBanner() {
   const more = bannerTasks.length - 1;
 
   return (
-    <div role="region" aria-label="Urgent" className="border-b border-[#efd3c6] bg-accentSoft">
+    <div role="region" aria-label="Urgent" className="border-b border-accentLine bg-accentSoft">
       <div className="flex min-h-11 items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <span className="size-2 shrink-0 rounded-full bg-accent" aria-hidden />
         <p className="min-w-0 flex-1 text-[13.5px] leading-5 text-ink">
@@ -47,7 +47,7 @@ export function UrgentBanner() {
           onClick={() => dismissBanner(task.key)}
           aria-label="Hide this until tomorrow"
           title="Hide until tomorrow"
-          className="-mr-2 grid size-8 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-[#f6ddd1] hover:text-ink max-sm:size-10"
+          className="-mr-2 grid size-8 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-accent/10 hover:text-ink max-sm:size-10"
         >
           <X className="size-4" aria-hidden />
         </button>

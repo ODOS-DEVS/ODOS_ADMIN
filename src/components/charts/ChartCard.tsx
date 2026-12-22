@@ -105,7 +105,7 @@ export function RangeControl<T extends string | number>({
             "h-6 rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
             option.value === value
-              ? "bg-surface text-ink shadow-[0_0_0_1px_#dddbd5]"
+              ? "bg-surface text-ink shadow-[0_0_0_1px_theme(colors.line)]"
               : "text-textMuted hover:text-ink",
           )}
         >

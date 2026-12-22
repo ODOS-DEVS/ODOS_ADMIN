@@ -41,7 +41,7 @@ export function PromoBannerShopperPreview({
       </div>
 
       <div
-        className={`overflow-hidden rounded-panel border border-line bg-gradient-to-br ${gradientClass(accent)} p-5 shadow-[0_24px_80px_rgba(0,0,0,0.35)]`}
+        className={`overflow-hidden rounded-panel border border-line bg-gradient-to-br ${gradientClass(accent)} p-5 shadow-[0_24px_80px_rgb(29_28_25/0.35)]`}
       >
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">

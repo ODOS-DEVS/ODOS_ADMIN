@@ -223,7 +223,7 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
                       </p>
                     </div>
                     {address.isDefault ? (
-                      <span className="text-xs text-accent">Default</span>
+                      <span className="text-xs text-textMuted">Default</span>
                     ) : null}
                   </div>
                   <p className="mt-1 text-sm text-textMuted">
@@ -246,7 +246,7 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
                     <CreditCard className="size-4 text-textMuted" />
                     {method.label}
                     {method.isDefault ? (
-                      <span className="rounded-full border border-ink bg-navSelected px-2 py-0.5 text-xs text-accent">
+                      <span className="rounded-full border border-ink bg-navSelected px-2 py-0.5 text-xs text-ink">
                         Default
                       </span>
                     ) : null}
@@ -639,7 +639,7 @@ function OrderTable({ orders, compact = false }: { orders: Order[]; compact?: bo
               className="text-left"
               onClick={() => navigate(`/orders/full/${order.id}`)}
             >
-              <p className="font-medium text-accent">{order.orderNumber}</p>
+              <p className="font-medium text-ink">{order.orderNumber}</p>
               <p className="text-xs text-textMuted">{order.storeName}</p>
             </button>
           ),

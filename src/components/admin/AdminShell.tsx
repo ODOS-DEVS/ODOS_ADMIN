@@ -195,7 +195,7 @@ export function AdminTabNav({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_#dddbd5]">
+    <div className="no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.line)]">
       <div className="flex min-w-max gap-5" role="tablist">
         {sections.map((section) => (
           <button

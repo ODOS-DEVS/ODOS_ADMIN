@@ -201,7 +201,7 @@ export function SettingsPage() {
 
           <nav
             aria-label="Settings sections"
-            className="no-scrollbar flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_#ebeae6] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:shadow-none"
+            className="no-scrollbar flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.lineSoft)] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:shadow-none"
           >
             {sections.map((section) => {
               const Icon = section.icon;

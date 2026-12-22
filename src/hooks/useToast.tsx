@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 ? "text-danger"
                 : toast.tone === "urgent"
                   ? "text-accent"
-                  : "text-info";
+                  : "text-ink2"; // plain news is neutral; blue means "in progress"
           return (
             <div
               key={toast.id}

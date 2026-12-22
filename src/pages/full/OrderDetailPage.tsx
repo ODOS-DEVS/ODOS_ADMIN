@@ -343,7 +343,7 @@ export function OrderDetailPage() {
                 key={request.id}
                 type="button"
                 onClick={() => navigate(`/returns/full/${request.id}`)}
-                className="mb-2 w-full rounded-card border border-line p-3 text-left transition hover:border-accent/30"
+                className="mb-2 w-full rounded-card border border-line p-3 text-left transition hover:border-lineStrong"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-medium">{request.productTitle}</p>

@@ -380,7 +380,7 @@ export function FullMarketsPage() {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={handleImageChange}
-                    className="block w-full text-sm text-textMuted file:mr-4 file:rounded-control file:border file:border-solid file:border-lineStrong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-accent/15"
+                    className="block w-full text-sm text-textMuted file:mr-4 file:rounded-control file:border file:border-solid file:border-lineStrong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-navHover"
                   />
                   <p className="mt-3 text-xs text-textMuted">
                     Upload the image shoppers see when browsing this market.
@@ -392,7 +392,7 @@ export function FullMarketsPage() {
 
           <div className="rounded-card border border-line p-5 md:col-span-2">
             <div className="mb-3 flex items-center gap-2">
-              <ImagePlus className="size-4 text-accent" />
+              <ImagePlus className="size-4 text-textMuted" />
               <p className="text-sm font-semibold text-textStrong">Market preview</p>
             </div>
             <div className="flex items-center gap-4 rounded-card border border-line bg-surface p-4">
@@ -410,7 +410,7 @@ export function FullMarketsPage() {
                   {marketForm.name.trim() || "Market name"}
                 </p>
                 <p className="mt-2 text-sm text-textMuted">Live artwork on the ODOS browse experience.</p>
-                <p className="mt-3 text-xs font-semibold text-accent">
+                <p className="mt-3 text-xs font-semibold text-textMuted">
                   Status: {marketForm.status}
                 </p>
               </div>

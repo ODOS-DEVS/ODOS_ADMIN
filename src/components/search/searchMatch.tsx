@@ -112,7 +112,7 @@ export function highlight(text: string, tokens: string[]): ReactNode {
     const chunk = text.slice(i, j);
     parts.push(
       on ? (
-        <mark key={i} className="rounded-[3px] bg-[#f6ddd1] px-px text-inherit">
+        <mark key={i} className="rounded-[3px] bg-navSelected px-px font-semibold text-ink">
           {chunk}
         </mark>
       ) : (

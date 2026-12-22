@@ -21,8 +21,8 @@ export function SupportChatsPage() {
               <StatCard label="Unread" value={String(s.unread)} icon={Mail} animationDelay={210} />
             </div>
             <SectionCard compact title="Support workload">
-              <MetricBar label="Open threads" value={s.open} max={s.total || 1} displayValue={String(s.open)} tone="amber" />
-              <MetricBar label="Waiting on admin" value={s.waitingAdmin} max={s.total || 1} displayValue={String(s.waitingAdmin)} tone="accent" />
+              <MetricBar label="Open threads" value={s.open} max={s.total || 1} displayValue={String(s.open)} tone="sky" />
+              <MetricBar label="Waiting on admin" value={s.waitingAdmin} max={s.total || 1} displayValue={String(s.waitingAdmin)} tone="amber" />
             </SectionCard>
           </>
         );

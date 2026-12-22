@@ -5,6 +5,8 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { CHART_INK, colorAt } from "@/components/charts/chartPalette";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { color, inkAlpha } from "@/theme/tokens";
+import { formatCurrencyExact } from "@/utils/format";
 
 interface SalesData {
   date: string;
@@ -106,7 +108,7 @@ export default function AdminDashboardPage() {
   const cell = "min-w-0 bg-surface px-4 py-3.5";
   const label = "text-[13px] font-medium text-textMuted";
   const figure = "figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink";
-  const money = (value: number) => `GH₵${value.toFixed(2)}`;
+  const money = (value: number) => formatCurrencyExact(value);
 
   return (
     <div className="space-y-6">
@@ -192,7 +194,7 @@ export default function AdminDashboardPage() {
                 <YAxis yAxisId="left" width={60} tick={{ fontSize: 12, fill: CHART_INK.label }} axisLine={false} tickLine={false} />
                 <YAxis yAxisId="right" orientation="right" width={40} tick={{ fontSize: 12, fill: CHART_INK.label }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #dddbd5", boxShadow: "0 12px 32px -8px rgb(29 28 25 / .18)", fontSize: 13 }}
+                  contentStyle={{ borderRadius: 12, border: `1px solid ${color.line}`, boxShadow: `0 12px 32px -8px ${inkAlpha(0.18)}`, fontSize: 13, color: color.ink }}
                 />
                 <Legend iconType="plainline" wrapperStyle={{ fontSize: 13, color: CHART_INK.label }} />
                 <Line yAxisId="left" type="monotone" dataKey="revenue" stroke={colorAt(0)} strokeWidth={2} dot={false} name="Revenue (GH₵)" />

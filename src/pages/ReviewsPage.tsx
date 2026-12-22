@@ -22,7 +22,7 @@ export function ReviewsPage() {
             </div>
             <SectionCard compact title="Moderation mix">
               <MetricBar label="Visible" value={s.total - s.hidden} max={s.total || 1} displayValue={String(s.total - s.hidden)} tone="emerald" />
-              <MetricBar label="Hidden" value={s.hidden} max={s.total || 1} displayValue={String(s.hidden)} tone="amber" />
+              <MetricBar label="Hidden" value={s.hidden} max={s.total || 1} displayValue={String(s.hidden)} tone="neutral" />
             </SectionCard>
           </>
         );

@@ -143,7 +143,7 @@ function ArtworkField({
         </div>
 
         <div className="min-w-0 flex-1 space-y-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-card border border-line px-3 py-2 text-[13px] font-medium hover:border-accent/40">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-card border border-line px-3 py-2 text-[13px] font-medium hover:border-lineStrong">
             <Upload className="size-4" aria-hidden />
             {file ? "Choose another" : "Upload image"}
             <input

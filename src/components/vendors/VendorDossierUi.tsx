@@ -68,7 +68,7 @@ function QuickLinkTile({
     <button
       type="button"
       onClick={() => navigate(href)}
-      className="flex min-h-[6.25rem] flex-col justify-between rounded-card border border-line p-4 text-left transition hover:border-accent/30 hover:"
+      className="flex min-h-[6.25rem] flex-col justify-between rounded-card border border-line p-4 text-left transition hover:border-lineStrong hover:"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="flex size-9 items-center justify-center text-textMuted">

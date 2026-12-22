@@ -11,6 +11,7 @@ import {
 
 import { ChartEmpty } from "@/components/charts/ChartCard";
 import { CHART_INK, colorAt } from "@/components/charts/chartPalette";
+import { inkAlpha } from "@/theme/tokens";
 
 export type BarRow = { label: string; value: number; caption?: string };
 
@@ -49,7 +50,7 @@ export function BarChart({
 
   const tooltip = (
     <Tooltip
-      cursor={{ fill: "rgba(29, 28, 25, 0.04)" }}
+      cursor={{ fill: inkAlpha(0.04) }}
       content={({ active, payload }) => {
         if (!active || !payload?.length) return null;
         const row = payload[0].payload as BarRow;

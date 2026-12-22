@@ -21,7 +21,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   ghost:
     "border border-transparent bg-transparent text-ink2 hover:bg-navHover hover:text-ink focus-visible:ring-accent/20",
   danger:
-    "border border-[#e3b7b2] bg-surface text-danger-text hover:bg-danger-soft focus-visible:ring-danger/25",
+    "border border-dangerLine bg-surface text-danger-text hover:bg-danger-soft focus-visible:ring-danger/25",
 };
 
 export function Button({

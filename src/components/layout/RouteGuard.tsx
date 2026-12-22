@@ -30,7 +30,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <span
-          className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent"
+          className="size-6 animate-spin rounded-full border-2 border-lineStrong border-t-ink2"
           role="status"
           aria-label="Checking your access"
         />

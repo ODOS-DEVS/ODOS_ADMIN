@@ -47,7 +47,7 @@ function TimelineEvent({ event }: { event: SystemEventLog }) {
 
   return (
     <li className="relative pl-6">
-      <span className="absolute left-[5px] top-2 size-2.5 rounded-full bg-accent shadow-[0_0_0_3px_rgb(194_61_14_/_0.18)]" />
+      <span className="absolute left-[5px] top-2 size-2.5 rounded-full bg-ink2 shadow-[0_0_0_3px_theme(colors.surface)]" />
       <div className="rounded-card border border-line px-3.5 py-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">

@@ -149,8 +149,8 @@ export function FullPromoAnalyticsPage() {
             onClick={() => setEntityType(tab.value)}
             className={
               entityType === tab.value
-                ? "rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white"
-                : "rounded-full border border-line px-4 py-1.5 text-sm text-muted hover:text-body"
+                ? "rounded-control bg-navSelected px-4 py-1.5 text-sm font-medium text-ink"
+                : "rounded-control border border-line px-4 py-1.5 text-sm text-textMuted hover:text-ink"
             }
           >
             {tab.label}

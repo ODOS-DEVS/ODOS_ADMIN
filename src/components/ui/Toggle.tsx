@@ -16,7 +16,7 @@ export function Toggle({ checked, onChange, disabled = false, label }: TogglePro
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-[18px] w-8 shrink-0 rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 max-sm:my-[13px] ${
-        checked ? "bg-accent" : "bg-lineStrong"
+        checked ? "bg-ink" : "bg-lineStrong"
       }`}
     >
       <span

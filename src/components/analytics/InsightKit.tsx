@@ -344,7 +344,7 @@ function DataTableView<T>({ table }: { table: { rows: T[]; columns: TableColumn<
 /* Busy-times heatmap                                                        */
 /* ------------------------------------------------------------------------ */
 
-const EMPTY_CELL = "#f1f0ec";
+const EMPTY_CELL = CHART_INK.grid;
 
 function cellColor(value: number, max: number) {
   if (value <= 0 || max <= 0) return EMPTY_CELL;

@@ -211,7 +211,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 <DistributionList
                   items={breakdowns.paymentStatus}
                   emptyLabel="No payment statuses recorded."
-                  tone="sky"
+                  tone="accent"
                 />
               </div>
             </div>
@@ -380,7 +380,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 <DistributionList
                   items={breakdowns.paymentTransactionStatus}
                   emptyLabel="No payment transactions."
-                  tone="emerald"
+                  tone="accent"
                 />
               </div>
               <div>
@@ -390,7 +390,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 <DistributionList
                   items={breakdowns.paymentProviders}
                   emptyLabel="No paid provider activity."
-                  tone="sky"
+                  tone="accent"
                 />
               </div>
             </div>
@@ -410,7 +410,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             <DistributionList
               items={breakdowns.ledgerKinds}
               emptyLabel="No ledger entries."
-              tone="amber"
+              tone="accent"
             />
             <StatGrid
               columns={2}
@@ -497,9 +497,9 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
               ]}
             />
             <div className="space-y-4">
-              <DistributionBlock title="Account status" items={breakdowns.accountStatus} tone="sky" />
-              <DistributionBlock title="Store status" items={breakdowns.storeStatus} tone="emerald" />
-              <DistributionBlock title="Product status" items={breakdowns.productStatus} tone="fuchsia" />
+              <DistributionBlock title="Account status" items={breakdowns.accountStatus} tone="accent" />
+              <DistributionBlock title="Store status" items={breakdowns.storeStatus} tone="accent" />
+              <DistributionBlock title="Product status" items={breakdowns.productStatus} tone="accent" />
             </div>
           </div>
         </SectionCard>
@@ -537,12 +537,12 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
               <DistributionBlock
                 title="Vendor status"
                 items={breakdowns.vendorStatus}
-                tone="emerald"
+                tone="accent"
               />
               <DistributionBlock
                 title="Application status"
                 items={breakdowns.vendorApplicationStatus}
-                tone="amber"
+                tone="accent"
               />
               <DistributionBlock title="Payout status" items={breakdowns.payoutStatus} tone="accent" />
             </div>
@@ -642,16 +642,16 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
 
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
             <div className="rounded-card border border-line p-4">
-              <DistributionBlock title="Return status" items={breakdowns.returnStatus} tone="amber" />
+              <DistributionBlock title="Return status" items={breakdowns.returnStatus} tone="accent" />
             </div>
             <div className="rounded-card border border-line p-4">
-              <DistributionBlock title="Support status" items={breakdowns.supportStatus} tone="sky" />
+              <DistributionBlock title="Support status" items={breakdowns.supportStatus} tone="accent" />
             </div>
             <div className="rounded-card border border-line p-4">
               <DistributionBlock
                 title="Notification types"
                 items={breakdowns.notificationTypes}
-                tone="fuchsia"
+                tone="accent"
               />
             </div>
           </div>
@@ -897,7 +897,7 @@ function DistributionBlock({
 }: {
   title: string;
   items: Array<{ key: string; label: string; count: number }>;
-  tone: "sky" | "amber" | "emerald" | "accent" | "fuchsia";
+  tone: "sky" | "amber" | "emerald" | "accent" | "fuchsia" | "neutral";
 }) {
   return (
     <div>

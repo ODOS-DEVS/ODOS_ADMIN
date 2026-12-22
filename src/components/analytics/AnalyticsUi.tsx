@@ -7,7 +7,7 @@ type MetricBarProps = {
   value: number;
   max: number;
   displayValue: string;
-  tone?: "sky" | "amber" | "emerald" | "accent" | "fuchsia";
+  tone?: "sky" | "amber" | "emerald" | "accent" | "fuchsia" | "neutral";
   animationDelay?: number;
 };
 
@@ -16,8 +16,9 @@ const toneClasses = {
   sky: "bg-info",
   amber: "bg-warning",
   emerald: "bg-success",
-  accent: "bg-[#1a78a6]",
+  accent: "bg-series-1", // chart data, blue first
   fuchsia: "bg-danger",
+  neutral: "bg-neutral",
 };
 
 export function MetricBar({

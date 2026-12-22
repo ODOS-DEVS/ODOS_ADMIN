@@ -36,7 +36,7 @@ function AlertSettings({ onDone }: { onDone: () => void }) {
 
   const row = "flex cursor-pointer items-start gap-3 rounded-control px-2 py-2.5 hover:bg-surfaceMuted";
   const box =
-    "mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border-lineStrong accent-[#c23d0e] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25";
+    "mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border-lineStrong accent-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25";
 
   return (
     <div className="px-3 py-3">
@@ -124,6 +124,7 @@ export function NotificationCenter() {
     notificationsState,
     unreadCount,
     unreadCapped,
+    taskCount,
     badgeCount,
     markRead,
     markAllRead,
@@ -186,11 +187,13 @@ export function NotificationCenter() {
   };
 
   const unreadLabel = unreadCapped ? `${unreadCount}+` : String(unreadCount);
-  const taskTotal = openTasks.length;
-  const ariaLabel =
-    badgeCount > 0
-      ? `Notifications: ${taskTotal} ${taskTotal === 1 ? "task" : "tasks"}${urgentTasks.length ? `, ${urgentTasks.length} urgent` : ""}, ${unreadLabel} unread`
-      : "Notifications, nothing new";
+  const taskTotal = taskCount;
+  const ariaParts = [
+    badgeCount > 0 ? `${taskTotal.toLocaleString()} waiting on you` : null,
+    urgentTasks.length ? `${urgentTasks.length} urgent` : null,
+    unreadCount > 0 ? `${unreadLabel} unread ${unreadCount === 1 ? "update" : "updates"}` : null,
+  ].filter(Boolean);
+  const ariaLabel = ariaParts.length ? `Notifications: ${ariaParts.join(", ")}` : "Notifications, nothing new";
 
   const todoList = (
     <>
@@ -279,7 +282,7 @@ export function NotificationCenter() {
     );
 
   const tabCount: Record<PanelTab, string | null> = {
-    todo: taskTotal > 0 ? String(taskTotal) : null,
+    todo: taskTotal > 0 ? (taskTotal > 99 ? "99+" : String(taskTotal)) : null,
     updates: unreadCount > 0 ? unreadLabel : null,
     all: null,
   };
@@ -310,6 +313,16 @@ export function NotificationCenter() {
           >
             {badgeCount > 99 ? "99+" : badgeCount}
           </span>
+        ) : null}
+        {unreadCount > 0 ? (
+          // Unread updates: a dot, not a number. Orange = unread.
+          <span
+            aria-hidden
+            className={clsx(
+              "absolute size-2 rounded-full bg-accent ring-2 ring-canvas",
+              badgeCount > 0 ? "bottom-1.5 right-1.5" : "right-2 top-2",
+            )}
+          />
         ) : null}
       </button>
 

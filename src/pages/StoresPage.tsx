@@ -56,7 +56,7 @@ export function StoresPage() {
             ) : null}
             <SectionCard compact title="Store status mix">
               <MetricBar label="Active" value={s.active} max={s.total || 1} displayValue={String(s.active)} tone="emerald" />
-              <MetricBar label="Suspended" value={s.suspended} max={s.total || 1} displayValue={String(s.suspended)} tone="amber" />
+              <MetricBar label="Suspended" value={s.suspended} max={s.total || 1} displayValue={String(s.suspended)} tone="fuchsia" />
             </SectionCard>
           </>
         );
