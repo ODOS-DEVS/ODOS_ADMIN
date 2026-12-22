@@ -36,6 +36,7 @@ import { TABLE_ACTIONS_COLUMN_CLASS_WIDE } from "@/components/ui/IconButton";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -420,7 +421,7 @@ export function FullOrdersPage() {
       <section className="min-w-0 rounded-card border border-line bg-surface">
         <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold leading-[22px] text-ink">
+            <h2 className="font-display text-base font-semibold leading-6 text-ink">
               All orders
               <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">
                 {visibleOrders.length}
@@ -475,7 +476,7 @@ export function FullOrdersPage() {
             <ErrorState description={error} onRetry={() => void refresh()} />
           </div>
         ) : isLoading ? (
-          <LoadingState label="Loading orders…" />
+          <TableSkeleton label="Loading orders…" />
         ) : (
           <>
             <DirectoryTable

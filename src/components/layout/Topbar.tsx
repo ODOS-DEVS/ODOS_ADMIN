@@ -1,5 +1,5 @@
 import { Bell, Menu, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -42,6 +42,23 @@ export function Topbar({ onMenu }: TopbarProps) {
     }
   };
 
+  // ⌘K / Ctrl+K jumps to marketplace search from anywhere.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        const desktop = document.getElementById("global-search");
+        if (desktop && desktop.offsetParent !== null) {
+          desktop.focus();
+        } else {
+          setSearchOpen(true);
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const pageTitle = resolvePageTitle(pathname);
   const alertCount = useMemo(
     () =>
@@ -80,7 +97,7 @@ export function Topbar({ onMenu }: TopbarProps) {
         </nav>
 
         <form
-          className="mr-1 hidden md:block md:w-[280px] lg:w-80"
+          className="relative mr-1 hidden md:block md:w-[280px] lg:w-80"
           onSubmit={(event) => {
             event.preventDefault();
             submitSearch();
@@ -91,8 +108,16 @@ export function Topbar({ onMenu }: TopbarProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Search marketplace"
-            className="h-8"
+            aria-keyshortcuts="Meta+K Control+K"
+            id="global-search"
+            className="h-8 pr-11"
           />
+          <kbd
+            aria-hidden
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-line bg-surfaceMuted px-1.5 text-xs leading-[18px] text-textMuted"
+          >
+            ⌘K
+          </kbd>
         </form>
 
         <button

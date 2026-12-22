@@ -26,7 +26,7 @@ export function AuthShowcasePanel({ description, environmentLabel, brandLinkTo }
       </div>
 
       <div className="relative mb-40">
-        <p className="max-w-[30ch] text-[15px] leading-[22px] text-white/90">{description}</p>
+        <p className="max-w-[28ch] font-display text-xl leading-7 text-white">{description}</p>
         <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/80">
           <span className="size-1.5 rounded-full bg-white" aria-hidden />
           {environmentLabel === "Local" ? "Local environment" : environmentLabel}

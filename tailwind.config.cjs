@@ -42,22 +42,27 @@ module.exports = {
         neutralBadge: { DEFAULT: "#67645c", soft: "#ecebe7" },
       },
       fontFamily: {
-        // Plex Sans for everything operational, Montserrat (the ODOS brand
-        // face) for page titles only, Plex Mono for real reference IDs only.
+        // Lora for the voice of the product (wordmark, titles, section
+        // headings, key figures); Plex Sans for dense working UI; Plex Mono
+        // for real reference IDs only.
         sans: ['"IBM Plex Sans"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ["Montserrat", '"IBM Plex Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Lora", "Georgia", '"Times New Roman"', "serif"],
         mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
-        // Radius follows hierarchy: chips 4, controls 6, containers 10,
-        // overlays 12. Repointing these names moves every ad-hoc usage.
-        lg: "6px",
-        xl: "8px",
-        "2xl": "10px",
-        "3xl": "12px",
-        control: "6px",
-        card: "10px",
-        panel: "12px",
+        // Smooth, tiered corners: chips 6 · controls 8 · containers 12 ·
+        // overlays 16. Repointing these names moves every ad-hoc usage.
+        DEFAULT: "6px",
+        sm: "4px",
+        md: "6px",
+        lg: "8px",
+        xl: "10px",
+        "2xl": "12px",
+        "3xl": "16px",
+        chip: "6px",
+        control: "8px",
+        card: "12px",
+        panel: "16px",
       },
       boxShadow: {
         // In-flow containers use borders. Only floating layers get elevation.

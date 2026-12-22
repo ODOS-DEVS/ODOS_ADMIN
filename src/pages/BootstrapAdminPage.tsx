@@ -111,7 +111,7 @@ export function BootstrapAdminPage() {
             </InlineAlert>
           ) : (
             <p className="mt-2 text-[15px] leading-relaxed text-textMuted">
-              A super admin already exists. Ask them to invite you from Settings, Admin team.
+              A super admin already exists. Ask them to invite you from Administration, Administrators.
             </p>
           )}
         </div>

@@ -83,7 +83,7 @@ export function ImageCropModal({
       >
         <div className="flex items-start justify-between gap-4 border-b border-lineSoft px-5 py-4">
           <div className="min-w-0">
-            <h3 className="text-[17px] font-semibold leading-6 text-ink">{title}</h3>
+            <h3 className="font-display text-lg font-semibold leading-6 text-ink">{title}</h3>
             <p className="mt-1 max-w-2xl text-[13.5px] text-textMuted">{description}</p>
           </div>
           <button

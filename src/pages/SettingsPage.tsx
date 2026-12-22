@@ -165,8 +165,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-medium text-textMuted">Settings</p>
-        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-textStrong">Your desk</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Your desk</h1>
         <p className="mt-1 max-w-xl text-sm text-textMuted">
           Your ODOS admin identity, workspace behavior, and daily operating defaults.
         </p>
@@ -176,8 +175,7 @@ export function SettingsPage() {
         {/* Identity badge + section nav */}
         <div className="space-y-4 lg:sticky lg:top-6">
           <div className="overflow-hidden rounded-panel border border-line bg-surface">
-            <div className="h-1.5 bg-accent" />
-            <div className="flex flex-col items-center px-6 py-6 text-center">
+                        <div className="flex flex-col items-center px-6 py-6 text-center">
               {avatarPreviewUrl ? (
                 <img
                   src={avatarPreviewUrl}

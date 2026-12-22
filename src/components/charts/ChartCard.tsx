@@ -31,7 +31,7 @@ export function ChartCard({
     >
       <header className="flex flex-col gap-2 px-4 pb-3 pt-3.5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold leading-[22px] text-ink">{title}</h2>
+          <h2 className="font-display text-base font-semibold leading-6 text-ink">{title}</h2>
           {description ? (
             <p className="mt-0.5 text-[13px] text-textMuted">{description}</p>
           ) : null}
@@ -102,7 +102,7 @@ export function RangeControl<T extends string | number>({
           onClick={() => onChange(option.value)}
           aria-pressed={option.value === value}
           className={clsx(
-            "h-6 rounded-[5px] px-2.5 text-[12.5px] font-medium transition-colors",
+            "h-6 rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
             option.value === value
               ? "bg-surface text-ink shadow-[0_0_0_1px_#dddbd5]"

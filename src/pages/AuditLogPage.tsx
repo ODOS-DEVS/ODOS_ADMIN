@@ -70,8 +70,7 @@ export function AuditLogPage() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-medium text-textMuted">Security & compliance</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">Audit log</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Audit log</h1>
         <p className="mt-1 text-sm text-textMuted">
           Searchable trace of user, admin, and system events across Odos.
         </p>

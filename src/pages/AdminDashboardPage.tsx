@@ -112,7 +112,7 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Dashboard</h1>
           <p className="text-gray-600 mt-2">Real-time marketplace metrics and insights</p>
         </div>
 

@@ -351,7 +351,7 @@ export function DashboardPage() {
 
       <section aria-labelledby="queue-rail-title">
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2 id="queue-rail-title" className="text-[15px] font-semibold text-ink">
+          <h2 id="queue-rail-title" className="font-display text-base font-semibold text-ink">
             Waiting on you
           </h2>
           {attentionItems.length > 0 ? (
@@ -361,13 +361,13 @@ export function DashboardPage() {
           ) : null}
         </div>
         {attentionItems.length > 0 ? (
-          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+          <div className="flex flex-wrap gap-px overflow-hidden rounded-card border border-line bg-line">
             {attentionItems.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => navigate(item.route)}
-                className="group bg-surface px-4 py-4 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
+                className="group min-w-[14rem] flex-1 basis-56 bg-surface px-4 py-4 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
               >
                 <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink2">
                   <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />

@@ -61,9 +61,11 @@ export function DirectoryTable<T>({
   }
 
   return (
-    <div className="overflow-x-auto">
+    // Scrolls both ways inside the card so the header row can stick while a
+    // long page of rows scrolls beneath it.
+    <div className="overflow-x-auto lg:max-h-[calc(100dvh-11rem)] lg:overflow-auto lg:overscroll-contain">
       <table className="min-w-full text-[13.5px]">
-        <thead className="border-b border-line bg-surface">
+        <thead className="sticky top-0 z-[1] bg-surface shadow-[inset_0_-1px_0_#dddbd5]">
           <tr>
             {selectable ? (
               <th scope="col" className="w-11 py-2 pl-4 pr-0">
@@ -95,6 +97,7 @@ export function DirectoryTable<T>({
                   }
                   className={clsx(
                     "h-9 whitespace-nowrap px-4 py-2 text-left text-[12.5px] font-medium text-textMuted",
+                    "[&]:text-[12.5px] [&]:font-medium [&]:text-textMuted",
                     column.className,
                   )}
                 >

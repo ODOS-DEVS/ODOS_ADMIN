@@ -323,7 +323,6 @@ export function FullVendorApplicationsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Applicant, business or store"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -331,7 +330,6 @@ export function FullVendorApplicationsPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
           options={statusOptions}
-          className="h-10"
         />
       }
       tabs={

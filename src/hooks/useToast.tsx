@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div
               key={toast.id}
               role={toast.tone === "error" ? "alert" : "status"}
-              className="pointer-events-auto flex animate-sheet-in gap-2.5 rounded-xl bg-surface px-4 py-3 shadow-overlay"
+              className="pointer-events-auto flex animate-sheet-in gap-2.5 rounded-panel bg-surface px-4 py-3 shadow-overlay"
             >
               <Icon
                 className={`mt-0.5 size-4 shrink-0 ${

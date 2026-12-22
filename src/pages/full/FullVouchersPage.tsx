@@ -959,7 +959,6 @@ export function FullVouchersPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Code, title or issuer"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -967,7 +966,6 @@ export function FullVouchersPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as "all" | VoucherCampaignStatus)}
           options={statusOptions}
-          className="h-10"
         />
       }
       cardTitle="Campaign library"

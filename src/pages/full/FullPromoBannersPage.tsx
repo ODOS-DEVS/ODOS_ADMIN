@@ -213,7 +213,6 @@ export function FullPromoBannersPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search banners"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -225,7 +224,6 @@ export function FullPromoBannersPage() {
             { label: "Active", value: "active" },
             { label: "Disabled", value: "disabled" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="Banner library"

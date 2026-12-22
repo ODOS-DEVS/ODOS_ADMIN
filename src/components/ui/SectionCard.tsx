@@ -43,7 +43,7 @@ export function SectionCard({
         >
           <div className="min-w-0">
             {title ? (
-              <h2 className="text-[15px] font-semibold leading-[22px] text-ink">
+              <h2 className="font-display text-base font-semibold leading-6 text-ink">
                 {title}
               </h2>
             ) : null}

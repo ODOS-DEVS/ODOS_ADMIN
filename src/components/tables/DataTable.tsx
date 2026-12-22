@@ -33,6 +33,7 @@ export function DataTable<T>({
                 key={column.key}
                 className={clsx(
                   "h-9 whitespace-nowrap px-4 py-2 text-left text-[12.5px] font-medium text-textMuted",
+                    "[&]:text-[12.5px] [&]:font-medium [&]:text-textMuted",
                   column.className,
                 )}
               >

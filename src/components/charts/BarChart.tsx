@@ -54,7 +54,7 @@ export function BarChart({
         if (!active || !payload?.length) return null;
         const row = payload[0].payload as BarRow;
         return (
-          <div className="rounded-xl bg-surface px-3 py-2 shadow-overlay">
+          <div className="rounded-card bg-surface px-3 py-2 shadow-overlay">
             <p className="text-[12.5px] text-textMuted">{row.label}</p>
             <p className="mt-0.5 text-[13px] font-medium tabular-nums text-ink">
               {formatValue(row.value)}

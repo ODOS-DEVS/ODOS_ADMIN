@@ -155,7 +155,6 @@ export function FullNotificationsPage() {
             { label: "Stores", value: "store" },
             { label: "System", value: "system" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="Activity feed"

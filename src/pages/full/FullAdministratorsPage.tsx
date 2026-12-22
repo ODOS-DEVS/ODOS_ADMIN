@@ -219,7 +219,7 @@ export function FullAdministratorsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search by name or email"
-          className="h-10 py-0 sm:w-72"
+          className="sm:w-72"
         />
         <FilterSelect
           value={statusFilter}

@@ -283,8 +283,7 @@ export function PromoBannerStudioPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-textMuted">Promo banner studio</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">
+          <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
             {isCreate ? "Create a shopper banner" : `Edit ${record?.title ?? "banner"}`}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-textMuted">

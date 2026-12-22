@@ -290,7 +290,6 @@ export function FullReviewsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Product, shopper, order or comment"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -302,7 +301,6 @@ export function FullReviewsPage() {
             { label: "Visible only", value: "visible" },
             { label: "Hidden only", value: "hidden" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="Customer reviews"

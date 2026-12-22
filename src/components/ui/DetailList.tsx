@@ -20,7 +20,7 @@ export function DetailSection({
   return (
     <section className={clsx("space-y-4", className)}>
       <header className="border-b border-line pb-2.5">
-        <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+        <h3 className="font-display text-base font-semibold text-ink">{title}</h3>
         {description ? <p className="mt-0.5 text-[13px] leading-relaxed text-textMuted">{description}</p> : null}
       </header>
       <div className="pt-0.5">{children}</div>

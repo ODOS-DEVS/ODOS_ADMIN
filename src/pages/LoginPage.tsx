@@ -75,7 +75,7 @@ export function LoginPage() {
             </Link>
           </p>
         ) : (
-          <p>Need access? Ask a super admin to invite you from Settings, Admin team.</p>
+          <p>Need access? Ask a super admin to invite you from Administration, Administrators.</p>
         )
       }
     >

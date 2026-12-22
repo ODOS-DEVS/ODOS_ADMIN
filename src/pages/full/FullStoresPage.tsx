@@ -604,7 +604,6 @@ export function FullStoresPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Store, city or category"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -617,7 +616,6 @@ export function FullStoresPage() {
             { label: "Draft", value: "draft" },
             { label: "Suspended", value: "suspended" },
           ]}
-          className="h-10"
         />
       }
       tabs={

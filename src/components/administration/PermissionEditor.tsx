@@ -86,7 +86,7 @@ export function PermissionEditor({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search permissions"
           aria-label="Search permissions"
-          className="h-10 py-0 sm:w-64"
+          className="sm:w-64"
         />
         <p className="text-xs text-textMuted">
           {totalSelected} selected

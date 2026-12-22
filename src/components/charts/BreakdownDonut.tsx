@@ -79,7 +79,7 @@ export function BreakdownDonut({
                 if (!active || !payload?.length) return null;
                 const row = payload[0].payload as BreakdownRow;
                 return (
-                  <div className="rounded-xl bg-surface px-3 py-2 shadow-overlay">
+                  <div className="rounded-card bg-surface px-3 py-2 shadow-overlay">
                     <div className="flex items-center gap-2">
                       <span
                         className="size-2 shrink-0 rounded-[2px]"

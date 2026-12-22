@@ -333,7 +333,7 @@ export function FullServicesPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3 [&>*]:min-w-0 [&>*]:max-w-full">
         <SegmentedTabs
           ariaLabel="Services view"
           value={view}

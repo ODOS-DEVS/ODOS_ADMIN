@@ -341,7 +341,6 @@ export function FullReturnsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Order, product, shopper or reason"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -349,7 +348,6 @@ export function FullReturnsPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as ReturnStatusFilter)}
           options={[{ label: "All statuses", value: "all" }, ...statusOptions]}
-          className="h-10"
         />
       }
       cardTitle="Return queue"

@@ -59,7 +59,7 @@ export function TrendChart({
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 4 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
           {/* Horizontal rules only, and in the lightest ink that still reads —
               vertical rules would compete with the crosshair. */}
           <CartesianGrid stroke={CHART_INK.grid} vertical={false} />
@@ -77,7 +77,7 @@ export function TrendChart({
             tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
-            width={formatTick ? 48 : 64}
+            width={formatTick ? 60 : 72}
           />
 
           <Tooltip
@@ -85,7 +85,7 @@ export function TrendChart({
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               return (
-                <div className="rounded-xl bg-surface px-3 py-2 shadow-overlay">
+                <div className="rounded-card bg-surface px-3 py-2 shadow-overlay">
                   <p className="text-[12.5px] text-textMuted">
                     {formatX ? formatX(String(label)) : String(label)}
                   </p>

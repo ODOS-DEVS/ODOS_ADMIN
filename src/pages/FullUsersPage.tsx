@@ -264,7 +264,6 @@ export function FullUsersPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Name, email or phone"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -277,7 +276,6 @@ export function FullUsersPage() {
             { label: "Blocked", value: "blocked" },
             { label: "Inactive", value: "inactive" },
           ]}
-          className="h-10"
         />
       }
       tabs={

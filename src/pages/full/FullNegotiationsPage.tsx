@@ -177,7 +177,7 @@ export function FullNegotiationsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Negotiation ref, agreement ref, order number or product"
-          className="h-10 py-0 sm:w-80"
+          className="sm:w-80"
         />
         <FilterSelect
           value={statusFilter}

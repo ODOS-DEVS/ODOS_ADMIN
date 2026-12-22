@@ -9,7 +9,7 @@ import {
 } from "@/components/directory/DirectoryTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 
 export type DirectorySectionProps<T> = {
   cardTitle: string;
@@ -84,7 +84,7 @@ export function DirectorySection<T>({
         }`}
       >
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold leading-[22px] text-ink">
+          <h2 className="font-display text-base font-semibold leading-6 text-ink">
             {cardTitle}
             <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">{count}</span>
           </h2>
@@ -102,7 +102,7 @@ export function DirectorySection<T>({
           <ErrorState description={error} onRetry={onRetry} />
         </div>
       ) : isLoading ? (
-        <LoadingState label="Loading records…" />
+        <TableSkeleton label="Loading records…" />
       ) : (
         <>
           <DirectoryTable

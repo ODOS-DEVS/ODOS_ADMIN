@@ -334,8 +334,7 @@ export function ProductStudioPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-textMuted">Products</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">
+          <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
             {isCreate ? "New product" : form.name || "Edit product"}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-textMuted">

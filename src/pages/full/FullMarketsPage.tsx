@@ -268,7 +268,6 @@ export function FullMarketsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search markets"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -280,7 +279,6 @@ export function FullMarketsPage() {
             { label: "Active", value: "active" },
             { label: "Disabled", value: "disabled" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="All markets"

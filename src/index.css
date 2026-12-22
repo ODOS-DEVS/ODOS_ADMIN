@@ -31,11 +31,12 @@
   --neutral: #a19d94;
 
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: Montserrat, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: Lora, Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --radius-control: 6px;
-  --radius-container: 10px;
+  --radius-control: 8px;
+  --radius-container: 12px;
+  --radius-overlay: 16px;
   --control-h: 36px;
   --row-h: 48px;
   --topbar-h: 56px;
@@ -74,6 +75,16 @@ body {
   :focus-visible {
     outline: 2px solid #c23d0e;
     outline-offset: 2px;
+  }
+
+  /* Lining figures in titles. (Not tabular here: in Lora the tnum feature
+     also widens the word space.) */
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+
+  kbd {
+    font-family: var(--font-sans);
   }
 
   input:focus-visible,
@@ -146,8 +157,11 @@ body {
     text-align: right;
   }
 
+  /* Key figures are set in Lora with lining, tabular numerals. */
   .figure {
-    font-variant-numeric: proportional-nums;
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.01em;
   }
 
   .ref-id {

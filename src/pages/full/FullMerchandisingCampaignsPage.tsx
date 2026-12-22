@@ -631,7 +631,6 @@ export function FullMerchandisingCampaignsPage() {
                 { label: "Rejected", value: "rejected" },
                 { label: "All", value: "all" },
               ]}
-              className="h-10"
             />
           }
           columns={[
@@ -748,7 +747,7 @@ export function FullMerchandisingCampaignsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search campaigns"
-              className="h-10 py-0 sm:w-64"
+              className="sm:w-64"
             />
             <FilterSelect
               value={statusFilter}
@@ -761,7 +760,6 @@ export function FullMerchandisingCampaignsPage() {
                 { label: "Ended", value: "ended" },
                 { label: "Archived", value: "archived" },
               ]}
-              className="h-10"
             />
           </div>
         }

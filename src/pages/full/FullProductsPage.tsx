@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { TABLE_ACTIONS_COLUMN_CLASS_WIDE } from "@/components/ui/IconButton";
 import { Modal } from "@/components/ui/Modal";
@@ -502,7 +503,7 @@ export function FullProductsPage() {
       <section className="min-w-0 rounded-card border border-line bg-surface">
         <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold leading-[22px] text-ink">
+            <h2 className="font-display text-base font-semibold leading-6 text-ink">
               All products
               <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">
                 {visibleProducts.length}
@@ -550,7 +551,7 @@ export function FullProductsPage() {
             <ErrorState description={error} onRetry={() => void refresh()} />
           </div>
         ) : isLoading ? (
-          <LoadingState label="Loading products…" />
+          <TableSkeleton label="Loading products…" />
         ) : (
           <>
             <DirectoryTable
@@ -674,7 +675,7 @@ export function FullProductsPage() {
         {selectedProduct ? (
           <DetailStack>
             {productDetailError ? (
-              <div className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">
+              <div className="rounded-control border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-[13.5px] text-danger">
                 {productDetailError}
               </div>
             ) : null}

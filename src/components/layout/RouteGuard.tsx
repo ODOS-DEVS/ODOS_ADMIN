@@ -50,7 +50,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
       <p className="text-xs font-semibold text-textSubtle">
         Access restricted
       </p>
-      <h1 className="text-xl font-semibold text-textStrong sm:text-2xl">
+      <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
         You don&apos;t have access to {resolvePageTitle(location.pathname)}
       </h1>
       <p className="text-sm text-textMuted">

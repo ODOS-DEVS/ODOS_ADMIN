@@ -10,7 +10,7 @@ type EmptyStateProps = {
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
     <div className="px-6 py-12 text-center">
-      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+      <h3 className="font-display text-base font-semibold text-ink">{title}</h3>
       <p className="mx-auto mt-1.5 max-w-[52ch] text-[13.5px] text-textMuted">{description}</p>
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>

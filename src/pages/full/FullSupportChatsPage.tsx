@@ -122,9 +122,9 @@ const statusRailClass: Record<StatusTone, string> = {
 };
 
 const statusPillClass: Record<StatusTone, string> = {
-  success: "border-success/25 bg-success-soft text-success",
-  warning: "border-warning/25 bg-warning-soft text-warning",
-  info: "border-info/25 bg-info-soft text-info",
+  success: "text-ink",
+  warning: "text-ink",
+  info: "text-ink",
 };
 
 function sortThreads(threads: SupportChatThread[]) {
@@ -591,25 +591,24 @@ export function FullSupportChatsPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-xs font-medium text-textMuted">Support</p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-textStrong">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
             Support inbox
           </h1>
-          <p className="mt-1 max-w-xl text-sm text-textMuted">
+          <p className="mt-1 max-w-[70ch] text-sm text-textMuted">
             Every shopper and vendor conversation ODOS support is handling, live.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-full border border-line bg-surface px-3.5 py-2">
+        <div className="admin-header-actions">
+          <div className="px-1">
             <LiveIndicator
               label={connectionMeta.label}
               tone={connectionMeta.tone}
               pulse={connectionState !== "disconnected"}
             />
           </div>
-          <Button variant="secondary" leftIcon={<ArrowLeft className="size-4" />} onClick={() => navigate("/support-chats")}>
+          <Button variant="ghost" leftIcon={<ArrowLeft className="size-4" />} onClick={() => navigate("/support-chats")}>
             Brief overview
           </Button>
           <Button
@@ -622,63 +621,61 @@ export function FullSupportChatsPage() {
         </div>
       </div>
 
-      {/* Signature: the wire — a live ticker of queue counts */}
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-panel border border-line bg-surface px-6 py-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-4">
         {[
-          { label: "Open threads", value: threadCounts.all, className: "text-textStrong" },
-          { label: "Waiting on admin", value: threadCounts.waiting_on_admin, className: "text-warning" },
-          { label: "Waiting on user", value: threadCounts.waiting_on_customer, className: "text-info" },
-          { label: "Unread", value: unreadTotal, className: "text-accent" },
-        ].map((stat, index) => (
-          <div key={stat.label} className={`flex items-baseline gap-3 ${index > 0 ? "border-l border-line pl-8" : ""}`}>
-            <span className={`font-display text-2xl font-semibold tabular-nums ${stat.className}`}>
-              {stat.value}
-            </span>
-            <span className="text-xs text-textSubtle">
-              {stat.label}
-            </span>
+          { label: "Open threads", value: threadCounts.all },
+          { label: "Waiting on admin", value: threadCounts.waiting_on_admin },
+          { label: "Waiting on user", value: threadCounts.waiting_on_customer },
+          { label: "Unread", value: unreadTotal },
+        ].map((stat) => (
+          <div key={stat.label} className="min-w-0 bg-surface px-4 py-3.5">
+            <p className="text-[13px] font-medium text-textMuted">{stat.label}</p>
+            <p className="figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink">{stat.value}</p>
           </div>
         ))}
       </div>
 
       {/* Console: thread rail + conversation */}
-      <div className="grid gap-5 xl:grid-cols-[340px,minmax(0,1fr)] xl:items-stretch">
-        <section className="flex min-h-[640px] flex-col overflow-hidden rounded-panel border border-line bg-surface">
-          <div className="border-b border-line px-4 py-3.5">
+      <div className="grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[360px,minmax(0,1fr)]">
+        <section className="flex min-h-[420px] min-w-0 flex-col border-b border-line lg:min-h-[640px] lg:border-b-0 lg:border-r">
+          <div className="px-4 pt-3">
             <SearchInput
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by person, topic, or message"
             />
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="no-scrollbar mt-2 flex gap-4 overflow-x-auto" role="tablist" aria-label="Filter threads">
               {statusFilters.map((filter) => {
                 const isActive = statusFilter === filter;
                 return (
                   <button
                     key={filter}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setStatusFilter(filter)}
-                    className={`rounded-full border px-2.5 py-1  text-xs font-medium  transition ${
+                    className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13px] font-medium transition-colors ${
                       isActive
-                        ? "border-accent/40 bg-accent/15 text-accent"
-                        : "border-line bg-surfaceMuted text-textMuted hover:bg-line/60"
+                        ? "border-ink text-ink"
+                        : "border-transparent text-textMuted hover:text-ink"
                     }`}
                   >
-                    {statusFilterLabels[filter]}, {threadCounts[filter]}
+                    {statusFilterLabels[filter]}
+                    <span className="text-[12.5px] font-normal tabular-nums">{threadCounts[filter]}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2">
+          <div className="flex-1 overflow-y-auto border-t border-lineSoft">
             {filteredThreads.length === 0 ? (
               <EmptyState
                 title="No support chats yet"
                 description="When a shopper or vendor reaches ODOS support from the mobile app, the conversation will appear here."
               />
             ) : (
-              <div className="space-y-1">
+              <div className="divide-y divide-lineSoft">
                 {filteredThreads.map((thread) => {
                   const isSelected = thread.id === selectedThreadId;
                   const isVendor = thread.counterpart.role === "vendor";
@@ -695,41 +692,40 @@ export function FullSupportChatsPage() {
                         setSelectedThreadId(thread.id);
                         void loadMessages(thread.id);
                       }}
-                      className={`relative block w-full overflow-hidden rounded-2xl border pl-4 text-left transition ${
-                        isSelected
-                          ? "border-accent/40 bg-accent/[0.06]"
-                          : "border-transparent hover:bg-surfaceMuted"
+                      className={`relative block w-full pl-4 text-left transition-colors ${
+                        isSelected ? "bg-navSelected" : "hover:bg-surfaceMuted"
                       }`}
                     >
-                      <span className={`absolute inset-y-2 left-1.5 w-[3px] rounded-full ${statusRailClass[statusMeta.tone]}`} />
-                      <div className="flex items-start gap-3 py-2.5 pr-3">
+                      <span className={`absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full ${statusRailClass[statusMeta.tone]}`} />
+                      <div className="flex items-start gap-3 py-2.5 pr-4">
                         <div
-                          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl ${
-                            isVendor ? "bg-navSelected text-ink" : "bg-info/10 text-info"
-                          }`}
+                          className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-navSelected text-ink2"
+                          title={isVendor ? "Vendor" : "Customer"}
                         >
                           {isVendor ? <Store className="size-[14px]" /> : <UserRound className="size-[14px]" />}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="truncate text-[13px] font-semibold text-textStrong">
+                            <p className={`truncate text-[13.5px] text-ink ${thread.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
                               {thread.counterpart.name}
                             </p>
-                            <span className="shrink-0 text-xs text-textSubtle">
+                            <span className="shrink-0 text-xs text-textMuted">
                               {formatThreadTime(thread.lastMessageAt ?? thread.updatedAt)}
                             </span>
                           </div>
-                          <p className="mt-0.5 truncate text-xs text-textSubtle">
+                          <p className="mt-0.5 truncate text-[12.5px] text-textMuted">
                             {roleCopy[thread.counterpart.role]}, {thread.store.title}
                           </p>
                           <div className="mt-1 flex items-center justify-between gap-2">
-                            <p className="truncate text-[12px] text-textMuted">
+                            <p className="truncate text-[12.5px] text-textMuted">
                               {thread.lastMessageText || thread.subject || "No messages yet"}
                             </p>
                             {thread.unreadCount > 0 ? (
-                              <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-[9px] font-semibold text-accentForeground">
+                              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums text-ink">
+                                <span className="size-1.5 rounded-full bg-accent" aria-hidden />
                                 {thread.unreadCount}
+                                <span className="sr-only"> unread</span>
                               </span>
                             ) : null}
                           </div>
@@ -743,23 +739,23 @@ export function FullSupportChatsPage() {
           </div>
         </section>
 
-        <section className="flex min-h-[640px] flex-col overflow-hidden rounded-panel border border-line bg-surface">
+        <section className="flex min-h-[520px] min-w-0 flex-col lg:min-h-[640px]">
           {!selectedThread ? (
             <div className="flex flex-1 items-center justify-center p-6">
               <EmptyState
-                title="Choose a support thread"
-                description="Pick a conversation from the left to read the history and continue the discussion in real time."
+                title="Choose a conversation"
+                description="Pick a thread on the left to read and reply."
               />
             </div>
           ) : (
             <>
-              <div className="border-b border-line px-5 py-4">
+              <div className="border-b border-lineSoft px-5 py-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs text-textSubtle">
+                    <p className="text-[12.5px] text-textMuted">
                       {roleCopy[selectedThread.counterpart.role]}, {selectedThread.store.title}
                     </p>
-                    <h2 className="mt-1 truncate font-display text-xl font-semibold text-textStrong">
+                    <h2 className="mt-0.5 truncate font-display text-xl font-semibold text-ink">
                       {selectedThread.counterpart.name}
                     </h2>
                     <p className="mt-1 truncate text-sm text-textMuted">
@@ -769,9 +765,8 @@ export function FullSupportChatsPage() {
 
                   <div className="flex shrink-0 items-center gap-2">
                     {selectedStatusMeta ? (
-                      <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${statusPillClass[selectedStatusMeta.tone]}`}
-                      >
+                      <span className={`inline-flex items-center gap-2 text-[13px] ${statusPillClass[selectedStatusMeta.tone]}`}>
+                        <span className={`size-[7px] rounded-full ${statusRailClass[selectedStatusMeta.tone]}`} aria-hidden />
                         {selectedStatusMeta.label}
                       </span>
                     ) : null}
@@ -799,7 +794,7 @@ export function FullSupportChatsPage() {
                     <button
                       type="button"
                       onClick={() => void handleStatusChange("waiting_on_admin")}
-                      className="inline-flex items-center gap-1.5 text-accent hover:underline"
+                      className="inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline"
                     >
                       <RotateCcw className="size-[13px]" />
                       Reopen thread
@@ -808,7 +803,7 @@ export function FullSupportChatsPage() {
                     <button
                       type="button"
                       onClick={() => void handleStatusChange("resolved")}
-                      className="inline-flex items-center gap-1.5 text-accent hover:underline"
+                      className="inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline"
                     >
                       <Check className="size-[13px]" />
                       Mark resolved
@@ -819,7 +814,7 @@ export function FullSupportChatsPage() {
 
               <div
                 ref={messageScrollerRef}
-                className="flex-1 space-y-2.5 overflow-y-auto bg-canvas/50 px-4 py-4"
+                className="flex-1 space-y-2.5 overflow-y-auto bg-surfaceMuted px-4 py-4"
               >
                 {isLoadingMessages && selectedMessages.length === 0 ? (
                   <LoadingState label="Loading messages..." />
@@ -840,7 +835,7 @@ export function FullSupportChatsPage() {
                         {showDay ? (
                           <div className="flex items-center gap-3 py-2">
                             <div className="h-px flex-1 bg-line" />
-                            <span className="text-xs text-textSubtle">
+                            <span className="text-xs text-textMuted">
                               {formatMessageDayLabel(message.time)}
                             </span>
                             <div className="h-px flex-1 bg-line" />
@@ -848,18 +843,14 @@ export function FullSupportChatsPage() {
                         ) : null}
                         <div className={`flex ${isAdmin ? "justify-end" : "justify-start"}`}>
                           <div
-                            className={`max-w-[72%] rounded-[20px] px-3.5 py-2.5 ${
+                            className={`max-w-[72ch] rounded-card px-3.5 py-2.5 sm:max-w-[72%] ${
                               isAdmin
-                                ? "rounded-br-md bg-accent text-accentForeground"
-                                : "rounded-bl-md border border-line bg-surfaceMuted text-textStrong"
+                                ? "rounded-br-md bg-navSelected text-ink"
+                                : "rounded-bl-md border border-line bg-surface text-ink"
                             }`}
                           >
-                            <p className="text-[13px] leading-5">{message.text}</p>
-                            <p
-                              className={`mt-1.5  text-xs ${
-                                isAdmin ? "text-accentForeground/70" : "text-textSubtle"
-                              }`}
-                            >
+                            <p className="whitespace-pre-wrap text-[13.5px] leading-5">{message.text}</p>
+                            <p className="mt-1 text-xs text-textMuted">
                               {formatDateTime(message.time)}
                               {isAdmin && message.isRead ? ", Seen" : ""}
                             </p>
@@ -871,27 +862,27 @@ export function FullSupportChatsPage() {
                 )}
               </div>
 
-              <div className="border-t border-line bg-surface px-4 py-3.5">
-                <div className="flex items-end gap-2 rounded-[24px] border border-line bg-surfaceMuted p-2 pl-4">
+              <div className="border-t border-lineSoft bg-surface px-4 py-3">
+                <div className="flex items-end gap-2 rounded-card border border-lineStrong bg-surface p-1.5 pl-3 transition-colors focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15">
                   <textarea
                     value={composer}
                     onChange={(event) => setComposer(event.target.value)}
                     onKeyDown={handleComposerKeyDown}
-                    placeholder="Write a reply..."
+                    placeholder="Write a reply…"
                     rows={1}
-                    className="min-h-[40px] max-h-32 flex-1 resize-none bg-transparent py-1.5 text-[13px] leading-5 text-textStrong outline-none placeholder:text-textMuted"
+                    className="min-h-[40px] max-h-32 flex-1 resize-none bg-transparent py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle"
                   />
                   <Button
-                    className="!size-10 shrink-0 !rounded-full !p-0"
+                    className="shrink-0"
                     onClick={() => void handleSend()}
                     isLoading={isSending}
                     disabled={!composer.trim()}
-                    aria-label="Send reply"
+                    leftIcon={<Send className="size-4" />}
                   >
-                    <Send className="size-4" />
+                    Send
                   </Button>
                 </div>
-                <p className="mt-2 px-1 text-xs text-textMuted">
+                <p className="mt-1.5 px-1 text-xs text-textMuted">
                   Enter to send, Shift+Enter for a new line
                 </p>
               </div>

@@ -17,7 +17,7 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div role="alert" className="rounded-card border border-line bg-surface px-6 py-10 text-center">
-      <h3 className="inline-flex items-center gap-2 text-[15px] font-semibold text-ink">
+      <h3 className="inline-flex items-center gap-2 font-display text-base font-semibold text-ink">
         <AlertTriangle className="size-4 shrink-0 text-danger-text" aria-hidden />
         {title}
       </h3>
