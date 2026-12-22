@@ -1,0 +1,176 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  BanknoteArrowDown,
+  BarChart3,
+  Bell,
+  Boxes,
+  Handshake,
+  FolderKanban,
+  Landmark,
+  LayoutDashboard,
+  Megaphone,
+  MessageSquareMore,
+  Package,
+  RefreshCcw,
+  Shield,
+  ShoppingBag,
+  Star,
+  Store,
+  Tags,
+  TicketPercent,
+  Truck,
+  UserCog,
+  Users,
+  Video,
+  Wallet,
+  Warehouse,
+  ShieldCheck,
+  KeyRound,
+  ScrollText,
+  Wrench,
+  Zap,
+} from "lucide-react";
+
+import type { OpsQueueBadges } from "@/hooks/useOpsQueueBadges";
+
+export type NavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  badgeKey?: keyof OpsQueueBadges;
+};
+
+export type NavGroup = {
+  label: string;
+  items: NavItem[];
+};
+
+/**
+ * Nav order follows BRIEF.md section 4.
+ *
+ * Commerce moves to second, directly under Overview: Orders, Payouts and
+ * Deliveries are where work waits, and they sat below the fold behind People,
+ * Catalog and Marketing — so the queues needing attention were the ones you
+ * had to scroll to find.
+ *
+ * Payouts moves out of Finance for the same reason. It is a queue with
+ * requests pending, not a report, and belongs beside the other queues rather
+ * than next to the ledger.
+ *
+ * "Command" becomes "Overview" — it describes what the pages are rather than
+ * striking a pose.
+ *
+ * Groups past People are this product's own surface, which the brief's
+ * four-group sketch does not cover; they keep their relative order below the
+ * named ones so no route is lost.
+ */
+export const navGroups: NavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/analytics", label: "Analytics", icon: BarChart3 },
+      { to: "/audit", label: "Audit log", icon: Shield },
+    ],
+  },
+  {
+    label: "Commerce",
+    items: [
+      {
+        to: "/orders/full",
+        label: "Orders",
+        icon: ShoppingBag,
+        badgeKey: "pendingOrders",
+      },
+      {
+        to: "/returns/full",
+        label: "Returns",
+        icon: RefreshCcw,
+        badgeKey: "openReturnRequests",
+      },
+      {
+        to: "/payouts",
+        label: "Payouts",
+        icon: Wallet,
+        badgeKey: "pendingWithdrawals",
+      },
+      { to: "/delivery-settings", label: "Delivery", icon: Truck },
+    ],
+  },
+  {
+    label: "Catalog",
+    items: [
+      { to: "/stores/full", label: "Stores", icon: Store },
+      { to: "/markets/full", label: "Markets", icon: Warehouse },
+      { to: "/categories/full", label: "Categories", icon: Tags },
+      {
+        to: "/products/full",
+        label: "Products",
+        icon: Package,
+        badgeKey: "pendingProducts",
+      },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      { to: "/users/full", label: "Users", icon: Users },
+      { to: "/vendors/full", label: "Vendors", icon: UserCog },
+      {
+        to: "/vendor-applications/full",
+        label: "Vendor applications",
+        icon: FolderKanban,
+        badgeKey: "pendingVendorApplications",
+      },
+    ],
+  },
+  {
+    label: "Services",
+    items: [{ to: "/services/full", label: "Service marketplace", icon: Wrench }],
+  },
+  {
+    label: "Marketing",
+    items: [
+      { to: "/vouchers/full", label: "Vouchers", icon: TicketPercent },
+      { to: "/promo-banners/full", label: "Promo banners", icon: Megaphone },
+      { to: "/merchandising-campaigns/full", label: "Campaigns", icon: Tags },
+      { to: "/negotiations/full", label: "Negotiations", icon: Handshake },
+      { to: "/flash-sale-events/full", label: "Flash sale events", icon: Zap },
+      { to: "/promo-analytics/full", label: "Promo performance", icon: BarChart3 },
+      { to: "/guide-videos", label: "Guide videos", icon: Video },
+    ],
+  },
+  {
+    label: "Finance",
+    items: [
+      { to: "/finance/full", label: "Finance", icon: Landmark },
+      { to: "/refunds/full", label: "Refunds & cancellations", icon: BanknoteArrowDown },
+    ],
+  },
+  {
+    label: "Community",
+    items: [
+      { to: "/reviews/full", label: "Reviews", icon: Star },
+      {
+        to: "/support-chats/full",
+        label: "Support chats",
+        icon: MessageSquareMore,
+        badgeKey: "supportWaitingOnAdmin",
+      },
+      { to: "/notifications/full", label: "Notifications", icon: Bell },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { to: "/administrators/full", label: "Administrators", icon: ShieldCheck },
+      { to: "/roles/full", label: "Roles & permissions", icon: KeyRound },
+      { to: "/audit", label: "Activity & audit", icon: ScrollText },
+    ],
+  },
+  {
+    label: "System",
+    items: [{ to: "/settings", label: "Settings", icon: Boxes }],
+  },
+];
+

@@ -1,58 +1,53 @@
-import { Bell, Menu, Search } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Menu, Search } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { SearchInput } from "@/components/ui/SearchInput";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
+import { CommandPalette } from "@/components/search/CommandPalette";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { useOpsQueueBadges } from "@/hooks/useOpsQueueBadges";
 import { resolvePageTitle } from "@/utils/pageTitles";
 
 type TopbarProps = {
   onMenu: () => void;
 };
 
-function resolveSearchTarget(raw: string) {
-  const query = raw.trim();
-  if (!query) return null;
-
-  const lower = query.toLowerCase();
-  if (lower.startsWith("ord") || /^#?\d{4,}/.test(query) || lower.includes("order")) {
-    return `/orders/full?q=${encodeURIComponent(query.replace(/^order:?\s*/i, ""))}`;
-  }
-  if (lower.startsWith("vendor") || lower.startsWith("store")) {
-    return `/vendors/full?q=${encodeURIComponent(query.replace(/^(vendor|store):?\s*/i, ""))}`;
-  }
-  return `/users/full?q=${encodeURIComponent(query)}`;
+function isTypingTarget(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  return (
+    el.isContentEditable ||
+    el.tagName === "INPUT" ||
+    el.tagName === "TEXTAREA" ||
+    el.tagName === "SELECT"
+  );
 }
 
 export function Topbar({ onMenu }: TopbarProps) {
   const { adminUser } = useAdminAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { badges } = useOpsQueueBadges();
-  const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const submitSearch = () => {
-    const target = resolveSearchTarget(query);
-    if (target) {
-      navigate(target);
-      setQuery("");
-    }
-  };
-
-  // ⌘K / Ctrl+K jumps to marketplace search from anywhere.
+  // ⌘K / Ctrl+K opens search from anywhere; "/" does too when you are not
+  // typing in a field.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        const desktop = document.getElementById("global-search");
-        if (desktop && desktop.offsetParent !== null) {
-          desktop.focus();
-        } else {
-          setSearchOpen(true);
-        }
+        setPaletteOpen((open) => !open);
+        return;
+      }
+      if (
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isTypingTarget(event.target) &&
+        !document.querySelector("[role='dialog'][aria-modal='true']")
+      ) {
+        event.preventDefault();
+        setPaletteOpen(true);
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -60,24 +55,13 @@ export function Topbar({ onMenu }: TopbarProps) {
   }, []);
 
   const pageTitle = resolvePageTitle(pathname);
-  const alertCount = useMemo(
-    () =>
-      badges.pendingOrders +
-      badges.pendingVendorApplications +
-      badges.pendingProducts +
-      badges.openReturnRequests +
-      badges.supportWaitingOnAdmin +
-      badges.pendingWithdrawals,
-    [badges],
-  );
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas">
-      {/* One row at every width, like the Vendor Dashboard's header. The search
-          field is the thing that does not fit on a phone, so below `md` it
-          collapses behind a toggle and expands into a second row only when
-          asked for — rather than permanently making the header two rows tall
-          and pushing the page content down. */}
+      {/* One row at every width, like the Vendor Dashboard's header. The
+          search field opens the command palette (also ⌘K, Ctrl+K or "/");
+          below `md` it collapses to an icon and the palette fills the screen. */}
       <div className="flex h-14 items-center gap-1.5 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -96,57 +80,36 @@ export function Topbar({ onMenu }: TopbarProps) {
           <span className="truncate font-medium text-ink">{pageTitle}</span>
         </nav>
 
-        <form
-          className="relative mr-1 hidden md:block md:w-[280px] lg:w-80"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submitSearch();
-          }}
+        <button
+          type="button"
+          id="global-search"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Search orders, users, vendors, stores, products and pages"
+          aria-keyshortcuts="Meta+K Control+K /"
+          aria-haspopup="dialog"
+          className="group mr-1 hidden h-8 items-center gap-2 rounded-control border border-lineStrong bg-surface px-2.5 text-left text-sm text-textSubtle transition-colors hover:border-textSubtle focus-visible:border-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/15 md:flex md:w-[280px] lg:w-80"
         >
-          <SearchInput
-            placeholder="Search orders, users, vendors"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search marketplace"
-            aria-keyshortcuts="Meta+K Control+K"
-            id="global-search"
-            className="h-8 pr-11"
-          />
+          <Search className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="min-w-0 flex-1 truncate">Search orders, users, vendors</span>
           <kbd
             aria-hidden
-            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-line bg-surfaceMuted px-1.5 text-xs leading-[18px] text-textMuted"
+            className="rounded-md border border-line bg-surfaceMuted px-1.5 font-sans text-xs leading-[18px] text-textMuted"
           >
-            ⌘K
+            {isMac ? "⌘K" : "Ctrl K"}
           </kbd>
-        </form>
+        </button>
 
         <button
           type="button"
-          onClick={() => setSearchOpen((open) => !open)}
+          onClick={() => setPaletteOpen(true)}
           aria-label="Search"
-          aria-expanded={searchOpen}
+          aria-haspopup="dialog"
           className="grid size-10 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-navHover hover:text-ink lg:size-9 md:hidden"
         >
           <Search className="size-4" aria-hidden />
         </button>
 
-        <button
-          type="button"
-          onClick={() => navigate("/dashboard")}
-          aria-label={
-            alertCount > 0
-              ? `Open attention queues, ${alertCount} alerts`
-              : "Open attention queues"
-          }
-          className="relative grid size-10 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-navHover hover:text-ink lg:size-9"
-        >
-          <Bell className="size-4" aria-hidden />
-          {alertCount > 0 ? (
-            <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-xs font-semibold leading-none tabular-nums text-white">
-              {alertCount > 99 ? "99+" : alertCount}
-            </span>
-          ) : null}
-        </button>
+        <NotificationCenter />
 
         <button
           type="button"
@@ -168,24 +131,7 @@ export function Topbar({ onMenu }: TopbarProps) {
         </button>
       </div>
 
-      {searchOpen ? (
-        <form
-          className="border-t border-line bg-canvas px-4 py-3 md:hidden"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submitSearch();
-            setSearchOpen(false);
-          }}
-        >
-          <SearchInput
-            autoFocus
-            placeholder="Search orders, users, vendors"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search marketplace"
-          />
-        </form>
-      ) : null}
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </header>
   );
 }
