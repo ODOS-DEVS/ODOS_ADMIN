@@ -7,7 +7,7 @@ import { resolveEnvironment } from "@/utils/environment";
 export type AuthShowcaseContent = {
   /** Kept for callers; not rendered on the panel. */
   title: string;
-  /** One plain, factual sentence shown on the orange panel. */
+  /** One plain, factual sentence shown on the panel; must match the form state. */
   description: string;
   /** Kept for callers; not rendered. */
   tagline?: string;
@@ -25,16 +25,16 @@ export function AuthShell({ children, footer, showcase, brandLinkTo = "/login" }
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-canvas lg:h-dvh lg:flex-row lg:overflow-hidden">
-      {/* Below lg the orange panel collapses into a slim bar. */}
-      <div className="flex h-14 shrink-0 items-center justify-between bg-accent px-5 text-white lg:hidden">
-        <AuthBrandMark to={brandLinkTo} tone="inverse" />
-        <span className="flex items-center gap-1.5 text-[12.5px] text-white/85">
-          <span className="size-1.5 rounded-full bg-white" aria-hidden />
-          {environment.label}
+      {/* Below lg the panel collapses into a slim bar. */}
+      <div className="flex h-14 shrink-0 items-center justify-between bg-ink px-5 text-white lg:hidden">
+        <span className="flex items-center gap-2">
+          <AuthBrandMark to={brandLinkTo} tone="inverse" />
+          <span className="size-1.5 rounded-full bg-accent" aria-hidden />
         </span>
+        <span className="text-[12.5px] text-white/70">{environment.label}</span>
       </div>
 
-      <div className="hidden shrink-0 lg:block lg:w-[42%]">
+      <div className="hidden shrink-0 lg:block lg:w-[38%] lg:max-w-[520px]">
         <AuthShowcasePanel description={showcase.description} brandLinkTo={brandLinkTo} environmentLabel={environment.label} />
       </div>
 

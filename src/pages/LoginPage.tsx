@@ -119,7 +119,7 @@ export function LoginPage() {
           <InlineAlert tone="danger">{error}</InlineAlert>
         ) : null}
 
-        <Button type="submit" className="mt-2 h-11 w-full text-[15px]" isLoading={isSigningIn}>
+        <Button type="submit" className="mt-2 !h-11 w-full text-[15px]" isLoading={isSigningIn}>
           Sign in
         </Button>
       </form>

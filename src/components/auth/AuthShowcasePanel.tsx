@@ -6,31 +6,47 @@ type AuthShowcasePanelProps = {
   brandLinkTo?: string;
 };
 
+function apiHostLabel() {
+  const base = String(import.meta.env.VITE_API_BASE_URL ?? "").trim();
+  if (!base || base.startsWith("/")) {
+    return `${base || "/api"} on this host`;
+  }
+  try {
+    return new URL(base).host;
+  } catch {
+    return base;
+  }
+}
+
 /**
- * The left half of the auth screens: solid ODOS orange, the wordmark, one
- * factual sentence and which environment this is. The cropped lowercase
- * wordmark behind it is the one decorative move.
+ * The left panel of the auth screens: ink, the wordmark, one sentence that
+ * matches the state of the form beside it, and plain facts about which
+ * backend this build talks to. Orange stays on the primary button.
  */
 export function AuthShowcasePanel({ description, environmentLabel, brandLinkTo }: AuthShowcasePanelProps) {
-  return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden bg-accent px-10 py-9 text-white xl:px-12">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-12 -left-4 select-none font-display text-[260px] font-bold leading-none text-white/[.12]"
-      >
-        odos
-      </span>
+  const facts = [
+    { label: "Environment", value: environmentLabel },
+    { label: "API", value: apiHostLabel() },
+    { label: "Build", value: import.meta.env.MODE },
+  ];
 
-      <div className="relative">
+  return (
+    <div className="flex h-full flex-col justify-between bg-ink px-10 py-9 text-white xl:px-12">
+      <div className="flex items-center gap-2">
         <AuthBrandMark to={brandLinkTo} tone="inverse" size="lg" />
+        <span className="size-1.5 rounded-full bg-accent" aria-hidden />
       </div>
 
-      <div className="relative mb-40">
-        <p className="max-w-[28ch] font-display text-xl leading-7 text-white">{description}</p>
-        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/80">
-          <span className="size-1.5 rounded-full bg-white" aria-hidden />
-          {environmentLabel === "Local" ? "Local environment" : environmentLabel}
-        </p>
+      <div>
+        <p className="max-w-[30ch] font-display text-xl leading-8 text-white">{description}</p>
+        <dl className="mt-8 grid max-w-sm grid-cols-[6.5rem_minmax(0,1fr)] gap-y-1.5 border-t border-white/15 pt-4 text-[12.5px]">
+          {facts.map((fact) => (
+            <div key={fact.label} className="contents">
+              <dt className="text-white/55">{fact.label}</dt>
+              <dd className="truncate font-mono text-white/85">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </div>
   );

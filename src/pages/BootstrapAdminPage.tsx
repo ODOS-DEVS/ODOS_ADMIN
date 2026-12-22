@@ -95,7 +95,7 @@ export function BootstrapAdminPage() {
           tagline: "",
           title: "",
           description:
-            "One-time setup. The first account becomes the super admin and can invite everyone else.",
+            "Setup runs once. This workspace already has a super admin.",
         }}
         footer={
           <Link to="/login" className="font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline">
@@ -225,7 +225,7 @@ export function BootstrapAdminPage() {
 
         <Button
           type="submit"
-          className="mt-2 h-11 w-full text-[15px]"
+          className="mt-2 !h-11 w-full text-[15px]"
           isLoading={isSigningUp}
           disabled={
             !fullName.trim() ||
