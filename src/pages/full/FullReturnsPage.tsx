@@ -368,7 +368,7 @@ export function FullReturnsPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${requests.length} loaded`,
+        loadedLabel: `per page, ${requests.length} loaded`,
       }}
     >
       <Modal

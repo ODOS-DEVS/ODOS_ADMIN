@@ -15,13 +15,13 @@ export function Toggle({ checked, onChange, disabled = false, label }: TogglePro
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-7 w-12 shrink-0 rounded-full border transition disabled:cursor-not-allowed disabled:opacity-60 ${
-        checked ? "border-accent/40 bg-accent/20" : "border-line bg-surfaceMuted"
+      className={`relative inline-flex h-[18px] w-8 shrink-0 rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 max-sm:my-[13px] ${
+        checked ? "bg-accent" : "bg-lineStrong"
       }`}
     >
       <span
-        className={`absolute top-1 size-5 rounded-full transition ${
-          checked ? "left-6 bg-accent" : "left-1 bg-surface"
+        className={`absolute top-0.5 size-3.5 rounded-full bg-white transition-[left] duration-150 ${
+          checked ? "left-4" : "left-0.5"
         }`}
       />
     </button>
@@ -38,10 +38,10 @@ type ToggleRowProps = {
 
 export function ToggleRow({ label, description, checked, onChange, disabled = false }: ToggleRowProps) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surfaceMuted px-4 py-4">
+    <div className="flex items-start justify-between gap-4 py-3">
       <div className="min-w-0">
-        <p className="font-medium text-textStrong">{label}</p>
-        <p className="mt-1 text-sm text-textMuted">{description}</p>
+        <p className="text-sm font-medium text-ink">{label}</p>
+        <p className="mt-0.5 text-[13px] text-textMuted">{description}</p>
       </div>
       <Toggle checked={checked} onChange={onChange} disabled={disabled} label={label} />
     </div>

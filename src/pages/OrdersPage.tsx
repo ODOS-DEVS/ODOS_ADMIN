@@ -23,7 +23,7 @@ export function OrdersPage() {
         const snapshot = buildOrderSnapshot(orders);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
               <StatCard label="Total orders" value={String(snapshot.total)} icon={ShoppingBag} animationDelay={60} />
               <StatCard label="In pipeline" value={String(snapshot.pending)} icon={Clock} tone="warning" animationDelay={110} />
               <StatCard label="Delivered" value={String(snapshot.delivered)} icon={Truck} tone="success" animationDelay={160} />

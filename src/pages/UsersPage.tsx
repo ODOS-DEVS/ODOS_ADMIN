@@ -62,7 +62,7 @@ export function UsersPage() {
         refreshing={isRefreshing}
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         <StatCard label="Total users" value={String(snapshot.totalUsers)} icon={UsersIcon} animationDelay={60} />
         <StatCard
           label="Active accounts"

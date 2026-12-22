@@ -34,7 +34,7 @@ export function DirectoryFooter({
   const canNext = hasMore && !isLoading;
 
   return (
-    <div className="flex flex-col gap-3 border-t border-line bg-surfaceMuted/30 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-h-12 flex-col gap-2 border-t border-lineSoft px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 text-[13px] text-textMuted">
         <span>Showing</span>
         {onPageSizeChange ? (
@@ -42,7 +42,7 @@ export function DirectoryFooter({
             aria-label="Rows per page"
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="rounded-lg border border-line bg-surface px-2 py-1 text-[13px] tabular-nums text-textStrong outline-none transition focus:border-accent/40 focus:ring-2 focus:ring-accent/10"
+            className="app-select h-8 w-auto py-0 pl-2 pr-7 text-[13px] tabular-nums"
           >
             {PAGE_SIZE_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -51,21 +51,19 @@ export function DirectoryFooter({
             ))}
           </select>
         ) : (
-          <span className="font-medium tabular-nums text-textStrong">{pageSize}</span>
+          <span className="tabular-nums text-ink">{pageSize}</span>
         )}
         <span className="tabular-nums">{loadedLabel}</span>
       </div>
 
-      <nav className="flex items-center gap-1.5" aria-label="Pagination">
+      <nav className="flex flex-wrap items-center gap-1" aria-label="Pagination">
         <button
           type="button"
           disabled={!canPrev}
           onClick={() => onPageChange(page - 1)}
           className={clsx(
-            "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition",
-            canPrev
-              ? "border-line bg-surface text-textMuted hover:border-accent/30 hover:text-textStrong"
-              : "cursor-not-allowed border-line/60 bg-surfaceMuted text-textSubtle opacity-60",
+            "inline-flex h-8 items-center gap-1 rounded-control border border-lineStrong bg-surface px-2.5 text-[13px] font-medium text-ink transition-colors max-sm:h-10",
+            canPrev ? "hover:bg-surfaceMuted" : "cursor-not-allowed opacity-50",
           )}
         >
           <ChevronLeft className="size-4" aria-hidden />
@@ -88,10 +86,10 @@ export function DirectoryFooter({
               onClick={() => onPageChange(slot)}
               aria-current={slot === page ? "page" : undefined}
               className={clsx(
-                "inline-flex min-w-8 items-center justify-center rounded-lg border px-2 py-1.5 text-[13px] font-medium tabular-nums transition",
+                "inline-flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-[13px] font-medium tabular-nums transition-colors max-sm:h-10 max-sm:min-w-10",
                 slot === page
-                  ? "border-accent bg-accent text-accentForeground"
-                  : "border-line bg-surface text-textMuted hover:border-accent/30 hover:text-textStrong",
+                  ? "bg-ink text-white"
+                  : "text-ink2 hover:bg-navHover hover:text-ink",
                 isLoading && "pointer-events-none opacity-60",
               )}
             >
@@ -105,10 +103,8 @@ export function DirectoryFooter({
           disabled={!canNext}
           onClick={() => onPageChange(page + 1)}
           className={clsx(
-            "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition",
-            canNext
-              ? "border-line bg-surface text-textMuted hover:border-accent/30 hover:text-textStrong"
-              : "cursor-not-allowed border-line/60 bg-surfaceMuted text-textSubtle opacity-60",
+            "inline-flex h-8 items-center gap-1 rounded-control border border-lineStrong bg-surface px-2.5 text-[13px] font-medium text-ink transition-colors max-sm:h-10",
+            canNext ? "hover:bg-surfaceMuted" : "cursor-not-allowed opacity-50",
           )}
         >
           Next

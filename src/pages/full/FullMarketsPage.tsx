@@ -294,7 +294,7 @@ export function FullMarketsPage() {
       onRetry={() => void refresh()}
       emptyTitle="No markets found"
       emptyDescription="Clear the filters or create a market."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${markets.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${markets.length} loaded` }}
     >
       <Modal
         open={isEditorOpen}

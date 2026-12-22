@@ -12,9 +12,9 @@ export function DashboardLayout() {
     <div className="min-h-screen bg-canvas text-textStrong">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       {/* Offset must track the sidebar width in Sidebar.tsx. */}
-      <div className="lg:pl-[17rem]">
+      <div className="lg:pl-[15rem]">
         <Topbar onMenu={() => setIsSidebarOpen(true)} />
-        <main id="main" className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+        <main id="main" className="min-w-0 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
           {/* One boundary for every routed page. The pages behind sign-in are
               code-split, so this catches all of them while they load rather
               than each route declaring its own Suspense. */}

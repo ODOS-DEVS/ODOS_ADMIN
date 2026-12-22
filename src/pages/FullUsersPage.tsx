@@ -308,7 +308,7 @@ export function FullUsersPage() {
         pageSize,
         onPageChange: setPage,
         hasMore,
-        loadedLabel: `per page · ${filteredUsers.length} matching`,
+        loadedLabel: `per page, ${filteredUsers.length} matching`,
       }}
     >
       <ConfirmDialog

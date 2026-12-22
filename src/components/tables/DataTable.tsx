@@ -25,35 +25,38 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full">
-        <thead className="border-b border-line bg-surfaceMuted/80">
+      <table className="min-w-full text-[13.5px]">
+        <thead className="border-b border-line bg-surface">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
                 className={clsx(
-                  "text-left text-xs font-semibold text-textMuted",
-                  compact ? "px-4 py-3" : "px-5 py-3.5",
+                  "h-9 whitespace-nowrap px-4 py-2 text-left text-[12.5px] font-medium text-textMuted",
                   column.className,
                 )}
               >
-                {column.header}
+                {/^actions?$/i.test(column.header.trim()) ? (
+                  <span className="sr-only">{column.header}</span>
+                ) : (
+                  column.header
+                )}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line bg-surface">
+        <tbody className="divide-y divide-lineSoft bg-surface">
           {data.map((row) => (
             <tr
               key={keyExtractor(row)}
-              className={clsx("transition hover:bg-surfaceMuted/70", rowClassName)}
+              className={clsx("transition-colors hover:bg-surfaceMuted", rowClassName)}
             >
               {columns.map((column) => (
                 <td
                   key={column.key}
                   className={clsx(
-                    "align-middle text-sm text-textStrong",
-                    compact ? "px-4 py-3.5" : "px-5 py-4",
+                    "align-middle text-ink",
+                    compact ? "px-4 py-2.5" : "px-4 py-3",
                     column.className,
                   )}
                 >

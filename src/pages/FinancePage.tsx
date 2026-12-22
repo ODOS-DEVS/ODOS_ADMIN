@@ -22,7 +22,7 @@ export function FinancePage() {
         const s = buildFinanceSnapshot(overview, payments);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
               <StatCard label="Current balance" value={formatCurrency(Math.round(s.balance))} icon={Landmark} tone="success" animationDelay={60} />
               <StatCard label="Gross collected" value={formatCurrency(Math.round(s.gross))} icon={CircleDollarSign} animationDelay={110} />
               <StatCard label="Commission" value={formatCurrency(Math.round(s.commission))} icon={Wallet} animationDelay={160} />

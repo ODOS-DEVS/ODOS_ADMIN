@@ -398,7 +398,7 @@ export function FullPayoutsPage() {
       onRetry={() => void refresh()}
       emptyTitle="No withdrawal requests"
       emptyDescription="Vendor cash-out requests appear here for review."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${requests.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${requests.length} loaded` }}
     >
       <Modal
         open={Boolean(selectedRequest)}

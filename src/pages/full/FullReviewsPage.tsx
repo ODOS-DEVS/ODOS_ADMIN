@@ -321,7 +321,7 @@ export function FullReviewsPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${reviews.length} loaded`,
+        loadedLabel: `per page, ${reviews.length} loaded`,
       }}
     >
       <Modal

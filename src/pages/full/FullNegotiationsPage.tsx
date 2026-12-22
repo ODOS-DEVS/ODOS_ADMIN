@@ -137,7 +137,7 @@ export function FullNegotiationsPage() {
       />
 
       {stats ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
           <MetricStat
             label="Negotiations"
             value={stats.total.toLocaleString()}
@@ -263,7 +263,7 @@ export function FullNegotiationsPage() {
           onPageChange: goToPage,
           hasMore,
           isLoadingPage,
-          loadedLabel: `per page · ${items.length} loaded`,
+          loadedLabel: `per page, ${items.length} loaded`,
         }}
       />
 

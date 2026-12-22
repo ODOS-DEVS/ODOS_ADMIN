@@ -376,7 +376,7 @@ export function FullOrdersPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         <MetricStat
           label="Orders this month"
           value={metrics ? metrics.monthOrders.toLocaleString() : "—"}
@@ -420,70 +420,65 @@ export function FullOrdersPage() {
         />
       </div>
 
-      <DirectoryToolbar
-        search={
-          <SearchInput
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Order number, customer or store"
-            className="h-10 py-0"
-          />
-        }
-        filters={
-          <FilterSelect
-            value={paymentFilter}
-            onChange={(event) => setPaymentFilter(event.target.value)}
-            options={[
-              { label: "All payments", value: "all" },
-              { label: "Paid", value: "paid" },
-              { label: "Pending", value: "pending" },
-              { label: "Failed", value: "failed" },
-              { label: "Part refunded", value: "partially_refunded" },
-              { label: "Refunded", value: "refunded" },
-            ]}
-            className="h-10"
-          />
-        }
-        trailing={
-          <SegmentedTabs
-            ariaLabel="Filter orders by status"
-            tabs={statusTabs}
-            value={statusFilter}
-            onChange={setStatusFilter}
-          />
-        }
-      />
-
-      <section className="animate-fade-up rounded-2xl border border-line bg-surface opacity-0 shadow-card">
-        <header className="flex flex-col gap-3 border-b border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="min-w-0 rounded-card border border-line bg-surface">
+        <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-textStrong">
-              All orders{" "}
-              <span className="tabular-nums font-normal text-textMuted">
-                ({visibleOrders.length})
+            <h2 className="text-[15px] font-semibold leading-[22px] text-ink">
+              All orders
+              <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">
+                {visibleOrders.length}
               </span>
             </h2>
-            <p className="mt-0.5 text-xs text-textMuted">{listSummary}</p>
+            <p className="mt-0.5 text-[13px] text-textMuted">{listSummary}</p>
           </div>
           <Button
             variant="secondary"
             leftIcon={<Download className="size-4" />}
             onClick={() => exportOrders(visibleOrders)}
             disabled={visibleOrders.length === 0}
-            className="h-10 py-0"
           >
             Export page
           </Button>
         </header>
+
+        <DirectoryToolbar
+          search={
+            <SearchInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Order number, customer or store"
+            />
+          }
+          filters={
+            <FilterSelect
+              value={paymentFilter}
+              onChange={(event) => setPaymentFilter(event.target.value)}
+              options={[
+                { label: "All payments", value: "all" },
+                { label: "Paid", value: "paid" },
+                { label: "Pending", value: "pending" },
+                { label: "Failed", value: "failed" },
+                { label: "Part refunded", value: "partially_refunded" },
+                { label: "Refunded", value: "refunded" },
+              ]}
+            />
+          }
+          trailing={
+            <SegmentedTabs
+              ariaLabel="Filter orders by status"
+              tabs={statusTabs}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
+          }
+        />
 
         {error ? (
           <div className="p-4">
             <ErrorState description={error} onRetry={() => void refresh()} />
           </div>
         ) : isLoading ? (
-          <div className="p-4">
-            <LoadingState label="Loading orders..." />
-          </div>
+          <LoadingState label="Loading orders…" />
         ) : (
           <>
             <DirectoryTable
@@ -510,7 +505,7 @@ export function FullOrdersPage() {
               onPageChange={goToPage}
               hasMore={hasMore}
               isLoading={isLoadingPage}
-              loadedLabel={`per page · ${orders.length} loaded`}
+              loadedLabel={`per page, ${orders.length} loaded`}
             />
           </>
         )}

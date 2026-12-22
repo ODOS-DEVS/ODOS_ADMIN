@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Children, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 /** Width of one icon slot in a table action bar (height matches). */
-export const TABLE_ACTION_SLOT_CLASS = "size-9 min-h-9 min-w-9 max-w-9";
+export const TABLE_ACTION_SLOT_CLASS = "size-8 min-h-8 min-w-8 max-sm:size-10";
 
 /** Use on actions columns in paginated directory tables (3 icon slots). */
 export const TABLE_ACTIONS_COLUMN_CLASS = "w-[7.25rem] text-right";
@@ -19,9 +19,9 @@ type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const toneClasses = {
-  default: "text-textMuted hover:bg-surfaceMuted/90 hover:text-textStrong",
-  danger: "text-danger hover:bg-danger-soft/80",
-  success: "text-success hover:bg-success-soft/80",
+  default: "text-textMuted hover:bg-navHover hover:text-ink",
+  danger: "text-danger-text hover:bg-danger-soft",
+  success: "text-success-text hover:bg-success-soft",
 };
 
 export function IconButton({
@@ -38,7 +38,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={clsx(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25",
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-control transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25 max-sm:size-10",
         toneClasses[tone],
         className,
       )}
@@ -54,7 +54,7 @@ type TableActionBarProps = {
   className?: string;
 };
 
-/** Segmented icon controls for table rows — always one horizontal row, equal slots. */
+/** Ghost icon controls for table rows — always one horizontal row. */
 export function TableActionBar({ children, className }: TableActionBarProps) {
   const slotCount = Children.toArray(children).filter(Boolean).length;
 
@@ -83,7 +83,7 @@ export function TableActionBarItem({
       tone={tone}
       className={clsx(
         TABLE_ACTION_SLOT_CLASS,
-        "table-action-bar__item shrink-0 rounded-none shadow-none",
+        "table-action-bar__item shrink-0",
         className,
       )}
       {...rest}

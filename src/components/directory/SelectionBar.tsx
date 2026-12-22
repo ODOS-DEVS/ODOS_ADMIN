@@ -29,8 +29,8 @@ export function SelectionBar({
       aria-label="Bulk actions"
       className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4"
     >
-      <div className="animate-fade-up pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5 opacity-0 shadow-[0_8px_28px_rgba(16,24,40,0.16)]">
-        <span className="px-1.5 text-sm font-semibold tabular-nums text-textStrong">
+      <div className="pointer-events-auto flex animate-sheet-in flex-wrap items-center gap-1.5 rounded-xl bg-surface px-2.5 py-2 shadow-overlay">
+        <span className="px-1.5 text-sm font-medium tabular-nums text-ink">
           {count} {noun}
           {count === 1 ? "" : "s"} selected
         </span>
@@ -40,7 +40,7 @@ export function SelectionBar({
           type="button"
           onClick={onClear}
           aria-label="Clear selection"
-          className="ml-1 inline-flex size-8 items-center justify-center rounded-lg text-textMuted transition hover:bg-surfaceMuted hover:text-textStrong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="ml-1 inline-flex size-8 items-center justify-center rounded-control text-textMuted transition-colors hover:bg-navHover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
         >
           <X className="size-4" />
         </button>
@@ -66,8 +66,8 @@ export function SelectionAction({
       onClick={onClick}
       className={
         tone === "danger"
-          ? "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-danger transition hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/25"
-          : "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-textStrong transition hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
+          ? "inline-flex h-8 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium text-danger-text transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/25"
+          : "inline-flex h-8 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium text-ink transition-colors hover:bg-navHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
       }
     >
       {icon}

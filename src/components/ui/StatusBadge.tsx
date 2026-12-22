@@ -72,7 +72,7 @@ const dotClasses: Record<Tone, string> = {
   success: "bg-success",
   danger: "bg-danger",
   warning: "bg-warning",
-  accent: "bg-accent",
+  accent: "bg-info",
   neutral: "bg-neutral",
 };
 
@@ -81,9 +81,8 @@ const DANGER_TEXT = new Set(["failed", "blocked", "rejected", "suspended"]);
 const MUTED_TEXT = new Set(["deleted", "inactive", "disabled", "none", "draft", "hidden"]);
 
 function toLabel(status: string) {
-  return status
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+  const words = status.replace(/_/g, " ").trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
@@ -92,7 +91,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-2 text-[13.5px]",
+        "inline-flex items-center gap-2 whitespace-nowrap text-[13px]",
         DANGER_TEXT.has(status)
           ? "text-danger-text"
           : MUTED_TEXT.has(status)

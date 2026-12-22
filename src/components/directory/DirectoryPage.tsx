@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { AdminFullHeader } from "@/components/admin/AdminShell";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import type { DirectoryColumn, SortState } from "@/components/directory/DirectoryTable";
-import { DirectoryToolbar } from "@/components/directory/DirectoryToolbar";
 import { MetricStat } from "@/components/directory/MetricStat";
 
 export type DirectoryMetric = {
@@ -75,7 +74,7 @@ type DirectoryPageProps<T> = {
 /**
  * The shared shell for every admin directory.
  *
- * Header → KPI strip → filter bar → table card → pagination, in that order on
+ * Header → KPI strip → one container [title, tabs, filters, table, pagination], in that order on
  * every screen. Pages keep their own data loading and their own columns; only
  * the arrangement lives here, so Orders, Users and Payouts cannot drift into
  * three different-looking lists of rows.
@@ -126,8 +125,8 @@ export function DirectoryPage<T>({
       />
 
       {metrics && metrics.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {metrics.map((metric, index) => (
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+          {metrics.map((metric) => (
             <MetricStat
               key={metric.label}
               label={metric.label}
@@ -136,17 +135,12 @@ export function DirectoryPage<T>({
               tone={metric.tone}
               caption={metric.caption}
               delta={metric.delta}
-              animationDelay={40 + index * 40}
             />
           ))}
         </div>
       ) : null}
 
       {notice}
-
-      {search || filters || tabs ? (
-        <DirectoryToolbar search={search} filters={filters} trailing={tabs} />
-      ) : null}
 
       <DirectorySection
         cardTitle={cardTitle}
@@ -167,6 +161,9 @@ export function DirectoryPage<T>({
         emptyTitle={emptyTitle}
         emptyDescription={emptyDescription}
         pagination={pagination}
+        search={search}
+        filters={filters}
+        tabs={tabs}
       />
 
       {children}

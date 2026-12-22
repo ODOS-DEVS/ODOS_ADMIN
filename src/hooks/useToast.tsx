@@ -1,3 +1,4 @@
+import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 type ToastTone = "success" | "error" | "info";
@@ -31,24 +32,33 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-4 z-[100] flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-3">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`rounded-2xl border px-4 py-3 shadow-card backdrop-blur ${
-              toast.tone === "success"
-                ? "border-success/30 bg-success-soft"
-                : toast.tone === "error"
-                  ? "border-danger/30 bg-danger-soft"
-                  : "border-info/30 bg-info-soft"
-            }`}
-          >
-            <p className="text-sm font-semibold text-textStrong">{toast.title}</p>
-            {toast.description ? (
-              <p className="mt-1 text-xs text-textMuted">{toast.description}</p>
-            ) : null}
-          </div>
-        ))}
+      <div
+        className="pointer-events-none fixed inset-x-4 top-4 z-[100] flex flex-col gap-2 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-auto sm:w-[340px]"
+        aria-live="polite"
+      >
+        {toasts.map((toast) => {
+          const Icon = toast.tone === "success" ? CheckCircle2 : toast.tone === "error" ? AlertCircle : Info;
+          return (
+            <div
+              key={toast.id}
+              role={toast.tone === "error" ? "alert" : "status"}
+              className="pointer-events-auto flex animate-sheet-in gap-2.5 rounded-xl bg-surface px-4 py-3 shadow-overlay"
+            >
+              <Icon
+                className={`mt-0.5 size-4 shrink-0 ${
+                  toast.tone === "success" ? "text-success" : toast.tone === "error" ? "text-danger" : "text-info"
+                }`}
+                aria-hidden
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink">{toast.title}</p>
+                {toast.description ? (
+                  <p className="mt-0.5 text-[13px] text-textMuted">{toast.description}</p>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

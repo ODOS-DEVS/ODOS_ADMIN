@@ -33,11 +33,20 @@ export function ConfirmDialog({
       description={description}
       onClose={onClose}
       footer={
-        <div className="flex justify-end gap-3">
-          <Button variant="ghost" onClick={onClose} disabled={isLoading}>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" onClick={onClose} disabled={isLoading}>
             Cancel
           </Button>
-          <Button variant={confirmVariant} onClick={onConfirm} isLoading={isLoading}>
+          <Button
+            variant={confirmVariant}
+            onClick={onConfirm}
+            isLoading={isLoading}
+            className={
+              confirmVariant === "danger"
+                ? "border-danger bg-danger text-white hover:border-danger-text hover:bg-danger-text"
+                : undefined
+            }
+          >
             {confirmLabel}
           </Button>
         </div>

@@ -160,7 +160,7 @@ export function FullRefundsPage() {
         refreshing={refunds.isLoading}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         <MetricStat
           label="Waiting to be paid"
           value={totals.open.toLocaleString()}
@@ -302,7 +302,7 @@ export function FullRefundsPage() {
           onPageChange: refunds.goToPage,
           hasMore: refunds.hasMore,
           isLoadingPage: refunds.isLoadingPage,
-          loadedLabel: `per page · ${refunds.items.length} loaded`,
+          loadedLabel: `per page, ${refunds.items.length} loaded`,
         }}
       />
 
@@ -377,7 +377,7 @@ export function FullRefundsPage() {
           onPageChange: cancellations.goToPage,
           hasMore: cancellations.hasMore,
           isLoadingPage: cancellations.isLoadingPage,
-          loadedLabel: `per page · ${cancellations.items.length} loaded`,
+          loadedLabel: `per page, ${cancellations.items.length} loaded`,
         }}
       />
 

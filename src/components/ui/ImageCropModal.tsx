@@ -1,6 +1,8 @@
 import Cropper from "react-easy-crop";
+import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/Button";
 import { cropImageFile, type CroppedAreaPixels } from "@/utils/cropImage";
 
 type ImageCropModalProps = {
@@ -20,7 +22,7 @@ export function ImageCropModal({
   file,
   open,
   aspect = 4 / 5,
-  eyebrow = "Crop Image",
+  eyebrow = "Crop image",
   title = "Choose the framing shoppers will see",
   description = "Move and zoom the image until the most important part sits nicely in the frame.",
   outputLabel = "4:5 portrait crop",
@@ -71,26 +73,33 @@ export function ImageCropModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 px-4 py-6 backdrop-blur-sm">
-      <div className="w-full max-w-6xl rounded-panel border border-line bg-panel p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs tracking-[0.28em] text-textMuted">{eyebrow}</p>
-            <h3 className="mt-2 text-2xl font-semibold text-textStrong">{title}</h3>
-            <p className="mt-2 max-w-2xl text-sm text-textMuted">{description}</p>
+    <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-ink/60 sm:items-center sm:p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        data-eyebrow={eyebrow}
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-6xl animate-sheet-in flex-col overflow-y-auto rounded-t-panel bg-surface shadow-overlay sm:rounded-panel"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-lineSoft px-5 py-4">
+          <div className="min-w-0">
+            <h3 className="text-[17px] font-semibold leading-6 text-ink">{title}</h3>
+            <p className="mt-1 max-w-2xl text-[13.5px] text-textMuted">{description}</p>
           </div>
           <button
             type="button"
-            className="rounded-full border border-line px-4 py-2 text-sm text-textStrong transition hover:border-accent/30 hover:bg-surfaceMuted"
+            aria-label="Close"
+            title="Close"
+            className="-mr-1.5 grid size-8 shrink-0 place-items-center rounded-control text-textMuted transition-colors hover:bg-navHover hover:text-ink disabled:opacity-50 max-sm:size-10"
             onClick={onClose}
             disabled={isSaving}
           >
-            Close
+            <X className="size-4" aria-hidden />
           </button>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="relative h-[560px] overflow-hidden rounded-3xl border border-line bg-slate-950">
+        <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="relative h-[360px] overflow-hidden rounded-card bg-[#1d1c19] sm:h-[520px]">
             <Cropper
               image={imageUrl}
               crop={crop}
@@ -103,10 +112,13 @@ export function ImageCropModal({
             />
           </div>
 
-          <div className="rounded-3xl border border-line bg-surfaceMuted p-5">
-            <label className="block text-sm font-medium text-textStrong">Zoom</label>
+          <div className="flex flex-col">
+            <label className="block text-[13px] font-medium text-ink" htmlFor="crop-zoom">
+              Zoom
+            </label>
             <input
-              className="mt-3 w-full accent-accent"
+              id="crop-zoom"
+              className="mt-2 w-full accent-accent"
               type="range"
               min="1"
               max="3"
@@ -114,33 +126,26 @@ export function ImageCropModal({
               value={zoom}
               onChange={(event) => setZoom(Number(event.target.value))}
             />
-            <p className="mt-2 text-xs text-textMuted">Use the slider to tighten or relax the crop.</p>
+            <p className="mt-1.5 text-[12.5px] text-textMuted">Drag the image to move it; use the slider to zoom.</p>
 
-            <div className="mt-8 rounded-2xl border border-line bg-slate-950/50 p-4">
-              <p className="text-xs tracking-[0.22em] text-textMuted">Output</p>
-              <p className="mt-3 text-sm text-textStrong">{outputLabel}</p>
-              <p className="mt-2 text-sm text-textMuted">
-                {outputDescription}
-              </p>
-            </div>
+            <dl className="mt-6 border-t border-lineSoft pt-4">
+              <dt className="text-[13px] text-textMuted">Output</dt>
+              <dd className="mt-1 text-sm font-medium text-ink">{outputLabel}</dd>
+              <dd className="mt-1 text-[13px] text-textMuted">{outputDescription}</dd>
+            </dl>
 
-            <div className="mt-8 flex gap-3">
-              <button
-                type="button"
-                className="flex-1 rounded-2xl border border-line px-4 py-3 text-sm text-textStrong transition hover:border-accent/30 hover:bg-surfaceMuted"
-                onClick={onClose}
-                disabled={isSaving}
-              >
+            <div className="mt-6 flex gap-2 lg:mt-auto">
+              <Button variant="secondary" className="flex-1" onClick={onClose} disabled={isSaving}>
                 Cancel
-              </button>
-              <button
-                type="button"
-                className="flex-1 rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+              </Button>
+              <Button
+                className="flex-1"
                 onClick={() => void handleConfirm()}
-                disabled={isSaving || !croppedAreaPixels}
+                disabled={!croppedAreaPixels}
+                isLoading={isSaving}
               >
-                {isSaving ? "Cropping..." : "Use crop"}
-              </button>
+                {isSaving ? "Cropping…" : "Use crop"}
+              </Button>
             </div>
           </div>
         </div>

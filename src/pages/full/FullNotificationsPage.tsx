@@ -168,7 +168,7 @@ export function FullNotificationsPage() {
       onRetry={() => void refresh()}
       emptyTitle="No notifications found"
       emptyDescription="There are no activity items for the selected type right now."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${notifications.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${notifications.length} loaded` }}
     />
   );
 }

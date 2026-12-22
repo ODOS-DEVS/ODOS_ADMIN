@@ -652,7 +652,7 @@ export function FullStoresPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${stores.length} loaded`,
+        loadedLabel: `per page, ${stores.length} loaded`,
       }}
     >
       <Modal

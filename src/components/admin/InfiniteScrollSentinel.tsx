@@ -38,7 +38,7 @@ export function InfiniteScrollSentinel({
   }, [hasMore]);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <div className="flex min-h-12 flex-col gap-2 border-t border-lineSoft px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm text-textMuted">
         {summary ?? (hasMore ? "Scroll or load more to see additional records." : "End of list")}
       </p>

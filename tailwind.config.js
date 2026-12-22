@@ -4,111 +4,84 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Ported from web_odos's `app/globals.css`, which is the Vendor
-        // Dashboard's token layer, so the two surfaces read as one product.
-        // The NAMES are deliberately unchanged: 236 usages of `accent`, 66 of
-        // `shadow-*` and 37 of `rounded-card` already exist across 29 pages,
-        // and repointing the token moves all of them at once. Renaming would
-        // mean editing every page to achieve the same result.
-        //
-        // Each value below names the web_odos custom property it mirrors. When
-        // that file changes, change these — they are a copy, not a coincidence,
-        // because the two apps are separate builds on different Tailwind
-        // majors and cannot share a stylesheet.
-        canvas: "#fbfaf7", // --background
-        surface: "#ffffff", // --surface
-        surfaceMuted: "#f3f1ea", // --surface-muted
-        line: "#e8e4da", // --line
-        lineSoft: "#f1ede3", // between --line and --surface-muted
+        // "The market office": a near-neutral stone canvas, white working
+        // sheets, warm dark ink, and ODOS orange reserved for "act here"
+        // (primary button, active nav marker, focus, unread markers).
+        canvas: "#f3f3f1",
+        surface: "#ffffff",
+        surfaceMuted: "#f8f8f6",
+        line: "#dddbd5",
+        lineSoft: "#ebeae6",
+        lineStrong: "#cfccc5",
         panel: "#ffffff",
-        panelMuted: "#f3f1ea",
-        borderSubtle: "#e8e4da",
+        panelMuted: "#f8f8f6",
+        borderSubtle: "#dddbd5",
 
-        ink: "#16140f", // --foreground
-        ink2: "#413d35", // --foreground lightened toward --muted
-        textStrong: "#16140f", // --foreground
-        textMuted: "#6b675e", // --muted
-        textSubtle: "#8a8578",
+        ink: "#1d1c19",
+        ink2: "#45433d",
+        textStrong: "#1d1c19",
+        textMuted: "#67645c",
+        textSubtle: "#8a867d",
 
-        // The active nav item is tinted with the accent on the Vendor
-        // Dashboard rather than shaded grey, which is most of why the two
-        // sidebars used to feel like different products.
-        navSelected: "#fdebe3", // --accent-soft
-        navHover: "#f3f1ea", // --surface-muted
+        navSelected: "#e6e5e0",
+        navHover: "#ecebe7",
 
-        accent: "#cf4310", // --accent
-        accentSoft: "#fdebe3", // --accent-soft
-        accentForeground: "#ffffff", // --accent-foreground
+        accent: "#c23d0e", // ODOS brand orange (AA on white)
+        accentHover: "#a8330b",
+        accentSoft: "#fbeee7",
+        accentForeground: "#ffffff",
 
-        success: { DEFAULT: "#1f7a4d", soft: "#e3f4ea", text: "#1a6741" },
-        warning: { DEFAULT: "#8a5a00", soft: "#fbf0d6", text: "#704900" },
-        danger: { DEFAULT: "#b3261e", soft: "#fbe6e4", text: "#8f1e17" },
-        info: { DEFAULT: "#cf4310", soft: "#fdebe3" },
-        neutral: "#8a8578",
-        neutralBadge: { DEFAULT: "#6b675e", soft: "#f3f1ea" },
+        success: { DEFAULT: "#1f7a4d", soft: "#eaf4ee", text: "#1a6741" },
+        warning: { DEFAULT: "#c27c0e", soft: "#fbf3e3", text: "#8a5300" },
+        danger: { DEFAULT: "#c8372d", soft: "#fbecea", text: "#a8261d" },
+        info: { DEFAULT: "#2f6fae", soft: "#eaf1f8", text: "#235f96" },
+        neutral: "#a19d94",
+        neutralBadge: { DEFAULT: "#67645c", soft: "#ecebe7" },
       },
       fontFamily: {
-        // Montserrat, matching the Vendor Dashboard (web_odos loads it through
-        // next/font; here it comes from the stylesheet link in index.html).
-        sans: [
-          "Montserrat",
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "sans-serif",
-        ],
-        display: ["Montserrat", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+        // Plex Sans for everything operational, Montserrat (the ODOS brand
+        // face) for page titles only, Plex Mono for real reference IDs only.
+        sans: ['"IBM Plex Sans"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Montserrat", '"IBM Plex Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
-        // The Vendor Dashboard's scale: rounded-xl on inputs and nav items,
-        // rounded-2xl on cards, rounded-3xl on modals. These three names are
-        // used 37 times between them, so repointing them is what turns the
-        // squared-off tool look back into the softer product look everywhere at
-        // once. Buttons are a separate case — see components/ui/Button.tsx.
-        control: "0.75rem", // rounded-xl
-        card: "1rem", // rounded-2xl
-        panel: "1.5rem", // rounded-3xl
+        // Radius follows hierarchy: chips 4, controls 6, containers 10,
+        // overlays 12. Repointing these names moves every ad-hoc usage.
+        lg: "6px",
+        xl: "8px",
+        "2xl": "10px",
+        "3xl": "12px",
+        control: "6px",
+        card: "10px",
+        panel: "12px",
       },
       boxShadow: {
-        // Previously all three resolved to "none", on the old brief's "1px
-        // borders only" rule. The Vendor Dashboard does use elevation, so these
-        // paint again — and every existing `shadow-card` call site starts
-        // working without being touched.
-        card: "0 1px 2px 0 rgb(22 20 15 / 0.04)",
-        "nav-active": "0 1px 2px 0 rgb(207 67 16 / 0.10)",
-        soft: "0 10px 30px -12px rgb(22 20 15 / 0.12)",
+        // In-flow containers use borders. Only floating layers get elevation.
+        card: "none",
+        "nav-active": "none",
+        soft: "0 12px 32px -8px rgb(29 28 25 / 0.18), 0 0 0 1px rgb(29 28 25 / 0.06)",
+        overlay: "0 12px 32px -8px rgb(29 28 25 / 0.18), 0 0 0 1px rgb(29 28 25 / 0.06)",
       },
       keyframes: {
-        fadeUp: {
-          "0%": { opacity: "0", transform: "translateY(10px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        fadeIn: {
-          "0%": { opacity: "0" },
-          "100%": { opacity: "1" },
-        },
-        pulseSoft: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.72" },
-        },
-        drift: {
-          "0%, 100%": { transform: "translate(0, 0)" },
-          "50%": { transform: "translate(-16px, 18px)" },
-        },
-        fillBar: {
-          "0%": { width: "0%" },
-          "100%": { width: "var(--fill-to, 100%)" },
-        },
+        // Entrance motion is gone. fadeUp resolves instantly to visible so any
+        // leftover `animate-fade-up opacity-0` element still shows.
+        fadeUp: { "0%, 100%": { opacity: "1", transform: "none" } },
+        fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+        pulseSoft: { "0%, 100%": { opacity: "1" } },
+        drift: { "0%, 100%": { transform: "none" } },
+        fillBar: { "0%, 100%": { width: "var(--fill-to, 100%)" } },
+        sheetIn: { "0%": { opacity: "0", transform: "scale(.98)" }, "100%": { opacity: "1", transform: "none" } },
+        drawerIn: { "0%": { transform: "translateX(16px)", opacity: "0" }, "100%": { transform: "none", opacity: "1" } },
       },
       animation: {
-        "fade-up": "fadeUp 0.45s ease-out forwards",
-        "fade-in": "fadeIn 0.35s ease-out forwards",
-        "pulse-soft": "pulseSoft 2.4s ease-in-out infinite",
-        drift: "drift 14s ease-in-out infinite",
-        "fill-bar": "fillBar 1.1s 0.3s cubic-bezier(0.16,1,0.3,1) both",
+        "fade-up": "fadeUp 1ms linear forwards",
+        "fade-in": "fadeIn 120ms ease-out forwards",
+        "pulse-soft": "none",
+        drift: "none",
+        "fill-bar": "fillBar 1ms linear both",
+        "sheet-in": "sheetIn 160ms cubic-bezier(.23,1,.32,1) both",
+        "drawer-in": "drawerIn 200ms cubic-bezier(.23,1,.32,1) both",
       },
     },
   },

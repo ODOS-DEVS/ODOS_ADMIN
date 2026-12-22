@@ -19,7 +19,7 @@ export function MerchandisingCampaignsPage() {
         const active = campaigns.filter((campaign) => campaign.status === "active").length;
         const featured = campaigns.filter((campaign) => campaign.isFeatured).length;
         return (
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-line bg-line">
             <StatCard
               label="Campaigns"
               value={String(campaigns.length)}

@@ -323,7 +323,7 @@ export function FullVendorsPage() {
         pageSize,
         onPageChange: setPage,
         hasMore,
-        loadedLabel: `per page · ${filteredVendors.length} matching`,
+        loadedLabel: `per page, ${filteredVendors.length} matching`,
       }}
     >
       <Modal

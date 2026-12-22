@@ -29,7 +29,7 @@ type DirectoryTableProps<T> = {
 function SortIcon({ state }: { state: "asc" | "desc" | null }) {
   if (state === "asc") return <ChevronUp className="size-3.5" aria-hidden />;
   if (state === "desc") return <ChevronDown className="size-3.5" aria-hidden />;
-  return <ChevronsUpDown className="size-3.5 opacity-40" aria-hidden />;
+  return <ChevronsUpDown className="size-3.5 opacity-40 group-hover:opacity-100" aria-hidden />;
 }
 
 /**
@@ -62,11 +62,11 @@ export function DirectoryTable<T>({
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full">
-        <thead className="border-b border-line bg-surfaceMuted/70">
+      <table className="min-w-full text-[13.5px]">
+        <thead className="border-b border-line bg-surface">
           <tr>
             {selectable ? (
-              <th scope="col" className="w-11 px-4 py-3">
+              <th scope="col" className="w-11 py-2 pl-4 pr-0">
                 <input
                   type="checkbox"
                   aria-label={allSelected ? "Clear selection" : "Select all rows on this page"}
@@ -75,7 +75,7 @@ export function DirectoryTable<T>({
                     if (node) node.indeterminate = someSelected;
                   }}
                   onChange={() => onToggleAll?.(rowIds)}
-                  className="size-4 cursor-pointer rounded border-line text-accent accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+                  className="size-4 cursor-pointer rounded-[4px] border-lineStrong accent-[#c23d0e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                 />
               </th>
             ) : null}
@@ -94,7 +94,7 @@ export function DirectoryTable<T>({
                         : undefined
                   }
                   className={clsx(
-                    "px-4 py-3 text-left text-[11px] font-semibold tracking-[0.06em] text-textMuted",
+                    "h-9 whitespace-nowrap px-4 py-2 text-left text-[12.5px] font-medium text-textMuted",
                     column.className,
                   )}
                 >
@@ -102,11 +102,13 @@ export function DirectoryTable<T>({
                     <button
                       type="button"
                       onClick={() => onSortChange(column.key)}
-                      className="inline-flex items-center gap-1 rounded transition hover:text-textStrong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+                      className="group inline-flex items-center gap-1 rounded transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                     >
                       {column.header}
                       <SortIcon state={sortState} />
                     </button>
+                  ) : /^actions?$/i.test(column.header.trim()) ? (
+                    <span className="sr-only">{column.header}</span>
                   ) : (
                     column.header
                   )}
@@ -116,7 +118,7 @@ export function DirectoryTable<T>({
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-line bg-surface">
+        <tbody className="divide-y divide-lineSoft bg-surface">
           {data.map((row) => {
             const id = keyExtractor(row);
             const isSelected = selectable && selectedIds!.has(id);
@@ -124,18 +126,18 @@ export function DirectoryTable<T>({
               <tr
                 key={id}
                 className={clsx(
-                  "transition",
-                  isSelected ? "bg-accentSoft/40" : "hover:bg-surfaceMuted/70",
+                  "transition-colors",
+                  isSelected ? "bg-accentSoft/60" : "hover:bg-surfaceMuted",
                 )}
               >
                 {selectable ? (
-                  <td className="w-11 px-4 py-3.5 align-middle">
+                  <td className="w-11 py-2.5 pl-4 pr-0 align-middle">
                     <input
                       type="checkbox"
                       aria-label={isSelected ? "Deselect row" : "Select row"}
                       checked={isSelected}
                       onChange={() => onToggleRow?.(id)}
-                      className="size-4 cursor-pointer rounded border-line text-accent accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+                      className="size-4 cursor-pointer rounded-[4px] border-lineStrong accent-[#c23d0e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                     />
                   </td>
                 ) : null}
@@ -144,7 +146,7 @@ export function DirectoryTable<T>({
                   <td
                     key={column.key}
                     className={clsx(
-                      "px-4 py-3.5 align-middle text-sm text-textStrong",
+                      "px-4 py-2.5 align-middle text-ink",
                       column.className,
                     )}
                   >

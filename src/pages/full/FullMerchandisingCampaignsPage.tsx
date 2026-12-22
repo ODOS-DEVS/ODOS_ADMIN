@@ -597,7 +597,7 @@ export function FullMerchandisingCampaignsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         <MetricStat label="Campaigns" value={campaigns.length.toLocaleString()} icon={Megaphone} caption="Loaded on this page" animationDelay={40} />
         <MetricStat label="Live" value={campaigns.filter((campaign) => campaign.status === "active").length.toLocaleString()} icon={Radio} tone="success" caption="Surfacing in the app" animationDelay={80} />
         <MetricStat label="Scheduled" value={campaigns.filter((campaign) => campaign.status === "scheduled").length.toLocaleString()} icon={CalendarClock} tone="info" caption="Queued to start" animationDelay={120} />
@@ -732,7 +732,7 @@ export function FullMerchandisingCampaignsPage() {
             onPageChange: goToOptInsPage,
             hasMore: optInsHasMore,
             isLoadingPage: isLoadingOptInsPage,
-            loadedLabel: `per page · ${optIns.length} loaded`,
+            loadedLabel: `per page, ${optIns.length} loaded`,
           }}
         />
       ) : null}
@@ -854,7 +854,7 @@ export function FullMerchandisingCampaignsPage() {
           onPageChange: goToPage,
           hasMore,
           isLoadingPage,
-          loadedLabel: `per page · ${campaigns.length} loaded`,
+          loadedLabel: `per page, ${campaigns.length} loaded`,
         }}
       />
       ) : null}

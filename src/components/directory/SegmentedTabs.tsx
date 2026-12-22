@@ -31,7 +31,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="inline-flex items-center gap-0.5 rounded-xl border border-line bg-surfaceMuted/70 p-1"
+      className="no-scrollbar flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_#ebeae6]"
     >
       {tabs.map((tab) => {
         const isActive = tab.value === value;
@@ -43,19 +43,19 @@ export function SegmentedTabs<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(tab.value)}
             className={clsx(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
+              "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13.5px] font-medium transition-colors max-sm:h-11",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/30",
               isActive
-                ? "bg-surface text-textStrong"
-                : "text-textMuted hover:text-textStrong",
+                ? "border-ink text-ink"
+                : "border-transparent text-textMuted hover:text-ink",
             )}
           >
             {tab.label}
             {typeof tab.count === "number" ? (
               <span
                 className={clsx(
-                  "rounded px-1.5 py-px text-[11px] font-semibold tabular-nums",
-                  isActive ? "bg-accentSoft text-accent" : "bg-line/70 text-textMuted",
+                  "text-[12.5px] font-normal tabular-nums",
+                  isActive ? "text-ink" : "text-textMuted",
                 )}
               >
                 {tab.count}

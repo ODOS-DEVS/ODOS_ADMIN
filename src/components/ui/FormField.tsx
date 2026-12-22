@@ -24,17 +24,17 @@ export function FormField({
   children,
 }: FormFieldProps) {
   return (
-    <div className={clsx("space-y-2", className)}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-textStrong">
+    <div className={clsx("space-y-1.5", className, error && "[&_.app-input]:border-danger [&_.app-select]:border-danger [&_.app-textarea]:border-danger")}>
+      <label htmlFor={htmlFor} className="block text-[13px] font-medium text-ink">
         {label}
-        {required ? <span className="ml-1 text-danger">*</span> : null}
-        {optional ? <span className="ml-1 text-xs font-normal text-textMuted">Optional</span> : null}
+        {required ? <span className="ml-1 font-normal text-textMuted">(required)</span> : null}
+        {optional ? <span className="ml-1 font-normal text-textMuted">(optional)</span> : null}
       </label>
       {children}
       {error ? (
-        <p className="text-xs text-danger">{error}</p>
+        <p className="text-[12.5px] text-danger-text">{error}</p>
       ) : helper ? (
-        <p className="text-xs text-textMuted">{helper}</p>
+        <p className="text-[12.5px] text-textMuted">{helper}</p>
       ) : null}
     </div>
   );

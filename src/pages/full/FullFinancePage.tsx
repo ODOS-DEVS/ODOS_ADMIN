@@ -110,7 +110,7 @@ export function FullFinancePage() {
         refreshing={isOverviewLoading || isPaymentsLoading || isLedgerLoading}
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         <MetricStat
           label="Treasury cash"
           value={formatCurrency(overview.currentBalance, overview.currency)}
@@ -250,7 +250,7 @@ export function FullFinancePage() {
           onPageChange: goToPaymentsPage,
           hasMore: hasMorePayments,
           isLoadingPage: isPaymentsLoadingPage,
-          loadedLabel: `per page · ${payments.length} loaded`,
+          loadedLabel: `per page, ${payments.length} loaded`,
         }}
         animationDelay={200}
       />
@@ -330,7 +330,7 @@ export function FullFinancePage() {
           onPageChange: goToLedgerPage,
           hasMore: hasMoreLedger,
           isLoadingPage: isLedgerLoadingPage,
-          loadedLabel: `per page · ${ledger.length} loaded`,
+          loadedLabel: `per page, ${ledger.length} loaded`,
         }}
         animationDelay={240}
       />

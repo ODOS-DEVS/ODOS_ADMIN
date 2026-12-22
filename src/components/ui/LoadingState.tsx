@@ -5,25 +5,19 @@ type LoadingStateProps = {
   size?: "md" | "sm";
 };
 
-export function LoadingState({ label = "Loading...", size = "md" }: LoadingStateProps) {
+export function LoadingState({ label = "Loading…", size = "md" }: LoadingStateProps) {
   const compact = size === "sm";
 
   return (
     <div
+      role="status"
       className={clsx(
-        "flex items-center justify-center rounded-2xl border border-line bg-surface shadow-card",
-        compact ? "min-h-[96px] px-4 py-6" : "min-h-[240px]",
+        "flex items-center justify-center gap-2.5 text-[13.5px] text-textMuted",
+        compact ? "min-h-24 px-4 py-6" : "min-h-40",
       )}
     >
-      <div className={clsx("flex flex-col items-center", compact ? "gap-2" : "gap-3")}>
-        <span
-          className={clsx(
-            "animate-spin rounded-full border-2 border-accent/30 border-t-accent",
-            compact ? "size-6" : "size-9",
-          )}
-        />
-        <p className={clsx("text-textMuted", compact ? "text-xs" : "text-sm")}>{label}</p>
-      </div>
+      <span className="size-4 animate-spin rounded-full border-2 border-lineStrong border-t-ink2" aria-hidden />
+      {label}
     </div>
   );
 }

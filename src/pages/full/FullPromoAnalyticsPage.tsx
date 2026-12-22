@@ -180,7 +180,7 @@ export function FullPromoAnalyticsPage() {
         <ErrorState description={error} onRetry={() => void load()} />
       ) : state ? (
         <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
             <StatCard
               label="Views"
               value={(channel?.impressions ?? 0).toLocaleString()}

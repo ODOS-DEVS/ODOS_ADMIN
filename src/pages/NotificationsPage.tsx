@@ -13,7 +13,7 @@ export function NotificationsPage() {
         const s = buildNotificationSnapshot(notifications);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-line bg-line">
               <StatCard label="Notifications" value={String(s.total)} icon={Bell} animationDelay={60} />
               <StatCard label="Unread" value={String(s.unread)} icon={Mail} tone="warning" animationDelay={110} />
               <StatCard label="Types" value={String(Object.keys(s.byType).length)} icon={Hash} animationDelay={160} />

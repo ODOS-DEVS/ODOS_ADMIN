@@ -54,50 +54,44 @@ export function Topbar({ onMenu }: TopbarProps) {
     [badges],
   );
 
-  const initials = adminUser?.fullName
-    ?.split(" ")
-    .map((segment) => segment[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface/85 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-canvas">
       {/* One row at every width, like the Vendor Dashboard's header. The search
           field is the thing that does not fit on a phone, so below `md` it
           collapses behind a toggle and expands into a second row only when
           asked for — rather than permanently making the header two rows tall
           and pushing the page content down. */}
-      <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-14 items-center gap-1.5 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onMenu}
           aria-label="Open navigation"
-          className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-textStrong transition hover:border-ink lg:hidden"
+          className="-ml-2 grid size-10 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-navHover hover:text-ink lg:size-9 lg:hidden"
         >
           <Menu className="size-4" aria-hidden />
         </button>
 
         <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
           <span className="hidden text-textMuted sm:inline">Admin</span>
-          <span aria-hidden className="hidden text-line sm:inline">
+          <span aria-hidden className="hidden text-lineStrong sm:inline">
             /
           </span>
-          <span className="truncate font-semibold text-textStrong">{pageTitle}</span>
+          <span className="truncate font-medium text-ink">{pageTitle}</span>
         </nav>
 
         <form
-          className="hidden md:block md:w-64 lg:w-80"
+          className="mr-1 hidden md:block md:w-[280px] lg:w-80"
           onSubmit={(event) => {
             event.preventDefault();
             submitSearch();
           }}
         >
           <SearchInput
-            placeholder="Search users, orders, vendors..."
+            placeholder="Search orders, users, vendors"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Search marketplace"
+            className="h-8"
           />
         </form>
 
@@ -106,7 +100,7 @@ export function Topbar({ onMenu }: TopbarProps) {
           onClick={() => setSearchOpen((open) => !open)}
           aria-label="Search"
           aria-expanded={searchOpen}
-          className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-textStrong transition hover:border-ink md:hidden"
+          className="grid size-10 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-navHover hover:text-ink lg:size-9 md:hidden"
         >
           <Search className="size-4" aria-hidden />
         </button>
@@ -119,11 +113,11 @@ export function Topbar({ onMenu }: TopbarProps) {
               ? `Open attention queues, ${alertCount} alerts`
               : "Open attention queues"
           }
-          className="relative grid size-10 shrink-0 place-items-center rounded-full border border-line text-textStrong transition hover:border-ink"
+          className="relative grid size-10 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-navHover hover:text-ink lg:size-9"
         >
           <Bell className="size-4" aria-hidden />
           {alertCount > 0 ? (
-            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold tabular-nums text-accentForeground">
+            <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[11px] font-semibold leading-none tabular-nums text-white">
               {alertCount > 99 ? "99+" : alertCount}
             </span>
           ) : null}
@@ -132,17 +126,17 @@ export function Topbar({ onMenu }: TopbarProps) {
         <button
           type="button"
           onClick={() => navigate("/settings")}
-          className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface p-1 pr-1 transition hover:border-ink sm:pr-3"
+          className="flex min-h-10 shrink-0 items-center gap-2 rounded-control p-1 transition-colors hover:bg-navHover sm:pr-2.5 lg:min-h-9"
           aria-label="Your account and settings"
         >
           <UserAvatar
             name={adminUser?.fullName ?? "Admin"}
             imageUrl={adminUser?.avatarUrl}
             size="sm"
-            className="size-8 shrink-0 text-[11px]"
+            className="size-7 shrink-0 text-xs"
           />
           <span className="hidden min-w-0 text-left sm:block">
-            <span className="block max-w-[10rem] truncate text-sm font-medium text-textStrong">
+            <span className="block max-w-[10rem] truncate text-[13.5px] font-medium text-ink">
               {adminUser?.fullName ?? "Admin"}
             </span>
           </span>
@@ -151,7 +145,7 @@ export function Topbar({ onMenu }: TopbarProps) {
 
       {searchOpen ? (
         <form
-          className="border-t border-line px-4 py-3 md:hidden"
+          className="border-t border-line bg-canvas px-4 py-3 md:hidden"
           onSubmit={(event) => {
             event.preventDefault();
             submitSearch();
@@ -160,7 +154,7 @@ export function Topbar({ onMenu }: TopbarProps) {
         >
           <SearchInput
             autoFocus
-            placeholder="Search users, orders, vendors..."
+            placeholder="Search orders, users, vendors"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Search marketplace"

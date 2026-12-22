@@ -465,7 +465,7 @@ export function FullProductsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         <MetricStat
           label="Total products"
           value={snapshot.total.toLocaleString()}
@@ -499,63 +499,58 @@ export function FullProductsPage() {
         />
       </div>
 
-      <DirectoryToolbar
-        search={
-          <SearchInput
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Product, store or category"
-            className="h-10 py-0"
-          />
-        }
-        filters={
-          <FilterSelect
-            value={categoryFilter}
-            onChange={(event) => setCategoryFilter(event.target.value)}
-            options={categoryOptions}
-            className="h-10"
-          />
-        }
-        trailing={
-          <SegmentedTabs
-            ariaLabel="Filter products by status"
-            tabs={statusTabs}
-            value={statusFilter}
-            onChange={setStatusFilter}
-          />
-        }
-      />
-
-      <section className="animate-fade-up rounded-2xl border border-line bg-surface opacity-0 shadow-card">
-        <header className="flex flex-col gap-3 border-b border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="min-w-0 rounded-card border border-line bg-surface">
+        <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-textStrong">
-              All products{" "}
-              <span className="font-normal tabular-nums text-textMuted">
-                ({visibleProducts.length})
+            <h2 className="text-[15px] font-semibold leading-[22px] text-ink">
+              All products
+              <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">
+                {visibleProducts.length}
               </span>
             </h2>
-            <p className="mt-0.5 text-xs text-textMuted">{listSummary}</p>
+            <p className="mt-0.5 text-[13px] text-textMuted">{listSummary}</p>
           </div>
           <Button
             variant="secondary"
             leftIcon={<Download className="size-4" />}
             onClick={() => exportProducts(visibleProducts)}
             disabled={visibleProducts.length === 0}
-            className="h-10 py-0"
           >
             Export page
           </Button>
         </header>
+
+        <DirectoryToolbar
+          search={
+            <SearchInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Product, store or category"
+            />
+          }
+          filters={
+            <FilterSelect
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              options={categoryOptions}
+            />
+          }
+          trailing={
+            <SegmentedTabs
+              ariaLabel="Filter products by status"
+              tabs={statusTabs}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
+          }
+        />
 
         {error ? (
           <div className="p-4">
             <ErrorState description={error} onRetry={() => void refresh()} />
           </div>
         ) : isLoading ? (
-          <div className="p-4">
-            <LoadingState label="Loading products..." />
-          </div>
+          <LoadingState label="Loading products…" />
         ) : (
           <>
             <DirectoryTable
@@ -582,7 +577,7 @@ export function FullProductsPage() {
               onPageChange={goToPage}
               hasMore={hasMore}
               isLoading={isLoadingPage}
-              loadedLabel={`per page · ${products.length} loaded`}
+              loadedLabel={`per page, ${products.length} loaded`}
             />
           </>
         )}

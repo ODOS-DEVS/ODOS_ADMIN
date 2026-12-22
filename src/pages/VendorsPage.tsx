@@ -15,7 +15,7 @@ export function VendorsPage() {
         const s = buildVendorSnapshot(vendors);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
               <StatCard label="Total vendors" value={String(s.total)} icon={Store} animationDelay={60} />
               <StatCard label="Active" value={String(s.active)} icon={UserCheck} tone="success" animationDelay={110} />
               <StatCard label="Suspended" value={String(s.suspended)} icon={PauseCircle} tone="warning" animationDelay={160} />

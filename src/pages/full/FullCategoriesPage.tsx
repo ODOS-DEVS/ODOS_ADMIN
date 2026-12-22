@@ -308,7 +308,7 @@ export function FullCategoriesPage() {
       selectedIds={selectedIds}
       onToggleRow={toggleRow}
       onToggleAll={toggleAll}
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${categories.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${categories.length} loaded` }}
     >
       <ConfirmDialog
         open={Boolean(deleteIntent)}

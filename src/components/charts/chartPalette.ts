@@ -9,7 +9,7 @@
  * this list is fixed rather than a set of nice colours.
  *
  * Two rules that keep it valid:
- *   1. Assign hues in this order and never cycle. A seventh series folds into
+ *   1. Assign hues in this order and never cycle. A sixth series folds into
  *      "Other" rather than inventing a colour.
  *   2. Order is load-bearing — adjacent pairs were checked as neighbours, so
  *      reordering can break the separation the validator confirmed.
@@ -19,26 +19,25 @@
  * neutral category read as a problem.
  */
 export const CATEGORICAL = [
-  "#6D4AF2", // brand purple — always the primary series
-  "#0D9488", // teal
-  "#B45309", // amber
-  "#DB2777", // pink
-  "#2563EB", // blue
-  "#4D7C0F", // olive
+  "#1a78a6", // blue — series 1, so orange stays the "act here" colour
+  "#c4471a", // orange
+  "#7a4e9c", // plum
+  "#b8860b", // ochre (2.93:1 on canvas, so charts sit on white surfaces)
+  "#2f8f6b", // green
 ] as const;
 
-/** Anything beyond the six named hues. Never a generated colour. */
-export const OVERFLOW_COLOR = "#94A3B8";
+/** Anything beyond the five named hues. Never a generated colour. */
+export const OVERFLOW_COLOR = "#a19d94";
 
-/** Single-hue ramp for magnitude (light → dark). */
-export const SEQUENTIAL = ["#EDE9FE", "#C9BCFB", "#A48DF7", "#8567F4", "#6D4AF2"] as const;
+/** Single-hue ramp for magnitude (light → dark). Validated as ordinal. */
+export const SEQUENTIAL = ["#8bb8d3", "#5e9ec4", "#1a78a6", "#11557a"] as const;
 
 /** Recessive chrome so the data stays the loudest thing in the frame. */
 export const CHART_INK = {
-  grid: "#EEF0F4",
-  axis: "#9CA3AF",
-  label: "#6B7280",
-  surface: "#FFFFFF",
+  grid: "#ebeae6",
+  axis: "#cfccc5",
+  label: "#67645c",
+  surface: "#ffffff",
 } as const;
 
 export function colorAt(index: number) {

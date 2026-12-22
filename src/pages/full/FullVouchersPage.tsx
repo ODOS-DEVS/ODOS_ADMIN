@@ -980,7 +980,7 @@ export function FullVouchersPage() {
       onRetry={() => void refresh()}
       emptyTitle="No vouchers found"
       emptyDescription="Create a campaign or broaden the filters."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${vouchers.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${vouchers.length} loaded` }}
     >
       <Modal
         open={isEditorOpen}

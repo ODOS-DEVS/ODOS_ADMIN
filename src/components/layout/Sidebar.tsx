@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BanknoteArrowDown,
@@ -35,12 +35,12 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
-import { Button } from "@/components/ui/Button";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useOpsQueueBadges } from "@/hooks/useOpsQueueBadges";
+import { resolveEnvironment } from "@/utils/environment";
 
 type NavItem = {
   to: string;
@@ -219,23 +219,28 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { adminUser, logout } = useAdminAuth();
   const { canAccessRoute } = useAdminPermissions();
   const { badges } = useOpsQueueBadges();
+  const [navQuery, setNavQuery] = useState("");
+  const environment = resolveEnvironment();
+  const needle = navQuery.trim().toLowerCase();
+  // The search only narrows what is shown; permission filtering runs first
+  // and is unchanged.
   const visibleNavGroups = navGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => canAccessRoute(item.to)),
+      items: group.items.filter(
+        (item) =>
+          canAccessRoute(item.to) &&
+          (!needle ||
+            item.label.toLowerCase().includes(needle) ||
+            group.label.toLowerCase().includes(needle)),
+      ),
     }))
     .filter((group) => group.items.length > 0);
-  const initials = adminUser?.fullName
-    ?.split(" ")
-    .map((segment) => segment[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   return (
     <>
       <div
-        className={`fixed inset-0 z-30 bg-ink/40 backdrop-blur-[1px] transition lg:hidden ${
+        className={`fixed inset-0 z-30 bg-ink/40 transition-opacity lg:hidden ${
           isOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
@@ -243,62 +248,84 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         onClick={onClose}
       />
       <aside
-        className={`fixed left-0 top-0 z-40 flex h-screen w-[17rem] max-w-[85vw] flex-col gap-1 border-r border-line bg-surface px-4 py-5 transition-transform duration-300 lg:max-w-none lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-40 flex h-screen w-[15rem] max-w-[85vw] flex-col border-r border-line bg-canvas transition-transform duration-200 lg:max-w-none lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center gap-2.5">
-          <div className="grid size-9 shrink-0 place-items-center rounded-control bg-accentSoft text-sm font-bold text-accent">
-            O
-          </div>
+        <div className="flex h-16 shrink-0 items-center gap-2 px-4">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-textStrong">odos admin</p>
-            <p className="truncate text-xs text-textMuted">Business operations</p>
+            <p className="flex items-baseline gap-1.5 leading-5">
+              <span className="font-display text-[17px] font-bold text-ink">odos</span>
+              <span className="text-sm text-textMuted">admin</span>
+            </p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-textMuted">
+              <span className={`size-1.5 rounded-full ${environment.dotClass}`} aria-hidden />
+              {environment.label}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-textMuted transition hover:bg-surfaceMuted hover:text-textStrong lg:hidden"
+            className="grid size-10 shrink-0 place-items-center rounded-control text-ink2 transition-colors hover:bg-navHover hover:text-ink lg:hidden"
           >
             <X className="size-4" aria-hidden />
           </button>
         </div>
 
-        <div className="mt-5">
-          <SearchInput placeholder="Search navigation…" aria-label="Filter navigation" />
+        <div className="px-3">
+          <SearchInput
+            placeholder="Search navigation…"
+            aria-label="Filter navigation"
+            value={navQuery}
+            onChange={(event) => setNavQuery(event.target.value)}
+            className="h-8"
+          />
         </div>
 
-        <nav className="mt-5 flex-1 space-y-6 overflow-y-auto pr-0.5" aria-label="Admin navigation">
+        <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
+          {visibleNavGroups.length === 0 ? (
+            <p className="px-2.5 text-[13px] text-textMuted">No pages match “{navQuery.trim()}”.</p>
+          ) : null}
           {visibleNavGroups.map((group) => (
             <div key={group.label}>
-              <p className="mb-2 px-3 text-[11px] font-semibold tracking-wide text-textMuted uppercase">
-                {group.label}
-              </p>
-              <div className="space-y-0.5">
+              <p className="mb-1 px-2.5 text-xs font-medium text-textMuted">{group.label}</p>
+              <div className="space-y-px">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const badge = item.badgeKey ? badges[item.badgeKey] : 0;
                   return (
                     <NavLink
-                      key={item.to}
+                      key={item.to + item.label}
                       to={item.to}
                       onClick={onClose}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition ${
+                        `group relative flex min-h-[34px] items-center gap-2.5 rounded-control px-2.5 py-1.5 text-sm transition-colors duration-100 max-lg:min-h-11 ${
                           isActive
-                            ? "bg-accentSoft text-accent"
-                            : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong"
+                            ? "bg-navSelected font-medium text-ink before:absolute before:left-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-accent"
+                            : "text-ink2 hover:bg-navHover hover:text-ink"
                         }`
                       }
                     >
-                      <Icon className="size-4 shrink-0" />
-                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                      {badge > 0 ? (
-                        <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-surfaceMuted px-1.5 text-[11px] font-semibold tabular-nums text-textStrong">
-                          {badge > 99 ? "99+" : badge}
-                        </span>
-                      ) : null}
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            className={`size-4 shrink-0 ${isActive ? "text-ink" : "text-textMuted group-hover:text-ink2"}`}
+                            strokeWidth={1.75}
+                            aria-hidden
+                          />
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                          {badge > 0 ? (
+                            <span
+                              className={`ml-auto shrink-0 text-xs font-medium tabular-nums ${
+                                isActive ? "text-ink" : "text-textMuted"
+                              }`}
+                            >
+                              {badge > 99 ? "99+" : badge}
+                            </span>
+                          ) : null}
+                        </>
+                      )}
                     </NavLink>
                   );
                 })}
@@ -307,32 +334,32 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="mt-4 border-t border-line pt-4">
-          <div className="flex items-center gap-2.5 rounded-control px-2 py-1.5">
+        <div className="shrink-0 border-t border-line px-3 py-3">
+          <div className="flex items-center gap-2.5 px-1 py-1">
             <UserAvatar
               name={adminUser?.fullName ?? "ODOS Admin"}
               imageUrl={adminUser?.avatarUrl}
               size="sm"
-              className="size-8 shrink-0 text-[11px]"
+              className="size-8 shrink-0 text-xs"
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-textStrong">
+              <p className="truncate text-[13.5px] font-medium text-ink">
                 {adminUser?.fullName ?? "ODOS Admin"}
               </p>
-              <p className="truncate text-xs text-textMuted">
+              <p className="truncate text-[12.5px] text-textMuted">
                 {adminUser?.email ?? "admin@odos.app"}
               </p>
             </div>
           </div>
 
-          <Button
-            variant="ghost"
-            className="mt-2 w-full justify-start px-2"
-            leftIcon={<LogOut className="size-4" />}
+          <button
+            type="button"
             onClick={logout}
+            className="mt-1 flex min-h-[34px] w-full items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left text-sm text-ink2 transition-colors hover:bg-navHover hover:text-ink max-lg:min-h-11"
           >
-            Logout
-          </Button>
+            <LogOut className="size-4 shrink-0 text-textMuted" strokeWidth={1.75} aria-hidden />
+            Log out
+          </button>
         </div>
       </aside>
     </>

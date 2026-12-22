@@ -363,7 +363,7 @@ export function FullVendorApplicationsPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${applications.length} loaded`,
+        loadedLabel: `per page, ${applications.length} loaded`,
       }}
     >
       <Modal

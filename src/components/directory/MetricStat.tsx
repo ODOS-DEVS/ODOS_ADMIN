@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 
+import { FigureValue } from "@/components/ui/FigureValue";
+
 type Delta = {
   /** Percentage change. Negative renders as a decline. */
   percent: number;
@@ -11,76 +13,50 @@ type Delta = {
 type MetricStatProps = {
   label: string;
   value: string;
+  /** Kept for callers; not rendered. */
   icon: LucideIcon;
   tone?: "default" | "success" | "warning" | "danger" | "info";
   delta?: Delta;
   /** Shown under the value when there is no delta to report. */
   caption?: string;
+  /** Kept for callers; entrance motion is gone. */
   animationDelay?: number;
 };
 
-const iconTone = {
-  default: "bg-accentSoft text-accent",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
-} as const;
-
 /**
- * A single figure in the directory KPI strip.
- *
- * The label is set in small caps because these read as column headings for the
- * page, not as sentences — it keeps four cards scanning as one row. A delta is
- * only ever rendered when the caller has a real comparison to pass; there is no
- * default, because a fabricated trend on an operations screen is worse than no
- * trend at all.
+ * A single figure in a KPI strip. A delta is only rendered when the caller has
+ * a real comparison to pass — a fabricated trend is worse than none.
  */
-export function MetricStat({
-  label,
-  value,
-  icon: Icon,
-  tone = "default",
-  delta,
-  caption,
-  animationDelay = 0,
-}: MetricStatProps) {
+export function MetricStat({ label, value, delta, caption }: MetricStatProps) {
   const isDown = delta ? delta.percent < 0 : false;
+  const isFlat = delta ? delta.percent === 0 : false;
   const DeltaIcon = isDown ? ArrowDownRight : ArrowUpRight;
 
   return (
-    <div
-      style={{ animationDelay: `${animationDelay}ms` }}
-      className="animate-fade-up rounded-2xl border border-line bg-surface p-4 opacity-0 shadow-card"
-    >
-      <div className="flex items-center gap-2">
-        <span className={clsx("rounded-lg p-1.5", iconTone[tone])}>
-          <Icon className="size-3.5" aria-hidden />
-        </span>
-        <p className="truncate text-[11px] font-semibold tracking-[0.08em] text-textSubtle">
-          {label}
-        </p>
-      </div>
+    <div className="min-w-0 bg-surface px-4 py-3.5">
+      <p className="text-[13px] font-medium leading-[18px] text-textMuted">{label}</p>
 
-      <p className="mt-3 text-[26px] font-bold leading-none tabular-nums tracking-tight text-textStrong">
-        {value}
+      <p className="figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink">
+        <FigureValue value={value} />
       </p>
 
       {delta ? (
-        <div className="mt-3 flex items-center gap-2">
-          <span
+        isFlat ? (
+          <p className="mt-1 text-[12.5px] text-textMuted">No change {delta.label}</p>
+        ) : (
+          <p
             className={clsx(
-              "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-              isDown ? "bg-danger-soft text-danger" : "bg-success-soft text-success",
+              "mt-1 inline-flex items-center gap-0.5 text-[12.5px] tabular-nums",
+              isDown ? "text-danger-text" : "text-success-text",
             )}
           >
             <DeltaIcon className="size-3" aria-hidden />
-            {Math.abs(delta.percent).toFixed(1)}%
-          </span>
-          <span className="truncate text-[11px] text-textSubtle">{delta.label}</span>
-        </div>
+            {isDown ? "−" : "+"}
+            {Math.abs(delta.percent).toFixed(1)}% {delta.label}
+          </p>
+        )
       ) : caption ? (
-        <p className="mt-3 truncate text-[11px] text-textSubtle">{caption}</p>
+        <p className="mt-1 text-[12.5px] text-textMuted">{caption}</p>
       ) : null}
     </div>
   );

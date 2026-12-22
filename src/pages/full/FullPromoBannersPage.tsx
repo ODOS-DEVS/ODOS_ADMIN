@@ -239,7 +239,7 @@ export function FullPromoBannersPage() {
       onRetry={() => void refresh()}
       emptyTitle="No promo banners found"
       emptyDescription="Create a banner in the studio or broaden the filters."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${banners.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${banners.length} loaded` }}
     >
       <ConfirmDialog
         open={Boolean(deleteTarget)}

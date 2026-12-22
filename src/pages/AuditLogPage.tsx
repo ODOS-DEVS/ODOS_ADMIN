@@ -78,7 +78,7 @@ export function AuditLogPage() {
       </div>
 
       {stats ? (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
           <StatCard label="Events (24h)" value={String(stats.last24h)} icon={ShieldCheck} />
           <StatCard label="Admin actions (24h)" value={String(stats.adminActions24h)} icon={ShieldCheck} />
           <StatCard label="Auth failures (24h)" value={String(stats.authFailures24h)} icon={ShieldAlert} tone="warning" />
