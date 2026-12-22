@@ -302,7 +302,7 @@ export function FullReturnsPage() {
   return (
     <DirectoryPage
       eyebrow="Returns"
-      title="Complete returns desk"
+      title="Returns"
       description="Every return, refund and exchange case across the platform."
       backRoute="/returns"
       onRefresh={() => void refresh()}

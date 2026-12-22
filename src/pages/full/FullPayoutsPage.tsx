@@ -350,7 +350,7 @@ export function FullPayoutsPage() {
   return (
     <DirectoryPage
       eyebrow="Payouts"
-      title="Vendor withdrawal queue"
+      title="Payouts"
       description="Review cash-out requests, approve or reject them, then confirm payout once the vendor has been paid."
       backRoute={isMainPayoutsRoute ? "/dashboard" : "/payouts"}
       onRefresh={() => void refresh()}

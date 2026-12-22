@@ -332,7 +332,7 @@ export function AnalyticsPage() {
         <ChartCard
           className="xl:col-span-2"
           title="Orders per day"
-          description="Volume alongside the revenue above — same period, its own axis so neither scale distorts the other."
+          description="Orders per day, same period as revenue."
           animationDelay={280}
         >
           <TrendChart
@@ -433,7 +433,7 @@ export function AnalyticsPage() {
       <div className="grid gap-4 xl:grid-cols-3">
         <ChartCard
           title="Orders by weekday"
-          description="Average orders per day of the week — the dispatch rhythm to staff against."
+          description="Average orders by weekday."
           animationDelay={440}
         >
           <BarChart

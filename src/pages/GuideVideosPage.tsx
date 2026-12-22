@@ -218,7 +218,7 @@ export function GuideVideosPage() {
         title: editing ? "Video updated" : "Video attached",
         description: draft.isPublished
           ? "It is live in the app's resource center now."
-          : "Saved as unpublished — shoppers will not see it yet.",
+          : "Saved as unpublished. Shoppers won't see it yet.",
         tone: "success",
       });
       setEditorOpen(false);
@@ -272,7 +272,7 @@ export function GuideVideosPage() {
       <PageHeader
         eyebrow="Content"
         title="Guide videos"
-        description="Attach tutorial videos to the step-by-step guides in the app's resource center. A guide with no video simply shows no video section — shoppers never see an empty player."
+        description="Attach tutorial videos to the step-by-step guides in the app's resource center. Guides without a video show no player."
         actions={
           <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
             Add video
@@ -341,8 +341,7 @@ export function GuideVideosPage() {
           >
             {guideVideos.length === 0 ? (
               <p className="text-sm text-textMuted">
-                No video yet. The guide reads perfectly well without one — add a walkthrough when you
-                have filmed it.
+                No video yet. The guide still works without one.
               </p>
             ) : (
               <ul className="space-y-3">
@@ -502,7 +501,7 @@ export function GuideVideosPage() {
           <FormField
             label="Video URL"
             required
-            helper="Filled in automatically after an upload. You can also paste a direct .mp4 or .m3u8 link — page links like YouTube cannot play in the app."
+            helper="Filled in automatically after an upload. You can also paste a direct .mp4 or .m3u8 link. YouTube page links won't play in the app."
           >
             <input
               className="app-input"

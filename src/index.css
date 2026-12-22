@@ -187,6 +187,27 @@ body {
     box-shadow: -1px -1px 0 0 #dddbd5;
   }
 
+  /* Native file inputs: the picker button matches the secondary button. */
+  input[type="file"] {
+    font-size: 13px;
+    color: #67645c;
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #cfccc5;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1d1c19;
+    font: 500 13.5px "IBM Plex Sans", system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: #f8f8f6;
+  }
+
   .figure {
     font-family: var(--font-display);
     font-variant-numeric: lining-nums tabular-nums;

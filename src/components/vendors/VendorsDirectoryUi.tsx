@@ -33,9 +33,9 @@ export function VendorMark({ name, size = "md" }: { name: string; size?: "md" | 
 export function VendorPerformanceGrid({ vendor }: { vendor: Vendor }) {
   return (
     <p className="text-sm text-textMuted">
-      <span className="font-semibold tabular-nums text-textStrong">{vendor.totalStores}</span> stores,{" "}
+      <span className="font-semibold tabular-nums text-textStrong">{vendor.totalStores}</span> {vendor.totalStores === 1 ? "store" : "stores"},{" "}
       <span className="font-semibold tabular-nums text-textStrong">{vendor.totalProducts}</span> products,{" "}
-      <span className="font-semibold tabular-nums text-textStrong">{vendor.totalOrders}</span> orders
+      <span className="font-semibold tabular-nums text-textStrong">{vendor.totalOrders}</span> {vendor.totalOrders === 1 ? "order" : "orders"}
     </p>
   );
 }

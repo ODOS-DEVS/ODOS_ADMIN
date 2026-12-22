@@ -358,7 +358,7 @@ export function FullOrdersPage() {
     <div className="space-y-4">
       <AdminFullHeader
         eyebrow="Orders"
-        title="Order list"
+        title="Orders"
         description="Track fulfilment, payment and delivery across every store."
         backRoute="/orders"
         onRefresh={() => void refresh()}
@@ -809,7 +809,7 @@ export function FullOrdersPage() {
             <FormField
               label="Override reason"
               required
-              helper="The customer normally confirms delivery themselves (or it auto-releases after 48h) — explain why you're force-completing it here instead."
+              helper="Customers usually confirm delivery themselves, or it releases after 48 hours. Say why you're completing it."
             >
               <textarea
                 className="app-textarea"

@@ -136,7 +136,7 @@ export function FullPromoAnalyticsPage() {
     <div className="flex flex-col gap-5">
       <AdminPageIntro
         eyebrow="Promotions"
-        title="Promotion performance"
+        title="Promo performance"
         description="Views, clicks and redemptions across campaigns, vouchers and banners."
         meta={state ? `Last ${state.overview.days} days` : undefined}
       />

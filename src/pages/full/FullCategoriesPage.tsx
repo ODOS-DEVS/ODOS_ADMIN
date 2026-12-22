@@ -256,8 +256,8 @@ export function FullCategoriesPage() {
   return (
     <DirectoryPage
       eyebrow="Categories"
-      title="Category list"
-      description="The taxonomy shoppers browse by — names, artwork, subcategories and visibility."
+      title="Categories"
+      description="Categories, subcategories and what shoppers can see."
       backRoute="/categories"
       onRefresh={() => void refresh()}
       refreshing={isLoading}

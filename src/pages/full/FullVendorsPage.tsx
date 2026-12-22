@@ -243,7 +243,7 @@ export function FullVendorsPage() {
     <DirectoryPage
       onRowClick={(vendor) => navigate(`/vendors/full/${vendor.id}`)}
       eyebrow="Vendors"
-      title="Complete vendor directory"
+      title="Vendors"
       description="Every vendor on ODOS, with catalogue size, lifetime sales and account standing."
       backRoute="/vendors"
       onRefresh={() => void loadVendors(true)}
@@ -253,7 +253,7 @@ export function FullVendorsPage() {
           label: "Vendors",
           value: snapshot.totalVendors.toLocaleString(),
           icon: Store,
-          caption: `${snapshot.totalStores} stores`,
+          caption: `${snapshot.totalStores} ${snapshot.totalStores === 1 ? "store" : "stores"}`,
         },
         {
           label: "Active",
@@ -273,7 +273,7 @@ export function FullVendorsPage() {
           value: formatCurrency(snapshot.totalSales),
           icon: CircleDollarSign,
           tone: "info",
-          caption: `${snapshot.totalOrders} orders`,
+          caption: `${snapshot.totalOrders} ${snapshot.totalOrders === 1 ? "order" : "orders"}`,
         },
       ]}
       search={

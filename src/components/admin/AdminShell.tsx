@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { resolvePageTitle } from "@/utils/pageTitles";
 import { ArrowLeft, PanelsTopLeft, RefreshCw } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -139,7 +140,7 @@ export function AdminDetailHeader({
   title,
   description,
   backRoute,
-  backLabel = "Directory",
+  backLabel,
   onRefresh,
   refreshing = false,
   actions,
@@ -154,6 +155,8 @@ export function AdminDetailHeader({
   actions?: ReactNode;
 }) {
   const navigate = useNavigate();
+  // The back link names the parent list ("Orders"), not a generic "Directory".
+  const parentLabel = backLabel ?? resolvePageTitle(backRoute);
   return (
     <div className={HEADER_ROW_CLASS} data-section={eyebrow}>
       <PageTitle title={title} description={description} />
@@ -162,9 +165,9 @@ export function AdminDetailHeader({
           variant="ghost"
           leftIcon={<ArrowLeft className="size-4" />}
           onClick={() => navigate(backRoute)}
-          title="Back to directory"
+          title={`Back to ${parentLabel.toLowerCase()}`}
         >
-          {backLabel}
+          {parentLabel}
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -295,3 +298,28 @@ export function AdminDetailTile({ label, value }: { label: string; value: ReactN
   return <DetailField label={label} value={value} />;
 }
 
+
+/**
+ * Sits at the top of a detail overview when the record is waiting on a
+ * decision, so the operator does not have to hunt for it in another tab.
+ * Callers pass the same buttons/handlers their actions tab already uses.
+ */
+export function DecisionBar({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 rounded-card border border-line border-l-2 border-l-warning bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="text-[13.5px] font-medium text-ink">{title}</p>
+        {description ? <p className="mt-0.5 text-[13px] text-textMuted">{description}</p> : null}
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
+    </div>
+  );
+}

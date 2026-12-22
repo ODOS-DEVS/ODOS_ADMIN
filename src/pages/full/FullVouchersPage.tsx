@@ -179,14 +179,14 @@ function toIsoString(value: string) {
 
 function buildRewardPreview(discountType: VoucherDiscountType, discountValue: number) {
   if (discountType === "free_shipping") {
-    return "FREE SHIPPING";
+    return "Free shipping";
   }
 
   if (discountType === "percent") {
-    return `${discountValue}% OFF`;
+    return `${discountValue}% off`;
   }
 
-  return `GHS ${discountValue} OFF`;
+  return `GH₵${discountValue} off`;
 }
 
 function describeWindow(voucher: VoucherCampaign) {
@@ -929,7 +929,7 @@ export function FullVouchersPage() {
   return (
     <DirectoryPage
       eyebrow="Vouchers"
-      title="Complete voucher campaigns"
+      title="Vouchers"
       description="Create, edit and audit every promo code, with live usage and the discount each one has given away."
       backRoute="/vouchers"
       onRefresh={() => void refresh()}
@@ -1075,7 +1075,7 @@ export function FullVouchersPage() {
                       className="app-textarea min-h-[120px]"
                       value={voucherForm.description}
                       onChange={(event) => updateForm("description", event.target.value)}
-                      placeholder="Great for first-time orders above GHS 100."
+                      placeholder="Great for first-time orders above GH₵100."
                     />
                   </VoucherEditorField>
                 </div>
@@ -1234,12 +1234,12 @@ export function FullVouchersPage() {
             <div className="space-y-5">
               <VoucherEditorSection
                 title="Discount rules"
-                description="Define what the shopper gets and the spend needed to unlock it."
+                description="Minimum spend and what the shopper gets."
               >
                 <div className="grid gap-5">
                   <VoucherEditorField
                     label="Discount type"
-                    helper="Choose a percentage, a flat GHS amount, or free shipping for ODOS-wide promos."
+                    helper="Choose a percentage, a flat GH₵ amount, or free shipping for ODOS-wide promos."
                   >
                     <select
                       className="app-select"
@@ -1268,7 +1268,7 @@ export function FullVouchersPage() {
                       voucherForm.discountType === "percent"
                         ? "Enter the percentage number only. Example: 10 means 10% off."
                         : voucherForm.discountType === "fixed"
-                          ? "Enter the GHS amount to take off the order."
+                          ? "Enter the GH₵ amount to take off the order."
                           : "Free shipping uses the current checkout shipping amount automatically."
                     }
                   >
@@ -1577,7 +1577,7 @@ export function FullVouchersPage() {
         <div className="space-y-5">
           <div className="rounded-control border border-info/25 bg-info-soft px-3.5 py-2.5 text-[13.5px] leading-6 text-info-text">
             Configure discount rules in the create voucher form first, then generate a batch using those settings.
-            Open create voucher, set your template, and return here — or edit the form below before generating.
+            Set up a template in Create voucher, or edit the form below, then generate.
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">

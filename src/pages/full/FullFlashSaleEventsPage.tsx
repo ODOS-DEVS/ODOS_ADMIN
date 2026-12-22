@@ -401,7 +401,7 @@ export function FullFlashSaleEventsPage() {
     <div className="space-y-6">
       <AdminFullHeader
         eyebrow="Flash sale events"
-        title="Complete flash sale calendar"
+        title="Flash sale events"
         description="Every flash event, product roster, and schedule."
         backRoute="/flash-sale-events"
         onRefresh={() => void (view === "events" ? refresh() : refreshNominations())}

@@ -583,7 +583,7 @@ export function FullMerchandisingCampaignsPage() {
     <div className="space-y-6">
       <AdminFullHeader
         eyebrow="Merchandising campaigns"
-        title="Marketplace campaign studio"
+        title="Campaigns"
         description="Create seasonal and featured campaigns with product, category, and store targeting."
         backRoute="/merchandising-campaigns"
         onRefresh={() => void (view === "campaigns" ? refresh() : refreshOptIns())}
@@ -1183,7 +1183,7 @@ export function FullMerchandisingCampaignsPage() {
       <Modal
         open={Boolean(participationCampaign)}
         onClose={() => setParticipationCampaign(null)}
-        title={`Participation — ${participationCampaign?.title ?? ""}`}
+        title={`Participation: ${participationCampaign?.title ?? ""}`}
       >
         {participationLoading && !participation ? (
           <p className="text-sm text-textMuted">Loading…</p>

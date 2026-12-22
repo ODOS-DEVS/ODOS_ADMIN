@@ -193,7 +193,7 @@ export function FullPromoBannersPage() {
   return (
     <DirectoryPage
       eyebrow="Promo banners"
-      title="Campaign banners"
+      title="Promo banners"
       description="Home and deals artwork, where each banner sends shoppers, and when it runs."
       backRoute="/promo-banners"
       onRefresh={() => void refresh()}

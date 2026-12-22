@@ -54,7 +54,7 @@ export function UsersPage() {
     <div className="space-y-4">
       <AdminBriefHeader
         eyebrow="Users"
-        title="User base overview"
+        title="Users"
         description="At-a-glance account health across customers, vendors, and admins. Open the full directory to inspect any user in complete detail."
         fullRoute="/users/full"
         fullLabel="Open full user directory"

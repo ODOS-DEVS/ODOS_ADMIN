@@ -111,7 +111,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Dashboard</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Analytics dashboard</h1>
         <p className="mt-1 text-sm text-textMuted">Real-time marketplace metrics and insights</p>
       </div>
 

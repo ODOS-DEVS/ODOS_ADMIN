@@ -594,7 +594,7 @@ export function FullSupportChatsPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
-            Support inbox
+            Support chats
           </h1>
           <p className="mt-1 max-w-[70ch] text-sm text-textMuted">
             Every shopper and vendor conversation ODOS support is handling, live.

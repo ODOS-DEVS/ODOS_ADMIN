@@ -258,7 +258,7 @@ export function FullReviewsPage() {
   return (
     <DirectoryPage
       eyebrow="Reviews"
-      title="Complete review moderation"
+      title="Reviews"
       description="Every product review, with the controls to hide anything that should not be public."
       backRoute="/reviews"
       onRefresh={() => void refresh()}

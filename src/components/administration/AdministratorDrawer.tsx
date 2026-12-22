@@ -189,8 +189,8 @@ export function AdministratorDrawer({
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden />
             <p className="text-textMuted">
               This account still runs on the old <strong>{administrator.legacyBand}</strong>{" "}
-              permission band. Assigning any role moves it onto the new system permanently — and
-              removing every role then genuinely revokes access, which the band cannot do.
+              permission band. Assigning a role moves it to roles for good. After that, removing every
+              role revokes access.
             </p>
           </div>
         ) : null}

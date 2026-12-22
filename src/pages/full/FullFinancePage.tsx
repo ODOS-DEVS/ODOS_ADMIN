@@ -103,7 +103,7 @@ export function FullFinancePage() {
     <div className="space-y-6">
       <AdminFullHeader
         eyebrow="Finance"
-        title="Treasury command center"
+        title="Finance"
         description="Balances, payments, ledger entries, and platform money flow."
         backRoute="/finance"
         onRefresh={() => void handleRefresh()}
@@ -291,7 +291,7 @@ export function FullFinancePage() {
             },
             {
               key: "balance",
-              header: "Treasury After",
+              header: "Balance after",
               render: (entry) => (
                 <div className="space-y-1 text-xs text-textMuted">
                   <p>Cash {formatCurrency(entry.currentBalanceAfter, overview.currency)}</p>

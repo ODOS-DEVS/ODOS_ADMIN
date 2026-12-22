@@ -5,7 +5,7 @@ import {
   PauseCircle,
   PlayCircle,
   ShoppingBag,
-  Sparkles,
+  PenSquare,
   Store,
   UserRound,
   XCircle,
@@ -19,8 +19,10 @@ import {
   AdminPageSkeleton,
   AdminTabNav,
   AdminTabPanel,
+  DecisionBar,
   HeaderActionButton,
 } from "@/components/admin/AdminShell";
+import { labelForStatus } from "@/components/directory/statusTone";
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
 import { getSupportChatMessages, getSupportChatThreads } from "@/api/chatApi";
 import { getReturnRequest, updateReturnRequest } from "@/api/ordersApi";
@@ -236,7 +238,7 @@ export function VendorApplicationDetailPage() {
                 <SectionCard compact title="Application snapshot">
                   <AdminKpiGrid
                     items={[
-                      { label: "Status", value: app.status },
+                      { label: "Status", value: labelForStatus(String(app.status)) },
                       { label: "Category", value: app.businessCategory },
                       { label: "City", value: app.city },
                       { label: "Submitted", value: formatDateTime(app.submittedAt) },
@@ -451,11 +453,11 @@ export function ProductDetailPage() {
     if (record) setPendingStatus(record.status);
   }, [record]);
 
-  async function handleStatusUpdate() {
+  async function handleStatusUpdate(nextStatus: ProductStatus = pendingStatus) {
     if (!token || !record) return;
     setActionLoading(true);
     try {
-      const updated = await updateProductStatus(token, record.id, pendingStatus);
+      const updated = await updateProductStatus(token, record.id, nextStatus);
       setRecord(updated);
       showToast({
         title: "Product updated",
@@ -501,7 +503,7 @@ export function ProductDetailPage() {
           actions={
             <HeaderActionButton
               variant="secondary"
-              leftIcon={<Sparkles className="size-4" />}
+              leftIcon={<PenSquare className="size-4" />}
               onClick={() => navigate(`/products/full/${product.id}/studio`)}
             >
               Studio
@@ -510,7 +512,24 @@ export function ProductDetailPage() {
         >
           {(tab) =>
             tab === "overview" ? (
-              <SectionCard compact title="Listing snapshot">
+              <div className="space-y-4">
+                {product.status === "pending" ? (
+                  <DecisionBar
+                    title="Waiting for review"
+                    description="Shoppers can't see this listing until it's approved."
+                  >
+                    <Button
+                      variant="secondary"
+                      disabled={actionLoading}
+                      onClick={() => void handleStatusUpdate("hidden")}
+                    >
+                      Keep hidden
+                    </Button>
+                    <Button isLoading={actionLoading} onClick={() => void handleStatusUpdate("active")}>
+                      Approve and publish
+                    </Button>
+                  </DecisionBar>
+                ) : null}
                 <AdminKpiGrid
                   items={[
                     { label: "Price", value: formatCurrency(product.price) },
@@ -519,13 +538,18 @@ export function ProductDetailPage() {
                       value: product.oldPrice != null ? formatCurrency(product.oldPrice) : "—",
                     },
                     { label: "Stock", value: String(product.stock) },
-                    { label: "Status", value: product.status },
+                    { label: "Status", value: labelForStatus(product.status) },
                     { label: "Rating", value: product.rating != null ? String(product.rating) : "—" },
                     { label: "Discount", value: product.discount ?? "—" },
                   ]}
                 />
-                <p className="mt-4 text-sm leading-6 text-textMuted">{product.description}</p>
-              </SectionCard>
+                {product.description ? (
+                  <section className="rounded-card border border-line bg-surface px-4 py-3">
+                    <h2 className="font-display text-base font-semibold text-ink">Description</h2>
+                    <p className="mt-1.5 max-w-[72ch] text-[13.5px] leading-6 text-ink2">{product.description}</p>
+                  </section>
+                ) : null}
+              </div>
             ) : tab === "media" ? (
               <div className="space-y-4">
                 <SectionCard compact title="Images">
@@ -687,7 +711,7 @@ export function PayoutDetailPage() {
               <SectionCard compact title="Withdrawal request">
                 <AdminKpiGrid
                   items={[
-                    { label: "Status", value: payout.status },
+                    { label: "Status", value: labelForStatus(String(payout.status)) },
                     { label: "Amount", value: formatCurrency(payout.amount) },
                     {
                       label: "Wallet available",
@@ -858,7 +882,7 @@ export function ReturnDetailPage() {
                   items={[
                     { label: "Customer", value: item.customerName },
                     { label: "Type", value: item.requestType },
-                    { label: "Status", value: item.status },
+                    { label: "Status", value: labelForStatus(String(item.status)) },
                     { label: "Quantity", value: String(item.quantity) },
                     {
                       label: "Variant",
@@ -1221,7 +1245,7 @@ export function VoucherDetailPage() {
               <SectionCard compact title="Campaign">
                 <AdminKpiGrid
                   items={[
-                    { label: "Status", value: voucher.status },
+                    { label: "Status", value: labelForStatus(String(voucher.status)) },
                     { label: "Discount", value: voucher.rewardText },
                     { label: "Scope", value: voucher.scope },
                     { label: "Approval", value: voucher.approvalStatus ?? "—" },

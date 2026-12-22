@@ -123,13 +123,14 @@ function AudienceChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+      aria-pressed={active}
+      className={`inline-flex h-8 items-center rounded-chip border px-3 text-[13px] font-medium transition-colors ${
         active
           ? "border-ink bg-navSelected text-ink"
-          : "border-line bg-surfaceMuted text-textMuted hover:border-accent/25 hover:text-textStrong"
+          : "border-line bg-surface text-textMuted hover:border-lineStrong hover:text-ink"
       }`}
     >
-      {label}
+      {label.charAt(0).toUpperCase() + label.slice(1)}
     </button>
   );
 }
@@ -562,7 +563,7 @@ export function FullStoresPage() {
     <DirectoryPage
       onRowClick={(store) => navigate(`/stores/full/${store.id}`)}
       eyebrow="Stores"
-      title="Store directory"
+      title="Stores"
       description="Every storefront on ODOS, with location, market and visibility status."
       backRoute="/stores"
       onRefresh={() => void refresh()}
@@ -766,7 +767,7 @@ export function FullStoresPage() {
               className="app-textarea min-h-28"
               value={form.description}
               onChange={(event) => updateForm("description", event.target.value)}
-              placeholder="Describe the store vibe, specialty, and what customers should expect."
+              placeholder="What the store sells, opening hours, anything shoppers should know."
             />
           </div>
 

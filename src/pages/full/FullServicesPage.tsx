@@ -291,7 +291,7 @@ export function FullServicesPage() {
     <div className="space-y-5">
       <AdminFullHeader
         eyebrow="Marketplace"
-        title="Services"
+        title="Service marketplace"
         description="Moderate service listings, manage the taxonomy, verify providers and watch bookings."
         backRoute="/dashboard"
         onRefresh={() => {
@@ -808,7 +808,7 @@ export function FullServicesPage() {
               />
               <span>
                 <span className="block text-[13.5px] font-medium text-textStrong">
-                  The work stands — release to the provider
+                  The work stands: release to the provider
                 </span>
                 <span className="block text-[12.5px] text-textMuted">
                   Pays out through the ordinary escrow path; the ledger entry is identical to a customer
@@ -826,7 +826,7 @@ export function FullServicesPage() {
               />
               <span>
                 <span className="block text-[13.5px] font-medium text-textStrong">
-                  The work does not stand — hold for refund
+                  The work does not stand: hold for refund
                 </span>
                 <span className="block text-[12.5px] text-textMuted">
                   The hold is <strong>not</strong> released. Funds stay in treasury for the existing refund

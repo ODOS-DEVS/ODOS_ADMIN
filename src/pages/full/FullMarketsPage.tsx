@@ -248,7 +248,7 @@ export function FullMarketsPage() {
   return (
     <DirectoryPage
       eyebrow="Markets"
-      title="Market directory"
+      title="Markets"
       description="Physical markets shoppers browse by, and the stores tied to each one."
       backRoute="/markets"
       onRefresh={() => void refresh()}

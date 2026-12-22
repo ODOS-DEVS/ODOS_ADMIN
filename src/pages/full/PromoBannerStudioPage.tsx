@@ -5,7 +5,7 @@ import {
   MapPin,
   MousePointerClick,
   Save,
-  Sparkles,
+  PenSquare,
   Upload,
 } from "lucide-react";
 import {
@@ -461,7 +461,7 @@ export function PromoBannerStudioPage() {
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink">Tap action</h2>
                 <p className="mt-1 text-sm text-textMuted">
-                  Each banner can open a different screen — deals, a category, a product, a store, and more.
+                  Where the banner goes when tapped: deals, a category, a product, a store and more.
                 </p>
               </div>
 
@@ -622,8 +622,8 @@ export function PromoBannerStudioPage() {
                     updateForm("status", event.target.value as PromoBannerFormState["status"])
                   }
                 >
-                  <option value="active">Active — visible in app</option>
-                  <option value="disabled">Disabled — hidden from shoppers</option>
+                  <option value="active">Active (visible in app)</option>
+                  <option value="disabled">Disabled (hidden from shoppers)</option>
                 </select>
               </label>
 
@@ -655,7 +655,7 @@ export function PromoBannerStudioPage() {
         <aside className="space-y-4">
           <div className="rounded-3xl border border-line bg-surfaceMuted p-5">
             <div className="mb-4 flex items-center gap-2 text-sm font-medium text-textStrong">
-              <Sparkles className="size-4 text-accent" />
+              <PenSquare className="size-4 text-accent" />
               Shopper preview
             </div>
             <PromoBannerShopperPreview

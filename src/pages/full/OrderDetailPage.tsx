@@ -1,3 +1,4 @@
+import { labelForStatus } from "@/components/directory/statusTone";
 import { useEffect, useState } from "react";
 import { Ticket, UserRound } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -147,46 +148,49 @@ export function OrderDetailPage() {
         onSelect={(id) => setActiveSection(id as (typeof TABS)[number]["id"])}
       />
       <AdminTabPanel activeSection={activeSection} sectionId="overview">
-        <SectionCard compact title="Order snapshot">
-          <DetailStack className="gap-6">
+        <div className="space-y-4">
           <AdminKpiGrid
             items={[
               { label: "Total", value: formatCurrency(order.totalAmount) },
               { label: "Subtotal", value: formatCurrency(order.subtotalAmount) },
               { label: "Shipping", value: formatCurrency(order.shippingAmount) },
               { label: "Discount", value: formatCurrency(order.discountAmount) },
-              { label: "Status", value: order.status },
-              { label: "Payment", value: order.paymentStatus },
               { label: "Items", value: String(order.items.length) },
               { label: "Returns", value: String(order.returnRequests.length) },
             ]}
           />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <StatusBadge status={order.status} />
-            <StatusBadge status={order.paymentStatus} />
-            <StatusBadge status={String(order.vendorStatus)} />
-            <StatusBadge status={order.deliveryStatus} />
-            <StatusBadge status={order.settlementStatus} />
-          </div>
-          <DetailFields columns={2} className="mt-4">
-            <AdminDetailTile label="Source" value={order.source} />
-            <AdminDetailTile label="Internal status" value={order.internalStatus} />
-            <AdminDetailTile
-              label="Progress"
-              value={order.progress != null ? `${order.progress}%` : "—"}
-            />
-            <AdminDetailTile
-              label="Delivered"
-              value={order.deliveredAt ? formatDateTime(order.deliveredAt) : "—"}
-            />
-            <AdminDetailTile
-              label="Refunded"
-              value={order.refundedAt ? formatDateTime(order.refundedAt) : "—"}
-            />
-            <AdminDetailTile label="Cancellation reason" value={order.cancellationReason ?? "—"} />
-          </DetailFields>
-          </DetailStack>
-        </SectionCard>
+          <section className="rounded-card border border-line bg-surface">
+            <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
+              Where this order stands
+            </h2>
+            <dl className="grid gap-x-8 gap-y-3 px-4 py-4 text-[13.5px] sm:grid-cols-2">
+              {[
+                { label: "Order", value: <StatusBadge status={order.status} /> },
+                { label: "Payment", value: <StatusBadge status={order.paymentStatus} /> },
+                { label: "Vendor", value: <StatusBadge status={String(order.vendorStatus)} /> },
+                { label: "Delivery", value: <StatusBadge status={order.deliveryStatus} /> },
+                { label: "Vendor settlement", value: <StatusBadge status={order.settlementStatus} /> },
+                { label: "Source", value: labelForStatus(String(order.source ?? "")) || "—" },
+                { label: "Internal status", value: labelForStatus(String(order.internalStatus ?? "")) || "—" },
+                {
+                  label: "Progress",
+                  value:
+                    order.progress != null
+                      ? `${Math.round(order.progress <= 1 ? order.progress * 100 : order.progress)}%`
+                      : "—",
+                },
+                { label: "Delivered", value: order.deliveredAt ? formatDateTime(order.deliveredAt) : "—" },
+                { label: "Refunded", value: order.refundedAt ? formatDateTime(order.refundedAt) : "—" },
+                { label: "Cancellation reason", value: order.cancellationReason ?? "—" },
+              ].map((row) => (
+                <div key={row.label} className="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-3 border-b border-lineSoft pb-3 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                  <dt className="text-textMuted">{row.label}</dt>
+                  <dd className="min-w-0 text-ink">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
       </AdminTabPanel>
       <AdminTabPanel activeSection={activeSection} sectionId="customer">
         <SectionCard compact title="Customer & delivery">
@@ -385,7 +389,7 @@ export function OrderDetailPage() {
             <FormField
               label="Override reason"
               required
-              helper="The customer normally confirms delivery themselves (or it auto-releases after 48h) — explain why you're force-completing it here instead."
+              helper="Customers usually confirm delivery themselves, or it releases after 48 hours. Say why you're completing it."
               className="mt-3"
             >
               <textarea

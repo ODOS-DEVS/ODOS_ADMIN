@@ -422,8 +422,7 @@ export function DisputeDeskPanel() {
                 </>
               ) : (
                 <p className="mt-1.5 text-[13px] text-warning">
-                  No response filed. Settling on one account alone is how the wrong side wins —
-                  consider chasing them first.
+                  No response filed yet. Consider chasing them before you settle.
                 </p>
               )}
               <div className="mt-2">
@@ -460,8 +459,8 @@ export function DisputeDeskPanel() {
                 <p className="text-[13px] font-medium text-textStrong">
                   <ShieldCheck className="mr-1.5 inline size-3.5 align-[-2px]" aria-hidden />
                   {reading.resolution === "completed"
-                    ? "Settled for the provider — payment released"
-                    : "Settled for the customer — payment held for refund"}
+                    ? "Settled for the provider, payment released"
+                    : "Settled for the customer, payment held for refund"}
                 </p>
                 {reading.resolvedAt && (
                   <p className="mt-1 text-[12px] text-textMuted">{formatDate(reading.resolvedAt)}</p>
@@ -483,7 +482,7 @@ export function DisputeDeskPanel() {
                     />
                     <span>
                       <span className="block text-[13.5px] font-medium text-textStrong">
-                        The work stands — release {formatCurrency(reading.amountHeld)} to the provider
+                        The work stands: release {formatCurrency(reading.amountHeld)} to the provider
                       </span>
                       <span className="block text-[12.5px] text-textMuted">
                         Pays out through the ordinary escrow path; the ledger entry is identical to a
@@ -501,7 +500,7 @@ export function DisputeDeskPanel() {
                     />
                     <span>
                       <span className="block text-[13.5px] font-medium text-textStrong">
-                        The work does not stand — hold for refund
+                        The work does not stand: hold for refund
                       </span>
                       <span className="block text-[12.5px] text-textMuted">
                         The hold is <strong>not</strong> released. Funds stay in treasury for the
@@ -524,8 +523,7 @@ export function DisputeDeskPanel() {
                     placeholder="What was decided, and on what evidence."
                   />
                   <span className="mt-1 block text-[12px] text-textMuted">
-                    Both parties see this. Kept as the audit trail — a resolution nobody can explain
-                    later is worse than none. &ldquo;Save as note&rdquo; records it without settling.
+                    Both parties see this, and it stays on the record. &ldquo;Save as note&rdquo; records it without settling.
                   </span>
                 </label>
               </>

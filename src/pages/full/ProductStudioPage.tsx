@@ -5,7 +5,7 @@ import {
   Layers3,
   Package,
   Save,
-  Sparkles,
+  PenSquare,
   Store as StoreIcon,
   Tag,
   Trash2,
@@ -598,7 +598,7 @@ export function ProductStudioPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-textMuted">Select a category to unlock subcategories.</p>
+                    <p className="text-sm text-textMuted">Pick a category first to see its subcategories.</p>
                   )}
                 </div>
               </div>
@@ -609,7 +609,7 @@ export function ProductStudioPage() {
             <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
-                  <Sparkles className="size-4" />
+                  <PenSquare className="size-4" />
                 </div>
                 <div>
                   <h2 className="font-display text-lg font-semibold text-ink">Merchandising</h2>

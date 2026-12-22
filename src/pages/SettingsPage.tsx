@@ -80,7 +80,8 @@ export function SettingsPage() {
     };
   }, [avatarPreviewUrl]);
 
-  const joinedRoles = adminUser?.roles.join(", ") ?? "admin";
+  const joinedRoles =
+    adminUser?.roles.map((role) => role.charAt(0).toUpperCase() + role.slice(1).replace(/_/g, " ")).join(", ") ?? "Admin";
   const hasProfileChanges =
     fullName.trim() !== (adminUser?.fullName ?? "") ||
     phone.trim() !== (adminUser?.phone ?? "") ||
@@ -165,7 +166,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Your desk</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Settings</h1>
         <p className="mt-1 max-w-xl text-sm text-textMuted">
           Your ODOS admin identity, workspace behavior, and daily operating defaults.
         </p>
@@ -420,8 +421,7 @@ export function SettingsPage() {
                   onChange={(value) => updatePreference("securityAlerts", value)}
                 />
                 <p className="text-xs text-textMuted">
-                  These preferences are currently browser-level workspace choices — a good bridge until
-                  server-backed admin preference profiles are ready.
+                  These preferences are saved in this browser only.
                 </p>
               </div>
             </SectionCard>

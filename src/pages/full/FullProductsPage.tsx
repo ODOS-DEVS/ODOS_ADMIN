@@ -452,7 +452,7 @@ export function FullProductsPage() {
     <div className="space-y-4">
       <AdminFullHeader
         eyebrow="Products"
-        title="Product list"
+        title="Products"
         description="Manage inventory, pricing and availability across every store."
         backRoute="/products"
         onRefresh={() => void refresh()}

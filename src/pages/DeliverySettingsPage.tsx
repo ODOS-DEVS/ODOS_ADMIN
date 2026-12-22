@@ -178,7 +178,7 @@ export function DeliverySettingsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Operations"
-        title="Delivery settings"
+        title="Delivery"
         description="Control shipping fees, free-delivery thresholds, same-day regions, and the labels shoppers see at checkout."
       />
 

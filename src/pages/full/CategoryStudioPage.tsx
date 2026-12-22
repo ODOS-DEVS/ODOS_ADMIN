@@ -414,10 +414,10 @@ export function CategoryStudioPage() {
                     }
                   >
                     <option value="active" className="bg-panel">
-                      Active — visible to shoppers
+                      Active (visible to shoppers)
                     </option>
                     <option value="disabled" className="bg-panel">
-                      Disabled — hidden from browse
+                      Disabled (hidden from browse)
                     </option>
                   </select>
                 </FormField>

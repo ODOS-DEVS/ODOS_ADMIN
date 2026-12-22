@@ -491,7 +491,7 @@ export function FullRefundsPage() {
         title={deciding ? `Cancellation on ${deciding.orderNumber}` : ""}
         description={
           deciding
-            ? `${deciding.customerName} asked to cancel — ${reasonLabel(deciding.reasonCode).toLowerCase()}. The vendor hasn't answered.`
+            ? `${deciding.customerName} asked to cancel: ${reasonLabel(deciding.reasonCode).toLowerCase()}. The vendor hasn't answered.`
             : undefined
         }
         footer={

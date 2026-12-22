@@ -133,7 +133,7 @@ export function FullNotificationsPage() {
   return (
     <DirectoryPage
       eyebrow="Notifications"
-      title="Complete notification feed"
+      title="Notifications"
       description="Every admin signal raised across the platform, newest first."
       backRoute="/notifications"
       onRefresh={() => void refresh()}

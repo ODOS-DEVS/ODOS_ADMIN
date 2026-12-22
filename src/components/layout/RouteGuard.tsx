@@ -55,8 +55,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
       </h1>
       <p className="text-sm text-textMuted">
         Your roles don&apos;t include this area. If you need it, ask a super admin to add the
-        matching permission — they can do that from Administrators without creating you a new
-        account.
+        matching permission in Administrators.
       </p>
       <Link
         to="/dashboard"
