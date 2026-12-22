@@ -733,11 +733,6 @@ export function AnalyticsPage() {
         kicker="Customers"
         finding={customerFinding}
         context="Who is paying, whether they come back, and how the customer base splits."
-        action={
-          <Button variant="secondary" onClick={() => navigate("/analytics-dashboard")}>
-            Customer segments
-          </Button>
-        }
       >
         <div className="grid gap-4 xl:grid-cols-3">
           <section className="rounded-card border border-line bg-surface p-4">
@@ -770,7 +765,7 @@ export function AnalyticsPage() {
             <TrendStat label="Average lifetime spend" info="Total a customer has spent on ODOS, averaged over customers who have bought." value={state.customers ? formatCurrency(Math.round(state.customers.averageLifetimeValue)) : "–"} />
             <TrendStat
               label="Likely to stop buying"
-              info="Customers the segmentation model scores at 70% or higher risk of not buying again. The list is on Customer segments."
+              info="Customers the segmentation model scores at 70% or higher risk of not buying again."
               value={state.churnRisk === null ? "–" : String(state.churnRisk)}
             />
           </div>

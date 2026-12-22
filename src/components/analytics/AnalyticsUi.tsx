@@ -201,33 +201,30 @@ export function ReportSectionNav({
   activeId?: string;
   onSelect: (id: string) => void;
 }) {
+  // Underline tabs, as everywhere else: the active section is ink with an ink
+  // rule, never an orange pill (orange is reserved for "act here").
   return (
-    <div className="sticky top-0 z-20 overflow-hidden rounded-card border border-line/80 bg-surface/95">
-      <div className="overflow-x-auto">
-        <div className="flex min-w-max items-center gap-1 p-2">
+    <nav aria-label="Report sections" className="sticky top-14 z-20 rounded-card border border-line bg-surface">
+      <div className="no-scrollbar overflow-x-auto px-4">
+        <div className="flex min-w-max items-center gap-5" role="tablist">
           {groups.map((group, groupIndex) => (
-            <div key={group.label} className="flex items-center gap-1">
-              {groupIndex > 0 ? (
-                <div
-                  className="mx-1 flex shrink-0 flex-col items-center gap-0.5 px-1"
-                  aria-hidden
-                >
-                  <span className="h-8 w-px bg-line" />
-                </div>
-              ) : null}
-              <span className="hidden shrink-0 px-2 text-xs font-semibold text-textSubtle sm:inline">
+            <div key={group.label} className="flex items-center gap-5" role="presentation">
+              {groupIndex > 0 ? <span className="h-5 w-px shrink-0 bg-line" aria-hidden /> : null}
+              <span className="shrink-0 text-[12.5px] text-textMuted" aria-hidden>
                 {group.label}
               </span>
               {group.sections.map((section) => (
                 <button
                   key={section.id}
                   type="button"
+                  role="tab"
+                  aria-selected={activeId === section.id}
                   onClick={() => onSelect(section.id)}
                   className={clsx(
-                    "shrink-0 rounded-card px-3.5 py-2 text-xs font-medium transition",
+                    "-mb-px h-11 shrink-0 border-b-2 text-[13.5px] font-medium transition-colors",
                     activeId === section.id
-                      ? "bg-accent text-accentForeground"
-                      : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong",
+                      ? "border-ink text-ink"
+                      : "border-transparent text-textMuted hover:text-ink",
                   )}
                 >
                   {section.label}
@@ -237,6 +234,6 @@ export function ReportSectionNav({
           ))}
         </div>
       </div>
-    </div>
+    </nav>
   );
 }
