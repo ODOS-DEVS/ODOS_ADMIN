@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { HealthGrid, type HealthItem } from "@/components/analytics/InsightKit";
@@ -46,6 +47,7 @@ export function TodayAtAGlance({
   showPayouts: boolean;
 }) {
   const navigate = useNavigate();
+  const [expanded, setExpanded] = useState(false);
   const orders = insight?.orders?.rows;
   const now = insight?.loadedAt ?? new Date();
   const sentences: Array<{ key: string; node: React.ReactNode }> = [];
@@ -155,12 +157,26 @@ export function TodayAtAGlance({
         Today at a glance
       </h2>
       <ul className="space-y-1.5">
-        {sentences.map((sentence) => (
-          <li key={sentence.key} className="font-display text-[16px] leading-[26px] text-ink2">
+        {sentences.map((sentence, index) => (
+          <li
+            key={sentence.key}
+            // Phones show the first sentence until "Show more"; desktop shows all.
+            className={`font-display text-[16px] leading-[26px] text-ink2 ${index > 0 && !expanded ? "max-sm:hidden" : ""}`}
+          >
             {sentence.node}
           </li>
         ))}
       </ul>
+      {sentences.length > 1 ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className="mt-1.5 min-h-10 text-[13.5px] font-medium text-ink2 underline decoration-lineStrong underline-offset-4 hover:text-ink sm:hidden"
+        >
+          {expanded ? "Show less" : `Show ${sentences.length - 1} more`}
+        </button>
+      ) : null}
     </section>
   );
 }

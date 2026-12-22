@@ -436,3 +436,37 @@ export function formatPercent(value: number | null, digits = 0) {
 }
 
 export { DAY_MS };
+
+/* ------------------------------------------------------------------------ */
+/* Small-sample guard for computed headlines                                 */
+/* ------------------------------------------------------------------------ */
+
+/** Below this many orders a weekday/hour "pattern" is just where a few orders landed. */
+export const PATTERN_MIN_ORDERS = 50;
+/** Below this many items a share ("49% of…", "100% of users…") overclaims. */
+export const SHARE_MIN_ITEMS = 30;
+
+/**
+ * Every finding-led title that is computed from a sample goes through here.
+ * With enough data it returns the finding; otherwise a neutral title plus a
+ * plain note saying why there is no finding. The chart itself always stays.
+ */
+export function guardedFinding({
+  sample,
+  min,
+  finding,
+  neutral,
+  noun = "orders",
+}: {
+  sample: number;
+  min: number;
+  finding: string;
+  neutral: string;
+  noun?: string;
+}): { title: string; note: string | null } {
+  if (sample >= min) return { title: finding, note: null };
+  return {
+    title: neutral,
+    note: sample > 0 ? `Too few ${noun} in this period to call a pattern (${sample.toLocaleString()}).` : null,
+  };
+}

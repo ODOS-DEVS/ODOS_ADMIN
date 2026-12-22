@@ -3,7 +3,7 @@ import { Bell, RefreshCw, Settings2, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { groupByDay, routeForNotification, formatRelativeShort } from "@/components/notifications/alertModel";
+import { audienceForNotification, groupByDay, routeForNotification, formatRelativeShort } from "@/components/notifications/alertModel";
 import { NotificationRow, TaskRow } from "@/components/notifications/NotificationRows";
 import { useAlertCenter, type PanelTab } from "@/hooks/useAlertCenter";
 import type { NotificationItem } from "@/types";
@@ -120,7 +120,7 @@ export function NotificationCenter() {
     openTasks,
     tasks,
     urgentTasks,
-    notifications,
+    bellUpdates: notifications,
     notificationsState,
     unreadCount,
     unreadCapped,
@@ -264,7 +264,7 @@ export function NotificationCenter() {
       </ul>
     ) : notifications.length === 0 ? (
       <p className="px-5 py-8 text-center text-[13px] text-textMuted">
-        No updates yet. Order, vendor, store and account events will appear here.
+        No updates for admins yet. Order, payout, vendor and store events appear here; messages sent to customers about their own accounts are on the full notifications page.
       </p>
     ) : (
       <ul>
@@ -273,7 +273,7 @@ export function NotificationCenter() {
             <ul className="divide-y divide-lineSoft">
               <GroupLabel>{group.label}</GroupLabel>
               {group.items.map((item) => (
-                <NotificationRow key={item.id} item={item} dense onOpen={() => openNotification(item)} />
+                <NotificationRow key={item.id} item={item} dense audience={audienceForNotification(item)} onOpen={() => openNotification(item)} />
               ))}
             </ul>
           </li>
@@ -454,7 +454,7 @@ export function NotificationCenter() {
                     disabled={unreadCount === 0 || markingAll}
                     onClick={async () => {
                       setMarkingAll(true);
-                      await markAllRead();
+                      await markAllRead(notifications);
                       setMarkingAll(false);
                     }}
                     className="h-8 rounded-control px-2.5 text-[13px] font-medium text-ink2 transition-colors hover:bg-navHover hover:text-ink disabled:text-textSubtle disabled:hover:bg-transparent max-sm:h-10"

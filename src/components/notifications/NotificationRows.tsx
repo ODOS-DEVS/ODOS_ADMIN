@@ -186,8 +186,11 @@ export function NotificationRow({
   showMarkButton = false,
   markLoading = false,
   highlightTokens,
+  audience,
 }: {
   highlightTokens?: string[];
+  /** Who the update concerns, shown on the meta line (falls back to the category). */
+  audience?: string;
   item: NotificationItem;
   onOpen: () => void;
   onMarkRead?: () => void;
@@ -196,6 +199,15 @@ export function NotificationRow({
   markLoading?: boolean;
 }) {
   const category = categorizeNotification(item);
+  const timeLabel = (
+    <time
+      dateTime={item.createdAt}
+      className="shrink-0 text-[12.5px] tabular-nums text-textMuted"
+      title={new Date(item.createdAt).toLocaleString("en-GB")}
+    >
+      {formatRelativeShort(item.createdAt)}
+    </time>
+  );
   return (
     <li className="group relative">
       <button
@@ -222,19 +234,23 @@ export function NotificationRow({
               {!item.read ? <span className="sr-only">Unread: </span> : null}
               {highlightTokens?.length ? highlight(item.title, highlightTokens) : item.title}
             </span>
-            <time
-              dateTime={item.createdAt}
-              className="shrink-0 text-[12.5px] tabular-nums text-textMuted"
-              title={new Date(item.createdAt).toLocaleString("en-GB")}
-            >
-              {formatRelativeShort(item.createdAt)}
-            </time>
+            {/* With a mark-read control on the right, the time moves to the
+                meta line so the two never compete for the same column. */}
+            {!showMarkButton ? timeLabel : null}
           </span>
           <span className="mt-0.5 line-clamp-2 block text-[13px] leading-[18px] text-textMuted">
             {highlightTokens?.length ? highlight(item.message, highlightTokens) : item.message}
           </span>
-          {!dense ? (
-            <span className="mt-1 block text-[12.5px] text-textMuted">{NOTIFICATION_CATEGORY_LABEL[category]}</span>
+          {!dense || audience ? (
+            <span className="mt-1 flex flex-wrap items-baseline gap-x-1 text-[12.5px] text-textMuted">
+              <span>{audience ?? NOTIFICATION_CATEGORY_LABEL[category]}</span>
+              {showMarkButton ? (
+                <>
+                  <span aria-hidden>·</span>
+                  {timeLabel}
+                </>
+              ) : null}
+            </span>
           ) : null}
         </span>
       </button>

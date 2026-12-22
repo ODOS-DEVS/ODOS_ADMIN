@@ -34,7 +34,6 @@ import { MetricStat } from "@/components/directory/MetricStat";
 import {
   DeltaText,
   FunnelBars,
-  HourHeatmap,
   InsightCard,
   TrendStat,
 } from "@/components/analytics/InsightKit";
@@ -42,15 +41,13 @@ import { MarketplaceHealth, TodayAtAGlance } from "@/components/dashboard/Dashbo
 import { useInsightData } from "@/components/dashboard/useInsightData";
 import { CATEGORICAL, OVERFLOW_COLOR } from "@/components/charts/chartPalette";
 import {
-  WEEKDAYS_MON_FIRST,
-  busiestSlots,
   dailySeries,
-  hourByWeekday,
-  hourLabel,
+  guardedFinding,
   newVsReturning,
   orderFunnel,
   percentChange,
   periodPair,
+  SHARE_MIN_ITEMS,
   totalsFor,
 } from "@/utils/analyticsInsights";
 import { DataTable } from "@/components/tables/DataTable";
@@ -388,11 +385,15 @@ export function DashboardPage() {
           previous: newVsReturning(insight.payments.rows, periods.previous.from, periods.previous.to).customers,
         }
       : null;
-  const heat = orderRows ? hourByWeekday(orderRows, periods.current.from, periods.current.to) : null;
-  const busy = heat ? busiestSlots(heat.grid) : null;
   const funnel = orderRows ? orderFunnel(orderRows, periods.current.from, periods.current.to) : null;
   const paidShare =
     funnel && funnel.stages[0].count > 0 ? Math.round((funnel.stages[1].count / funnel.stages[0].count) * 100) : null;
+  const journeyGuard = guardedFinding({
+    sample: funnel?.stages[0].count ?? 0,
+    min: SHARE_MIN_ITEMS,
+    neutral: "Order journey",
+    finding: paidShare === null ? "Order journey" : `${paidShare}% of orders placed were paid for`,
+  });
   const revenueTotal = series ? series.reduce((sum, point) => sum + point.sales, 0) : sales?.totalRevenue ?? 0;
   const previousRevenueTotal = series ? series.reduce((sum, point) => sum + point.previousSales, 0) : 0;
 
@@ -401,13 +402,7 @@ export function DashboardPage() {
       <AdminPageIntro
         eyebrow="Overview"
         title="Dashboard"
-        description={`${todayLabel}. ${
-          pendingOrders > 0 || data.stats.ordersToday > 0
-            ? `${pendingOrders} order${pendingOrders === 1 ? "" : "s"} pending, ${data.stats.ordersToday} placed today.`
-            : pendingApplications > 0
-              ? `${pendingApplications} vendor application${pendingApplications === 1 ? "" : "s"} to review.`
-              : "Nothing urgent in the queues right now."
-        }`}
+        description={todayLabel}
         actions={
           <AdminHeaderActions>
             <HeaderActionButton
@@ -518,285 +513,7 @@ export function DashboardPage() {
         showPayouts={canAccess("payouts") || canAccess("finance")}
       />
 
-      <section aria-labelledby="period-title" className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
-          <div>
-            <h2 id="period-title" className="font-display text-base font-semibold text-ink">
-              Last {rangeDays} days
-            </h2>
-            <p className="text-[13px] text-textMuted">
-              {canCompare
-                ? `Each figure is compared with the ${rangeDays} days before.`
-                : "Totals for the period."}
-            </p>
-          </div>
-          <RangeControl
-            ariaLabel="Period for the figures and charts below"
-            options={DASHBOARD_RANGES}
-            value={rangeDays}
-            onChange={setRangeDays}
-          />
-        </div>
-
-        {currentTotals && previousTotals ? (
-          <div className="kpi-strip">
-            {showMoney ? (
-              <TrendStat
-                label="Confirmed sales"
-                info="Value of orders the store has accepted (confirmed, packing, ready, out for delivery or delivered). Unpaid, unaccepted and cancelled orders are not counted. Same rule as the vendor dashboard."
-                value={formatCurrency(Math.round(currentTotals.salesValue))}
-                spark={spark("sales")}
-                delta={
-                  canCompare ? (
-                    <DeltaText
-                      percent={percentChange(currentTotals.salesValue, previousTotals.salesValue)}
-                      label={periodLabel}
-                      emptyLabel={`None in the previous ${rangeDays} days`}
-                    />
-                  ) : undefined
-                }
-              />
-            ) : null}
-            <TrendStat
-              label="Orders placed"
-              info="Every checkout that created an order in the period, whether or not it was paid or fulfilled."
-              value={new Intl.NumberFormat("en-GH").format(currentTotals.placed)}
-              spark={spark("orders")}
-              delta={
-                canCompare ? (
-                  <DeltaText
-                    percent={percentChange(currentTotals.placed, previousTotals.placed)}
-                    label={periodLabel}
-                    emptyLabel={`None in the previous ${rangeDays} days`}
-                  />
-                ) : undefined
-              }
-              footnote={`${currentTotals.paid} paid`}
-            />
-            {showMoney ? (
-              <TrendStat
-                label="Average sale"
-                info="Confirmed sales divided by the number of confirmed orders. A rise is not good or bad by itself, so the change is shown in plain ink."
-                value={formatCurrency(Math.round(avgOrder(currentTotals)))}
-                delta={
-                  canCompare ? (
-                    <DeltaText
-                      percent={percentChange(avgOrder(currentTotals), avgOrder(previousTotals))}
-                      label={periodLabel}
-                      upIsGood={null}
-                      emptyLabel={`No sales in the previous ${rangeDays} days`}
-                    />
-                  ) : undefined
-                }
-                footnote={`${currentTotals.sales} confirmed order${currentTotals.sales === 1 ? "" : "s"}`}
-              />
-            ) : null}
-            {customers ? (
-              <TrendStat
-                label="Paying customers"
-                info="Distinct customers with at least one successful payment in the period."
-                value={String(customers.current)}
-                delta={
-                  <DeltaText
-                    percent={percentChange(customers.current, customers.previous)}
-                    label={periodLabel}
-                    emptyLabel={`None in the previous ${rangeDays} days`}
-                  />
-                }
-              />
-            ) : null}
-            {visibleHeroStats
-              .filter((item) => item.key === "totalRevenue")
-              .map((item) => (
-                <TrendStat
-                  key={item.key}
-                  label={item.label}
-                  info="Value of every order ever placed on ODOS (gross merchandise value), before refunds and fees."
-                  value={formatStatValue(item.key, data.stats[item.key])}
-                  footnote={item.hint}
-                />
-              ))}
-          </div>
-        ) : (
-          <div className="kpi-strip">
-            {visibleHeroStats.map((item, index) => (
-              <MetricStat
-                key={item.key}
-                label={item.label}
-                value={formatStatValue(item.key, data.stats[item.key])}
-                caption={item.hint}
-                icon={item.icon}
-                tone={item.tone}
-                animationDelay={60 + index * 50}
-              />
-            ))}
-          </div>
-        )}
-        {ordersTruncated ? (
-          <p className="text-[12.5px] text-textMuted">
-            Figures cover the newest 2,000 orders only, so comparisons are hidden.
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
-          {secondaryStats.map((item) => (
-            <StatCard
-              key={item.key}
-              variant="compact"
-              label={item.label}
-              value={formatStatValue(item.key, data.stats[item.key])}
-              icon={item.icon}
-              onClick={() => canAccessRoute(item.route) && navigate(item.route)}
-            />
-          ))}
-        </div>
-
-        <div className="grid gap-4 xl:grid-cols-3">
-          <ChartCard
-            className="xl:col-span-2"
-            title={
-              series
-                ? `${formatCurrency(Math.round(revenueTotal))} in confirmed sales${
-                    canCompare && previousRevenueTotal > 0
-                      ? `, ${revenueTotal >= previousRevenueTotal ? "up" : "down"} from ${formatCurrency(Math.round(previousRevenueTotal))}`
-                      : ""
-                  }`
-                : sales
-                  ? `${formatCurrency(Math.round(sales.totalRevenue))} paid and delivered in ${rangeDays} days`
-                  : "Revenue"
-            }
-            description={
-              series
-                ? `Confirmed sales per day${canCompare ? `, with the previous ${rangeDays} days as a grey line` : ""}.`
-                : "Revenue from paid and delivered orders, per day."
-            }
-            animationDelay={340}
-            legend={
-              series && canCompare ? (
-                <ChartLegend
-                  items={[
-                    { label: `Last ${rangeDays} days`, color: CATEGORICAL[0] },
-                    { label: `Previous ${rangeDays} days`, color: OVERFLOW_COLOR, shape: "line" },
-                  ]}
-                />
-              ) : undefined
-            }
-          >
-            {series ? (
-              <TrendChart
-                data={series}
-                xKey="date"
-                series={[{ key: "sales", label: "Confirmed sales", colorIndex: 0 }]}
-                ghost={canCompare ? { key: "previousSales", label: "Previous period", dateKey: "previousDate" } : undefined}
-                formatValue={(value) => formatCurrency(Math.round(value))}
-                formatTick={formatCompactGhs}
-                formatX={formatDashboardDay}
-                height={300}
-                emptyMessage="No confirmed sales in this period or the one before."
-              />
-            ) : (
-              <TrendChart
-                data={sales?.data ?? []}
-                xKey="date"
-                series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
-                formatValue={(value) => formatCurrency(Math.round(value))}
-                formatTick={formatCompactGhs}
-                formatX={formatDashboardDay}
-                fillDays={rangeDays}
-                height={300}
-                emptyMessage="No paid orders in this period yet."
-              />
-            )}
-          </ChartCard>
-
-          <ChartCard
-            title="Top stores"
-            description={`By gross merchandise value, last ${rangeDays} days.`}
-            animationDelay={380}
-          >
-            <RankedBars
-              rows={topVendors.map((vendor) => ({
-                id: vendor.storeId,
-                label: vendor.storeName,
-                caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}`,
-                value: vendor.gmv,
-                valueLabel: formatCurrency(Math.round(vendor.gmv)),
-              }))}
-              emptyMessage="No store has recorded a paid order in this period."
-            />
-          </ChartCard>
-        </div>
-
-        {heat && busy && funnel ? (
-          <div className="grid gap-4 xl:grid-cols-3">
-            <InsightCard
-              className="xl:col-span-2"
-              title={
-                busy.total === 0
-                  ? "No orders to show busy times yet"
-                  : `Busiest around ${hourLabel(busy.peakHour)}, and on ${["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"][busy.peakDay]}`
-              }
-              description={`Orders placed by weekday and hour, last ${rangeDays} days. Darker means more orders.`}
-              info="Use it to plan support and dispatch cover, and to time promotions. Hours are Ghana time."
-              table={{
-                filename: `odos-orders-by-hour-${rangeDays}d.csv`,
-                caption: "Orders by weekday and hour",
-                rows: heat.grid.flatMap((row, day) =>
-                  row.map((count, hour) => ({ day: WEEKDAYS_MON_FIRST[day], hour: hourLabel(hour), count })),
-                ).filter((row) => row.count > 0),
-                columns: [
-                  { header: "Weekday", value: (row) => row.day },
-                  { header: "Hour", value: (row) => row.hour },
-                  { header: "Orders", value: (row) => row.count, numeric: true },
-                ],
-              }}
-            >
-              <HourHeatmap grid={heat.grid} />
-            </InsightCard>
-
-            <InsightCard
-              title={
-                paidShare === null
-                  ? "Order journey"
-                  : `${paidShare}% of orders placed were paid for`
-              }
-              description={`What happened to the ${funnel.stages[0].count} orders placed in the last ${rangeDays} days.`}
-              table={{
-                filename: `odos-order-funnel-${rangeDays}d.csv`,
-                rows: funnel.stages,
-                columns: [
-                  { header: "Step", value: (row) => row.label },
-                  { header: "Orders", value: (row) => row.count, numeric: true },
-                  {
-                    header: "Share of placed",
-                    value: (row) =>
-                      funnel.stages[0].count > 0 ? `${Math.round((row.count / funnel.stages[0].count) * 100)}%` : "0%",
-                    numeric: true,
-                  },
-                ],
-              }}
-            >
-              <FunnelBars
-                stages={funnel.stages}
-                note={
-                  <>
-                    Based on each order's current status.
-                    {funnel.cancelled > 0 ? ` ${funnel.cancelled} cancelled.` : ""}{" "}
-                    <button
-                      type="button"
-                      onClick={() => navigate("/orders/full")}
-                      className="text-ink2 underline decoration-lineStrong underline-offset-4 hover:text-ink"
-                    >
-                      Open orders
-                    </button>
-                  </>
-                }
-              />
-            </InsightCard>
-          </div>
-        ) : null}
-      </section>
-
+      {/* Working lists come before analysis: these are what an admin acts on. */}
       <div className="grid items-start gap-4 xl:grid-cols-12">
         <SectionCard
           compact
@@ -1046,6 +763,261 @@ export function DashboardPage() {
           </SectionCard>
         </div>
       </div>
+
+      <section aria-labelledby="period-title" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+          <div>
+            <h2 id="period-title" className="font-display text-base font-semibold text-ink">
+              Last {rangeDays} days
+            </h2>
+            <p className="text-[13px] text-textMuted">
+              {canCompare
+                ? `Each figure is compared with the ${rangeDays} days before.`
+                : "Totals for the period."}
+            </p>
+          </div>
+          <RangeControl
+            ariaLabel="Period for the figures and charts below"
+            options={DASHBOARD_RANGES}
+            value={rangeDays}
+            onChange={setRangeDays}
+          />
+        </div>
+
+        {currentTotals && previousTotals ? (
+          <div className="kpi-strip">
+            {showMoney ? (
+              <TrendStat
+                label="Confirmed sales"
+                info="Value of orders the store has accepted (confirmed, packing, ready, out for delivery or delivered). Unpaid, unaccepted and cancelled orders are not counted. Same rule as the vendor dashboard."
+                value={formatCurrency(Math.round(currentTotals.salesValue))}
+                spark={spark("sales")}
+                delta={
+                  canCompare ? (
+                    <DeltaText
+                      percent={percentChange(currentTotals.salesValue, previousTotals.salesValue)}
+                      label={periodLabel}
+                      emptyLabel={`None in the previous ${rangeDays} days`}
+                    />
+                  ) : undefined
+                }
+              />
+            ) : null}
+            <TrendStat
+              label="Orders placed"
+              info="Every checkout that created an order in the period, whether or not it was paid or fulfilled."
+              value={new Intl.NumberFormat("en-GH").format(currentTotals.placed)}
+              spark={spark("orders")}
+              delta={
+                canCompare ? (
+                  <DeltaText
+                    percent={percentChange(currentTotals.placed, previousTotals.placed)}
+                    label={periodLabel}
+                    emptyLabel={`None in the previous ${rangeDays} days`}
+                  />
+                ) : undefined
+              }
+              footnote={`${currentTotals.paid} paid`}
+            />
+            {showMoney ? (
+              <TrendStat
+                label="Average sale"
+                info="Confirmed sales divided by the number of confirmed orders. A rise is not good or bad by itself, so the change is shown in plain ink."
+                value={formatCurrency(Math.round(avgOrder(currentTotals)))}
+                delta={
+                  canCompare ? (
+                    <DeltaText
+                      percent={percentChange(avgOrder(currentTotals), avgOrder(previousTotals))}
+                      label={periodLabel}
+                      upIsGood={null}
+                      emptyLabel={`No sales in the previous ${rangeDays} days`}
+                    />
+                  ) : undefined
+                }
+                footnote={`${currentTotals.sales} confirmed order${currentTotals.sales === 1 ? "" : "s"}`}
+              />
+            ) : null}
+            {customers ? (
+              <TrendStat
+                label="Paying customers"
+                info="Distinct customers with at least one successful payment in the period."
+                value={String(customers.current)}
+                delta={
+                  <DeltaText
+                    percent={percentChange(customers.current, customers.previous)}
+                    label={periodLabel}
+                    emptyLabel={`None in the previous ${rangeDays} days`}
+                  />
+                }
+              />
+            ) : null}
+            {visibleHeroStats
+              .filter((item) => item.key === "totalRevenue")
+              .map((item) => (
+                <TrendStat
+                  key={item.key}
+                  label={item.label}
+                  info="Value of every order ever placed on ODOS (gross merchandise value), before refunds and fees."
+                  value={formatStatValue(item.key, data.stats[item.key])}
+                  footnote={item.hint}
+                />
+              ))}
+          </div>
+        ) : (
+          <div className="kpi-strip">
+            {visibleHeroStats.map((item, index) => (
+              <MetricStat
+                key={item.key}
+                label={item.label}
+                value={formatStatValue(item.key, data.stats[item.key])}
+                caption={item.hint}
+                icon={item.icon}
+                tone={item.tone}
+                animationDelay={60 + index * 50}
+              />
+            ))}
+          </div>
+        )}
+        {ordersTruncated ? (
+          <p className="text-[12.5px] text-textMuted">
+            Figures cover the newest 2,000 orders only, so comparisons are hidden.
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
+          {secondaryStats.map((item) => (
+            <StatCard
+              key={item.key}
+              variant="compact"
+              label={item.label}
+              value={formatStatValue(item.key, data.stats[item.key])}
+              icon={item.icon}
+              onClick={() => canAccessRoute(item.route) && navigate(item.route)}
+            />
+          ))}
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-3">
+          <ChartCard
+            className="xl:col-span-2"
+            title={
+              series
+                ? `${formatCurrency(Math.round(revenueTotal))} in confirmed sales${
+                    canCompare && previousRevenueTotal > 0
+                      ? `, ${revenueTotal >= previousRevenueTotal ? "up" : "down"} from ${formatCurrency(Math.round(previousRevenueTotal))}`
+                      : ""
+                  }`
+                : sales
+                  ? `${formatCurrency(Math.round(sales.totalRevenue))} paid and delivered in ${rangeDays} days`
+                  : "Revenue"
+            }
+            description={
+              series
+                ? `Confirmed sales per day${canCompare ? `, with the previous ${rangeDays} days as a grey line` : ""}.`
+                : "Revenue from paid and delivered orders, per day."
+            }
+            animationDelay={340}
+            legend={
+              series && canCompare ? (
+                <ChartLegend
+                  items={[
+                    { label: `Last ${rangeDays} days`, color: CATEGORICAL[0] },
+                    { label: `Previous ${rangeDays} days`, color: OVERFLOW_COLOR, shape: "line" },
+                  ]}
+                />
+              ) : undefined
+            }
+          >
+            {series ? (
+              <TrendChart
+                data={series}
+                xKey="date"
+                series={[{ key: "sales", label: "Confirmed sales", colorIndex: 0 }]}
+                ghost={canCompare ? { key: "previousSales", label: "Previous period", dateKey: "previousDate" } : undefined}
+                formatValue={(value) => formatCurrency(Math.round(value))}
+                formatTick={formatCompactGhs}
+                formatX={formatDashboardDay}
+                height={300}
+                emptyMessage="No confirmed sales in this period or the one before."
+              />
+            ) : (
+              <TrendChart
+                data={sales?.data ?? []}
+                xKey="date"
+                series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
+                formatValue={(value) => formatCurrency(Math.round(value))}
+                formatTick={formatCompactGhs}
+                formatX={formatDashboardDay}
+                fillDays={rangeDays}
+                height={300}
+                emptyMessage="No paid orders in this period yet."
+              />
+            )}
+          </ChartCard>
+
+          <ChartCard
+            title="Top stores"
+            description={`By gross merchandise value, last ${rangeDays} days.`}
+            animationDelay={380}
+          >
+            <RankedBars
+              rows={topVendors.map((vendor) => ({
+                id: vendor.storeId,
+                label: vendor.storeName,
+                caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}`,
+                value: vendor.gmv,
+                valueLabel: formatCurrency(Math.round(vendor.gmv)),
+              }))}
+              emptyMessage="No store has recorded a paid order in this period."
+            />
+          </ChartCard>
+        </div>
+
+        {/* Busy-times heatmap lives on /analytics only: it is a staffing
+            question, not a morning one. */}
+        {funnel ? (
+          <div className="grid gap-4">
+            <InsightCard
+              title={
+                journeyGuard.title
+              }
+              description={`What happened to the ${funnel.stages[0].count} orders placed in the last ${rangeDays} days.${journeyGuard.note ? ` ${journeyGuard.note}` : ""}`}
+              table={{
+                filename: `odos-order-funnel-${rangeDays}d.csv`,
+                rows: funnel.stages,
+                columns: [
+                  { header: "Step", value: (row) => row.label },
+                  { header: "Orders", value: (row) => row.count, numeric: true },
+                  {
+                    header: "Share of placed",
+                    value: (row) =>
+                      funnel.stages[0].count > 0 ? `${Math.round((row.count / funnel.stages[0].count) * 100)}%` : "0%",
+                    numeric: true,
+                  },
+                ],
+              }}
+            >
+              <FunnelBars
+                stages={funnel.stages}
+                note={
+                  <>
+                    Based on each order's current status.
+                    {funnel.cancelled > 0 ? ` ${funnel.cancelled} cancelled.` : ""}{" "}
+                    <button
+                      type="button"
+                      onClick={() => navigate("/orders/full")}
+                      className="text-ink2 underline decoration-lineStrong underline-offset-4 hover:text-ink"
+                    >
+                      Open orders
+                    </button>
+                  </>
+                }
+              />
+            </InsightCard>
+          </div>
+        ) : null}
+      </section>
+
     </div>
   );
 }

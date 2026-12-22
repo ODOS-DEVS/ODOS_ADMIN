@@ -179,6 +179,25 @@ export type HealthItem = {
   openLabel?: string;
 };
 
+/**
+ * "3 of 3", "23 hours": numbers in Lora, the words between them in Plex, so a
+ * value never reads as letter-spaced Lora.
+ */
+function MixedFigure({ value }: { value: string }) {
+  const parts = value.split(/(\d[\d,.]*%?)/).filter(Boolean);
+  return (
+    <>
+      {parts.map((part, index) =>
+        /^\d/.test(part) ? (
+          <span key={index} className="figure">{part}</span>
+        ) : (
+          <span key={index} className="font-sans text-[14px] font-normal text-textMuted">{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 export function HealthGrid({ items }: { items: HealthItem[] }) {
   return (
     <div className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
@@ -189,7 +208,9 @@ export function HealthGrid({ items }: { items: HealthItem[] }) {
             <InfoTip text={item.info} label={`How ${item.label.toLowerCase()} is worked out`} />
           </p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="figure text-[22px] font-semibold leading-7 text-ink">{item.value}</span>
+            <span className="text-[22px] font-semibold leading-7 text-ink">
+              <MixedFigure value={item.value} />
+            </span>
             <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink2">
               <span className={clsx("size-[7px] shrink-0 rounded-full", LEVEL_DOT[item.level])} aria-hidden />
               {LEVEL_WORD[item.level]}

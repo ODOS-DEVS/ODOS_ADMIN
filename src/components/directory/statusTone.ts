@@ -20,7 +20,7 @@ const TONES: Record<string, StateTone> = {
   paid: "success",
   failed: "danger",
   refunded: "neutral", // money went back: closed, not failed
-  partially_refunded: "warning",
+  partially_refunded: "neutral", // money already went back (part of it): closed like "refunded", not waiting
   // refund lifecycle. "successful" is the only one that means the money is
   // actually back; "approved" is still in progress, so it is blue, not green.
   approved: "info",

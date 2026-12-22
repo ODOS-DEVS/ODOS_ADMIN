@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { requestJson } from "@/api/client";
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { TrendChart } from "@/components/charts/TrendChart";
+import { InfoTip } from "@/components/analytics/InsightKit";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { formatCurrency, formatCurrencyExact } from "@/utils/format";
@@ -119,8 +120,14 @@ export default function AdminDashboardPage() {
 
   // Flat is not good news: only a real change earns a colour.
   const growthTone = (value: number) => (value > 0 ? "text-success-text" : value < 0 ? "text-danger-text" : "text-textMuted");
+  // The KPI endpoint returns exactly 0 growth when last month had nothing to
+  // compare with, so a 0 next to a non-zero month reads as "none last month".
+  const growthText = (percent: number, current: number) =>
+    percent === 0 && current > 0
+      ? "None last month to compare"
+      : `${percent > 0 ? "+" : ""}${percent.toFixed(1)}% vs last month`;
   const cell = "min-w-0 bg-surface px-4 py-3.5";
-  const label = "text-[13px] font-medium text-textMuted";
+  const label = "flex items-center gap-1 text-[13px] font-medium text-textMuted";
   const figure = "figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink";
   const money = (value: number) => formatCurrencyExact(value);
 
@@ -128,22 +135,28 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Analytics dashboard</h1>
-        <p className="mt-1 text-sm text-textMuted">Real-time marketplace metrics and insights</p>
+        <p className="mt-1 text-sm text-textMuted">Today, this month and the last 7 days at a glance.</p>
       </div>
 
       {kpiMetrics && (
         <div className="kpi-strip">
           <div className={cell}>
-            <p className={label}>Today's revenue</p>
+            <p className={label}>
+              Paid orders today
+              <InfoTip text="Value of orders placed today that are already paid or delivered. The Dashboard's “placed today” figure counts every order placed today, paid or not, so it is usually higher." />
+            </p>
             <p className={figure}>{money(kpiMetrics.today.revenue)}</p>
           </div>
           <div className={cell}>
-            <p className={label}>Today's orders</p>
+            <p className={label}>Orders placed today</p>
             <p className={figure}>{kpiMetrics.today.orders}</p>
           </div>
           <div className={cell}>
-            <p className={label}>Conversion rate</p>
-            <p className={figure}>{kpiMetrics.platform.conversion_rate.toFixed(2)}%</p>
+            <p className={label}>
+              Conversion rate
+              <InfoTip text="Share of all registered users who have placed at least one order, all time. It is not a visit-to-order rate." />
+            </p>
+            <p className={figure}>{Math.round(kpiMetrics.platform.conversion_rate)}%</p>
           </div>
           <div className={cell}>
             <p className={label}>Active vendors</p>
@@ -159,27 +172,33 @@ export default function AdminDashboardPage() {
           </h2>
           <div className="kpi-strip-flush">
             <div className={cell}>
-              <p className={label}>This month revenue</p>
+              <p className={label}>
+                Paid this month
+                <InfoTip text="Value of orders placed this month that are paid or delivered." />
+              </p>
               <p className="figure mt-1 text-xl font-semibold text-ink">{money(kpiMetrics.this_month.revenue)}</p>
               <p className={`mt-1 text-[13px] tabular-nums ${growthTone(kpiMetrics.this_month.growth_vs_last_month.revenue_percent)}`}>
-                {kpiMetrics.this_month.growth_vs_last_month.revenue_percent >= 0 ? '+' : ''}{kpiMetrics.this_month.growth_vs_last_month.revenue_percent.toFixed(1)}% vs last month
+                {growthText(kpiMetrics.this_month.growth_vs_last_month.revenue_percent, kpiMetrics.this_month.revenue)}
               </p>
             </div>
             <div className={cell}>
               <p className={label}>This month orders</p>
               <p className="figure mt-1 text-xl font-semibold text-ink">{kpiMetrics.this_month.orders}</p>
               <p className={`mt-1 text-[13px] tabular-nums ${growthTone(kpiMetrics.this_month.growth_vs_last_month.orders_percent)}`}>
-                {kpiMetrics.this_month.growth_vs_last_month.orders_percent >= 0 ? '+' : ''}{kpiMetrics.this_month.growth_vs_last_month.orders_percent.toFixed(1)}% vs last month
+                {growthText(kpiMetrics.this_month.growth_vs_last_month.orders_percent, kpiMetrics.this_month.orders)}
               </p>
             </div>
             <div className={cell}>
-              <p className={label}>Average order value</p>
+              <p className={label}>
+                Average order value
+                <InfoTip text="Paid value this month divided by every order placed this month." />
+              </p>
               <p className="figure mt-1 text-xl font-semibold text-ink">{money(kpiMetrics.this_month.avg_order_value)}</p>
             </div>
             <div className={cell}>
               <p className={label}>Total users</p>
               <p className="figure mt-1 text-xl font-semibold text-ink">{kpiMetrics.platform.total_users.toLocaleString()}</p>
-              <p className="mt-1 text-[13px] text-textMuted">{kpiMetrics.platform.unique_customers.toLocaleString()} active</p>
+              <p className="mt-1 text-[13px] text-textMuted">{kpiMetrics.platform.unique_customers.toLocaleString()} have ordered</p>
             </div>
           </div>
         </section>
@@ -287,7 +306,10 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="px-4 text-right tabular-nums text-ink">{vendor.orders}</td>
                     <td className="px-4 text-right font-medium tabular-nums text-ink">{money(vendor.gmv)}</td>
-                    <td className="px-4 text-right tabular-nums text-ink">{money(vendor.avg_order_value)}</td>
+                    {/* GMV ÷ orders, computed here: the endpoint's avg_order_value averages
+                        whole baskets, so it can exceed the store's own GMV per order
+                        (backend follow-up). */}
+                    <td className="px-4 text-right tabular-nums text-ink">{money(vendor.orders > 0 ? vendor.gmv / vendor.orders : 0)}</td>
                   </tr>
                 ))}
               </tbody>

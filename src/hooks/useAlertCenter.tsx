@@ -20,6 +20,7 @@ import { getSupportChatThreads } from "@/api/chatApi";
 import { getVendorApplicationsPage } from "@/api/vendorApplicationsApi";
 import {
   deriveTasks,
+  isAdminFacingUpdate,
   SPIKE_MIN_DELTA,
   SPIKE_MIN_RATIO,
   type AlertTask,
@@ -70,6 +71,8 @@ type AlertCenterValue = {
   /** Urgent tasks still shown in the banner today. */
   bannerTasks: AlertTask[];
   notifications: NotificationItem[];
+  /** The notifications the bell shows: see isAdminFacingUpdate. */
+  bellUpdates: NotificationItem[];
   notificationsState: LoadState;
   notificationsHasMore: boolean;
   unreadCount: number;
@@ -438,8 +441,10 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
     [bannerDismissals, urgentTasks],
   );
 
-  const unreadCount = useMemo(() => notifications.filter((item) => !item.read).length, [notifications]);
-  const unreadCapped = notificationsHasMore && unreadCount === notifications.length && unreadCount > 0;
+  const bellUpdates = useMemo(() => notifications.filter(isAdminFacingUpdate), [notifications]);
+  // Unread counts only what the bell shows.
+  const unreadCount = useMemo(() => bellUpdates.filter((item) => !item.read).length, [bellUpdates]);
+  const unreadCapped = notificationsHasMore && unreadCount === bellUpdates.length && unreadCount > 0;
   const taskCount = useMemo(() => openTasks.reduce((sum, task) => sum + task.count, 0), [openTasks]);
   const badgeCount = taskCount;
 
@@ -549,7 +554,7 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
       seenNotificationIdsRef.current = ids;
       return;
     }
-    const fresh = notifications.filter((item) => !seen.has(item.id) && !item.read);
+    const fresh = notifications.filter((item) => !seen.has(item.id) && !item.read && isAdminFacingUpdate(item));
     ids.forEach((id) => seen.add(id));
     if (fresh.length === 0) return;
     const title = fresh.length === 1 ? fresh[0].title : `${fresh.length} new updates`;
@@ -681,6 +686,7 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
       urgentTasks,
       bannerTasks,
       notifications,
+      bellUpdates,
       notificationsState,
       notificationsHasMore,
       unreadCount,
@@ -706,6 +712,7 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
     [
       badgeCount,
       bannerTasks,
+      bellUpdates,
       closePanel,
       dismissBanner,
       isRefreshing,

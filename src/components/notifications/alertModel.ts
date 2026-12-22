@@ -306,6 +306,46 @@ export function categorizeNotification(item: NotificationItem): NotificationCate
   return item.type;
 }
 
+/**
+ * Bell filter (the bell's Updates tab, its unread dot and count, and arrival
+ * toasts only — /notifications/full still lists everything).
+ *
+ * /admin/notifications returns every notification the platform sent, including
+ * ones addressed to a single shopper or vendor about their own account. In the
+ * admin's bell those read as if written to the admin and keep the unread dot on
+ * for nothing. Rule: leave out
+ *   1. anything of type "user" (account lifecycle), and
+ *   2. any message written to its recipient about their own account, email,
+ *      password, profile or booking ("Your account is ready", "Email verified",
+ *      "Password changed", "Booking accepted/confirmed", "Pay to lock in…").
+ * Everything else (orders, payouts, vendors, stores, system) stays.
+ */
+const RECIPIENT_FACING_PATTERN =
+  /(your (account|password|email|profile|booking|phone)|email verified|password (changed|updated|reset)|account is ready|booking (accepted|confirmed|declined|cancelled)|pay to lock)/i;
+
+export function isAdminFacingUpdate(item: NotificationItem): boolean {
+  if (item.type === "user") return false;
+  return !RECIPIENT_FACING_PATTERN.test(`${item.title} ${item.message}`);
+}
+
+/** Who an update concerns, for the meta line under it. */
+export function audienceForNotification(item: NotificationItem): string {
+  switch (categorizeNotification(item)) {
+    case "order":
+      return "About an order";
+    case "payout":
+      return "About a payout";
+    case "vendor":
+      return "About a vendor";
+    case "store":
+      return "About a store";
+    case "user":
+      return "Sent to a customer";
+    default:
+      return "Platform";
+  }
+}
+
 export const NOTIFICATION_CATEGORY_LABEL: Record<NotificationCategory, string> = {
   order: "Order",
   payout: "Payout",

@@ -41,9 +41,12 @@ import {
   busiestSlots,
   dailySeries,
   formatPercent,
+  guardedFinding,
   hourByWeekday,
   hourLabel,
   newVsReturning,
+  PATTERN_MIN_ORDERS,
+  SHARE_MIN_ITEMS,
   orderFunnel,
   paymentOutcomes,
   percentChange,
@@ -64,7 +67,6 @@ import {
   type ProductMetrics,
 } from "@/api/marketplaceAnalyticsApi";
 import { BarChart } from "@/components/charts/BarChart";
-import { BreakdownDonut } from "@/components/charts/BreakdownDonut";
 import { StatusBar } from "@/components/charts/StatusBar";
 import { ChartCard, ChartLegend, RangeControl } from "@/components/charts/ChartCard";
 import { CATEGORICAL, OVERFLOW_COLOR, withOverflow } from "@/components/charts/chartPalette";
@@ -250,6 +252,7 @@ export function AnalyticsPage() {
     () => (state ? withOverflow(orderStatusMix.map((item) => ({ label: labelForStatus(String(item.label)), value: item.count }))) : []),
     [orderStatusMix, state],
   );
+  const pipelineTotal = pipelineRows.reduce((sum, row) => sum + row.value, 0);
 
   if (isLoading) {
     return <AnalyticsSkeleton />;
@@ -340,20 +343,42 @@ export function AnalyticsPage() {
     (best, segment) => (best === null || segment.userCount > best.userCount ? segment : best),
     null,
   );
-  const segmentFinding =
-    biggestSegment && state.segments && state.segments.totalUsers > 0
-      ? `${Math.round((biggestSegment.userCount / state.segments.totalUsers) * 100)}% of users are in the ${segmentLabel(biggestSegment.segment).toLowerCase()} segment`
-      : "Customer segments";
+  const segmentGuard = guardedFinding({
+    sample: state.segments?.totalUsers ?? 0,
+    min: SHARE_MIN_ITEMS,
+    noun: "users",
+    neutral: "Customer segments",
+    finding:
+      biggestSegment && state.segments && state.segments.totalUsers > 0
+        ? `${Math.round((biggestSegment.userCount / state.segments.totalUsers) * 100)}% of users are in the ${segmentLabel(biggestSegment.segment).toLowerCase()} segment`
+        : "Customer segments",
+  });
+  const segmentFinding = segmentGuard.title;
+  const busyGuard = guardedFinding({
+    sample: busy?.total ?? 0,
+    min: PATTERN_MIN_ORDERS,
+    neutral: "Orders by weekday and hour",
+    finding: busy ? `Most orders come in around ${hourLabel(busy.peakHour)}; ${Math.round(busy.weekendShare * 100)}% arrive at weekends` : "",
+  });
   const topStore = state.topVendors?.[0];
   const topStoreShare =
     topStore && state.topVendors.length > 0
       ? topStore.gmv / Math.max(state.topVendors.reduce((sum, vendor) => sum + vendor.gmv, 0), 1)
       : null;
-  const storeFinding = topStore
+  const topStoreOrders = (state.topVendors ?? []).reduce((sum, vendor) => sum + vendor.orders, 0);
+  const storeGuard = guardedFinding({
+    sample: topStoreOrders,
+    min: SHARE_MIN_ITEMS,
+    neutral: "Top stores by sales",
+    finding: "",
+  });
+  const storeFinding = topStore && storeGuard.note === null && topStoreOrders >= SHARE_MIN_ITEMS
     ? `${topStore.storeName} leads with ${formatCurrency(Math.round(topStore.gmv))}${
         topStoreShare !== null && state.topVendors.length > 1 ? `, ${Math.round(topStoreShare * 100)}% of the top ${state.topVendors.length}` : ""
       }`
-    : `No store sales in the last ${rangeDays} days`;
+    : topStore
+      ? storeGuard.title
+      : `No store sales in the last ${rangeDays} days`;
   const paymentFinding = payments
     ? payments.failureRate === null
       ? `No payment finished in the last ${rangeDays} days`
@@ -372,7 +397,7 @@ export function AnalyticsPage() {
       <AdminPageIntro
         eyebrow="Insights"
         title="Analytics"
-        description="How the marketplace is doing: money, orders, customers, stores and promotions. Every section follows the period you pick below."
+        description="How the marketplace is doing: money, orders, customers, stores and promotions. The all-time figures come first; every section after the period bar follows the period you pick."
         meta={`Updated ${formatDateTime(new Date().toISOString())}`}
         actions={
           <AdminHeaderActions>
@@ -397,31 +422,10 @@ export function AnalyticsPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-4 py-2.5">
-        <span className="text-[13.5px] font-medium text-ink">Period</span>
-        <RangeControl
-          ariaLabel="Period for every section on this page"
-          options={RANGE_OPTIONS.map((option) => ({ ...option, label: `Last ${option.value} days` }))}
-          value={rangeDays}
-          onChange={setRangeDays}
-        />
-        <label className="inline-flex cursor-pointer items-center gap-2 text-[13.5px] text-ink2">
-          <input
-            type="checkbox"
-            checked={compare}
-            onChange={(event) => setCompare(event.target.checked)}
-            className="size-4 rounded-[4px] accent-accent"
-          />
-          Compare with the {rangeDays} days before
-        </label>
-        <span className="ml-auto text-[12.5px] text-textMuted">
-          {periodRangeLabel}
-        </span>
-      </div>
-
       <section aria-labelledby="alltime-title" className="space-y-2">
+        {/* Above the period bar on purpose: these figures do not follow it. */}
         <h2 id="alltime-title" className="text-[13px] font-medium text-textMuted">
-          All time, and this month against last month
+          <span className="text-ink">All time</span>, with this month against last month. The period below does not change these.
         </h2>
         <div className="kpi-strip">
           <MetricStat
@@ -462,6 +466,28 @@ export function AnalyticsPage() {
           />
         </div>
       </section>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-4 py-2.5">
+        <span className="text-[13.5px] font-medium text-ink">Period</span>
+        <RangeControl
+          ariaLabel="Period for every section on this page"
+          options={RANGE_OPTIONS.map((option) => ({ ...option, label: `Last ${option.value} days` }))}
+          value={rangeDays}
+          onChange={setRangeDays}
+        />
+        <label className="inline-flex cursor-pointer items-center gap-2 text-[13.5px] text-ink2">
+          <input
+            type="checkbox"
+            checked={compare}
+            onChange={(event) => setCompare(event.target.checked)}
+            className="size-4 rounded-[4px] accent-accent"
+          />
+          Compare with the {rangeDays} days before
+        </label>
+        <span className="ml-auto text-[12.5px] text-textMuted">
+          {periodRangeLabel}
+        </span>
+      </div>
 
       {/* ---------------------------------------------------------------- */}
       <FindingSection
@@ -559,21 +585,32 @@ export function AnalyticsPage() {
             )}
           </InsightCard>
 
-          <ChartCard
+          {/* Ranked single-hue bars, not a donut: statuses are words, not colours
+              (AMENDMENT 2), and few categories compare better along one baseline. */}
+          <InsightCard
             title="Order pipeline"
-            description="Where recent orders currently sit."
+            description={`Where the ${dashboard.recentOrders.length} most recent orders currently sit.`}
+            table={{
+              filename: "odos-order-pipeline.csv",
+              rows: pipelineRows,
+              columns: [
+                { header: "Status", value: (row) => row.label },
+                { header: "Orders", value: (row) => row.value, numeric: true },
+                { header: "Share", value: (row) => `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}%`, numeric: true },
+              ],
+            }}
           >
-            <BreakdownDonut
-              rows={pipelineRows}
-              labelHeader="Status"
-              formatValue={(value) => `${value} order${value === 1 ? "" : "s"}`}
-              centerLabel={{
-                value: String(dashboard.recentOrders.length),
-                caption: "recent orders",
-              }}
+            <RankedBars
+              rows={pipelineRows.map((row) => ({
+                id: row.label,
+                label: row.label,
+                caption: `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}% of recent orders`,
+                value: row.value,
+                valueLabel: String(row.value),
+              }))}
               emptyMessage="No recent orders to break down."
             />
-          </ChartCard>
+          </InsightCard>
         </div>
 
         <div className="grid gap-4 xl:grid-cols-3">
@@ -614,7 +651,7 @@ export function AnalyticsPage() {
 
           <ChartCard
             title="Orders by weekday"
-            description="Average confirmed orders by weekday."
+            description={`Average confirmed orders by weekday.${busyGuard.note ? ` ${busyGuard.note}` : ""}`}
           >
             <BarChart
               rows={weekdayRows}
@@ -630,8 +667,8 @@ export function AnalyticsPage() {
 
         {heat && busy ? (
           <InsightCard
-            title={busy.total === 0 ? "Busy times" : `Most orders come in around ${hourLabel(busy.peakHour)}; ${Math.round(busy.weekendShare * 100)}% arrive at weekends`}
-            description={`Orders placed by weekday and hour, last ${rangeDays} days, Ghana time. Darker means more.`}
+            title={busyGuard.title}
+            description={`Orders placed by weekday and hour, last ${rangeDays} days, Ghana time. Darker means more.${busyGuard.note ? ` ${busyGuard.note}` : ""}`}
             info="Use it to plan support and dispatch cover, and to time promotions and push notifications."
             table={{
               filename: `odos-orders-by-hour-${rangeDays}d.csv`,
@@ -774,7 +811,7 @@ export function AnalyticsPage() {
         {state.segments ? (
           <InsightCard
             title={segmentFinding}
-            description={`${state.segments.totalUsers} users, grouped by how they buy.`}
+            description={`${state.segments.totalUsers} users, grouped by how they buy.${segmentGuard.note ? ` ${segmentGuard.note}` : ""}`}
             table={{
               filename: "odos-customer-segments.csv",
               rows: state.segments.segments,
@@ -806,7 +843,7 @@ export function AnalyticsPage() {
         id="catalog"
         kicker="Stores and products"
         finding={storeFinding}
-        context="Which stores, categories and products bring the money in."
+        context={`Which stores, categories and products bring the money in.${storeGuard.note ? ` ${storeGuard.note}` : ""}`}
       >
         <div className="grid gap-4 xl:grid-cols-3">
           <InsightCard
@@ -821,7 +858,9 @@ export function AnalyticsPage() {
                 { header: "Store", value: (row) => row.storeName },
                 { header: "Orders", value: (row) => row.orders, numeric: true },
                 { header: "GMV (GHS)", value: (row) => row.gmv.toFixed(2), numeric: true },
-                { header: "Avg order (GHS)", value: (row) => row.avgOrderValue.toFixed(2), numeric: true },
+                // Computed here: the backend's avg_order_value can exceed GMV ÷ orders
+                // (backend follow-up), and an average must agree with the figures beside it.
+                { header: "Avg order (GHS)", value: (row) => (row.orders > 0 ? row.gmv / row.orders : 0).toFixed(2), numeric: true },
               ],
             }}
           >
@@ -830,7 +869,7 @@ export function AnalyticsPage() {
                 id: vendor.storeId,
                 label: vendor.storeName,
                 caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}, ${formatCurrency(
-                  Math.round(vendor.avgOrderValue),
+                  Math.round(vendor.orders > 0 ? vendor.gmv / vendor.orders : 0),
                 )} avg`,
                 value: vendor.gmv,
                 valueLabel: formatCurrency(Math.round(vendor.gmv)),
