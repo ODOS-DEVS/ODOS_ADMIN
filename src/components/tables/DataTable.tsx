@@ -25,7 +25,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full text-[13.5px]">
+      <table className="w-full min-w-[34rem] text-[13.5px]">
         <thead className="border-b border-line bg-surface">
           <tr>
             {columns.map((column) => (
