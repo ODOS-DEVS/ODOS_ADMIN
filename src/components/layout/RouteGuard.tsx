@@ -44,7 +44,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-warning-soft text-warning-text">
+      <span className="text-warning-text">
         <ShieldOff className="size-6" aria-hidden />
       </span>
       <p className="text-xs font-semibold text-textSubtle">

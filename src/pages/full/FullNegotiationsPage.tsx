@@ -274,7 +274,7 @@ export function FullNegotiationsPage() {
       >
         {detail ? (
           <div className="space-y-5">
-            <div className="rounded-xl border border-line p-4">
+            <div className="rounded-card border border-line p-4">
               <p className="font-medium">{detail.productTitle}</p>
               <p className="mt-1 text-xs text-textMuted">
                 {detail.customerName ?? "Buyer"} to {detail.vendorName ?? detail.storeName ?? "Seller"}
@@ -322,7 +322,7 @@ export function FullNegotiationsPage() {
             </div>
 
             {detail.agreement ? (
-              <div className="rounded-xl border border-line p-4">
+              <div className="rounded-card border border-line p-4">
                 <h3 className="text-sm font-semibold">Agreement {detail.agreement.reference}</h3>
                 <p className="mt-1 text-sm">
                   {money(detail.agreement.agreedUnitPrice)} × {detail.agreement.quantity}, down from{" "}
@@ -359,7 +359,7 @@ export function FullNegotiationsPage() {
               </div>
             ) : null}
 
-            <div className="rounded-xl border border-line p-4">
+            <div className="rounded-card border border-line p-4">
               <h3 className="text-sm font-semibold">Moderation</h3>
               <p className="mt-1 text-xs text-textMuted">
                 Stops new offers. Agreements already struck stay valid until they expire or are

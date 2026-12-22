@@ -349,7 +349,7 @@ export function CategoryStudioPage() {
                   className={`rounded-card border px-4 py-3 text-left transition ${
                     active
                       ? "border-ink bg-navSelected "
-                      : "border-line bg-surfaceMuted hover:border-accent/30"
+                      : "border-line bg-surface hover:border-lineStrong hover:bg-surfaceMuted"
                   }`}
                 >
                   <p className="text-sm font-semibold text-textStrong">
@@ -362,13 +362,13 @@ export function CategoryStudioPage() {
           </div>
 
           {activeSection === "identity" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <Tag className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Category identity
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -444,13 +444,13 @@ export function CategoryStudioPage() {
           ) : null}
 
           {activeSection === "visual" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <ImagePlus className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Visual artwork
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -469,7 +469,7 @@ export function CategoryStudioPage() {
               />
 
               <div
-                className="rounded-panel border border-dashed border-line bg-surfaceMuted p-6"
+                className="rounded-card border border-dashed border-line bg-surfaceMuted p-6"
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   event.preventDefault();
@@ -479,7 +479,7 @@ export function CategoryStudioPage() {
                 }}
               >
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
-                  <div className="size-44 overflow-hidden rounded-panel border border-line bg-surface">
+                  <div className="size-44 overflow-hidden rounded-card border border-line bg-surface">
                     {previewUrl ? (
                       <img
                         src={previewUrl}
@@ -527,13 +527,13 @@ export function CategoryStudioPage() {
           ) : null}
 
           {activeSection === "taxonomy" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <Layers3 className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Subcategory taxonomy
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -592,7 +592,7 @@ export function CategoryStudioPage() {
                       key={suggestion}
                       type="button"
                       onClick={() => addSubcategory(suggestion)}
-                      className="rounded-[18px] border border-line bg-surfaceMuted px-4 py-3 text-left text-sm text-textMuted transition hover:border-accent/30 hover:text-textStrong"
+                      className="rounded-card border border-line bg-surfaceMuted px-4 py-3 text-left text-sm text-textMuted transition hover:border-accent/30 hover:text-textStrong"
                     >
                       + {suggestion}
                     </button>
@@ -603,13 +603,11 @@ export function CategoryStudioPage() {
           ) : null}
 
           {activeSection === "publish" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-success/10 p-2.5 text-success">
-                  <CheckCircle2 className="size-4" />
-                </div>
+                <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Review & publish
                   </h2>
                   <p className="text-sm text-textMuted">

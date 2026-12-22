@@ -246,8 +246,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
+        aria-hidden
       />
       <aside
+        aria-label="Main navigation"
         className={`fixed left-0 top-0 z-40 flex h-screen w-[15rem] max-w-[85vw] flex-col border-r border-line bg-canvas transition-transform duration-200 lg:max-w-none lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}

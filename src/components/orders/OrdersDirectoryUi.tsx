@@ -55,9 +55,9 @@ export function OrderAmountCell({ order }: { order: Order }) {
 export function OrdersDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }

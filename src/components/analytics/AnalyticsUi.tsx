@@ -71,7 +71,7 @@ export function MetricRow({
   return (
     <div
       className={clsx(
-        " rounded-xl border px-3 py-2.5",
+        " rounded-card border px-3 py-2.5",
         toneBorder[tone],
       )}
     >
@@ -146,13 +146,13 @@ export function DistributionList({
 export function AnalyticsSkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-48 rounded-panel" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-2xl" />
+      <SkeletonBlock className="h-48 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
       <div className="grid gap-4 xl:grid-cols-12">
-        <SkeletonBlock className="h-72 rounded-2xl xl:col-span-8" />
-        <SkeletonBlock className="h-72 rounded-2xl xl:col-span-4" />
+        <SkeletonBlock className="h-72 rounded-card xl:col-span-8" />
+        <SkeletonBlock className="h-72 rounded-card xl:col-span-4" />
       </div>
-      <SkeletonBlock className="h-64 rounded-2xl" />
+      <SkeletonBlock className="h-64 rounded-card" />
     </div>
   );
 }
@@ -160,10 +160,10 @@ export function AnalyticsSkeleton() {
 export function FullAnalyticsSkeleton() {
   return (
     <div className="space-y-4">
-      <SkeletonBlock className="h-20 rounded-2xl" />
-      <SkeletonBlock className="h-10 rounded-xl" />
+      <SkeletonBlock className="h-20 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
       {Array.from({ length: 8 }).map((_, index) => (
-        <SkeletonBlock key={`full-analytics-section-${index}`} className="h-48 rounded-2xl" />
+        <SkeletonBlock key={`full-analytics-section-${index}`} className="h-48 rounded-card" />
       ))}
     </div>
   );
@@ -202,7 +202,7 @@ export function ReportSectionNav({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="sticky top-0 z-20 overflow-hidden rounded-2xl border border-line/80 bg-surface/95">
+    <div className="sticky top-0 z-20 overflow-hidden rounded-card border border-line/80 bg-surface/95">
       <div className="overflow-x-auto">
         <div className="flex min-w-max items-center gap-1 p-2">
           {groups.map((group, groupIndex) => (
@@ -224,7 +224,7 @@ export function ReportSectionNav({
                   type="button"
                   onClick={() => onSelect(section.id)}
                   className={clsx(
-                    "shrink-0 rounded-xl px-3.5 py-2 text-xs font-medium transition",
+                    "shrink-0 rounded-card px-3.5 py-2 text-xs font-medium transition",
                     activeId === section.id
                       ? "bg-accent text-accentForeground"
                       : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong",

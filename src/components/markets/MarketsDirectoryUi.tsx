@@ -21,7 +21,7 @@ export function MarketMark({ name, imageUrl }: { name: string; imageUrl?: string
       <img
         src={imageUrl}
         alt={name}
-        className="size-11 shrink-0 rounded-xl border border-line object-cover ring-1 ring-accent/10"
+        className="size-11 shrink-0 rounded-card border border-line object-cover ring-1 ring-accent/10"
       />
     );
   }
@@ -80,10 +80,10 @@ export function MarketNameCell({ market }: { market: Market }) {
 export function MarketsDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={3} className="grid grid-cols-2 gap-3 lg:grid-cols-3" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-10 rounded-xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={3} className="grid grid-cols-2 gap-3 lg:grid-cols-3" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }

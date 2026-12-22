@@ -68,7 +68,7 @@ function QuickLinkTile({
     <button
       type="button"
       onClick={() => navigate(href)}
-      className="flex min-h-[6.25rem] flex-col justify-between rounded-xl border border-line bg-surfaceMuted p-4 text-left transition hover:border-accent/30 hover:"
+      className="flex min-h-[6.25rem] flex-col justify-between rounded-card border border-line p-4 text-left transition hover:border-accent/30 hover:"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="flex size-9 items-center justify-center text-textMuted">
@@ -86,7 +86,7 @@ function QuickLinkTile({
 
 function IdentifierRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface px-4 py-3">
+    <div className="rounded-card border border-line bg-surface px-4 py-3">
       <p className="text-xs font-semibold text-textSubtle">{label}</p>
       <p className="mt-1.5 break-all text-xs leading-relaxed text-textStrong" title={value}>
         {value}
@@ -104,7 +104,7 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-line bg-surface p-6">
+      <section className="rounded-card border border-line bg-surface p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <VendorMark name={vendor.businessName} size="lg" />

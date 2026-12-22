@@ -103,12 +103,12 @@ export function AuditLogPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search action, entity, event type"
-            className="rounded-xl border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
+            className="rounded-control border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
           />
           <select
             value={actorType}
             onChange={(event) => setActorType(event.target.value)}
-            className="rounded-xl border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
+            className="rounded-control border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
           >
             <option value="">All actors</option>
             <option value="user">User</option>
@@ -119,7 +119,7 @@ export function AuditLogPage() {
           <select
             value={eventType}
             onChange={(event) => setEventType(event.target.value)}
-            className="rounded-xl border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
+            className="rounded-control border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong outline-none focus:border-accent/40"
           >
             <option value="">All event types</option>
             <option value="user.login">User login</option>

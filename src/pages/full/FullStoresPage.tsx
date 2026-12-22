@@ -78,7 +78,7 @@ const STORE_TABS = [
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 type StoreFormState = {
   name: string;
@@ -818,7 +818,7 @@ export function FullStoresPage() {
                 setLogoPreview(file ? URL.createObjectURL(file) : null);
                 event.target.value = "";
               }}
-              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-xl file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
+              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-card file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
             />
           </div>
 
@@ -836,11 +836,11 @@ export function FullStoresPage() {
                 setBannerPreview(file ? URL.createObjectURL(file) : null);
                 event.target.value = "";
               }}
-              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-xl file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
+              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-card file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
             />
           </div>
 
-          <div className="md:col-span-2 rounded-panel border border-line bg-surfaceMuted p-5">
+          <div className="md:col-span-2 rounded-card border border-line bg-surfaceMuted p-5">
             <p className="text-sm font-semibold text-textStrong">Storefront preview</p>
             <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface">
               <div className="h-40 w-full bg-surfaceMuted">

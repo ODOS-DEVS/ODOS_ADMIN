@@ -56,7 +56,7 @@ const statusOptions = [
 ];
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 /** The business type in a reviewer's words, from the API's own vocabulary. */
 function businessTypeLabel(offerings: string[]): string {

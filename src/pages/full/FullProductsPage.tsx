@@ -45,6 +45,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useQueueSearchParams } from "@/hooks/useQueueSearchParams";
+import { formatMoney } from "@/utils/money";
 import { useToast } from "@/hooks/useToast";
 import type { Category, Product, ProductStatus } from "@/types";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -359,15 +360,15 @@ export function FullProductsPage() {
     () => [
       {
         key: "product",
-        header: "Product name",
+        header: "Product",
         sortable: true,
         className: "min-w-[15rem]",
         render: (product) => (
           <div className="flex min-w-0 items-center gap-3">
             <ProductMark name={product.name} imageUrl={product.images[0]} />
             <div className="min-w-0">
-              <p className="truncate font-medium text-textStrong">{product.name}</p>
-              <p className="truncate text-xs text-textMuted">
+              <p className="truncate text-ink">{product.name}</p>
+              <p className="truncate text-[12.5px] text-textMuted">
                 {product.category}
                 {product.storeName ? `, ${product.storeName}` : ""}
               </p>
@@ -377,13 +378,13 @@ export function FullProductsPage() {
       },
       {
         key: "created",
-        header: "ID & created",
+        header: "ID, created",
         sortable: true,
         className: "min-w-[10rem]",
         render: (product) => (
           <div className="min-w-0">
-            <p className="truncate font-mono text-[13px] text-textStrong">#{product.id}</p>
-            <p className="mt-0.5 text-xs text-textMuted">{formatDate(product.createdAt)}</p>
+            <p className="ref-id truncate">#{product.id}</p>
+            <p className="mt-0.5 text-[12.5px] text-textMuted">{formatDate(product.createdAt)}</p>
           </div>
         ),
       },
@@ -391,15 +392,15 @@ export function FullProductsPage() {
         key: "price",
         header: "Price",
         sortable: true,
-        className: "whitespace-nowrap",
+        className: "w-[8rem] whitespace-nowrap text-right",
         render: (product) => (
-          <div>
-            <p className="font-semibold tabular-nums text-textStrong">
-              {formatCurrency(product.price)}
+          <div className="text-right">
+            <p className="tabular-nums text-ink">
+              {formatMoney(product.price)}
             </p>
             {product.oldPrice ? (
-              <p className="mt-0.5 text-xs tabular-nums text-textMuted line-through">
-                {formatCurrency(product.oldPrice)}
+              <p className="mt-0.5 text-[12.5px] tabular-nums text-textMuted line-through">
+                {formatMoney(product.oldPrice)}
               </p>
             ) : null}
           </div>
@@ -425,7 +426,7 @@ export function FullProductsPage() {
       },
       {
         key: "actions",
-        header: "Action",
+        header: "Actions",
         className: TABLE_ACTIONS_COLUMN_CLASS_WIDE,
         render: (product) => (
           <ProductTableActions

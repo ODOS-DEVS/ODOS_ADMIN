@@ -330,7 +330,7 @@ export function DisputeDeskPanel() {
         {reading && (
           <div className="space-y-4">
             {/* The money, first. It is what the decision actually moves. */}
-            <div className="rounded-xl border border-border bg-surfaceMuted/60 p-3">
+            <div className="rounded-card border border-border bg-surfaceMuted/60 p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-[13px] text-textMuted">Held against this booking</span>
                 <span className="text-base font-semibold tabular-nums text-textStrong">
@@ -377,7 +377,7 @@ export function DisputeDeskPanel() {
             </dl>
 
             {/* --- The claim --- */}
-            <section className="rounded-xl border border-border p-3">
+            <section className="rounded-card border border-border p-3">
               <p className="text-[13px] font-medium text-textStrong">
                 <Scale className="mr-1.5 inline size-3.5 align-[-2px]" aria-hidden />
                 {reading.raisedByRole === "customer" ? "The customer says" : "The provider says"}
@@ -405,7 +405,7 @@ export function DisputeDeskPanel() {
             </section>
 
             {/* --- The reply --- */}
-            <section className="rounded-xl border border-border p-3">
+            <section className="rounded-card border border-border p-3">
               <p className="text-[13px] font-medium text-textStrong">
                 {reading.raisedByRole === "customer" ? "The provider replies" : "The customer replies"}
               </p>
@@ -436,7 +436,7 @@ export function DisputeDeskPanel() {
             </section>
 
             {reading.evidence.some((e) => e.actorRole === "admin") && (
-              <section className="rounded-xl border border-border p-3">
+              <section className="rounded-card border border-border p-3">
                 <p className="text-[13px] font-medium text-textStrong">Filed by ODOS</p>
                 <div className="mt-2">
                   <EvidenceGrid
@@ -447,7 +447,7 @@ export function DisputeDeskPanel() {
             )}
 
             {reading.resolutionNote && (
-              <section className="rounded-xl border border-border bg-surfaceMuted/60 p-3">
+              <section className="rounded-card border border-border bg-surfaceMuted/60 p-3">
                 <p className="text-[13px] font-medium text-textStrong">Desk notes</p>
                 <p className="mt-1 whitespace-pre-line text-[12.5px] text-textMuted">
                   {reading.resolutionNote}
@@ -456,7 +456,7 @@ export function DisputeDeskPanel() {
             )}
 
             {reading.status === "resolved" && (
-              <section className="rounded-xl border border-border p-3">
+              <section className="rounded-card border border-border p-3">
                 <p className="text-[13px] font-medium text-textStrong">
                   <ShieldCheck className="mr-1.5 inline size-3.5 align-[-2px]" aria-hidden />
                   {reading.resolution === "completed"
@@ -473,7 +473,7 @@ export function DisputeDeskPanel() {
               <>
                 <fieldset className="space-y-2">
                   <legend className="mb-1 text-[13px] font-medium text-textStrong">Outcome</legend>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-border p-3">
                     <input
                       type="radio"
                       name="dispute-outcome"
@@ -491,7 +491,7 @@ export function DisputeDeskPanel() {
                       </span>
                     </span>
                   </label>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-border p-3">
                     <input
                       type="radio"
                       name="dispute-outcome"
@@ -520,7 +520,7 @@ export function DisputeDeskPanel() {
                     onChange={(event) => setNote(event.target.value)}
                     maxLength={2000}
                     rows={3}
-                    className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-[13.5px] text-textStrong outline-none focus:border-textStrong"
+                    className="w-full rounded-card border border-border bg-surface px-3 py-2 text-[13.5px] text-textStrong outline-none focus:border-textStrong"
                     placeholder="What was decided, and on what evidence."
                   />
                   <span className="mt-1 block text-[12px] text-textMuted">

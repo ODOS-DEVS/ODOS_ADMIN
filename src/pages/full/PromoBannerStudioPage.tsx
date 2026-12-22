@@ -308,7 +308,7 @@ export function PromoBannerStudioPage() {
               key={section.id}
               type="button"
               onClick={() => setActiveSection(section.id)}
-              className={`w-full rounded-2xl px-4 py-3 text-left transition ${
+              className={`w-full rounded-control px-3 py-2.5 text-left transition-colors ${
                 activeSection === section.id
                   ? "bg-navSelected text-ink"
                   : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong"
@@ -324,7 +324,7 @@ export function PromoBannerStudioPage() {
           {activeSection === "creative" ? (
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-semibold text-textStrong">Creative</h2>
+                <h2 className="font-display text-lg font-semibold text-ink">Creative</h2>
                 <p className="mt-1 text-sm text-textMuted">
                   Write the message shoppers see on the card. Keep it short and action-oriented.
                 </p>
@@ -333,7 +333,7 @@ export function PromoBannerStudioPage() {
               <label className="block space-y-2">
                 <span className="text-sm text-textMuted">Headline</span>
                 <input
-                  className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                  className="app-input"
                   placeholder="E.g. Payday deals up to 40% off"
                   value={form.title}
                   onChange={(event) => updateForm("title", event.target.value)}
@@ -343,7 +343,7 @@ export function PromoBannerStudioPage() {
               <label className="block space-y-2">
                 <span className="text-sm text-textMuted">Supporting line</span>
                 <textarea
-                  className="min-h-24 w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                  className="app-textarea min-h-24"
                   placeholder="Tell shoppers why they should tap."
                   value={form.subtitle}
                   onChange={(event) => updateForm("subtitle", event.target.value)}
@@ -354,7 +354,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Button label</span>
                   <input
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     value={form.ctaLabel}
                     onChange={(event) => updateForm("ctaLabel", event.target.value)}
                   />
@@ -362,7 +362,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Color mood</span>
                   <select
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-select"
                     value={form.accent}
                     onChange={(event) =>
                       updateForm("accent", event.target.value as PromoBannerFormState["accent"])
@@ -384,7 +384,7 @@ export function PromoBannerStudioPage() {
                     <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                   </label>
                   {previewUrl ? (
-                    <img src={previewUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" />
+                    <img src={previewUrl} alt="" className="h-20 w-20 rounded-card object-cover" />
                   ) : null}
                 </div>
               </label>
@@ -394,7 +394,7 @@ export function PromoBannerStudioPage() {
           {activeSection === "placement" ? (
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-semibold text-textStrong">Placement</h2>
+                <h2 className="font-display text-lg font-semibold text-ink">Placement</h2>
                 <p className="mt-1 text-sm text-textMuted">
                   Home screen banners swipe as a carousel when more than one is active.
                 </p>
@@ -406,14 +406,14 @@ export function PromoBannerStudioPage() {
                     key={option.value}
                     type="button"
                     onClick={() => updateForm("placement", option.value)}
-                    className={`rounded-2xl border px-4 py-4 text-left transition ${
+                    className={`rounded-card border px-4 py-3.5 text-left transition-colors ${
                       form.placement === option.value
                         ? "border-ink bg-navSelected"
-                        : "border-line bg-surfaceMuted hover:border-accent/30"
+                        : "border-line bg-surface hover:border-lineStrong hover:bg-surfaceMuted"
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <MapPin className="mt-0.5 size-4 text-accent" />
+                      <MapPin className="mt-0.5 size-4 text-textMuted" />
                       <div>
                         <p className="font-medium text-textStrong">{option.label}</p>
                         <p className="mt-1 text-sm text-textMuted">{option.description}</p>
@@ -429,7 +429,7 @@ export function PromoBannerStudioPage() {
                   <input
                     type="number"
                     min={1}
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     value={form.sortOrder}
                     onChange={(event) => updateForm("sortOrder", Number(event.target.value) || 1)}
                   />
@@ -438,7 +438,7 @@ export function PromoBannerStudioPage() {
                   <span className="text-sm text-textMuted">Starts</span>
                   <input
                     type="datetime-local"
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     value={form.startsAt}
                     onChange={(event) => updateForm("startsAt", event.target.value)}
                   />
@@ -447,7 +447,7 @@ export function PromoBannerStudioPage() {
                   <span className="text-sm text-textMuted">Ends</span>
                   <input
                     type="datetime-local"
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     value={form.endsAt}
                     onChange={(event) => updateForm("endsAt", event.target.value)}
                   />
@@ -459,7 +459,7 @@ export function PromoBannerStudioPage() {
           {activeSection === "destination" ? (
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-semibold text-textStrong">Tap action</h2>
+                <h2 className="font-display text-lg font-semibold text-ink">Tap action</h2>
                 <p className="mt-1 text-sm text-textMuted">
                   Each banner can open a different screen — deals, a category, a product, a store, and more.
                 </p>
@@ -471,10 +471,10 @@ export function PromoBannerStudioPage() {
                     key={option.value}
                     type="button"
                     onClick={() => handleDestinationChange(option.value)}
-                    className={`rounded-2xl border px-4 py-4 text-left transition ${
+                    className={`rounded-card border px-4 py-3.5 text-left transition-colors ${
                       form.linkType === option.value
                         ? "border-ink bg-navSelected"
-                        : "border-line bg-surfaceMuted hover:border-accent/30"
+                        : "border-line bg-surface hover:border-lineStrong hover:bg-surfaceMuted"
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -492,7 +492,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Category</span>
                   <select
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-select"
                     value={form.destinationTarget}
                     onChange={(event) => updateForm("destinationTarget", event.target.value)}
                   >
@@ -510,7 +510,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Store</span>
                   <select
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-select"
                     value={form.destinationTarget}
                     onChange={(event) => updateForm("destinationTarget", event.target.value)}
                   >
@@ -528,7 +528,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Product</span>
                   <select
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-select"
                     value={form.destinationTarget}
                     onChange={(event) => updateForm("destinationTarget", event.target.value)}
                   >
@@ -546,7 +546,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Search keyword (optional)</span>
                   <input
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     placeholder="E.g. sneakers, rice cooker, perfume"
                     value={form.destinationTarget}
                     onChange={(event) => updateForm("destinationTarget", event.target.value)}
@@ -558,7 +558,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Campaign theme</span>
                   <select
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-select"
                     value={form.campaignTag}
                     onChange={(event) => {
                       updateForm("campaignTag", event.target.value);
@@ -579,7 +579,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Minimum vendor discount (%)</span>
                   <input
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     inputMode="numeric"
                     placeholder="e.g. 20"
                     value={form.destinationTarget}
@@ -596,7 +596,7 @@ export function PromoBannerStudioPage() {
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Website URL</span>
                   <input
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     placeholder="https://example.com/offer"
                     value={form.destinationTarget}
                     onChange={(event) => updateForm("destinationTarget", event.target.value)}
@@ -609,14 +609,14 @@ export function PromoBannerStudioPage() {
           {activeSection === "publish" ? (
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-semibold text-textStrong">Publish</h2>
+                <h2 className="font-display text-lg font-semibold text-ink">Publish</h2>
                 <p className="mt-1 text-sm text-textMuted">Review the checklist, then publish when ready.</p>
               </div>
 
               <label className="block space-y-2">
                 <span className="text-sm text-textMuted">Status</span>
                 <select
-                  className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                  className="app-select"
                   value={form.status}
                   onChange={(event) =>
                     updateForm("status", event.target.value as PromoBannerFormState["status"])
@@ -627,7 +627,7 @@ export function PromoBannerStudioPage() {
                 </select>
               </label>
 
-              <div className="space-y-3 rounded-2xl border border-line bg-surfaceMuted p-4">
+              <div className="space-y-3 rounded-card border border-line p-4">
                 {readiness.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 text-sm">
                     {item.done ? (

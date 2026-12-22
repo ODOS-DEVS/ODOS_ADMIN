@@ -14,13 +14,13 @@ export function ProductMark({ name, imageUrl }: { name: string; imageUrl?: strin
       <img
         src={imageUrl}
         alt={name}
-        className="size-10 shrink-0 rounded-xl border border-line object-cover"
+        className="size-9 shrink-0 rounded-control border border-lineSoft bg-surfaceMuted object-cover"
       />
     );
   }
 
   return (
-    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surfaceMuted text-xs text-textMuted">
+    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control border border-lineSoft bg-surfaceMuted text-xs text-textSubtle">
       —
     </span>
   );
@@ -80,9 +80,9 @@ export function ProductTableActions({
 export function ProductsDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }

@@ -630,7 +630,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-line bg-surface px-4 py-3"
+                className="rounded-card border border-line bg-surface px-4 py-3"
               >
                 <p className="text-xs font-semibold text-textSubtle">
                   {item.label}
@@ -641,13 +641,13 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+            <div className="rounded-card border border-line p-4">
               <DistributionBlock title="Return status" items={breakdowns.returnStatus} tone="amber" />
             </div>
-            <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+            <div className="rounded-card border border-line p-4">
               <DistributionBlock title="Support status" items={breakdowns.supportStatus} tone="sky" />
             </div>
-            <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+            <div className="rounded-card border border-line p-4">
               <DistributionBlock
                 title="Notification types"
                 items={breakdowns.notificationTypes}
@@ -909,7 +909,7 @@ function DistributionBlock({
 
 function PaymentRow({ payment }: { payment: AdminPaymentTransaction }) {
   return (
-    <div className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5">
+    <div className="rounded-card border border-line px-3 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-textStrong">{payment.orderNumber}</p>
@@ -931,7 +931,7 @@ function PaymentRow({ payment }: { payment: AdminPaymentTransaction }) {
 
 function NotificationRow({ notification }: { notification: NotificationItem }) {
   return (
-    <div className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5">
+    <div className="rounded-card border border-line px-3 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-textStrong">{notification.title}</p>

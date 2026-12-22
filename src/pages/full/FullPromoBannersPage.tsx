@@ -98,7 +98,7 @@ export function FullPromoBannersPage() {
         className: "min-w-[16rem]",
         render: (banner) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="size-11 shrink-0 overflow-hidden rounded-xl border border-line bg-surfaceMuted">
+            <div className="size-11 shrink-0 overflow-hidden rounded-control border border-line bg-surfaceMuted">
               {banner.imageUrl ? (
                 <img src={banner.imageUrl} alt="" className="size-full object-cover" />
               ) : (

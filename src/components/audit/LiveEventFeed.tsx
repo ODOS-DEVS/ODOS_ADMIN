@@ -97,7 +97,7 @@ export function LiveEventFeed({ compact = false }: LiveEventFeedProps) {
         {events.map((event) => (
           <div
             key={event.id}
-            className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5"
+            className="rounded-card border border-line px-3 py-2.5"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">

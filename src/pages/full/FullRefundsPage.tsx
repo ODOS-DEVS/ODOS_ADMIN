@@ -59,7 +59,7 @@ const reasonLabel = (code?: string | null) =>
 const money = (value?: number | null) => (value == null ? "—" : `GHS ${value.toLocaleString()}`);
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none focus:border-accent";
+  "w-full rounded-card border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none focus:border-accent";
 
 /**
  * The refund and cancellation desk.
@@ -531,7 +531,7 @@ export function FullRefundsPage() {
         }
       >
         <div className="space-y-4">
-          <p className="rounded-xl border border-line bg-surfaceMuted p-3 text-sm text-textMuted">
+          <p className="rounded-card border border-line p-3 text-sm text-textMuted">
             {deciding?.paymentStatus === "paid"
               ? `Approving stops the order and opens a refund for ${money(deciding?.total)}. It then appears in the refund list above, to be paid by transfer.`
               : "Approving stops the order. Nothing was paid, so there is nothing to refund."}

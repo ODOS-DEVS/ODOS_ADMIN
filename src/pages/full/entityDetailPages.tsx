@@ -244,7 +244,7 @@ export function VendorApplicationDetailPage() {
                   />
                   <p className="mt-4 text-sm leading-6 text-textMuted">{app.businessDescription}</p>
                   {app.rejectionReason ? (
-                    <p className="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+                    <p className="mt-3 rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                       Rejection reason: {app.rejectionReason}
                     </p>
                   ) : null}
@@ -377,7 +377,7 @@ export function StoreDetailPage() {
                       key={product.id}
                       type="button"
                       onClick={() => navigate(`/products/full/${product.id}`)}
-                      className="mb-2 flex w-full items-center justify-between rounded-xl border border-line px-3 py-3 text-left transition hover:border-accent/30"
+                      className="mb-2 flex w-full items-center justify-between rounded-card border border-line px-3 py-3 text-left transition hover:border-accent/30"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{product.name}</span>
@@ -538,7 +538,7 @@ export function ProductDetailPage() {
                           key={`${image}-${index}`}
                           src={resolveAdminMediaUrl(image) ?? undefined}
                           alt=""
-                          className="aspect-square rounded-xl border border-line object-cover"
+                          className="aspect-square rounded-card border border-line object-cover"
                         />
                       ))}
                     </div>
@@ -709,7 +709,7 @@ export function PayoutDetailPage() {
                   <p className="mt-2 text-sm text-textMuted">Admin note: {payout.adminNote}</p>
                 ) : null}
                 {payout.transferFailureReason ? (
-                  <p className="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+                  <p className="mt-3 rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                     Transfer failure: {payout.transferFailureReason}
                   </p>
                 ) : null}
@@ -883,7 +883,7 @@ export function ReturnDetailPage() {
                         key={`${url}-${index}`}
                         src={resolveAdminMediaUrl(url) ?? undefined}
                         alt=""
-                        className="aspect-square rounded-xl border border-line object-cover"
+                        className="aspect-square rounded-card border border-line object-cover"
                       />
                     ))}
                   </div>
@@ -1372,7 +1372,7 @@ export function SupportThreadDetailPage() {
                     <p className="text-sm text-textMuted">No messages in this thread yet.</p>
                   ) : (
                     messages.map((message) => (
-                      <div key={message.id} className="rounded-xl border border-line p-3">
+                      <div key={message.id} className="rounded-card border border-line p-3">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-xs text-textMuted">{message.senderRole}</p>
                           <p className="text-xs text-textMuted">

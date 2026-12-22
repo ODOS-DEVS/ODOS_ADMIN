@@ -149,17 +149,17 @@ export function FullFinancePage() {
         description="This shows the verified transaction stream coming in from the payment rail."
       >
         <div className="grid gap-4 xl:grid-cols-3">
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-4">
+          <div className="rounded-card border border-line p-4">
             <p className="text-xs text-textMuted">Paid orders</p>
             <p className="mt-3 text-2xl font-semibold text-textStrong">{overview.paidOrderCount}</p>
           </div>
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-4">
+          <div className="rounded-card border border-line p-4">
             <p className="text-xs text-textMuted">Paid order volume</p>
             <p className="mt-3 text-2xl font-semibold text-textStrong">
               {formatCurrency(overview.paidOrderVolume, overview.currency)}
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-4">
+          <div className="rounded-card border border-line p-4">
             <p className="text-xs text-textMuted">Vendor payouts sent</p>
             <p className="mt-3 flex items-center gap-2 text-2xl font-semibold text-textStrong">
               <Wallet className="size-5 text-accent" />

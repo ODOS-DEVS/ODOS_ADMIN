@@ -685,7 +685,7 @@ export function FullServicesPage() {
               onChange={(event) => setModerationReason(event.target.value)}
               maxLength={500}
               rows={3}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
               placeholder="What the provider needs to change."
             />
           </label>
@@ -726,7 +726,7 @@ export function FullServicesPage() {
             <input
               value={categoryForm.title}
               onChange={(event) => setCategoryForm((f) => ({ ...f, title: event.target.value }))}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
           <label className="block">
@@ -734,7 +734,7 @@ export function FullServicesPage() {
             <input
               value={categoryForm.slug}
               onChange={(event) => setCategoryForm((f) => ({ ...f, slug: event.target.value }))}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
           <label className="block sm:col-span-2">
@@ -742,7 +742,7 @@ export function FullServicesPage() {
             <input
               value={categoryForm.subtitle}
               onChange={(event) => setCategoryForm((f) => ({ ...f, subtitle: event.target.value }))}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
           <label className="block">
@@ -767,7 +767,7 @@ export function FullServicesPage() {
                 setCategoryForm((f) => ({ ...f, sortOrder: Number(event.target.value.replace(/[^0-9]/g, "")) || 0 }))
               }
               inputMode="numeric"
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
         </div>
@@ -791,14 +791,14 @@ export function FullServicesPage() {
       >
         <div className="space-y-4">
           {resolving && (
-            <p className="rounded-xl border border-line bg-surfaceMuted/60 p-3 text-[13px] text-textMuted">
+            <p className="rounded-card border border-line p-3 text-[13px] text-textMuted">
               {formatCurrency(resolving.amountPaid)} is held on this booking.
             </p>
           )}
 
           <fieldset className="space-y-2">
             <legend className="mb-1 text-[13px] font-medium text-textStrong">Outcome</legend>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line p-3">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line p-3">
               <input
                 type="radio"
                 name="outcome"
@@ -816,7 +816,7 @@ export function FullServicesPage() {
                 </span>
               </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line p-3">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line p-3">
               <input
                 type="radio"
                 name="outcome"
@@ -843,7 +843,7 @@ export function FullServicesPage() {
               onChange={(event) => setDisputeNote(event.target.value)}
               maxLength={500}
               rows={3}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
               placeholder="What was decided, and on what evidence."
             />
             <span className="mt-1 block text-[12px] text-textMuted">

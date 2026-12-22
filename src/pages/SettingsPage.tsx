@@ -171,35 +171,37 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[280px,minmax(0,1fr)] lg:items-start">
-        {/* Identity badge + section nav */}
-        <div className="space-y-4 lg:sticky lg:top-6">
-          <div className="overflow-hidden rounded-panel border border-line bg-surface">
-                        <div className="flex flex-col items-center px-6 py-6 text-center">
-              {avatarPreviewUrl ? (
-                <img
-                  src={avatarPreviewUrl}
-                  alt={adminUser?.fullName ?? "Admin avatar"}
-                  className="size-20 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex size-20 items-center justify-center rounded-full bg-navSelected text-2xl font-semibold text-ink2">
-                  {initials}
-                </div>
-              )}
-              <p className="mt-3 font-display text-base font-semibold text-textStrong">
+      <div className="grid gap-6 lg:grid-cols-[220px,minmax(0,1fr)] lg:items-start">
+        {/* Identity + section nav: underline tabs on small screens, a quiet list on desktop */}
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-6">
+          <div className="flex items-center gap-3">
+            {avatarPreviewUrl ? (
+              <img
+                src={avatarPreviewUrl}
+                alt={adminUser?.fullName ?? "Admin avatar"}
+                className="size-10 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navSelected text-sm font-semibold text-ink2">
+                {initials}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-[13.5px] font-medium text-ink">
                 {adminUser?.fullName ?? "ODOS Admin"}
               </p>
-              <p className="mt-1 truncate text-xs text-textMuted">{adminUser?.email}</p>
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded border border-line px-1.5 py-0.5 text-xs text-ink2">
-                <ShieldCheck className="size-3" />
-                {labelForAdminPermission(adminUser?.adminPermission)}
-              </div>
-              <p className="mt-3 text-xs text-textSubtle">Admin ID {shortId}</p>
+              <p className="flex items-center gap-1 truncate text-xs text-textMuted">
+                <ShieldCheck className="size-3 shrink-0" aria-hidden />
+                {labelForAdminPermission(adminUser?.adminPermission)}, ID{" "}
+                <span className="ref-id text-xs">{shortId}</span>
+              </p>
             </div>
           </div>
 
-          <nav className="space-y-0.5 rounded-panel border border-line bg-surface p-2">
+          <nav
+            aria-label="Settings sections"
+            className="no-scrollbar flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_#ebeae6] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:shadow-none"
+          >
             {sections.map((section) => {
               const Icon = section.icon;
               const isActive = activeSection === section.id;
@@ -207,14 +209,15 @@ export function SettingsPage() {
                 <button
                   key={section.id}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setActiveSection(section.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
+                  className={`relative flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 text-left text-[13.5px] font-medium transition-colors lg:h-8 lg:w-full lg:rounded-control lg:border-b-0 lg:px-2.5 ${
                     isActive
-                      ? "bg-navSelected text-ink"
-                      : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong"
+                      ? "border-ink text-ink lg:bg-navSelected"
+                      : "border-transparent text-textMuted hover:text-ink lg:hover:bg-navHover"
                   }`}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="hidden size-4 lg:block" aria-hidden />
                   {section.label}
                 </button>
               );
@@ -240,12 +243,12 @@ export function SettingsPage() {
               }
             >
               <div className="grid gap-6 lg:grid-cols-[220px,minmax(0,1fr)]">
-                <div className="flex flex-col items-center gap-3 rounded-panel border border-line bg-surfaceMuted p-5 text-center">
+                <div className="flex flex-col items-center gap-3 rounded-card border border-line p-5 text-center">
                   {avatarPreviewUrl ? (
                     <img
                       src={avatarPreviewUrl}
                       alt={adminUser?.fullName ?? "Admin avatar"}
-                      className="size-24 rounded-[26px] object-cover"
+                      className="size-24 rounded-full object-cover"
                     />
                   ) : (
                     <div className="flex size-24 items-center justify-center rounded-full bg-navSelected text-2xl font-semibold text-ink2">
@@ -430,7 +433,7 @@ export function SettingsPage() {
               description="How this admin space handles sensitive workflow decisions and team access over time."
             >
               <div className="space-y-4 text-sm">
-                <div className="rounded-2xl border border-line bg-surfaceMuted p-4">
+                <div className="rounded-card border border-line p-4">
                   <p className="text-textMuted">
                     Signed in as <span className="font-medium text-textStrong">{adminUser?.email}</span>
                   </p>
@@ -438,7 +441,7 @@ export function SettingsPage() {
                     Role coverage: <span className="font-medium text-textStrong">{joinedRoles}</span>
                   </p>
                 </div>
-                <div className="rounded-2xl border border-line bg-surfaceMuted p-4">
+                <div className="rounded-card border border-line p-4">
                   <p className="font-medium text-textStrong">On the roadmap</p>
                   <ul className="mt-2 space-y-1.5 text-textMuted">
                     <li>Audit visibility and multi-admin permission bands as the operations team grows.</li>

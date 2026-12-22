@@ -417,7 +417,7 @@ export function ProductStudioPage() {
                   className={`rounded-card border px-4 py-3 text-left transition ${
                     active
                       ? "border-ink bg-navSelected "
-                      : "border-line bg-surfaceMuted hover:border-accent/30"
+                      : "border-line bg-surface hover:border-lineStrong hover:bg-surfaceMuted"
                   }`}
                 >
                   <p className="text-sm font-semibold text-textStrong">{section.label}</p>
@@ -428,13 +428,13 @@ export function ProductStudioPage() {
           </div>
 
           {activeSection === "identity" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <Package className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">Product identity</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Product identity</h2>
                   <p className="text-sm text-textMuted">What shoppers see first on browse and search.</p>
                 </div>
               </div>
@@ -488,19 +488,19 @@ export function ProductStudioPage() {
           ) : null}
 
           {activeSection === "gallery" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <ImagePlus className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">Product gallery</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Product gallery</h2>
                   <p className="text-sm text-textMuted">Upload up to 6 cropped images. First image is the hero.</p>
                 </div>
               </div>
-              <div className="rounded-panel border border-dashed border-line bg-surfaceMuted p-6">
+              <div className="rounded-card border border-dashed border-line bg-surfaceMuted p-6">
                 <div className="flex flex-col gap-5 lg:flex-row">
-                  <div className="size-44 overflow-hidden rounded-panel border border-line bg-surface">
+                  <div className="size-44 overflow-hidden rounded-card border border-line bg-surface">
                     {heroPreviewUrl ? (
                       <img src={heroPreviewUrl} alt="Hero" className="size-full object-cover" />
                     ) : (
@@ -516,7 +516,7 @@ export function ProductStudioPage() {
                       accept="image/png,image/jpeg,image/webp"
                       multiple
                       onChange={handleImageChange}
-                      className="block w-full text-sm text-textMuted file:mr-4 file:rounded-xl file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
+                      className="block w-full text-sm text-textMuted file:mr-4 file:rounded-card file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
                     />
                     {formErrors.imageFiles ? (
                       <p className="text-xs text-danger">{formErrors.imageFiles}</p>
@@ -524,7 +524,7 @@ export function ProductStudioPage() {
                     {queuedImagePreviewUrls.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2">
                         {queuedImagePreviewUrls.map((url, index) => (
-                          <div key={url} className="relative aspect-square overflow-hidden rounded-xl border border-line">
+                          <div key={url} className="relative aspect-square overflow-hidden rounded-card border border-line">
                             <img src={url} alt="" className="size-full object-cover" />
                             <button
                               type="button"
@@ -541,7 +541,7 @@ export function ProductStudioPage() {
                     {!isCreate && existingProductImages.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2">
                         {existingProductImages.map((url, index) => (
-                          <div key={url} className="aspect-square overflow-hidden rounded-xl border border-line">
+                          <div key={url} className="aspect-square overflow-hidden rounded-card border border-line">
                             <img src={url} alt="" className="size-full object-cover" />
                             {index === 0 && !queuedImagePreviewUrls.length ? (
                               <p className="mt-1 text-center text-xs text-textMuted">Current hero</p>
@@ -557,13 +557,13 @@ export function ProductStudioPage() {
           ) : null}
 
           {activeSection === "taxonomy" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <Layers3 className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">Catalog taxonomy</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Catalog taxonomy</h2>
                   <p className="text-sm text-textMuted">Map the product to categories and subcategory filters.</p>
                 </div>
               </div>
@@ -606,13 +606,13 @@ export function ProductStudioPage() {
           ) : null}
 
           {activeSection === "merchandising" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <Sparkles className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">Merchandising</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Merchandising</h2>
                   <p className="text-sm text-textMuted">Control where this product surfaces across ODOS.</p>
                 </div>
               </div>
@@ -656,13 +656,13 @@ export function ProductStudioPage() {
           ) : null}
 
           {activeSection === "pricing" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="text-textMuted">
                   <Tag className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">Pricing & variants</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Pricing & variants</h2>
                   <p className="text-sm text-textMuted">Set commercial terms and shopper-facing options.</p>
                 </div>
               </div>
@@ -696,13 +696,11 @@ export function ProductStudioPage() {
           ) : null}
 
           {activeSection === "publish" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-success/10 p-2.5 text-success">
-                  <CheckCircle2 className="size-4" />
-                </div>
+                <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">Review & publish</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Review & publish</h2>
                   <p className="text-sm text-textMuted">Confirm the listing is ready for the shopper app.</p>
                 </div>
               </div>

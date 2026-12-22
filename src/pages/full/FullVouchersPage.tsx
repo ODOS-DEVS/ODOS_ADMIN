@@ -254,7 +254,7 @@ function VoucherEditorSection({
   children,
 }: VoucherEditorSectionProps) {
   return (
-    <div className="rounded-[30px] border border-line bg-surfaceMuted p-5">
+    <div className="rounded-card border border-line bg-surfaceMuted p-5">
       <div className="mb-5">
         <p className="text-sm font-semibold text-textStrong">{title}</p>
         <p className="mt-1 text-sm leading-6 text-textMuted">{description}</p>
@@ -1008,7 +1008,7 @@ export function FullVouchersPage() {
         }
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-panel border border-accent/15 bg-accent/8 px-4 py-4 text-sm text-textMuted">
+          <div className="flex items-start gap-3 rounded-card border border-accent/15 bg-accent/8 px-4 py-4 text-sm text-textMuted">
             <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-textMuted">
               <Info className="size-4" />
             </div>
@@ -1436,7 +1436,7 @@ export function FullVouchersPage() {
                   ) : null}
 
                   <div className="grid gap-3">
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.stackable}
@@ -1445,7 +1445,7 @@ export function FullVouchersPage() {
                       Stackable with other eligible promotions
                     </label>
 
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.autoApply}
@@ -1454,7 +1454,7 @@ export function FullVouchersPage() {
                       Auto-apply when eligible (no code required)
                     </label>
 
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.firstOrderOnly}
@@ -1463,7 +1463,7 @@ export function FullVouchersPage() {
                       First order only
                     </label>
 
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.newUserOnly}
@@ -1528,7 +1528,7 @@ export function FullVouchersPage() {
                 </div>
               </VoucherEditorSection>
 
-              <div className="rounded-panel border border-line bg-surfaceMuted p-5">
+              <div className="rounded-card border border-line bg-surfaceMuted p-5">
                 <div className="flex flex-col gap-4">
                   <div>
                     <p className="text-xs font-semibold text-textMuted">
@@ -1543,7 +1543,7 @@ export function FullVouchersPage() {
                     </p>
                   </div>
 
-                  <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                  <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                     <input
                       type="checkbox"
                       checked={voucherForm.isActive}
@@ -1575,7 +1575,7 @@ export function FullVouchersPage() {
         }
       >
         <div className="space-y-5">
-          <div className="rounded-2xl border border-info/20 bg-info-soft p-4 text-sm leading-6 text-info">
+          <div className="rounded-control border border-info/25 bg-info-soft px-3.5 py-2.5 text-[13.5px] leading-6 text-info-text">
             Configure discount rules in the create voucher form first, then generate a batch using those settings.
             Open create voucher, set your template, and return here — or edit the form below before generating.
           </div>
@@ -1607,7 +1607,7 @@ export function FullVouchersPage() {
             </VoucherEditorField>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-4 text-sm text-textMuted">
+          <div className="rounded-card border border-line p-4 text-sm text-textMuted">
             <p className="font-medium text-textStrong">Template preview</p>
             <p className="mt-2">
               {buildRewardPreview(

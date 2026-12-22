@@ -157,9 +157,9 @@ export function PermissionEditor({
                           <span className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm text-textStrong">{p.label}</span>
                             {p.isSensitive ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning-text">
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-warning-text">
                                 <ShieldAlert className="size-3" aria-hidden />
-                                sensitive
+                                Sensitive
                               </span>
                             ) : null}
                           </span>

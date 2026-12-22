@@ -1,6 +1,6 @@
 import Cropper from "react-easy-crop";
 import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { cropImageFile, type CroppedAreaPixels } from "@/utils/cropImage";
@@ -54,6 +54,29 @@ export function ImageCropModal({
     }
   }, [open]);
 
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const savingRef = useRef(isSaving);
+  savingRef.current = isSaving;
+  const isVisible = Boolean(open && file && imageUrl);
+
+  // Escape closes (unless a crop is being saved); focus moves in and is restored after.
+  useEffect(() => {
+    if (!isVisible) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !savingRef.current) closeRef.current();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [isVisible]);
+
   if (!open || !file || !imageUrl) {
     return null;
   }
@@ -75,15 +98,17 @@ export function ImageCropModal({
   return (
     <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-ink/60 sm:items-center sm:p-4">
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-labelledby={titleId}
         data-eyebrow={eyebrow}
-        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-6xl animate-sheet-in flex-col overflow-y-auto rounded-t-panel bg-surface shadow-overlay sm:rounded-panel"
+        className="outline-none flex max-h-[calc(100dvh-2rem)] w-full max-w-6xl animate-sheet-in flex-col overflow-y-auto rounded-t-panel bg-surface shadow-overlay sm:rounded-panel"
       >
         <div className="flex items-start justify-between gap-4 border-b border-lineSoft px-5 py-4">
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-semibold leading-6 text-ink">{title}</h3>
+            <h3 id={titleId} className="font-display text-lg font-semibold leading-6 text-ink">{title}</h3>
             <p className="mt-1 max-w-2xl text-[13.5px] text-textMuted">{description}</p>
           </div>
           <button

@@ -349,7 +349,7 @@ export function GuideVideosPage() {
                 {guideVideos.map((video) => (
                   <li
                     key={video.id}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surfaceMuted p-4"
+                    className="flex flex-wrap items-center gap-4 rounded-card border border-line p-4"
                   >
                     {video.thumbnailUrl ? (
                       <img
@@ -534,7 +534,7 @@ export function GuideVideosPage() {
             />
           </FormField>
 
-          <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surfaceMuted px-4 py-4">
+          <div className="flex items-start justify-between gap-4 rounded-card border border-line px-4 py-4">
             <div className="min-w-0">
               <p className="font-medium text-textStrong">Published</p>
               <p className="mt-1 text-sm text-textMuted">

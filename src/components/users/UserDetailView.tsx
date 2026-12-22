@@ -241,7 +241,7 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
           ) : (
             <div className="space-y-3">
               {user.paymentMethods.map((method) => (
-                <div key={method.id} className="rounded-xl border border-line bg-surfaceMuted p-4">
+                <div key={method.id} className="rounded-card border border-line p-4">
                   <div className="flex items-center gap-2 font-medium">
                     <CreditCard className="size-4 text-textMuted" />
                     {method.label}
@@ -447,7 +447,7 @@ function EngagementSection({
           ) : (
             <div className="space-y-2">
               {user.cartItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 rounded-xl border border-line p-3">
+                <div key={item.id} className="flex items-center gap-3 rounded-card border border-line p-3">
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="size-12 rounded-lg object-cover" />
                   ) : (
@@ -473,7 +473,7 @@ function EngagementSection({
           ) : (
             <div className="space-y-2">
               {user.wishlistItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 rounded-xl border border-line p-3">
+                <div key={item.id} className="flex items-center gap-3 rounded-card border border-line p-3">
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="size-12 rounded-lg object-cover" />
                   ) : (
@@ -532,7 +532,7 @@ function VendorSection({ user }: { user: AdminUserDetail }) {
         <SectionCard compact title="Linked stores" description="Stores owned by this vendor account">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {user.stores.map((store) => (
-              <div key={store.id} className="overflow-hidden rounded-2xl border border-line">
+              <div key={store.id} className="overflow-hidden rounded-card border border-line">
                 {store.bannerImage ? (
                   <img src={store.bannerImage} alt={store.name} className="h-24 w-full object-cover" />
                 ) : (
@@ -606,7 +606,7 @@ function SupportSection({
     >
       <div className="space-y-2">
         {threads.map((thread) => (
-          <div key={thread.id} className="rounded-xl border border-line bg-surfaceMuted p-4">
+          <div key={thread.id} className="rounded-card border border-line p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-medium">{thread.subject ?? "Support request"}</p>
@@ -679,7 +679,7 @@ function NotificationList({ notifications }: { notifications: AdminUserNotificat
   return (
     <div className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
       {notifications.map((notification) => (
-        <div key={notification.id} className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5">
+        <div key={notification.id} className="rounded-card border border-line px-3 py-2.5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-sm font-medium">{notification.title}</p>

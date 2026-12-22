@@ -29,7 +29,7 @@ export function ApplicationMark({
       <img
         src={logoUrl}
         alt={name}
-        className="size-10 shrink-0 rounded-xl border border-line object-cover ring-1 ring-accent/10"
+        className="size-10 shrink-0 rounded-card border border-line object-cover ring-1 ring-accent/10"
       />
     );
   }

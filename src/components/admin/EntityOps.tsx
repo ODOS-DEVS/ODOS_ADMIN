@@ -48,7 +48,7 @@ function TimelineEvent({ event }: { event: SystemEventLog }) {
   return (
     <li className="relative pl-6">
       <span className="absolute left-[5px] top-2 size-2.5 rounded-full bg-accent shadow-[0_0_0_3px_rgba(249,115,22,0.18)]" />
-      <div className="rounded-xl border border-line bg-surfaceMuted px-3.5 py-3">
+      <div className="rounded-card border border-line px-3.5 py-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-textStrong">
@@ -208,7 +208,7 @@ export function RelatedRecordsCard({
               key={record.id}
               type="button"
               onClick={() => navigate(record.href)}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-surfaceMuted px-4 py-3.5 text-left transition hover:border-accent/30 hover:bg-surface"
+              className="flex w-full items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-lineStrong hover:bg-surfaceMuted"
             >
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-textStrong">

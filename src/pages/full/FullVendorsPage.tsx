@@ -48,7 +48,7 @@ const DIRECTORY_TABS = [
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 export function FullVendorsPage() {
   const { token } = useAdminAuth();
@@ -351,7 +351,7 @@ export function FullVendorsPage() {
       >
         {selectedVendor ? (
           <div className="space-y-5">
-            <div className="flex items-center gap-4 rounded-xl border border-line bg-surfaceMuted p-4">
+            <div className="flex items-center gap-4 rounded-card border border-line p-4">
               <VendorMark name={selectedVendor.businessName} />
               <div className="min-w-0 space-y-1">
                 <p className="font-semibold text-textStrong">{selectedVendor.businessName}</p>

@@ -29,7 +29,7 @@ export function SelectionBar({
       aria-label="Bulk actions"
       className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4"
     >
-      <div className="pointer-events-auto flex animate-sheet-in flex-wrap items-center gap-1.5 rounded-panel bg-surface px-2.5 py-2 shadow-overlay">
+      <div className="pointer-events-auto flex animate-sheet-in flex-wrap items-center gap-1.5 rounded-card bg-surface px-2.5 py-2 shadow-overlay">
         <span className="px-1.5 text-sm font-medium tabular-nums text-ink">
           {count} {noun}
           {count === 1 ? "" : "s"} selected

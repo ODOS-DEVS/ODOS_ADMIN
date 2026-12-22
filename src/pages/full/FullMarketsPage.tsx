@@ -51,7 +51,7 @@ const MARKET_TABS = [
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 export function FullMarketsPage() {
   const { token } = useAdminAuth();
@@ -368,7 +368,7 @@ export function FullMarketsPage() {
             <label className="block text-sm font-medium text-textStrong">Market artwork</label>
             <div className="rounded-card border border-line bg-surface p-4">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-                <div className="flex h-32 w-44 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface">
+                <div className="flex h-32 w-44 items-center justify-center overflow-hidden rounded-card border border-line bg-surface">
                   {previewUrl ? (
                     <img src={previewUrl} alt="Market preview" className="h-full w-full object-cover" />
                   ) : (
@@ -390,13 +390,13 @@ export function FullMarketsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-5 md:col-span-2">
+          <div className="rounded-card border border-line p-5 md:col-span-2">
             <div className="mb-3 flex items-center gap-2">
               <ImagePlus className="size-4 text-accent" />
               <p className="text-sm font-semibold text-textStrong">Market preview</p>
             </div>
-            <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
-              <div className="h-28 w-36 overflow-hidden rounded-xl bg-surfaceMuted">
+            <div className="flex items-center gap-4 rounded-card border border-line bg-surface p-4">
+              <div className="h-28 w-36 overflow-hidden rounded-card bg-surfaceMuted">
                 {previewUrl ? (
                   <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                 ) : (

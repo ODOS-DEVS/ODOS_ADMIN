@@ -205,7 +205,7 @@ export function AdminTeamPanel() {
         ) : staff.length === 0 ? (
           <p className="text-sm text-textMuted">No admin accounts yet.</p>
         ) : (
-          <div className="divide-y divide-line rounded-xl border border-line">
+          <div className="divide-y divide-line rounded-card border border-line">
             {staff.map((member) => (
               <div
                 key={member.id}

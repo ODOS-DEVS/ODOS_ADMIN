@@ -32,7 +32,7 @@ export function UserMark({
       <img
         src={avatarUrl}
         alt={name}
-        className={clsx("shrink-0 rounded-2xl border border-line object-cover ring-2 ring-accent/10", sizeClass)}
+        className={clsx("shrink-0 rounded-card border border-line object-cover ring-2 ring-accent/10", sizeClass)}
       />
     );
   }
@@ -50,13 +50,13 @@ export function UserMark({
 
 export function UserProfileHero({ user }: { user: AdminUserDetail }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
+    <div className="rounded-card border border-line bg-surface p-5">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 gap-4">
           <UserMark name={user.fullName} avatarUrl={user.avatarUrl} size="lg" />
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-textStrong">{user.fullName}</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">{user.fullName}</h2>
               {user.isVerified ? (
                 <span className="inline-flex items-center gap-1 text-xs text-success">
                   <BadgeCheck className="size-3.5" aria-hidden />
@@ -178,16 +178,13 @@ export function UserSnapshotMetric({ label, value }: { label: string; value: str
 
 export function PreferenceToggle({ label, enabled }: { label: string; enabled: boolean }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3">
-      <span className="text-sm text-textStrong">{label}</span>
-      <span
-        className={clsx(
-          "rounded-full px-3 py-1 text-xs font-semibold",
-          enabled
-            ? "border border-success/25 bg-success-soft text-success"
-            : "border border-line bg-surfaceMuted text-textMuted",
-        )}
-      >
+    <div className="flex items-center justify-between border-b border-lineSoft py-2.5 last:border-b-0">
+      <span className="text-[13.5px] text-ink">{label}</span>
+      <span className="inline-flex items-center gap-2 text-[13px] text-ink">
+        <span
+          aria-hidden
+          className={clsx("size-[7px] rounded-full", enabled ? "bg-success" : "bg-neutral")}
+        />
         {enabled ? "On" : "Off"}
       </span>
     </div>

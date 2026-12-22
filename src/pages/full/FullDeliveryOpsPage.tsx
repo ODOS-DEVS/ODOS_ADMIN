@@ -36,7 +36,7 @@ function DeliveryOpsRow({
       onClick={onOpen}
       className={
         order.isException
-          ? "cursor-pointer border-b border-line/70 bg-danger-soft/30 last:border-b-0 hover:bg-danger-soft/50"
+          ? "cursor-pointer border-b border-lineSoft last:border-b-0 hover:bg-surfaceMuted"
           : "cursor-pointer border-b border-line/70 last:border-b-0 hover:bg-surfaceMuted/60"
       }
     >
@@ -63,7 +63,7 @@ function DeliveryOpsRow({
         <span
           className={
             order.isDelayed
-              ? "inline-flex items-center gap-1 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger"
+              ? "inline-flex items-center gap-1 text-[13px] font-medium text-danger-text"
               : "text-sm text-textMuted"
           }
         >

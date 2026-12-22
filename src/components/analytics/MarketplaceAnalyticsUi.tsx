@@ -43,7 +43,7 @@ export function MiniBarTrend({
         : "bg-accent";
 
   return (
-    <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+    <div className="rounded-card border border-line p-4">
       <div className="mb-4">
         <p className="text-sm font-semibold text-textStrong">{title}</p>
         {subtitle ? <p className="mt-0.5 text-xs text-textMuted">{subtitle}</p> : null}
@@ -95,7 +95,7 @@ export function DonutMixChart({
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+    <div className="rounded-card border border-line p-4">
       <p className="mb-4 text-sm font-semibold text-textStrong">{title}</p>
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative size-32 shrink-0">
@@ -194,7 +194,7 @@ export function MarketplaceHealthGrid({
   return (
     <div className="grid grid-cols-2 gap-2">
       {items.map((item) => (
-        <div key={item.label} className={clsx("rounded-xl border px-3 py-3", toneBg[item.tone])}>
+        <div key={item.label} className={clsx("rounded-card border px-3 py-3", toneBg[item.tone])}>
           <p className="text-xs font-medium text-textMuted">{item.label}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-textStrong">{item.value}</p>
           <p className="mt-1 text-xs text-textMuted">{item.hint}</p>
@@ -210,25 +210,22 @@ export function FootprintTiles({
   stats: DashboardPayload["stats"];
 }) {
   const tiles = [
-    { label: "Users", value: stats.totalUsers, icon: Users, tone: "text-info bg-info-soft" },
-    { label: "Vendors", value: stats.totalVendors, icon: TrendingUp, tone: "text-success bg-success-soft" },
-    { label: "Stores", value: stats.totalStores, icon: Store, tone: "text-warning bg-warning-soft" },
-    { label: "Products", value: stats.totalProducts, icon: Package, tone: "text-danger bg-danger-soft" },
+    { label: "Users", value: stats.totalUsers, icon: Users },
+    { label: "Vendors", value: stats.totalVendors, icon: TrendingUp },
+    { label: "Stores", value: stats.totalStores, icon: Store },
+    { label: "Products", value: stats.totalProducts, icon: Package },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line">
       {tiles.map((tile) => (
-        <div
-          key={tile.label}
-          className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5"
-        >
-          <span className={clsx("rounded-xl p-2.5", tile.tone)}>
-            <tile.icon className="size-4" aria-hidden />
-          </span>
+        <div key={tile.label} className="bg-surface px-4 py-3">
           <div>
-            <p className="text-xs font-medium text-textMuted">{tile.label}</p>
-            <p className="text-xl font-bold tabular-nums text-textStrong">
+            <p className="flex items-center gap-1.5 text-[13px] font-medium text-textMuted">
+              <tile.icon className="size-3.5" aria-hidden />
+              {tile.label}
+            </p>
+            <p className="figure mt-1 text-xl font-semibold text-ink">
               {new Intl.NumberFormat("en-GH").format(tile.value)}
             </p>
           </div>
@@ -256,7 +253,7 @@ export function TreasuryHighlightPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-card border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs font-medium text-textMuted">Treasury</p>
@@ -284,7 +281,7 @@ export function TreasuryHighlightPanel({
           <div
             key={row.label}
             className={clsx(
-              "flex items-center justify-between rounded-xl px-3 py-2 text-xs",
+              "flex items-center justify-between rounded-card px-3 py-2 text-xs",
               row.warn ? "bg-warning-soft/80" : "bg-surfaceMuted/80",
             )}
           >
@@ -321,13 +318,13 @@ export function KpiStripItem({
   delta?: string;
 }) {
   return (
-    <div className="flex min-w-[140px] flex-1 flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+    <div className="flex min-w-[140px] flex-1 flex-col gap-2 rounded-card border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-textMuted">
           <Icon className="size-4" aria-hidden />
         </span>
         {delta ? (
-          <span className="rounded-md bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+          <span className="text-xs font-medium tabular-nums text-success-text">
             {delta}
           </span>
         ) : null}
