@@ -122,12 +122,23 @@ export function TodayAtAGlance({
   }
 
   const delivery = insight?.delivery;
+  // Say where the orders actually are, from their stage counts, rather than
+  // calling every paid order "on the way".
+  const stage = (key: string) => delivery?.stageCounts?.[key] ?? 0;
+  const fulfilmentParts = [
+    stage("pending") > 0 ? `${stage("pending")} waiting for the store to confirm` : null,
+    stage("confirmed") + stage("processing") + stage("ready") > 0
+      ? `${stage("confirmed") + stage("processing") + stage("ready")} being prepared`
+      : null,
+    stage("out_for_delivery") > 0 ? `${stage("out_for_delivery")} on the way to customers` : null,
+  ].filter(Boolean) as string[];
   if (delivery && delivery.totalActive > 0) {
     sentences.push({
       key: "delivery",
       node: (
         <>
-          {plural(delivery.totalActive, "paid order")} {delivery.totalActive === 1 ? "is" : "are"} on the way to customers
+          {plural(delivery.totalActive, "paid order")} in fulfilment
+          {fulfilmentParts.length > 0 ? `: ${fulfilmentParts.join(", ")}` : ""}
           {delivery.delayedCount > 0 ? (
             <>
               ;{" "}

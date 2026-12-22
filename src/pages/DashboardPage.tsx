@@ -981,7 +981,7 @@ export function DashboardPage() {
               title={
                 journeyGuard.title
               }
-              description={`What happened to the ${funnel.stages[0].count} orders placed in the last ${rangeDays} days.${journeyGuard.note ? ` ${journeyGuard.note}` : ""}`}
+              description={`What happened to the ${funnel.stages[0].count} orders placed in the last ${rangeDays} days.`}
               table={{
                 filename: `odos-order-funnel-${rangeDays}d.csv`,
                 rows: funnel.stages,

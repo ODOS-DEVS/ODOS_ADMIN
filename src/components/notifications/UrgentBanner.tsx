@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import { useAlertCenter } from "@/hooks/useAlertCenter";
+import { useAlertCenter } from "@/hooks/alertCenterContext";
 
 /**
  * One line under the top bar, on every page, while something is urgent.

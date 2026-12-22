@@ -3,6 +3,8 @@ import { requestJson } from "@/api/client";
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { TrendChart } from "@/components/charts/TrendChart";
 import { InfoTip } from "@/components/analytics/InsightKit";
+import { useInsightData } from "@/components/dashboard/useInsightData";
+import { compareSameTime } from "@/utils/analyticsInsights";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { formatCurrency, formatCurrencyExact } from "@/utils/format";
@@ -79,6 +81,10 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [chartDays, setChartDays] = useState(7);
   const { token } = useAdminAuth();
+  // Paid-today comes from the same order rows and helper as the Dashboard's
+  // "N of them are paid (GH₵…)", so the two pages can never disagree.
+  const { data: insight } = useInsightData(1);
+  const paidToday = insight?.orders ? compareSameTime(insight.orders.rows, insight.loadedAt).today : null;
 
   useEffect(() => {
     fetchDashboardData();
@@ -142,10 +148,21 @@ export default function AdminDashboardPage() {
         <div className="kpi-strip">
           <div className={cell}>
             <p className={label}>
-              Paid orders today
-              <InfoTip text="Value of orders placed today that are already paid or delivered. The Dashboard's “placed today” figure counts every order placed today, paid or not, so it is usually higher." />
+              {paidToday ? "Paid today" : "Delivered today"}
+              <InfoTip
+                text={
+                  paidToday
+                    ? "Value of orders placed today whose payment has gone through. The same figure as “N of them are paid” on the Dashboard."
+                    : "Value of orders placed today that have already been delivered, as reported by the server."
+                }
+              />
             </p>
-            <p className={figure}>{money(kpiMetrics.today.revenue)}</p>
+            <p className={figure}>{money(paidToday ? paidToday.paidValue : kpiMetrics.today.revenue)}</p>
+            {paidToday ? (
+              <p className="mt-1 text-[13px] text-textMuted">
+                {paidToday.paid} of {paidToday.placed} order{paidToday.placed === 1 ? "" : "s"}
+              </p>
+            ) : null}
           </div>
           <div className={cell}>
             <p className={label}>Orders placed today</p>
@@ -190,7 +207,7 @@ export default function AdminDashboardPage() {
             </div>
             <div className={cell}>
               <p className={label}>
-                Average order value
+                Average order value, this month
                 <InfoTip text="Paid value this month divided by every order placed this month." />
               </p>
               <p className="figure mt-1 text-xl font-semibold text-ink">{money(kpiMetrics.this_month.avg_order_value)}</p>
@@ -265,7 +282,7 @@ export default function AdminDashboardPage() {
               <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.avg_daily_revenue)}</p>
             </div>
             <div className={cell}>
-              <p className={label}>Average order value</p>
+              <p className={label}>Average order value, last {chartDays} days</p>
               <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.avg_order_value)}</p>
             </div>
           </div>

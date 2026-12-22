@@ -509,6 +509,20 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1.5">
+          {/* Said first, above the "Filter a list" fallbacks, so it is clear the
+              search ran. */}
+          {tokens.length > 0 && !hasRecordMatches ? (
+            <div className="px-4 pb-1 pt-3" role="status">
+              <p className="text-[14px] font-medium text-ink">
+                {stillLoading ? `No matches yet for “${debounced.trim()}”` : `No matches for “${debounced.trim()}”`}
+              </p>
+              <p className="mt-0.5 max-w-[52ch] text-[13px] text-textMuted">
+                {stillLoading
+                  ? "Still loading some records. You can also filter a list below."
+                  : "Try an order number like ORD-1042, a name, an email or phone number, or filter a list below."}
+              </p>
+            </div>
+          ) : null}
           <div id={listboxId} role="listbox" aria-label="Results">
             {blocks.map((block) => (
               <div key={block.label} role="group" aria-label={block.label} className="py-1">
@@ -575,15 +589,6 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
             ))}
           </div>
 
-          {tokens.length > 0 && !hasRecordMatches && !stillLoading ? (
-            <div className="px-6 pb-6 pt-4 text-center">
-              <p className="text-[14px] font-medium text-ink">No matches for “{debounced.trim()}”</p>
-              <p className="mx-auto mt-1 max-w-[46ch] text-[13px] text-textMuted">
-                Try an order number like ORD-1042, a customer or user name, an email or phone number, or the name
-                of a vendor, store, product or page.
-              </p>
-            </div>
-          ) : null}
         </div>
 
         <div className="hidden items-center gap-4 border-t border-lineSoft px-4 py-2 text-[12.5px] text-textMuted sm:flex">

@@ -30,13 +30,21 @@ export function DirectoryFooter({
   loadedLabel: string;
 }) {
   const slots = buildPageNumberSlots(page, hasMore);
+  // Callers pass "per page, N loaded"; read N back to show a plain range
+  // ("1–13 of 13", or "of 100+" while more pages exist).
+  const loaded = Number(/(\d+)\s+(loaded|matching)/.exec(loadedLabel)?.[1] ?? NaN);
+  const range =
+    Number.isFinite(loaded) && loaded > 0
+      ? `${Math.min((page - 1) * pageSize + 1, loaded)}–${Math.min(page * pageSize, loaded)} of ${loaded.toLocaleString()}${hasMore ? "+" : ""}`
+      : null;
   const canPrev = page > 1 && !isLoading;
   const canNext = hasMore && !isLoading;
 
   return (
     <div className="flex min-h-12 flex-col gap-2 border-t border-lineSoft px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 text-[13px] text-textMuted">
-        <span>Showing</span>
+        {range ? <span className="mr-2 tabular-nums text-ink2">{range}</span> : null}
+        <span>{range ? "Rows" : "Showing"}</span>
         {onPageSizeChange ? (
           <select
             aria-label="Rows per page"
@@ -53,7 +61,7 @@ export function DirectoryFooter({
         ) : (
           <span className="tabular-nums text-ink">{pageSize}</span>
         )}
-        <span className="tabular-nums">{loadedLabel}</span>
+        {range ? null : <span className="tabular-nums">{loadedLabel}</span>}
       </div>
 
       <nav className="flex flex-wrap items-center gap-1" aria-label="Pagination">

@@ -323,9 +323,14 @@ export function categorizeNotification(item: NotificationItem): NotificationCate
  * Everything else (orders, payouts, vendors, stores, system) stays.
  */
 const RECIPIENT_FACING_PATTERN =
-  /\b(your (account|password|email|profile|booking|phone)|email verified|password (changed|updated|reset)|account is ready|booking (accepted|confirmed|declined|cancelled)|pay to lock)|^(message|reply) from /i;
+  /\b(your (account|password|email|profile|booking|phone)|email verified|password (changed|updated|reset)|account is ready|booking (accepted|confirmed|declined)|pay to lock)|^(message|reply) from /i;
+
+/** Titles that matter to an admin even when written to a user: account
+ *  enforcement and cancelled bookings (a possible dispute). Checked first. */
+const ADMIN_RELEVANT_TITLE = /\b(suspended|locked|blocked|banned|booking (was )?cancelled|cancelled (a |your )?booking)\b/i;
 
 export function isAdminFacingUpdate(item: NotificationItem): boolean {
+  if (ADMIN_RELEVANT_TITLE.test(item.title)) return true;
   if (item.type === "user") return false;
   return !RECIPIENT_FACING_PATTERN.test(`${item.title} ${item.message}`);
 }

@@ -12,6 +12,9 @@ export function normalize(text: string) {
   return text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    // Apostrophes and quotes vanish so "Womens Tote" finds "Women’s Tote Bag".
+    // Hyphens, dots and @ stay: order numbers and emails rely on them.
+    .replace(/[’'‘ʼ`"“”]/g, "")
     .toLowerCase();
 }
 

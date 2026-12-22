@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -49,6 +47,12 @@ import type { DashboardStats, NotificationItem } from "@/types";
 import type { AdminPage } from "@/types/pagination";
 import { getStoredAdminPreferences } from "@/utils/adminPreferences";
 import { resolvePageTitle } from "@/utils/pageTitles";
+import { AlertCenterContext, type AlertCenterValue, type LoadState, type PanelTab } from "@/hooks/alertCenterContext";
+
+// The context lives in its own module so Fast Refresh can re-run this file
+// without creating a new context object (which used to crash the open app
+// with "must be used within AlertCenterProvider" after a save).
+export { useAlertCenter, useOptionalAlertCenter, type PanelTab } from "@/hooks/alertCenterContext";
 
 const POLL_MS = 60_000;
 /** Ages are re-read at most this often unless a count changes. */
@@ -59,50 +63,7 @@ const NOTIFICATION_PAGE = 50;
 const SCAN_PAGES = 3;
 const SCAN_PAGE_SIZE = 100;
 
-export type PanelTab = "todo" | "updates" | "all";
-type LoadState = "idle" | "loading" | "ready" | "error" | "forbidden";
 
-type AlertCenterValue = {
-  stats: DashboardStats | null;
-  /** Every task, urgent first, with snoozed ones flagged. */
-  tasks: Array<AlertTask & { snoozedUntil?: number }>;
-  openTasks: AlertTask[];
-  urgentTasks: AlertTask[];
-  /** Urgent tasks still shown in the banner today. */
-  bannerTasks: AlertTask[];
-  notifications: NotificationItem[];
-  /** The notifications the bell shows: see isAdminFacingUpdate. */
-  bellUpdates: NotificationItem[];
-  notificationsState: LoadState;
-  notificationsHasMore: boolean;
-  unreadCount: number;
-  /** True when every loaded notification is unread and more exist. */
-  unreadCapped: boolean;
-  /** Items waiting across every open (not snoozed) task. */
-  taskCount: number;
-  /** What the bell and the tab title show: open work only. Unread updates
-   *  are a dot on the bell and a count on the Updates tab, never added in —
-   *  most of the feed is copies of messages sent to shoppers and vendors. */
-  badgeCount: number;
-  lastUpdatedAt: number | null;
-  isRefreshing: boolean;
-  refresh: () => Promise<void>;
-  markRead: (item: NotificationItem) => Promise<void>;
-  markAllRead: (items?: NotificationItem[]) => Promise<void>;
-  /** Lets the notifications page reflect a read it made itself. */
-  noteRead: (ids: string[]) => void;
-  prefs: AlertPrefs;
-  setPrefs: (next: AlertPrefs) => void;
-  snooze: (key: AlertTaskKey, until: number) => void;
-  unsnooze: (key: AlertTaskKey) => void;
-  dismissBanner: (key: AlertTaskKey) => void;
-  panelOpen: boolean;
-  panelTab: PanelTab;
-  openPanel: (tab?: PanelTab) => void;
-  closePanel: () => void;
-};
-
-const AlertCenterContext = createContext<AlertCenterValue | undefined>(undefined);
 
 async function scanQueue<T>(
   fetchPage: (offset: number, limit: number) => Promise<AdminPage<T>>,
@@ -742,15 +703,4 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
   );
 
   return <AlertCenterContext.Provider value={value}>{children}</AlertCenterContext.Provider>;
-}
-
-export function useAlertCenter() {
-  const context = useContext(AlertCenterContext);
-  if (!context) throw new Error("useAlertCenter must be used within AlertCenterProvider");
-  return context;
-}
-
-/** For pages that may render outside the shell (returns null there). */
-export function useOptionalAlertCenter() {
-  return useContext(AlertCenterContext) ?? null;
 }

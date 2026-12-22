@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { ArrowDownRight, ArrowUpRight, Download, Info, Table2, BarChart3 } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import { CHART_INK, CATEGORICAL, OVERFLOW_COLOR, SEQUENTIAL } from "@/components/charts/chartPalette";
 import { FigureValue } from "@/components/ui/FigureValue";
@@ -18,8 +18,26 @@ import { WEEKDAYS_MON_FIRST, hourLabel, type HealthLevel } from "@/utils/analyti
  */
 export function InfoTip({ text, label = "What this means" }: { text: string; label?: string }) {
   const id = useId();
+  const tipRef = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  // Keep the popover inside the viewport (8px gutter) when the icon sits near
+  // an edge, e.g. a right-hand column on a phone.
+  const clamp = () =>
+    requestAnimationFrame(() => {
+      const tip = tipRef.current;
+      if (!tip) return;
+      const rect = tip.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const base = rect.left - shift;
+      const right = base + rect.width;
+      const gutter = 8;
+      let next = 0;
+      if (right > window.innerWidth - gutter) next = window.innerWidth - gutter - right;
+      if (base + next < gutter) next = gutter - base;
+      if (next !== shift) setShift(next);
+    });
   return (
-    <span className="group/tip relative inline-flex align-middle">
+    <span className="group/tip relative inline-flex align-middle" onMouseEnter={clamp} onFocus={clamp}>
       <button
         type="button"
         aria-label={label}
@@ -29,8 +47,10 @@ export function InfoTip({ text, label = "What this means" }: { text: string; lab
         <Info className="size-3.5" aria-hidden />
       </button>
       <span
+        ref={tipRef}
         id={id}
         role="tooltip"
+        style={shift ? { marginLeft: shift } : undefined}
         className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-surface px-3 py-2 text-left text-[12.5px] font-normal leading-[18px] text-ink2 shadow-overlay group-focus-within/tip:block group-hover/tip:block"
       >
         {text}

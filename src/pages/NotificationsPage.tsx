@@ -8,7 +8,7 @@ import { routeForNotification } from "@/components/notifications/alertModel";
 import { NotificationFeed } from "@/components/notifications/NotificationFeed";
 import { StatCard } from "@/components/ui/StatCard";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { useOptionalAlertCenter } from "@/hooks/useAlertCenter";
+import { useOptionalAlertCenter } from "@/hooks/alertCenterContext";
 import { useToast } from "@/hooks/useToast";
 import type { NotificationItem } from "@/types";
 import { ADMIN_BRIEF_SECTIONS } from "@/utils/adminSections";

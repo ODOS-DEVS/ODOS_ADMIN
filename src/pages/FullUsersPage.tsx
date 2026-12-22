@@ -153,11 +153,8 @@ export function FullUsersPage() {
         header: "Roles",
         className: "min-w-[9rem]",
         render: (user) => (
-          <div className="flex flex-wrap gap-1">
-            {user.roles.map((role) => (
-              <StatePill key={role} label={labelForStatus(role)} tone={toneForStatus(role)} />
-            ))}
-          </div>
+          // Roles are not states, so they are plain text (no status dot).
+          <span className="text-[13.5px] text-ink2">{user.roles.map((role) => labelForStatus(role)).join(", ")}</span>
         ),
       },
       {

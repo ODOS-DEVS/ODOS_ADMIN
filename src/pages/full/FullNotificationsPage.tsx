@@ -9,7 +9,7 @@ import { MetricStat } from "@/components/directory/MetricStat";
 import { categorizeNotification, routeForNotification } from "@/components/notifications/alertModel";
 import { NotificationFeed, type FeedFilter } from "@/components/notifications/NotificationFeed";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { useOptionalAlertCenter } from "@/hooks/useAlertCenter";
+import { useOptionalAlertCenter } from "@/hooks/alertCenterContext";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useToast } from "@/hooks/useToast";
 import type { NotificationItem } from "@/types";

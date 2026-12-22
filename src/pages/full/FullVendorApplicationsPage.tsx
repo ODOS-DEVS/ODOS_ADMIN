@@ -1,5 +1,5 @@
 import { CheckCircle2, ClipboardList, Clock3, XCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -94,7 +94,14 @@ export function FullVendorApplicationsPage() {
   } = useQueueSearchParams({
     statusValues: ["pending", "under_review", "approved", "rejected"],
   });
-  const [activeTab, setActiveTab] = useState<ApplicationQueueTab>("all");
+  // The tabs and the status select filter the same field, so they move
+  // together: a ?status= link highlights its tab, and a tab sets the select.
+  const [activeTab, setActiveTab] = useState<ApplicationQueueTab>(
+    QUEUE_TABS.some((tab) => tab.id === statusFilter) ? (statusFilter as ApplicationQueueTab) : "all",
+  );
+  useEffect(() => {
+    if (QUEUE_TABS.some((tab) => tab.id === statusFilter)) setActiveTab(statusFilter as ApplicationQueueTab);
+  }, [statusFilter]);
   const [selectedApplication, setSelectedApplication] = useState<VendorApplication | null>(null);
   const [approveTarget, setApproveTarget] = useState<VendorApplication | null>(null);
   const [rejectTarget, setRejectTarget] = useState<VendorApplication | null>(null);
@@ -342,7 +349,10 @@ export function FullVendorApplicationsPage() {
             count: filterApplicationsByTab(applications, tab.id).length,
           }))}
           value={activeTab}
-          onChange={(value) => setActiveTab(value as ApplicationQueueTab)}
+          onChange={(value) => {
+            setActiveTab(value as ApplicationQueueTab);
+            setStatusFilter(value);
+          }}
         />
       }
       cardTitle={`${activeTabLabel} applications`}

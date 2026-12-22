@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 import { audienceForNotification, groupByDay, routeForNotification, formatRelativeShort } from "@/components/notifications/alertModel";
 import { NotificationRow, TaskRow } from "@/components/notifications/NotificationRows";
-import { useAlertCenter, type PanelTab } from "@/hooks/useAlertCenter";
+import { useAlertCenter, type PanelTab } from "@/hooks/alertCenterContext";
 import type { NotificationItem } from "@/types";
 
 const TABS: Array<{ id: PanelTab; label: string }> = [
@@ -264,7 +264,7 @@ export function NotificationCenter() {
       </ul>
     ) : notifications.length === 0 ? (
       <p className="px-5 py-8 text-center text-[13px] text-textMuted">
-        No updates for admins yet. Order, payout, vendor and store events appear here; messages sent to customers about their own accounts are on the full notifications page.
+        No updates for you. Messages sent to customers are on the full notifications page.
       </p>
     ) : (
       <ul>
@@ -448,7 +448,7 @@ export function NotificationCenter() {
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-lineSoft px-3 py-2">
-                {notificationsState === "ready" && panelTab !== "todo" ? (
+                {notificationsState === "ready" && panelTab !== "todo" && unreadCount > 0 ? (
                   <button
                     type="button"
                     disabled={unreadCount === 0 || markingAll}
@@ -461,6 +461,8 @@ export function NotificationCenter() {
                   >
                     {markingAll ? "Marking…" : "Mark all as read"}
                   </button>
+                ) : panelTab !== "todo" ? (
+                  <span />
                 ) : (
                   <span className="px-2.5 text-[12.5px] text-textMuted">Snoozed tasks come back on their own.</span>
                 )}

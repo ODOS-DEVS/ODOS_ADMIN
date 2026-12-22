@@ -65,9 +65,9 @@ export function UserProfileHero({ user }: { user: AdminUserDetail }) {
               ) : null}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {user.roles.map((role) => (
-                <StatusBadge key={role} status={role === "admin" ? "confirmed" : role} />
-              ))}
+              {user.roles.length > 0 ? (
+                <span className="text-[13px] text-ink2">{user.roles.map((role) => role.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())).join(", ")}</span>
+              ) : null}
               <StatusBadge status={user.accountStatus} />
               {user.vendorStatus !== "none" ? <StatusBadge status={user.vendorStatus} /> : null}
             </div>

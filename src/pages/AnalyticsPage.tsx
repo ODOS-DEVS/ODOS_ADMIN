@@ -252,7 +252,6 @@ export function AnalyticsPage() {
     () => (state ? withOverflow(orderStatusMix.map((item) => ({ label: labelForStatus(String(item.label)), value: item.count }))) : []),
     [orderStatusMix, state],
   );
-  const pipelineTotal = pipelineRows.reduce((sum, row) => sum + row.value, 0);
 
   if (isLoading) {
     return <AnalyticsSkeleton />;
@@ -281,6 +280,24 @@ export function AnalyticsPage() {
   const current = orderRows ? totalsFor(orderRows, periods.current.from, periods.current.to) : null;
   const previous = orderRows ? totalsFor(orderRows, periods.previous.from, periods.previous.to) : null;
   const series = orderRows ? dailySeries(orderRows, rangeDays, now) : null;
+  // Order pipeline follows the period like the rest of the page: every order
+  // placed in it, by current status. Falls back to the latest orders only when
+  // the order list could not be read.
+  const periodStatusCounts = new Map<string, number>();
+  if (orderRows) {
+    const from = periods.current.from.getTime();
+    const to = periods.current.to.getTime();
+    for (const order of orderRows) {
+      const at = new Date(order.createdAt).getTime();
+      if (at < from || at > to) continue;
+      periodStatusCounts.set(order.status, (periodStatusCounts.get(order.status) ?? 0) + 1);
+    }
+  }
+  const pipelineFromPeriod = Boolean(orderRows);
+  const pipeline = pipelineFromPeriod
+    ? withOverflow([...periodStatusCounts].map(([status, count]) => ({ label: labelForStatus(status), value: count })))
+    : pipelineRows;
+  const pipelineTotal = pipeline.reduce((sum, row) => sum + row.value, 0);
   const seriesTotal = (key: "sales" | "orders" | "previousSales" | "previousOrders") =>
     series ? series.reduce((sum, point) => sum + point[key], 0) : 0;
   const spark = (key: "sales" | "orders") => {
@@ -589,10 +606,14 @@ export function AnalyticsPage() {
               (AMENDMENT 2), and few categories compare better along one baseline. */}
           <InsightCard
             title="Order pipeline"
-            description={`Where the ${dashboard.recentOrders.length} most recent orders currently sit.`}
+            description={
+              pipelineFromPeriod
+                ? `Where the ${pipelineTotal} orders placed in the last ${rangeDays} days sit now.`
+                : `Latest ${dashboard.recentOrders.length} orders, by current status.`
+            }
             table={{
               filename: "odos-order-pipeline.csv",
-              rows: pipelineRows,
+              rows: pipeline,
               columns: [
                 { header: "Status", value: (row) => row.label },
                 { header: "Orders", value: (row) => row.value, numeric: true },
@@ -601,10 +622,10 @@ export function AnalyticsPage() {
             }}
           >
             <RankedBars
-              rows={pipelineRows.map((row) => ({
+              rows={pipeline.map((row) => ({
                 id: row.label,
                 label: row.label,
-                caption: `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}% of recent orders`,
+                caption: `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}% of ${pipelineFromPeriod ? "these orders" : "recent orders"}`,
                 value: row.value,
                 valueLabel: String(row.value),
               }))}
@@ -843,7 +864,7 @@ export function AnalyticsPage() {
         id="catalog"
         kicker="Stores and products"
         finding={storeFinding}
-        context={`Which stores, categories and products bring the money in.${storeGuard.note ? ` ${storeGuard.note}` : ""}`}
+        context="Which stores, categories and products bring the money in."
       >
         <div className="grid gap-4 xl:grid-cols-3">
           <InsightCard
