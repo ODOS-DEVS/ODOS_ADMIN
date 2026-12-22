@@ -49,6 +49,7 @@ import type {
 } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { formatMoney } from "@/utils/money";
+import { labelForStatus } from "@/components/directory/statusTone";
 
 const DASHBOARD_RANGES = [
   { value: 7, label: "7d" },
@@ -84,7 +85,7 @@ const heroStats = [
     key: "revenueToday",
     label: "Revenue today",
     icon: CircleDollarSign,
-    hint: "Gross revenue since midnight UTC",
+    hint: "Gross, all orders placed today",
     tone: "success" as const,
     route: "/finance/full",
     feature: "finance" as const,
@@ -230,8 +231,18 @@ export function DashboardPage() {
     const s = data.stats;
     const items = [
       {
+        key: "orders",
+        label: "Orders to fulfil",
+        caption: "Placed, not yet confirmed",
+        count: s.pendingOrders,
+        route: "/orders/full?status=pending",
+        icon: ShoppingCart,
+        feature: "orders" as const,
+      },
+      {
         key: "applications",
         label: "Vendor applications",
+        caption: "Waiting for a decision",
         count: s.pendingVendorApplications,
         route: "/vendor-applications/full?status=pending",
         icon: WalletCards,
@@ -239,7 +250,8 @@ export function DashboardPage() {
       },
       {
         key: "products",
-        label: "Products awaiting review",
+        label: "Products to review",
+        caption: "Hidden from shoppers until approved",
         count: s.pendingProducts,
         route: "/products/full?status=pending",
         icon: Package,
@@ -247,7 +259,8 @@ export function DashboardPage() {
       },
       {
         key: "returns",
-        label: "Open returns",
+        label: "Returns to decide",
+        caption: "Customers waiting on an answer",
         count: s.openReturnRequests,
         route: "/returns/full?queue=open",
         icon: RefreshCcw,
@@ -255,7 +268,8 @@ export function DashboardPage() {
       },
       {
         key: "support",
-        label: "Support waiting on admin",
+        label: "Support chats",
+        caption: "Waiting on a reply from us",
         count: s.supportWaitingOnAdmin,
         route: "/support-chats/full?status=waiting_on_admin",
         icon: MessageSquareMore,
@@ -263,7 +277,8 @@ export function DashboardPage() {
       },
       {
         key: "stock",
-        label: "Low-stock products",
+        label: "Low stock",
+        caption: "Products close to selling out",
         count: s.lowStockProducts,
         route: "/products/full?stock=low",
         icon: AlertTriangle,
@@ -271,23 +286,29 @@ export function DashboardPage() {
       },
       {
         key: "payouts",
-        label: "Payout queue",
+        label: "Payouts to approve",
+        caption:
+          payoutSummary.pendingAmount > 0
+            ? `${formatMoney(payoutSummary.pendingAmount)} requested`
+            : "Vendor withdrawal requests",
         count: s.pendingWithdrawals || payoutSummary.pendingCount,
         route: "/payouts?status=pending",
         icon: WalletCards,
         feature: "payouts" as const,
       },
     ];
+    // Every queue the operator can act on is listed; empty ones stay, muted,
+    // so "clear" is visible information rather than a missing tile.
     return items.filter(
       (item) =>
-        item.count > 0 &&
         canAccess(item.feature) &&
         canAccessRoute(item.route.split("?")[0]),
     );
-  }, [canAccess, canAccessRoute, data, payoutSummary.pendingCount]);
+  }, [canAccess, canAccessRoute, data, payoutSummary.pendingCount, payoutSummary.pendingAmount]);
 
   const visibleHeroStats = useMemo(
-    () => heroStats.filter((item) => canAccess(item.feature)),
+    // Pending orders live in "Waiting on you" now, so the KPI row doesn't repeat them.
+    () => heroStats.filter((item) => item.key !== "pendingOrders" && canAccess(item.feature)),
     [canAccess],
   );
 
@@ -312,6 +333,7 @@ export function DashboardPage() {
   const pendingOrders = data.stats.pendingOrders;
   const pendingApplications = data.stats.pendingVendorApplications;
   const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
+  const openQueues = attentionItems.filter((item) => item.count > 0);
 
   return (
     <div className="space-y-4">
@@ -339,6 +361,7 @@ export function DashboardPage() {
             </HeaderActionButton>
             {canAccessRoute("/analytics") ? (
               <HeaderActionButton
+                variant="secondary"
                 leftIcon={<BarChart3 className="size-4" />}
                 onClick={() => navigate("/analytics/full")}
               >
@@ -354,37 +377,42 @@ export function DashboardPage() {
           <h2 id="queue-rail-title" className="font-display text-base font-semibold text-ink">
             Waiting on you
           </h2>
-          {attentionItems.length > 0 ? (
+          {openQueues.length > 0 ? (
             <span className="text-[13px] tabular-nums text-textMuted">
-              {attentionTotal} item{attentionTotal === 1 ? "" : "s"}
+              {attentionTotal} item{attentionTotal === 1 ? "" : "s"} across {openQueues.length}{" "}
+              {openQueues.length === 1 ? "queue" : "queues"}
             </span>
-          ) : null}
+          ) : (
+            <span className="text-[13px] text-textMuted">All queues are clear</span>
+          )}
         </div>
-        {attentionItems.length > 0 ? (
-          <div className="kpi-strip">
-            {attentionItems.map((item) => (
+        <div className="kpi-strip [&>*]:basis-[12.5rem]">
+          {attentionItems.map((item) => {
+            const isClear = item.count === 0;
+            return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => navigate(item.route)}
-                className="group min-w-[14rem] flex-1 basis-56 bg-surface px-4 py-4 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
+                className="group bg-surface px-4 py-3.5 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
               >
-                <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink2">
-                  <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+                <span className={`flex items-center gap-2 text-[13px] font-medium ${isClear ? "text-textMuted" : "text-ink"}`}>
+                  <span
+                    className={`size-1.5 shrink-0 rounded-full ${isClear ? "bg-neutral" : "bg-accent"}`}
+                    aria-hidden
+                  />
                   {item.label}
                 </span>
-                <span className="figure mt-1.5 block text-[30px] font-semibold leading-[34px] text-ink">
+                <span className={`figure mt-1 block text-[26px] font-semibold leading-[30px] ${isClear ? "text-textSubtle" : "text-ink"}`}>
                   {item.count}
                 </span>
-                <span className="mt-0.5 block text-[12.5px] text-textMuted group-hover:text-accent">
-                  Open queue
+                <span className="mt-0.5 block truncate text-[12.5px] text-textMuted">
+                  {isClear ? "Clear" : item.caption}
                 </span>
               </button>
-            ))}
-          </div>
-        ) : (
-          <p className="text-[13.5px] text-textMuted">All queues are clear.</p>
-        )}
+            );
+          })}
+        </div>
       </section>
 
       <div className="kpi-strip">
@@ -417,8 +445,8 @@ export function DashboardPage() {
       <div className="grid gap-4 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
-          title={sales ? `${formatCurrency(Math.round(sales.totalRevenue))} revenue in the last ${rangeDays} days` : "Revenue"}
-          description="Paid and delivered orders per day."
+          title={sales ? `${formatCurrency(Math.round(sales.totalRevenue))} paid and delivered in ${rangeDays} days` : "Revenue"}
+          description="Revenue from paid and delivered orders, per day."
           animationDelay={340}
           control={
             <RangeControl
@@ -459,7 +487,7 @@ export function DashboardPage() {
         </ChartCard>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid items-start gap-4 xl:grid-cols-12">
         <SectionCard
           compact
           className="xl:col-span-7"
@@ -502,7 +530,9 @@ export function DashboardPage() {
                 render: (order) => (
                   <div className="flex flex-col items-start gap-0.5">
                     <StatusBadge status={order.status} />
-                    <StatusBadge status={order.paymentStatus} className="text-[12.5px] text-textMuted" />
+                    <span className="text-[12.5px] text-textMuted">
+                      Payment: {labelForStatus(order.paymentStatus).toLowerCase()}
+                    </span>
                   </div>
                 ),
               },

@@ -1,6 +1,5 @@
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
   CircleDollarSign,
   PackageX,
@@ -219,7 +218,7 @@ export function AnalyticsPage() {
               Refresh
             </HeaderActionButton>
             <HeaderActionButton
-              leftIcon={<ArrowRight className="size-4" />}
+              variant="secondary"
               onClick={() => navigate("/analytics/full")}
             >
               Full report
