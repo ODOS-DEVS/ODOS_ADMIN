@@ -164,7 +164,8 @@ export function FullUsersPage() {
         render: (user) => (
           <StatePill
             label={labelForStatus(user.vendorStatus)}
-            tone={toneForStatus(user.vendorStatus)}
+            // An approved vendor is a done state (green); "approved" is blue only for refunds.
+            tone={user.vendorStatus === "approved" ? "success" : toneForStatus(user.vendorStatus)}
           />
         ),
       },
