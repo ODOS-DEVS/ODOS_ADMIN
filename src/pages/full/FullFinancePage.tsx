@@ -288,8 +288,8 @@ export function FullFinancePage() {
               header: "Reference",
               render: (entry) => (
                 <div className="space-y-1 text-xs text-textMuted">
-                  <p className="ref-id text-xs">{entry.orderNumber ?? "No order"}</p>
-                  <p>{entry.paymentReference ?? "No payment ref"}</p>
+                  {entry.orderNumber ? <p className="ref-id text-xs">{entry.orderNumber}</p> : <p>—</p>}
+                  {entry.paymentReference ? <p className="ref-id text-xs text-textMuted">{entry.paymentReference}</p> : null}
                 </div>
               ),
             },

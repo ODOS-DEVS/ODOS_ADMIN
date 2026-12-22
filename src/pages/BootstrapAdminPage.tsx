@@ -95,7 +95,7 @@ export function BootstrapAdminPage() {
           tagline: "",
           title: "",
           description:
-            "Setup runs once. This workspace already has a super admin.",
+            "",
         }}
         footer={
           <Link to="/login" className="font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline">
