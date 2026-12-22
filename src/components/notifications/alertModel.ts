@@ -317,11 +317,13 @@ export function categorizeNotification(item: NotificationItem): NotificationCate
  *   1. anything of type "user" (account lifecycle), and
  *   2. any message written to its recipient about their own account, email,
  *      password, profile or booking ("Your account is ready", "Email verified",
- *      "Password changed", "Booking accepted/confirmed", "Pay to lock in…").
+ *      "Password changed", "Booking accepted/confirmed", "Pay to lock in…"), and
+ *   3. chat messages delivered to a user ("Message from …", "Reply from …");
+ *      support threads waiting on an admin already arrive as a To do task.
  * Everything else (orders, payouts, vendors, stores, system) stays.
  */
 const RECIPIENT_FACING_PATTERN =
-  /(your (account|password|email|profile|booking|phone)|email verified|password (changed|updated|reset)|account is ready|booking (accepted|confirmed|declined|cancelled)|pay to lock)/i;
+  /\b(your (account|password|email|profile|booking|phone)|email verified|password (changed|updated|reset)|account is ready|booking (accepted|confirmed|declined|cancelled)|pay to lock)|^(message|reply) from /i;
 
 export function isAdminFacingUpdate(item: NotificationItem): boolean {
   if (item.type === "user") return false;
