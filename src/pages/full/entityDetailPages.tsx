@@ -487,7 +487,7 @@ export function ProductDetailPage() {
         <DetailShell
           eyebrow="Product dossier"
           title={product.name}
-          description={`${product.storeName ?? "No store"}, ${product.status}`}
+          description={`${product.storeName ?? "No store"}, ${labelForStatus(product.status).toLowerCase()}`}
           backRoute="/products/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -538,7 +538,6 @@ export function ProductDetailPage() {
                       value: product.oldPrice != null ? formatCurrency(product.oldPrice) : "—",
                     },
                     { label: "Stock", value: String(product.stock) },
-                    { label: "Status", value: labelForStatus(product.status) },
                     { label: "Rating", value: product.rating != null ? String(product.rating) : "—" },
                     { label: "Discount", value: product.discount ?? "—" },
                   ]}
@@ -853,7 +852,7 @@ export function ReturnDetailPage() {
         <DetailShell
           eyebrow="Return dossier"
           title={item.orderNumber}
-          description={`${item.productTitle}, ${item.status}`}
+          description={`${item.productTitle}, ${labelForStatus(String(item.status)).toLowerCase()}`}
           backRoute="/returns/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -1211,7 +1210,7 @@ export function VoucherDetailPage() {
         <DetailShell
           eyebrow="Voucher dossier"
           title={voucher.code}
-          description={`${voucher.title}, ${voucher.status}`}
+          description={`${voucher.title}, ${labelForStatus(String(voucher.status)).toLowerCase()}`}
           backRoute="/vouchers/full"
           tabs={[
             { id: "overview", label: "Overview" },

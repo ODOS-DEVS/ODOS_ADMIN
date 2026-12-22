@@ -44,13 +44,13 @@ export function StoreMark({ name, logoUrl }: { name: string; logoUrl?: string | 
       <img
         src={logoUrl}
         alt={name}
-        className="size-10 shrink-0 rounded-card border border-line object-cover ring-1 ring-accent/10"
+        className="size-9 shrink-0 rounded-control border border-lineSoft object-cover"
       />
     );
   }
 
   return (
-    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-navSelected text-sm font-semibold text-ink2">
+    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-navSelected text-[13px] font-semibold text-ink2">
       {initialsFromName(name)}
     </span>
   );

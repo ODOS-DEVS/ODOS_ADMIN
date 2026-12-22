@@ -179,9 +179,11 @@ export function AuditLogPage() {
         )}
       </SectionCard>
 
-      <SectionCard compact title="Live activity" description="Streams in as it happens; repeats are grouped.">
-        <LiveEventFeed compact />
-      </SectionCard>
+      <div className="xl:sticky xl:top-[72px]">
+        <SectionCard compact title="Live activity" description="Streams in as it happens. Repeats are grouped.">
+          <LiveEventFeed />
+        </SectionCard>
+      </div>
       </div>
     </div>
   );
