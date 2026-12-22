@@ -56,3 +56,18 @@ export function labelForStatus(status: string): string {
   if (LABELS[status]) return LABELS[status];
   return status.replace(/_/g, " ").replace(/^\w/, (character) => character.toUpperCase());
 }
+
+const PAYMENT_LABELS: Record<string, string> = {
+  paid: "Paid",
+  pending: "Awaiting payment",
+  unpaid: "Awaiting payment",
+  expired: "Payment expired",
+  failed: "Payment failed",
+  refunded: "Refunded",
+  partially_refunded: "Part refunded",
+};
+
+/** Payment state as a short phrase that reads on its own under an order status. */
+export function labelForPaymentStatus(status: string): string {
+  return PAYMENT_LABELS[status?.toLowerCase?.() ?? ""] ?? labelForStatus(status);
+}

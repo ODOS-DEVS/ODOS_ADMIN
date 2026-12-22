@@ -49,7 +49,7 @@ import type {
 } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { formatMoney } from "@/utils/money";
-import { labelForStatus } from "@/components/directory/statusTone";
+import { labelForPaymentStatus } from "@/components/directory/statusTone";
 
 const DASHBOARD_RANGES = [
   { value: 7, label: "7d" },
@@ -559,7 +559,7 @@ export function DashboardPage() {
                   <div className="flex flex-col items-start gap-0.5">
                     <StatusBadge status={order.status} />
                     <span className="text-[12.5px] text-textMuted">
-                      {labelForStatus(order.paymentStatus)} payment
+                      {labelForPaymentStatus(order.paymentStatus)}
                     </span>
                   </div>
                 ),

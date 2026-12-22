@@ -42,7 +42,7 @@ import type {
   VoucherDiscountType,
   VoucherScope,
 } from "@/types";
-import { formatCurrency, formatDate, formatDateTime } from "@/utils/format";
+import { formatCurrency, formatCurrencyExact, formatDate, formatDateTime } from "@/utils/format";
 
 type VoucherFormValues = {
   code: string;
@@ -178,16 +178,25 @@ function toIsoString(value: string) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-function buildRewardPreview(discountType: VoucherDiscountType, discountValue: number) {
-  if (discountType === "free_shipping") {
-    return "Free shipping";
+function buildRewardPreview(
+  discountType: VoucherDiscountType,
+  discountValue: number,
+  rewardText?: string | null,
+) {
+  switch (discountType) {
+    case "free_shipping":
+      return "Free shipping";
+    case "percent":
+      return `${discountValue}% off`;
+    case "fixed":
+      return `${
+        Number.isInteger(discountValue) ? formatCurrency(discountValue) : formatCurrencyExact(discountValue)
+      } off`;
+    default:
+      // "bogo" and any type added later: the amount is not a cedi discount, so
+      // trust the API's wording rather than inventing "GH₵0 off".
+      return rewardText?.trim() || (discountType === "bogo" ? "Buy X get Y" : "Custom reward");
   }
-
-  if (discountType === "percent") {
-    return `${discountValue}% off`;
-  }
-
-  return `GH₵${discountValue} off`;
 }
 
 function describeWindow(voucher: VoucherCampaign) {
@@ -812,7 +821,7 @@ export function FullVouchersPage() {
         render: (voucher) => (
           <div className="min-w-0">
             <p className="truncate text-ink">
-              {buildRewardPreview(voucher.discountType, voucher.discountValue)}
+              {buildRewardPreview(voucher.discountType, voucher.discountValue, voucher.rewardText)}
             </p>
             <p className="truncate text-xs text-textMuted">
               Min spend {formatCurrency(voucher.minSubtotal)}
@@ -1620,8 +1629,8 @@ export function FullVouchersPage() {
               {buildRewardPreview(
                 voucherForm.discountType,
                 parseRequiredNumber(voucherForm.discountValue, 0),
-              )}{" "}
-             , min spend {formatCurrency(parseRequiredNumber(voucherForm.minSubtotal, 0))}
+              )}
+              , min spend {formatCurrency(parseRequiredNumber(voucherForm.minSubtotal, 0))}
             </p>
             <p className="mt-1">
               {voucherForm.promotionType}, priority {voucherForm.priority || "0"}
