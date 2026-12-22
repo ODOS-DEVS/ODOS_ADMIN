@@ -194,9 +194,9 @@ export function FullFinancePage() {
               key: "reference",
               header: "Reference",
               render: (payment) => (
-                <div className="space-y-1">
-                  <p className="ref-id text-xs">{payment.reference}</p>
-                  <p className="text-xs text-textMuted">
+                <div className="min-w-0 space-y-1">
+                  <p className="ref-id break-all text-xs">{payment.reference}</p>
+                  <p className="break-all text-xs text-textMuted">
                     {payment.providerTransactionId ?? "Awaiting provider id"}
                   </p>
                 </div>
