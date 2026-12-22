@@ -183,7 +183,7 @@ export function FullVendorApplicationsPage() {
   }
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredApplications.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const activeTabLabel = QUEUE_TABS.find((tab) => tab.id === activeTab)?.label ?? "All";
@@ -246,7 +246,7 @@ export function FullVendorApplicationsPage() {
         render: (application) => (
           <div>
             <p className="text-sm text-textStrong">{formatDate(application.submittedAt)}</p>
-            <p className="mt-0.5 text-[11px] text-textSubtle">
+            <p className="mt-0.5 text-xs text-textSubtle">
               Updated {formatDate(application.updatedAt)}
             </p>
           </div>
@@ -295,7 +295,7 @@ export function FullVendorApplicationsPage() {
           value: snapshot.needsReview.toLocaleString(),
           icon: Clock3,
           tone: "warning",
-          caption: `${snapshot.pending} pending · ${snapshot.underReview} under review`,
+          caption: `${snapshot.pending} pending, ${snapshot.underReview} under review`,
         },
         {
           label: "Under review",

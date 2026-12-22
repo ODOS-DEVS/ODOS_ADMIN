@@ -68,10 +68,10 @@ function QuickLinkTile({
     <button
       type="button"
       onClick={() => navigate(href)}
-      className="flex min-h-[6.25rem] flex-col justify-between rounded-xl border border-line bg-surfaceMuted p-4 text-left transition hover:border-accent/30 hover:shadow-card"
+      className="flex min-h-[6.25rem] flex-col justify-between rounded-xl border border-line bg-surfaceMuted p-4 text-left transition hover:border-accent/30 hover:"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-accentSoft text-accent">
+        <span className="flex size-9 items-center justify-center text-textMuted">
           <Icon className="size-4" />
         </span>
         <ArrowRight className="size-4 shrink-0 text-textSubtle" />
@@ -87,8 +87,8 @@ function QuickLinkTile({
 function IdentifierRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-line bg-surface px-4 py-3">
-      <p className="text-[11px] font-semibold tracking-[0.16em] text-textSubtle">{label}</p>
-      <p className="mt-1.5 break-all font-mono text-xs leading-relaxed text-textStrong" title={value}>
+      <p className="text-xs font-semibold text-textSubtle">{label}</p>
+      <p className="mt-1.5 break-all text-xs leading-relaxed text-textStrong" title={value}>
         {value}
       </p>
     </div>
@@ -104,7 +104,7 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-line bg-surface p-6 shadow-card">
+      <section className="rounded-2xl border border-line bg-surface p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <VendorMark name={vendor.businessName} size="lg" />
@@ -118,10 +118,10 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
               <p className="text-sm text-textMuted">{vendor.businessCategory}</p>
               <p className="text-sm text-textMuted">
                 {vendor.email}
-                {vendor.phoneNumber ? ` · ${vendor.phoneNumber}` : ""}
+                {vendor.phoneNumber ? `, ${vendor.phoneNumber}` : ""}
               </p>
               <p className="text-xs text-textSubtle">
-                Seller since {formatDate(vendor.joinedAt)} · Last profile sync from marketplace API
+                Seller since {formatDate(vendor.joinedAt)}, Last profile sync from marketplace API
               </p>
             </div>
           </div>

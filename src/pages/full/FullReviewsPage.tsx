@@ -160,7 +160,7 @@ export function FullReviewsPage() {
           <div className="min-w-0">
             <p className="truncate font-medium text-textStrong">{review.productName}</p>
             <p className="truncate text-xs text-textMuted">
-              {review.storeName ?? "ODOS store"} · {review.orderNumber}
+              {review.storeName ?? "ODOS store"}, {review.orderNumber}
             </p>
           </div>
         ),

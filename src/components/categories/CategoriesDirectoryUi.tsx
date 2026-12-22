@@ -34,7 +34,7 @@ export function CategoryNameCell({ category }: { category: Category }) {
       <div className="min-w-0 space-y-0.5">
         <p className="truncate font-semibold text-textStrong">{category.name}</p>
         <p className="truncate text-xs text-textMuted">@{category.slug}</p>
-        <p className="text-[11px] text-textSubtle">
+        <p className="text-xs text-textSubtle">
           {subCount} subcategor{subCount === 1 ? "y" : "ies"}
         </p>
       </div>

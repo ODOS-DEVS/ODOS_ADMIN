@@ -175,17 +175,17 @@ export function SettingsPage() {
       <div className="grid gap-5 lg:grid-cols-[280px,minmax(0,1fr)] lg:items-start">
         {/* Identity badge + section nav */}
         <div className="space-y-4 lg:sticky lg:top-6">
-          <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+          <div className="overflow-hidden rounded-panel border border-line bg-surface">
             <div className="h-1.5 bg-accent" />
             <div className="flex flex-col items-center px-6 py-6 text-center">
               {avatarPreviewUrl ? (
                 <img
                   src={avatarPreviewUrl}
                   alt={adminUser?.fullName ?? "Admin avatar"}
-                  className="size-20 rounded-full object-cover shadow-card"
+                  className="size-20 rounded-full object-cover"
                 />
               ) : (
-                <div className="flex size-20 items-center justify-center rounded-full bg-accent/15 text-2xl font-semibold text-accent">
+                <div className="flex size-20 items-center justify-center rounded-full bg-navSelected text-2xl font-semibold text-ink2">
                   {initials}
                 </div>
               )}
@@ -193,15 +193,15 @@ export function SettingsPage() {
                 {adminUser?.fullName ?? "ODOS Admin"}
               </p>
               <p className="mt-1 truncate text-xs text-textMuted">{adminUser?.email}</p>
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-surfaceMuted px-3 py-1 font-mono text-[10px] tracking-[0.12em] text-textMuted">
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded border border-line px-1.5 py-0.5 text-xs text-ink2">
                 <ShieldCheck className="size-3" />
                 {labelForAdminPermission(adminUser?.adminPermission)}
               </div>
-              <p className="mt-3 font-mono text-[10px] tracking-[0.08em] text-textSubtle">ADMIN · {shortId}</p>
+              <p className="mt-3 text-xs text-textSubtle">Admin ID {shortId}</p>
             </div>
           </div>
 
-          <nav className="space-y-0.5 rounded-panel border border-line bg-surface p-2 shadow-card">
+          <nav className="space-y-0.5 rounded-panel border border-line bg-surface p-2">
             {sections.map((section) => {
               const Icon = section.icon;
               const isActive = activeSection === section.id;
@@ -212,7 +212,7 @@ export function SettingsPage() {
                   onClick={() => setActiveSection(section.id)}
                   className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
                     isActive
-                      ? "bg-accent/10 text-accent"
+                      ? "bg-navSelected text-ink"
                       : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong"
                   }`}
                 >
@@ -247,10 +247,10 @@ export function SettingsPage() {
                     <img
                       src={avatarPreviewUrl}
                       alt={adminUser?.fullName ?? "Admin avatar"}
-                      className="size-24 rounded-[26px] object-cover shadow-card"
+                      className="size-24 rounded-[26px] object-cover"
                     />
                   ) : (
-                    <div className="flex size-24 items-center justify-center rounded-[26px] bg-accent/15 text-2xl font-semibold text-accent">
+                    <div className="flex size-24 items-center justify-center rounded-full bg-navSelected text-2xl font-semibold text-ink2">
                       {initials}
                     </div>
                   )}
@@ -443,9 +443,9 @@ export function SettingsPage() {
                 <div className="rounded-2xl border border-line bg-surfaceMuted p-4">
                   <p className="font-medium text-textStrong">On the roadmap</p>
                   <ul className="mt-2 space-y-1.5 text-textMuted">
-                    <li>· Audit visibility and multi-admin permission bands as the operations team grows.</li>
-                    <li>· Payout cadence, service-fee controls, VAT/tax notes, and refund automation.</li>
-                    <li>· Server-backed notification preference profiles.</li>
+                    <li>Audit visibility and multi-admin permission bands as the operations team grows.</li>
+                    <li>Payout cadence, service-fee controls, VAT/tax notes, and refund automation.</li>
+                    <li>Server-backed notification preference profiles.</li>
                   </ul>
                 </div>
               </div>

@@ -31,7 +31,7 @@ function summarizeState(state: Record<string, unknown> | null) {
   return Object.entries(state)
     .slice(0, 6)
     .map(([key, value]) => `${humanizeFieldName(key)}: ${String(value)}`)
-    .join(" · ");
+    .join(", ");
 }
 
 function TimelineEvent({ event }: { event: SystemEventLog }) {
@@ -56,19 +56,19 @@ function TimelineEvent({ event }: { event: SystemEventLog }) {
             </p>
             <p className="mt-0.5 text-xs text-textMuted">
               {event.actorType ? humanizeActorLabel(event.actorType) : "Unknown actor"}
-              {actorId ? ` · ${actorId}` : ""}
+              {actorId ? `, ${actorId}` : ""}
             </p>
           </div>
-          <p className="shrink-0 text-[11px] tabular-nums text-textMuted">
+          <p className="shrink-0 text-xs tabular-nums text-textMuted">
             {formatDateTime(event.createdAt)}
           </p>
         </div>
         {reason ? <p className="mt-2 text-xs text-textMuted">Reason: {reason}</p> : null}
         {before ? (
-          <p className="mt-2 text-[11px] leading-5 text-textMuted">Before: {before}</p>
+          <p className="mt-2 text-xs leading-5 text-textMuted">Before: {before}</p>
         ) : null}
         {after ? (
-          <p className="mt-1 text-[11px] leading-5 text-textMuted">After: {after}</p>
+          <p className="mt-1 text-xs leading-5 text-textMuted">After: {after}</p>
         ) : null}
       </div>
     </li>

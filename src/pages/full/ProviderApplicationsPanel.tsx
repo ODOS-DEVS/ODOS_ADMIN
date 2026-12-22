@@ -325,7 +325,7 @@ export function ProviderApplicationsPanel() {
                 Certificates
               </p>
               <p className="text-[13px] text-textStrong">
-                {reviewing.credentials.length > 0 ? reviewing.credentials.join(" · ") : "None given"}
+                {reviewing.credentials.length > 0 ? reviewing.credentials.join(", ") : "None given"}
               </p>
             </div>
 

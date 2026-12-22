@@ -27,7 +27,7 @@ export function CategoryShopperPreview({
   const activeChip = previewSubcategories[0];
 
   return (
-    <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+    <div className="overflow-hidden rounded-panel border border-line bg-surface">
       <div className="border-b border-line px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -46,8 +46,8 @@ export function CategoryShopperPreview({
       <div className="space-y-4 p-4">
         <div className="mx-auto w-full max-w-[280px] rounded-[32px] border border-white/15 bg-[#050b14] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
           <div className="mb-3 flex items-center justify-between px-1">
-            <span className="text-[10px] font-medium text-white/50">9:41</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/70">
+            <span className="text-xs font-medium text-white/50">9:41</span>
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">
               ODOS
             </span>
           </div>
@@ -57,13 +57,13 @@ export function CategoryShopperPreview({
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold leading-5">{displayName}</p>
-                  <p className="mt-1 line-clamp-3 text-[11px] leading-4 text-[#6b7280]">
+                  <p className="mt-1 line-clamp-3 text-xs leading-4 text-[#6b7280]">
                     {displayDescription}
                   </p>
-                  <p className="mt-2 text-[10px] font-semibold tracking-[0.16em] text-[#0f766e]">
+                  <p className="mt-2 text-xs font-semibold text-[#0f766e]">
                     Browse · {previewSubcategories.length} subcategories
                   </p>
-                  <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0f172a] px-2.5 py-1 text-[10px] font-semibold text-white">
+                  <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0f172a] px-2.5 py-1 text-xs font-semibold text-white">
                     Shop subcategories
                     <ArrowRight className="size-3" />
                   </div>
@@ -82,8 +82,8 @@ export function CategoryShopperPreview({
             </div>
 
             <div className="rounded-[20px] border border-[#e5e7eb] bg-white p-3">
-              <p className="text-[11px] font-semibold text-[#0f172a]">Category detail</p>
-              <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[#6b7280]">
+              <p className="text-xs font-semibold text-[#0f172a]">Category detail</p>
+              <p className="mt-1 line-clamp-2 text-xs leading-4 text-[#6b7280]">
                 {displayDescription}
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -92,7 +92,7 @@ export function CategoryShopperPreview({
                   return (
                     <span
                       key={subcategory}
-                      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                         active
                           ? "bg-[#0f172a] text-white"
                           : "border border-[#e5e7eb] bg-[#eef2f6] text-[#0f172a]"
@@ -103,7 +103,7 @@ export function CategoryShopperPreview({
                   );
                 })}
                 {previewSubcategories.length > 4 ? (
-                  <span className="rounded-full border border-[#e5e7eb] bg-[#eef2f6] px-2.5 py-1 text-[10px] font-semibold text-[#6b7280]">
+                  <span className="rounded-full border border-[#e5e7eb] bg-[#eef2f6] px-2.5 py-1 text-xs font-semibold text-[#6b7280]">
                     +{previewSubcategories.length - 4}
                   </span>
                 ) : null}
@@ -126,7 +126,7 @@ export function CategoryShopperPreview({
                     )}
                   </div>
                   <div className="p-2">
-                    <p className="truncate text-[10px] font-semibold text-[#0f172a]">
+                    <p className="truncate text-xs font-semibold text-[#0f172a]">
                       {subcategory}
                     </p>
                     <p className="mt-0.5 text-[9px] text-[#0f766e]">Browse collection</p>
@@ -138,8 +138,8 @@ export function CategoryShopperPreview({
         </div>
 
         <div className="rounded-[18px] border border-line bg-surfaceMuted px-3 py-2.5">
-          <p className="text-[10px] tracking-[0.18em] text-textSubtle">Catalog slug</p>
-          <p className="mt-1 font-mono text-xs text-textStrong">/{slug || "category-slug"}</p>
+          <p className="text-xs text-textSubtle">Catalog slug</p>
+          <p className="mt-1 text-xs text-textStrong">/{slug || "category-slug"}</p>
         </div>
       </div>
     </div>

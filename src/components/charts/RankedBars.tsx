@@ -39,23 +39,23 @@ export function RankedBars({
   const barColor = color ?? colorAt(0);
 
   return (
-    <ul className="space-y-3 px-2">
+    <ul className="space-y-3.5 px-2">
       {rows.map((row, index) => (
         <li key={row.id} className="flex items-center gap-3">
-          <span className="w-4 shrink-0 text-xs font-semibold tabular-nums text-textSubtle">
+          <span className="w-4 shrink-0 self-start pt-px text-[12.5px] tabular-nums text-textMuted">
             {index + 1}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="truncate text-sm font-medium text-textStrong">{row.label}</p>
-              <p className="shrink-0 text-sm font-semibold tabular-nums text-textStrong">
+              <p className="truncate text-[13.5px] text-ink">{row.label}</p>
+              <p className="shrink-0 text-[13.5px] font-medium tabular-nums text-ink">
                 {row.valueLabel}
               </p>
             </div>
             <div className="mt-1.5 flex items-center gap-2">
-              <span className="block h-1.5 w-full overflow-hidden rounded-full bg-line">
+              <span className="block h-1.5 w-full overflow-hidden rounded-[3px] bg-lineSoft">
                 <span
-                  className="block h-full rounded-full"
+                  className="block h-full rounded-[3px]"
                   style={{
                     width: `${Math.max((row.value / max) * 100, 2)}%`,
                     backgroundColor: barColor,
@@ -64,7 +64,7 @@ export function RankedBars({
               </span>
             </div>
             {row.caption ? (
-              <p className="mt-1 truncate text-[11px] text-textMuted">{row.caption}</p>
+              <p className="mt-1 truncate text-[12.5px] text-textMuted">{row.caption}</p>
             ) : null}
           </div>
         </li>

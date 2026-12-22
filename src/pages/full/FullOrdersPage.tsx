@@ -44,6 +44,7 @@ import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useQueueSearchParams } from "@/hooks/useQueueSearchParams";
 import { useToast } from "@/hooks/useToast";
 import type { AdminOrderDetail, Order, OrderStatus } from "@/types";
+import { formatMoney } from "@/utils/money";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { exportCsv } from "@/utils/exportCsv";
 import { formatPaginationRange } from "@/utils/paginationUi";
@@ -123,7 +124,7 @@ export function FullOrdersPage() {
   }, [orders]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredOrders.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const [metrics, setMetrics] = useState<AdminKpiMetrics | null>(null);
@@ -286,10 +287,8 @@ export function FullOrdersPage() {
         className: "min-w-[11rem]",
         render: (order) => (
           <div className="min-w-0">
-            <p className="truncate font-mono text-[13px] font-semibold text-textStrong">
-              {order.orderNumber}
-            </p>
-            <p className="mt-0.5 text-xs text-textMuted">{formatDateTime(order.createdAt)}</p>
+            <p className="ref-id truncate">{order.orderNumber}</p>
+            <p className="mt-0.5 text-[12.5px] text-textMuted">{formatDateTime(order.createdAt)}</p>
           </div>
         ),
       },
@@ -300,8 +299,8 @@ export function FullOrdersPage() {
         className: "min-w-[11rem] max-w-[15rem]",
         render: (order) => (
           <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{order.customerName}</p>
-            <p className="truncate text-xs text-textMuted">{order.storeName}</p>
+            <p className="truncate text-ink">{order.customerName}</p>
+            <p className="truncate text-[12.5px] text-textMuted">{order.storeName}</p>
           </div>
         ),
       },
@@ -309,11 +308,9 @@ export function FullOrdersPage() {
         key: "amount",
         header: "Amount",
         sortable: true,
-        className: "whitespace-nowrap",
+        className: "whitespace-nowrap text-right",
         render: (order) => (
-          <p className="font-semibold tabular-nums text-textStrong">
-            {formatCurrency(order.totalAmount)}
-          </p>
+          <p className="text-right tabular-nums text-ink">{formatMoney(order.totalAmount)}</p>
         ),
       },
       {
@@ -335,7 +332,7 @@ export function FullOrdersPage() {
       },
       {
         key: "actions",
-        header: "Action",
+        header: "Actions",
         className: TABLE_ACTIONS_COLUMN_CLASS_WIDE,
         render: (order) => (
           <OrderTableActions
@@ -491,12 +488,10 @@ export function FullOrdersPage() {
               sort={sort}
               onSortChange={changeSort}
               emptyState={
-                <div className="p-4">
-                  <EmptyState
-                    title="No orders found"
-                    description="Clear the filters or try another search."
-                  />
-                </div>
+                <EmptyState
+                  title="No orders match these filters"
+                  description="Clear the filters or try another search."
+                />
               }
             />
             <DirectoryFooter
@@ -546,7 +541,7 @@ export function FullOrdersPage() {
           <DetailStack>
             <DetailHero
               title={selectedOrder.orderNumber}
-              meta={`${selectedOrder.storeName} · ${formatDateTime(selectedOrder.placedAt)}`}
+              meta={`${selectedOrder.storeName}, ${formatDateTime(selectedOrder.placedAt)}`}
               badges={
                 <>
                   <StatePill label={labelForStatus(selectedOrder.status)} tone={toneForStatus(selectedOrder.status)} />
@@ -639,7 +634,7 @@ export function FullOrdersPage() {
                     value={
                       [selectedOrder.paymentNetwork, selectedOrder.paymentPhone]
                         .filter(Boolean)
-                        .join(" · ") || "Not provided"
+                        .join(", ") || "Not provided"
                     }
                   />
                   <DetailField
@@ -683,7 +678,7 @@ export function FullOrdersPage() {
                         <p className="text-xs text-textMuted">{formatDateTime(request.createdAt)}</p>
                       </div>
                       <p className="text-sm text-textMuted">
-                        {request.requestType} · Qty {request.quantity} · {request.reason}
+                        {request.requestType}, Qty {request.quantity}, {request.reason}
                       </p>
                       {request.details ? (
                         <p className="text-sm text-textMuted">{request.details}</p>
@@ -741,7 +736,7 @@ export function FullOrdersPage() {
                         <div>
                           <p className="font-medium text-textStrong">{item.title}</p>
                           <p className="text-sm text-textMuted">
-                            {item.category ?? "Uncategorised"} · Qty {item.quantity}
+                            {item.category ?? "Uncategorised"}, Qty {item.quantity}
                           </p>
                         </div>
                         <div className="text-right text-sm">
@@ -755,7 +750,7 @@ export function FullOrdersPage() {
                         <DetailField
                           label="Variant"
                           value={
-                            [item.selectedColor, item.selectedSize].filter(Boolean).join(" · ") ||
+                            [item.selectedColor, item.selectedSize].filter(Boolean).join(", ") ||
                             "—"
                           }
                         />

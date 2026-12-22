@@ -30,7 +30,7 @@ export function FinancePage() {
             </div>
             <SectionCard compact title="Treasury snapshot" description="Open the full treasury view for ledger entries and payout exposure.">
               <p className="text-sm text-textMuted">
-                Vendor liability {formatCurrency(overview?.vendorLiabilityBalance ?? 0)} · Pending withdrawals{" "}
+                Vendor liability {formatCurrency(overview?.vendorLiabilityBalance ?? 0)}, Pending withdrawals{" "}
                 {formatCurrency(overview?.pendingWithdrawalTotal ?? 0)}
               </p>
             </SectionCard>

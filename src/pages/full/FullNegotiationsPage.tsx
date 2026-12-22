@@ -142,7 +142,7 @@ export function FullNegotiationsPage() {
             label="Negotiations"
             value={stats.total.toLocaleString()}
             icon={Handshake}
-            caption={`${stats.open} open · ${stats.completed} bought`}
+            caption={`${stats.open} open, ${stats.completed} bought`}
             animationDelay={40}
           />
           <MetricStat
@@ -150,7 +150,7 @@ export function FullNegotiationsPage() {
             value={stats.agreementsLive.toLocaleString()}
             icon={Handshake}
             tone="success"
-            caption={`${stats.agreementsUsed} used · ${stats.agreementsExpired} expired`}
+            caption={`${stats.agreementsUsed} used, ${stats.agreementsExpired} expired`}
             animationDelay={80}
           />
           <MetricStat
@@ -219,7 +219,7 @@ export function FullNegotiationsPage() {
           },
           {
             key: "price",
-            header: "Listed → latest",
+            header: "Listed, then latest",
             render: (row) => (
               <div className="text-xs">
                 <p className="text-textMuted line-through">{money(row.listedUnitPrice)}</p>
@@ -277,16 +277,16 @@ export function FullNegotiationsPage() {
             <div className="rounded-xl border border-line p-4">
               <p className="font-medium">{detail.productTitle}</p>
               <p className="mt-1 text-xs text-textMuted">
-                {detail.customerName ?? "Buyer"} → {detail.vendorName ?? detail.storeName ?? "Seller"}
+                {detail.customerName ?? "Buyer"} to {detail.vendorName ?? detail.storeName ?? "Seller"}
               </p>
               <p className="mt-2 text-xs text-textMuted">
                 Listed {money(detail.listedUnitPrice)} at the time
                 {detail.currentListedPrice != null &&
                 detail.currentListedPrice !== detail.listedUnitPrice
-                  ? ` · now ${money(detail.currentListedPrice)}`
+                  ? `, now ${money(detail.currentListedPrice)}`
                   : ""}
                 {detail.selectedColor || detail.selectedSize
-                  ? ` · ${[detail.selectedColor, detail.selectedSize].filter(Boolean).join(" / ")}`
+                  ? `, ${[detail.selectedColor, detail.selectedSize].filter(Boolean).join(" / ")}`
                   : ""}
               </p>
             </div>
@@ -312,7 +312,7 @@ export function FullNegotiationsPage() {
                     </span>
                     <span className="shrink-0 text-right">
                       <StatePill tone={toneForStatus(offer.status)} label={offer.status} />
-                      <span className="mt-1 block text-[11px] text-textMuted">
+                      <span className="mt-1 block text-xs text-textMuted">
                         {formatDate(offer.createdAt)}
                       </span>
                     </span>
@@ -325,12 +325,12 @@ export function FullNegotiationsPage() {
               <div className="rounded-xl border border-line p-4">
                 <h3 className="text-sm font-semibold">Agreement {detail.agreement.reference}</h3>
                 <p className="mt-1 text-sm">
-                  {money(detail.agreement.agreedUnitPrice)} × {detail.agreement.quantity} · down from{" "}
+                  {money(detail.agreement.agreedUnitPrice)} × {detail.agreement.quantity}, down from{" "}
                   {money(detail.agreement.listedUnitPrice)}
                 </p>
                 <p className="mt-1 text-xs text-textMuted">
                   {detail.agreement.status}
-                  {detail.agreement.orderNumber ? ` · order ${detail.agreement.orderNumber}` : ""} ·
+                  {detail.agreement.orderNumber ? `, order ${detail.agreement.orderNumber}` : ""} ·
                   expires {formatDate(detail.agreement.expiresAt)}
                 </p>
                 {detail.agreement.status === "accepted" ? (

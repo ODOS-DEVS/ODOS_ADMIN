@@ -783,7 +783,7 @@ export function FullMerchandisingCampaignsPage() {
               key: "window",
               header: "Schedule",
               render: (campaign) =>
-                `${campaign.startsAt ? formatDate(campaign.startsAt) : "Anytime"} → ${
+                `${campaign.startsAt ? formatDate(campaign.startsAt) : "Anytime"} – ${
                   campaign.endsAt ? formatDate(campaign.endsAt) : "Open"
                 }`,
             },
@@ -791,7 +791,7 @@ export function FullMerchandisingCampaignsPage() {
               key: "targets",
               header: "Targets",
               render: (campaign) =>
-                `${campaign.productCount} products · ${campaign.categorySlugs.length} cats · ${campaign.storeIds.length} stores`,
+                `${campaign.productCount} products, ${campaign.categorySlugs.length} cats, ${campaign.storeIds.length} stores`,
             },
             {
               key: "priority",

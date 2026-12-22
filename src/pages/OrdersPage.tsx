@@ -16,7 +16,7 @@ export function OrdersPage() {
       load={getOrders}
       getMeta={(orders) => {
         const s = buildOrderSnapshot(orders);
-        return `${s.pending} orders in pipeline · ${s.delivered} delivered`;
+        return `${s.pending} orders in pipeline, ${s.delivered} delivered`;
       }}
     >
       {(orders) => {

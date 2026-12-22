@@ -56,7 +56,6 @@ function VendorDetailShell({
           <span className="inline-flex flex-wrap items-center gap-2">
             <span>{vendor.email}</span>
             <StatusBadge status={vendor.status} />
-            <span className="text-textSubtle">·</span>
             <span>{vendor.businessCategory}</span>
           </span>
         }

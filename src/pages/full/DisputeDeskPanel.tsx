@@ -54,16 +54,16 @@ function EvidenceGrid({ evidence }: { evidence: DisputeEvidence[] }) {
               <div className="grid aspect-square place-items-center bg-surfaceMuted p-2 text-center">
                 <div>
                   <FileText className="mx-auto size-5 text-textMuted" aria-hidden />
-                  <p className="mt-1 line-clamp-2 break-all text-[10px] text-textMuted">
+                  <p className="mt-1 line-clamp-2 break-all text-xs text-textMuted">
                     {item.fileName ?? "Document"}
                   </p>
                 </div>
               </div>
             )}
           </a>
-          <p className="truncate px-1.5 py-1 text-[10px] text-textMuted">
+          <p className="truncate px-1.5 py-1 text-xs text-textMuted">
             {EVIDENCE_OWNER[item.actorRole]}
-            {item.caption ? ` · ${item.caption}` : ""}
+            {item.caption ? `, ${item.caption}` : ""}
           </p>
         </li>
       ))}
@@ -186,7 +186,7 @@ export function DisputeDeskPanel() {
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-textStrong">{row.reference}</p>
           <p className="truncate text-xs text-textMuted">
-            {row.bookingNumber ?? "—"} · {row.serviceTitle ?? "Service removed"}
+            {row.bookingNumber ?? "—"}, {row.serviceTitle ?? "Service removed"}
           </p>
         </div>
       ),
@@ -303,7 +303,7 @@ export function DisputeDeskPanel() {
       <Modal
         open={reading !== null}
         onClose={() => setReading(null)}
-        title={reading ? `${reading.reference} · ${reading.bookingNumber ?? ""}` : "Dispute"}
+        title={reading ? `${reading.reference}, ${reading.bookingNumber ?? ""}` : "Dispute"}
         description={
           open
             ? "Read both accounts before settling. The outcome moves the held payment."

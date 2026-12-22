@@ -21,8 +21,8 @@ export function NotificationsPage() {
             <SectionCard compact title="Signal mix" description="Open the full feed to browse by type and mark items read.">
               <div className="flex flex-wrap gap-2">
                 {Object.entries(s.byType).slice(0, 6).map(([type, count]) => (
-                  <span key={type} className="rounded-full border border-line px-3 py-1 text-xs text-textMuted">
-                    {type.replace(/_/g, " ")} · {count}
+                  <span key={type} className="rounded border border-line px-1.5 py-0.5 text-xs text-ink2">
+                    {type.replace(/_/g, " ")}, {count}
                   </span>
                 ))}
               </div>

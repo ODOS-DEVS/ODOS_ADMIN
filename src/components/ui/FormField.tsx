@@ -27,7 +27,7 @@ export function FormField({
     <div className={clsx("space-y-1.5", className, error && "[&_.app-input]:border-danger [&_.app-select]:border-danger [&_.app-textarea]:border-danger")}>
       <label htmlFor={htmlFor} className="block text-[13px] font-medium text-ink">
         {label}
-        {required ? <span className="ml-1 font-normal text-textMuted">(required)</span> : null}
+        {required ? <span className="sr-only"> (required)</span> : null}
         {optional ? <span className="ml-1 font-normal text-textMuted">(optional)</span> : null}
       </label>
       {children}

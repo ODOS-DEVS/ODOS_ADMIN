@@ -162,7 +162,7 @@ export function FullProductsPage() {
   }, [products]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredProducts.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -368,7 +368,7 @@ export function FullProductsPage() {
               <p className="truncate font-medium text-textStrong">{product.name}</p>
               <p className="truncate text-xs text-textMuted">
                 {product.category}
-                {product.storeName ? ` · ${product.storeName}` : ""}
+                {product.storeName ? `, ${product.storeName}` : ""}
               </p>
             </div>
           </div>
@@ -829,7 +829,7 @@ export function FullProductsPage() {
                 label="Rating"
                 value={
                   typeof selectedProduct.rating === "number"
-                    ? `${selectedProduct.rating.toFixed(1)}${selectedProduct.reviews ? ` · ${selectedProduct.reviews}` : ""}`
+                    ? `${selectedProduct.rating.toFixed(1)}${selectedProduct.reviews ? `, ${selectedProduct.reviews}` : ""}`
                     : "Not set"
                 }
               />

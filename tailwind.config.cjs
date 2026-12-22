@@ -1,5 +1,8 @@
+// CommonJS on purpose: on Node 20.19+ Tailwind loads an ESM config through
+// require(esm), which it cannot evict from cache, so edits to an ESM config
+// are ignored until the dev server restarts. A .cjs config reloads on save.
 /** @type {import('tailwindcss').Config} */
-export default {
+module.exports = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {

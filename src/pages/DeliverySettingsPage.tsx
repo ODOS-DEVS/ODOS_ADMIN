@@ -304,19 +304,19 @@ export function DeliverySettingsPage() {
               <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
                 <p className="font-medium text-textStrong">Standard</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.economyTitle} · {formatCurrency(draft.economyFee)} · free over {formatCurrency(draft.freeShippingThreshold)}
+                  {draft.economyTitle}, {formatCurrency(draft.economyFee)}, free over {formatCurrency(draft.freeShippingThreshold)}
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
                 <p className="font-medium text-textStrong">Express</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.expressTitle} · {formatCurrency(draft.expressFee)} · {draft.expressEta}
+                  {draft.expressTitle}, {formatCurrency(draft.expressFee)}, {draft.expressEta}
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
                 <p className="font-medium text-textStrong">Same-day</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.sameDayTitle} · {formatCurrency(draft.sameDayFee)} · before {draft.sameDayCutoffHour}:00 in eligible regions
+                  {draft.sameDayTitle}, {formatCurrency(draft.sameDayFee)}, before {draft.sameDayCutoffHour}:00 in eligible regions
                 </p>
               </div>
             </div>

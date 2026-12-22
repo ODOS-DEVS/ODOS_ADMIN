@@ -72,7 +72,7 @@ function DeliveryOpsRow({
         </span>
       </td>
       <td className="min-w-[10rem] px-4 py-3 text-sm text-textMuted">
-        {order.deliveryMethod.replace(/_/g, " ")} · {order.addressCity || order.addressRegion}
+        {order.deliveryMethod.replace(/_/g, " ")}, {order.addressCity || order.addressRegion}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-textStrong">
         {formatCurrency(order.totalAmount)}

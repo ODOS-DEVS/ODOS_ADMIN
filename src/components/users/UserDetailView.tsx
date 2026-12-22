@@ -88,7 +88,7 @@ export function UserDetailView({ report }: UserDetailViewProps) {
         onSelect={(id) => setActiveSection(id as UserSectionId)}
       />
 
-      <div key={activeSection} className="animate-fade-up opacity-0" style={{ animationDelay: "0ms" }}>
+      <div key={activeSection} className="">
         {activeSection === "overview" ? (
           <OverviewSection user={user} averageRating={averageRating} supportThreads={supportThreads} />
         ) : null}
@@ -219,11 +219,11 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
                     <div>
                       <p className="font-medium">{address.label || "Saved address"}</p>
                       <p className="text-xs text-textMuted">
-                        {address.fullName} · {address.phone}
+                        {address.fullName}, {address.phone}
                       </p>
                     </div>
                     {address.isDefault ? (
-                      <span className="text-[11px] text-accent">Default</span>
+                      <span className="text-xs text-accent">Default</span>
                     ) : null}
                   </div>
                   <p className="mt-1 text-sm text-textMuted">
@@ -246,15 +246,15 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
                     <CreditCard className="size-4 text-textMuted" />
                     {method.label}
                     {method.isDefault ? (
-                      <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
+                      <span className="rounded-full border border-ink bg-navSelected px-2 py-0.5 text-xs text-accent">
                         Default
                       </span>
                     ) : null}
                   </div>
                   <p className="mt-2 text-xs text-textMuted">
                     {method.type.toUpperCase()}
-                    {method.cardLast4 ? ` · •••• ${method.cardLast4}` : ""}
-                    {method.network ? ` · ${method.network}` : ""}
+                    {method.cardLast4 ? `, •••• ${method.cardLast4}` : ""}
+                    {method.network ? `, ${method.network}` : ""}
                   </p>
                 </div>
               ))}
@@ -458,7 +458,7 @@ function EngagementSection({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{item.title}</p>
                     <p className="text-xs text-textMuted">
-                      Qty {item.quantity} · {item.price}
+                      Qty {item.quantity}, {item.price}
                     </p>
                   </div>
                 </div>
@@ -614,7 +614,7 @@ function SupportSection({
               </div>
               {thread.supportStatus ? <StatusBadge status={thread.supportStatus} /> : null}
             </div>
-            <p className="mt-2 text-[11px] text-textMuted">
+            <p className="mt-2 text-xs text-textMuted">
               {thread.lastMessageAt ? formatDateTime(thread.lastMessageAt) : formatDateTime(thread.createdAt)}
             </p>
           </div>
@@ -687,7 +687,7 @@ function NotificationList({ notifications }: { notifications: AdminUserNotificat
             </div>
             <StatusBadge status={notification.kind} />
           </div>
-          <p className="mt-1.5 text-[11px] text-textMuted">{formatDateTime(notification.createdAt)}</p>
+          <p className="mt-1.5 text-xs text-textMuted">{formatDateTime(notification.createdAt)}</p>
         </div>
       ))}
     </div>

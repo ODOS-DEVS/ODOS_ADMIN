@@ -102,7 +102,7 @@ export function FullCategoriesPage() {
   }, [categories]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredCategories.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   /** Apply one delete to every selected category, via the shared runner. */

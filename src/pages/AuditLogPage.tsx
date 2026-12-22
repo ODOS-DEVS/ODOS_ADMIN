@@ -169,7 +169,7 @@ export function AuditLogPage() {
                   header: "On",
                   render: (row) =>
                     row.entityType
-                      ? `${humanizeActorLabel(row.entityType)}${row.entityId ? ` · ${row.entityId.slice(0, 8)}` : ""}`
+                      ? `${humanizeActorLabel(row.entityType)}${row.entityId ? `, ${row.entityId.slice(0, 8)}` : ""}`
                       : "—",
                 },
               ]}

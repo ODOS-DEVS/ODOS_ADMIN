@@ -405,7 +405,7 @@ export function FullServicesPage() {
                 <div className="min-w-0">
                   <p className="truncate font-medium text-textStrong">{row.title}</p>
                   <p className="truncate text-[12.5px] text-textMuted">
-                    {categoryTitle(row.categoryId)} · {row.slug}
+                    {categoryTitle(row.categoryId)}, {row.slug}
                   </p>
                 </div>
               ),
@@ -428,7 +428,7 @@ export function FullServicesPage() {
               render: (row) => (
                 <span className="tabular-nums">
                   {row.bookingCount}
-                  {row.reviewCount > 0 && row.rating ? ` · ${row.rating.toFixed(1)}★` : ""}
+                  {row.reviewCount > 0 && row.rating ? `, ${row.rating.toFixed(1)}★` : ""}
                 </span>
               ),
             },
@@ -564,15 +564,15 @@ export function FullServicesPage() {
                   <p className="truncate text-sm font-medium text-textStrong">
                     {row.serviceTitle ?? row.bookingNumber}
                     {row.packageTitle && (
-                      <span className="font-normal text-textMuted"> · {row.packageTitle}</span>
+                      <span className="font-normal text-textMuted">, {row.packageTitle}</span>
                     )}
                   </p>
                   <p className="truncate text-xs text-textMuted">
-                    {row.customerName ?? "Customer"} · {row.bookingNumber}
+                    {row.customerName ?? "Customer"}, {row.bookingNumber}
                     {/* Where it came from, as the vendor and shopper lists
                         already show. An operator reading a dispute needs to
                         know whether a price was quoted or taken off the menu. */}
-                    {row.quotationReference ? ` · from ${row.quotationReference}` : ""}
+                    {row.quotationReference ? `, from ${row.quotationReference}` : ""}
                   </p>
                 </div>
               ),
@@ -592,7 +592,7 @@ export function FullServicesPage() {
                   return (
                     <span className="text-xs text-textStrong">
                       {formatDate(row.preferredDate)}
-                      {windowLabel ? ` · ${windowLabel}` : ""}
+                      {windowLabel ? `, ${windowLabel}` : ""}
                       <span className="block text-textMuted">requested</span>
                     </span>
                   );

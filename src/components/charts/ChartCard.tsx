@@ -13,7 +13,6 @@ export function ChartCard({
   legend,
   children,
   className,
-  animationDelay = 0,
 }: {
   title: string;
   description?: string;
@@ -25,17 +24,16 @@ export function ChartCard({
 }) {
   return (
     <section
-      style={{ animationDelay: `${animationDelay}ms` }}
       className={clsx(
-        "animate-fade-up flex flex-col rounded-2xl border border-line bg-surface opacity-0 shadow-card",
+        "flex min-w-0 flex-col rounded-card border border-line bg-surface",
         className,
       )}
     >
-      <header className="flex flex-col gap-3 px-4 pb-3 pt-4 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-2 px-4 pb-3 pt-3.5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-textStrong">{title}</h2>
+          <h2 className="text-[15px] font-semibold leading-[22px] text-ink">{title}</h2>
           {description ? (
-            <p className="mt-0.5 text-xs text-textMuted">{description}</p>
+            <p className="mt-0.5 text-[13px] text-textMuted">{description}</p>
           ) : null}
         </div>
         {control ? <div className="shrink-0">{control}</div> : null}
@@ -63,13 +61,13 @@ export function ChartLegend({
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-2">
           <span
-            className="size-2.5 shrink-0 rounded-full"
+            className="size-2 shrink-0 rounded-[2px]"
             style={{ backgroundColor: item.color }}
             aria-hidden
           />
-          <span className="text-xs text-textMuted">{item.label}</span>
+          <span className="text-[13px] text-ink2">{item.label}</span>
           {item.value ? (
-            <span className="text-xs font-semibold tabular-nums text-textStrong">
+            <span className="text-[13px] font-medium tabular-nums text-ink">
               {item.value}
             </span>
           ) : null}
@@ -95,7 +93,7 @@ export function RangeControl<T extends string | number>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex items-center gap-0.5 rounded-xl border border-line bg-surfaceMuted/70 p-1"
+      className="inline-flex h-7 items-center gap-0.5 rounded-control bg-navHover p-0.5"
     >
       {options.map((option) => (
         <button
@@ -104,11 +102,11 @@ export function RangeControl<T extends string | number>({
           onClick={() => onChange(option.value)}
           aria-pressed={option.value === value}
           className={clsx(
-            "rounded-lg px-2.5 py-1 text-xs font-medium transition",
+            "h-6 rounded-[5px] px-2.5 text-[12.5px] font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
             option.value === value
-              ? "bg-surface text-textStrong"
-              : "text-textMuted hover:text-textStrong",
+              ? "bg-surface text-ink shadow-[0_0_0_1px_#dddbd5]"
+              : "text-textMuted hover:text-ink",
           )}
         >
           {option.label}
@@ -122,7 +120,7 @@ export function RangeControl<T extends string | number>({
 export function ChartEmpty({ message }: { message: string }) {
   return (
     <div className="flex h-full min-h-48 items-center justify-center px-4 text-center">
-      <p className="text-sm text-textMuted">{message}</p>
+      <p className="text-[13.5px] text-textMuted">{message}</p>
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function UserMark({
   return (
     <span
       className={clsx(
-        "inline-flex shrink-0 items-center justify-center rounded-2xl bg-accentSoft font-bold text-accent ring-2 ring-accent/10",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-navSelected font-semibold text-ink2",
         sizeClass,
       )}
     >

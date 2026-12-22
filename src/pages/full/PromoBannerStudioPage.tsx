@@ -311,7 +311,7 @@ export function PromoBannerStudioPage() {
               onClick={() => setActiveSection(section.id)}
               className={`w-full rounded-2xl px-4 py-3 text-left transition ${
                 activeSection === section.id
-                  ? "bg-accent/15 text-textStrong"
+                  ? "bg-navSelected text-ink"
                   : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong"
               }`}
             >
@@ -379,7 +379,7 @@ export function PromoBannerStudioPage() {
               <label className="block space-y-2">
                 <span className="text-sm text-textMuted">Banner artwork</span>
                 <div className="flex flex-wrap items-center gap-4">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-textMuted">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-card border border-line px-4 py-3 text-sm text-textMuted">
                     <ImagePlus className="size-4" />
                     Upload image
                     <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
@@ -409,7 +409,7 @@ export function PromoBannerStudioPage() {
                     onClick={() => updateForm("placement", option.value)}
                     className={`rounded-2xl border px-4 py-4 text-left transition ${
                       form.placement === option.value
-                        ? "border-accent/30 bg-accent/10"
+                        ? "border-ink bg-navSelected"
                         : "border-line bg-surfaceMuted hover:border-accent/30"
                     }`}
                   >
@@ -474,7 +474,7 @@ export function PromoBannerStudioPage() {
                     onClick={() => handleDestinationChange(option.value)}
                     className={`rounded-2xl border px-4 py-4 text-left transition ${
                       form.linkType === option.value
-                        ? "border-accent/30 bg-accent/10"
+                        ? "border-ink bg-navSelected"
                         : "border-line bg-surfaceMuted hover:border-accent/30"
                     }`}
                   >

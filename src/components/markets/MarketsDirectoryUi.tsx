@@ -27,7 +27,7 @@ export function MarketMark({ name, imageUrl }: { name: string; imageUrl?: string
   }
 
   return (
-    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-accentSoft text-sm font-semibold text-accent ring-1 ring-accent/10">
+    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-navSelected text-sm font-semibold text-ink2">
       {name.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -71,7 +71,7 @@ export function MarketNameCell({ market }: { market: Market }) {
       <div className="min-w-0 space-y-0.5">
         <p className="truncate font-semibold text-textStrong">{market.name}</p>
         <p className="truncate text-xs text-textMuted">@{market.slug}</p>
-        <p className="text-[11px] text-textSubtle">Added {formatDate(market.createdAt)}</p>
+        <p className="text-xs text-textSubtle">Added {formatDate(market.createdAt)}</p>
       </div>
     </div>
   );

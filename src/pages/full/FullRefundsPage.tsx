@@ -219,7 +219,7 @@ export function FullRefundsPage() {
               <div>
                 <p className="font-medium">{row.reference}</p>
                 <p className="mt-1 text-xs text-textMuted">
-                  {row.orderNumber} · raised {formatDate(row.createdAt)}
+                  {row.orderNumber}, raised {formatDate(row.createdAt)}
                 </p>
               </div>
             ),
@@ -245,7 +245,7 @@ export function FullRefundsPage() {
                   {row.deliveryAmount > 0 ? ` + delivery ${money(row.deliveryAmount)}` : ""}
                 </p>
                 <p className="mt-0.5 text-textMuted">
-                  order {money(row.orderTotal)} · already back {money(row.orderRefundedTotal)}
+                  order {money(row.orderTotal)}, already back {money(row.orderRefundedTotal)}
                 </p>
               </div>
             ),
@@ -324,7 +324,7 @@ export function FullRefundsPage() {
               <div>
                 <p className="font-medium">{row.orderNumber}</p>
                 <p className="mt-1 text-xs text-textMuted">
-                  {row.customerName} · {money(row.total)}
+                  {row.customerName}, {money(row.total)}
                 </p>
               </div>
             ),

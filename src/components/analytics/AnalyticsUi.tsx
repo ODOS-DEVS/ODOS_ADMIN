@@ -16,7 +16,7 @@ const toneClasses = {
   sky: "bg-info",
   amber: "bg-warning",
   emerald: "bg-success",
-  accent: "bg-accent",
+  accent: "bg-[#1a78a6]",
   fuchsia: "bg-danger",
 };
 
@@ -32,16 +32,15 @@ export function MetricBar({
 
   return (
     <div
-      className="animate-fade-up opacity-0"
-      style={{ animationDelay: `${animationDelay}ms` }}
+      className=""
     >
-      <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-        <span className="capitalize text-textMuted">{label}</span>
-        <span className="shrink-0 font-medium tabular-nums text-textStrong">{displayValue}</span>
+      <div className="mb-1.5 flex items-center justify-between gap-3 text-[13px]">
+        <span className="text-ink2 first-letter:uppercase">{label}</span>
+        <span className="shrink-0 tabular-nums text-ink">{displayValue}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-line/80">
+      <div className="h-1.5 overflow-hidden rounded-full bg-lineSoft">
         <div
-          className={clsx("h-full rounded-full transition-[width] duration-700 ease-out", toneClasses[tone])}
+          className={clsx("h-full rounded-full", toneClasses[tone])}
           style={{ width: `${width}%` }}
         />
       </div>
@@ -63,25 +62,24 @@ export function MetricRow({
   animationDelay?: number;
 }) {
   const toneBorder = {
-    default: "border-line bg-surface",
-    success: "border-success/25 bg-success-soft",
-    warning: "border-warning/25 bg-warning-soft",
-    info: "border-info/25 bg-info-soft",
+    default: "",
+    success: "",
+    warning: "",
+    info: "",
   };
 
   return (
     <div
       className={clsx(
-        "animate-fade-up opacity-0 rounded-xl border px-3 py-2.5",
+        " rounded-xl border px-3 py-2.5",
         toneBorder[tone],
       )}
-      style={{ animationDelay: `${animationDelay}ms` }}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-textMuted">{label}</p>
-        <p className="text-sm font-semibold tabular-nums text-textStrong">{value}</p>
+        <p className="text-[13px] text-ink2">{label}</p>
+        <p className="text-[13.5px] font-medium tabular-nums text-ink">{value}</p>
       </div>
-      {hint ? <p className="mt-1 text-[11px] leading-4 text-textMuted">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[12.5px] leading-4 text-textMuted">{hint}</p> : null}
     </div>
   );
 }
@@ -99,13 +97,12 @@ export function InsightPill({
 }) {
   return (
     <div
-      className="animate-fade-up opacity-0 py-1"
-      style={{ animationDelay: `${animationDelay}ms` }}
+      className="py-1"
       title={hint}
     >
-      <p className="text-xs text-textMuted">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold tabular-nums text-textStrong">{value}</p>
-      {hint ? <p className="mt-0.5 line-clamp-1 text-xs text-textSubtle">{hint}</p> : null}
+      <p className="text-[13px] text-textMuted">{label}</p>
+      <p className="figure mt-0.5 text-lg font-semibold text-ink">{value}</p>
+      {hint ? <p className="mt-0.5 text-[12.5px] text-textMuted">{hint}</p> : null}
     </div>
   );
 }
@@ -121,7 +118,7 @@ export function DistributionList({
 }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line bg-surfaceMuted px-3 py-5 text-center text-xs text-textMuted">
+      <p className="rounded-card border border-line bg-surface px-3 py-5 text-center text-xs text-textMuted">
         {emptyLabel}
       </p>
     );
@@ -205,7 +202,7 @@ export function ReportSectionNav({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="sticky top-0 z-20 overflow-hidden rounded-2xl border border-line/80 bg-surface/95 backdrop-blur-sm">
+    <div className="sticky top-0 z-20 overflow-hidden rounded-2xl border border-line/80 bg-surface/95">
       <div className="overflow-x-auto">
         <div className="flex min-w-max items-center gap-1 p-2">
           {groups.map((group, groupIndex) => (
@@ -218,7 +215,7 @@ export function ReportSectionNav({
                   <span className="h-8 w-px bg-line" />
                 </div>
               ) : null}
-              <span className="hidden shrink-0 px-2 text-[10px] font-semibold tracking-[0.18em] text-textSubtle sm:inline">
+              <span className="hidden shrink-0 px-2 text-xs font-semibold text-textSubtle sm:inline">
                 {group.label}
               </span>
               {group.sections.map((section) => (

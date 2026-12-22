@@ -169,7 +169,7 @@ export function AdministratorDrawer({
           ) : null}
           <span className="text-xs text-textMuted">
             Added {formatDate(administrator.createdAt)}
-            {administrator.lastLoginAt ? ` · last seen ${formatDate(administrator.lastLoginAt)}` : ""}
+            {administrator.lastLoginAt ? `, last seen ${formatDate(administrator.lastLoginAt)}` : ""}
           </span>
         </div>
 
@@ -268,7 +268,7 @@ export function AdministratorDrawer({
               if (!inModule.length) return null;
               return (
                 <div key={module.module}>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-textMuted">
+                  <p className="text-xs font-semibold text-textMuted">
                     {module.label}
                   </p>
                   <ul className="mt-1 space-y-1">
@@ -286,7 +286,7 @@ export function AdministratorDrawer({
                             >
                               {p.label}
                               {p.isSensitive ? (
-                                <span className="ml-1.5 text-[10px] font-semibold uppercase text-warning-text">
+                                <span className="ml-1.5 text-xs font-semibold text-warning-text">
                                   sensitive
                                 </span>
                               ) : null}

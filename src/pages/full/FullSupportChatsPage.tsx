@@ -623,7 +623,7 @@ export function FullSupportChatsPage() {
       </div>
 
       {/* Signature: the wire — a live ticker of queue counts */}
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-panel border border-line bg-surface px-6 py-4 shadow-card">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-panel border border-line bg-surface px-6 py-4">
         {[
           { label: "Open threads", value: threadCounts.all, className: "text-textStrong" },
           { label: "Waiting on admin", value: threadCounts.waiting_on_admin, className: "text-warning" },
@@ -634,7 +634,7 @@ export function FullSupportChatsPage() {
             <span className={`font-display text-2xl font-semibold tabular-nums ${stat.className}`}>
               {stat.value}
             </span>
-            <span className="font-mono text-[10px] tracking-[0.16em] text-textSubtle">
+            <span className="text-xs text-textSubtle">
               {stat.label}
             </span>
           </div>
@@ -643,7 +643,7 @@ export function FullSupportChatsPage() {
 
       {/* Console: thread rail + conversation */}
       <div className="grid gap-5 xl:grid-cols-[340px,minmax(0,1fr)] xl:items-stretch">
-        <section className="flex min-h-[640px] flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+        <section className="flex min-h-[640px] flex-col overflow-hidden rounded-panel border border-line bg-surface">
           <div className="border-b border-line px-4 py-3.5">
             <SearchInput
               value={search}
@@ -658,13 +658,13 @@ export function FullSupportChatsPage() {
                     key={filter}
                     type="button"
                     onClick={() => setStatusFilter(filter)}
-                    className={`rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] transition ${
+                    className={`rounded-full border px-2.5 py-1  text-xs font-medium  transition ${
                       isActive
                         ? "border-accent/40 bg-accent/15 text-accent"
                         : "border-line bg-surfaceMuted text-textMuted hover:bg-line/60"
                     }`}
                   >
-                    {statusFilterLabels[filter]} · {threadCounts[filter]}
+                    {statusFilterLabels[filter]}, {threadCounts[filter]}
                   </button>
                 );
               })}
@@ -705,7 +705,7 @@ export function FullSupportChatsPage() {
                       <div className="flex items-start gap-3 py-2.5 pr-3">
                         <div
                           className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl ${
-                            isVendor ? "bg-accent/10 text-accent" : "bg-info/10 text-info"
+                            isVendor ? "bg-navSelected text-ink" : "bg-info/10 text-info"
                           }`}
                         >
                           {isVendor ? <Store className="size-[14px]" /> : <UserRound className="size-[14px]" />}
@@ -716,12 +716,12 @@ export function FullSupportChatsPage() {
                             <p className="truncate text-[13px] font-semibold text-textStrong">
                               {thread.counterpart.name}
                             </p>
-                            <span className="shrink-0 font-mono text-[10px] text-textSubtle">
+                            <span className="shrink-0 text-xs text-textSubtle">
                               {formatThreadTime(thread.lastMessageAt ?? thread.updatedAt)}
                             </span>
                           </div>
-                          <p className="mt-0.5 truncate font-mono text-[10px] tracking-[0.1em] text-textSubtle">
-                            {roleCopy[thread.counterpart.role]} · {thread.store.title}
+                          <p className="mt-0.5 truncate text-xs text-textSubtle">
+                            {roleCopy[thread.counterpart.role]}, {thread.store.title}
                           </p>
                           <div className="mt-1 flex items-center justify-between gap-2">
                             <p className="truncate text-[12px] text-textMuted">
@@ -743,7 +743,7 @@ export function FullSupportChatsPage() {
           </div>
         </section>
 
-        <section className="flex min-h-[640px] flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+        <section className="flex min-h-[640px] flex-col overflow-hidden rounded-panel border border-line bg-surface">
           {!selectedThread ? (
             <div className="flex flex-1 items-center justify-center p-6">
               <EmptyState
@@ -756,8 +756,8 @@ export function FullSupportChatsPage() {
               <div className="border-b border-line px-5 py-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] tracking-[0.16em] text-textSubtle">
-                      {roleCopy[selectedThread.counterpart.role]} · {selectedThread.store.title}
+                    <p className="text-xs text-textSubtle">
+                      {roleCopy[selectedThread.counterpart.role]}, {selectedThread.store.title}
                     </p>
                     <h2 className="mt-1 truncate font-display text-xl font-semibold text-textStrong">
                       {selectedThread.counterpart.name}
@@ -770,7 +770,7 @@ export function FullSupportChatsPage() {
                   <div className="flex shrink-0 items-center gap-2">
                     {selectedStatusMeta ? (
                       <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusPillClass[selectedStatusMeta.tone]}`}
+                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${statusPillClass[selectedStatusMeta.tone]}`}
                       >
                         {selectedStatusMeta.label}
                       </span>
@@ -784,7 +784,7 @@ export function FullSupportChatsPage() {
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-textMuted">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-textMuted">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock3 className="size-[13px]" />
                     {formatDateTime(selectedThread.lastMessageAt ?? selectedThread.updatedAt)}
@@ -840,7 +840,7 @@ export function FullSupportChatsPage() {
                         {showDay ? (
                           <div className="flex items-center gap-3 py-2">
                             <div className="h-px flex-1 bg-line" />
-                            <span className="font-mono text-[10px] tracking-[0.1em] text-textSubtle">
+                            <span className="text-xs text-textSubtle">
                               {formatMessageDayLabel(message.time)}
                             </span>
                             <div className="h-px flex-1 bg-line" />
@@ -856,12 +856,12 @@ export function FullSupportChatsPage() {
                           >
                             <p className="text-[13px] leading-5">{message.text}</p>
                             <p
-                              className={`mt-1.5 font-mono text-[10px] ${
+                              className={`mt-1.5  text-xs ${
                                 isAdmin ? "text-accentForeground/70" : "text-textSubtle"
                               }`}
                             >
                               {formatDateTime(message.time)}
-                              {isAdmin && message.isRead ? " · Seen" : ""}
+                              {isAdmin && message.isRead ? ", Seen" : ""}
                             </p>
                           </div>
                         </div>
@@ -891,8 +891,8 @@ export function FullSupportChatsPage() {
                     <Send className="size-4" />
                   </Button>
                 </div>
-                <p className="mt-2 px-1 text-[11px] text-textMuted">
-                  Enter to send · Shift+Enter for a new line
+                <p className="mt-2 px-1 text-xs text-textMuted">
+                  Enter to send, Shift+Enter for a new line
                 </p>
               </div>
             </>

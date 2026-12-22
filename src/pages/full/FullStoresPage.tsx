@@ -125,7 +125,7 @@ function AudienceChip({
       onClick={onClick}
       className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
         active
-          ? "border-accent/40 bg-accent/15 text-textStrong"
+          ? "border-ink bg-navSelected text-ink"
           : "border-line bg-surfaceMuted text-textMuted hover:border-accent/25 hover:text-textStrong"
       }`}
     >
@@ -259,7 +259,7 @@ export function FullStoresPage() {
   }, [activeTab, query, statusFilter, stores]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredStores.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const activeTabLabel = STORE_TABS.find((tab) => tab.id === activeTab)?.label ?? "All";
@@ -859,7 +859,7 @@ export function FullStoresPage() {
                   {logoPreview ? (
                     <img src={logoPreview} alt="Logo preview" className="size-full object-cover" />
                   ) : (
-                    <div className="flex size-full items-center justify-center text-[11px] text-textMuted">
+                    <div className="flex size-full items-center justify-center text-xs text-textMuted">
                       Logo
                     </div>
                   )}
@@ -871,7 +871,7 @@ export function FullStoresPage() {
                   <p className="mt-1 text-sm text-textMuted">
                     {form.category || "Category"} {form.city.trim() ? `· ${form.city.trim()}` : ""}
                   </p>
-                  <p className="mt-2 text-xs tracking-[0.18em] text-textSubtle">
+                  <p className="mt-2 text-xs text-textSubtle">
                     {(form.audienceSlugs.length ? form.audienceSlugs.join(", ") : "all shoppers").toUpperCase()}
                   </p>
                 </div>
@@ -963,7 +963,7 @@ export function FullStoresPage() {
                     <p className="text-sm text-textMuted">{selectedStore.category}</p>
                     <p className="text-sm text-textMuted">
                       {selectedStore.marketName ?? "No market"}
-                      {" · "}
+                      {", "}
                       {selectedStore.audienceSlugs?.join(", ") ?? "All shoppers"}
                     </p>
                   </div>
@@ -1049,7 +1049,7 @@ export function FullStoresPage() {
                             <p className="font-medium text-textStrong">{product.name}</p>
                             <p className="text-sm text-textMuted">
                               {product.category}
-                              {product.subcategory ? ` · ${product.subcategory}` : ""}
+                              {product.subcategory ? `, ${product.subcategory}` : ""}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">

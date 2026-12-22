@@ -198,7 +198,7 @@ export function AdminTeamPanel() {
       <SectionCard
         compact
         title="Admin team"
-        description={`${staff.length} staff account${staff.length === 1 ? "" : "s"} · you are signed in as ${labelForAdminPermission(adminUser?.adminPermission ?? "super_admin")}`}
+        description={`${staff.length} staff account${staff.length === 1 ? "" : "s"}, you are signed in as ${labelForAdminPermission(adminUser?.adminPermission ?? "super_admin")}`}
       >
         {isLoading ? (
           <p className="text-sm text-textMuted">Loading admin team…</p>
@@ -249,7 +249,7 @@ export function AdminTeamPanel() {
         )}
       </SectionCard>
 
-      <div className="flex items-start gap-3 rounded-xl border border-accent/20 bg-accentSoft px-4 py-3 text-sm text-textMuted">
+      <div className="flex items-start gap-3 rounded-control border border-info/25 bg-info-soft px-3.5 py-2.5 text-[13.5px] text-info-text">
         <Shield className="mt-0.5 size-4 shrink-0 text-accent" />
         <p>
           Super admin accounts bypass all permission checks. Other bands only see the desks allowed

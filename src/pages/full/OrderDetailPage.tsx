@@ -116,7 +116,7 @@ export function OrderDetailPage() {
       <AdminDetailHeader
         eyebrow="Order dossier"
         title={order.orderNumber}
-        description={`${order.storeName} · ${formatDateTime(order.placedAt)}`}
+        description={`${order.storeName}, ${formatDateTime(order.placedAt)}`}
         backRoute="/orders/full"
         onRefresh={() => void reload(true)}
         refreshing={isRefreshing}
@@ -230,8 +230,8 @@ export function OrderDetailPage() {
                       <p className="font-medium">{item.title}</p>
                       <p className="text-xs text-textMuted">
                         Qty {item.quantity}
-                        {item.selectedColor ? ` · ${item.selectedColor}` : ""}
-                        {item.selectedSize ? ` · ${item.selectedSize}` : ""}
+                        {item.selectedColor ? `, ${item.selectedColor}` : ""}
+                        {item.selectedSize ? `, ${item.selectedSize}` : ""}
                       </p>
                     </div>
                   </button>
@@ -267,7 +267,7 @@ export function OrderDetailPage() {
               label="Voucher"
               value={
                 order.voucherCode
-                  ? `${order.voucherCode}${order.voucherTitle ? ` · ${order.voucherTitle}` : ""}`
+                  ? `${order.voucherCode}${order.voucherTitle ? `, ${order.voucherTitle}` : ""}`
                   : "None"
               }
             />
@@ -319,8 +319,8 @@ export function OrderDetailPage() {
                       {formatDeliveryEventLabel(event.eventMetadata?.event_type, event.status)}
                     </p>
                     <p className="text-xs text-textMuted">
-                      {formatDateTime(event.occurredAt)} · {event.actorRole}
-                      {event.note ? ` · ${event.note}` : ""}
+                      {formatDateTime(event.occurredAt)}, {event.actorRole}
+                      {event.note ? `, ${event.note}` : ""}
                     </p>
                   </li>
                 ))}
@@ -428,7 +428,7 @@ export function OrderDetailPage() {
             })),
             ...order.returnRequests.map((request) => ({
               id: request.id,
-              label: `Return · ${request.productTitle}`,
+              label: `Return, ${request.productTitle}`,
               meta: request.status,
               href: `/returns/full/${request.id}`,
             })),

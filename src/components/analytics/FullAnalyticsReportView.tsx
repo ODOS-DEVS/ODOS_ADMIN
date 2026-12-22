@@ -119,12 +119,12 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
         </SectionCard>
       ) : null}
 
-      <div key={activeSection} className="animate-fade-up opacity-0" style={{ animationDelay: "0ms" }}>
+      <div key={activeSection} className="">
       {activeSection === "executive" ? (
         <SectionCard
           compact
           title="Executive summary"
-          description={`Platform-wide owner report · generated ${formatDateTime(report.loadedAt)}`}
+          description={`Platform-wide owner report, generated ${formatDateTime(report.loadedAt)}`}
         >
           <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
             <StatGrid
@@ -195,7 +195,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             />
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Order status distribution
                 </p>
                 <DistributionList
@@ -205,7 +205,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 />
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Payment status distribution
                 </p>
                 <DistributionList
@@ -218,7 +218,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           </div>
 
           <div className="mt-5">
-            <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+            <p className="mb-2 text-xs font-semibold text-textMuted">
               Recent orders
             </p>
             <DataTable<Order>
@@ -344,7 +344,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
               </div>
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-line px-3 py-5 text-xs text-textMuted">
+            <p className="rounded-card border border-line px-3 py-5 text-xs text-textMuted">
               Finance overview unavailable. Treasury metrics appear once checkout payments are recorded.
             </p>
           )}
@@ -374,7 +374,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             />
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Transaction status
                 </p>
                 <DistributionList
@@ -384,7 +384,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 />
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Paid provider mix
                 </p>
                 <DistributionList
@@ -632,7 +632,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 key={item.label}
                 className="rounded-xl border border-line bg-surface px-4 py-3"
               >
-                <p className="text-[10px] font-semibold text-textSubtle">
+                <p className="text-xs font-semibold text-textSubtle">
                   {item.label}
                 </p>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-textStrong">{item.value}</p>
@@ -901,7 +901,7 @@ function DistributionBlock({
 }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">{title}</p>
+      <p className="mb-2 text-xs font-semibold text-textMuted">{title}</p>
       <DistributionList items={items} emptyLabel={`No ${title.toLowerCase()} data.`} tone={tone} />
     </div>
   );
@@ -914,7 +914,7 @@ function PaymentRow({ payment }: { payment: AdminPaymentTransaction }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-textStrong">{payment.orderNumber}</p>
           <p className="truncate text-xs text-textMuted">
-            {payment.provider} · {payment.reference}
+            {payment.provider}, {payment.reference}
           </p>
         </div>
         <StatusBadge status={payment.status} />
@@ -941,7 +941,7 @@ function NotificationRow({ notification }: { notification: NotificationItem }) {
         </div>
         <StatusBadge status={notification.read ? "active" : "unread"} />
       </div>
-      <p className="mt-1.5 text-[11px] text-textMuted">{formatDateTime(notification.createdAt)}</p>
+      <p className="mt-1.5 text-xs text-textMuted">{formatDateTime(notification.createdAt)}</p>
     </div>
   );
 }

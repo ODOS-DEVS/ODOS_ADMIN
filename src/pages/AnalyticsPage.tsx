@@ -355,7 +355,7 @@ export function AnalyticsPage() {
             rows={(state.topVendors ?? []).map((vendor) => ({
               id: vendor.storeId,
               label: vendor.storeName,
-              caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"} · ${formatCurrency(
+              caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}, ${formatCurrency(
                 Math.round(vendor.avgOrderValue),
               )} avg`,
               value: vendor.gmv,
@@ -378,7 +378,7 @@ export function AnalyticsPage() {
               label: row.category,
               value: row.revenue,
               caption: `${row.orders} order${row.orders === 1 ? "" : "s"}${
-                row.avgRating > 0 ? ` · ${row.avgRating.toFixed(1)}★` : ""
+                row.avgRating > 0 ? `, ${row.avgRating.toFixed(1)}★` : ""
               }`,
             }))}
             orientation="horizontal"

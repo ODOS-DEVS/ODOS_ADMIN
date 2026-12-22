@@ -47,7 +47,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
       <span className="grid size-12 place-items-center rounded-full bg-warning-soft text-warning-text">
         <ShieldOff className="size-6" aria-hidden />
       </span>
-      <p className="text-xs font-semibold uppercase tracking-wide text-textSubtle">
+      <p className="text-xs font-semibold text-textSubtle">
         Access restricted
       </p>
       <h1 className="text-xl font-semibold text-textStrong sm:text-2xl">
@@ -60,7 +60,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
       </p>
       <Link
         to="/dashboard"
-        className="mt-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-textStrong transition hover:border-ink"
+        className="mt-2 inline-flex h-9 items-center rounded-control border border-lineStrong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surfaceMuted"
       >
         Back to the dashboard
       </Link>

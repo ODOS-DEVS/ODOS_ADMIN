@@ -284,9 +284,9 @@ export function GuideVideosPage() {
         title="Coverage"
         description={`${coverage.withVideo} of ${coverage.total} guides have a published video.`}
       >
-        <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-navSelected">
           <div
-            className="h-full rounded-full bg-accent transition-all"
+            className="h-full rounded-full bg-ink2"
             style={{
               width: `${coverage.total > 0 ? (coverage.withVideo / coverage.total) * 100 : 0}%`,
             }}
@@ -326,8 +326,8 @@ export function GuideVideosPage() {
           <SectionCard
             key={guide.slug}
             title={guide.title}
-            description={`${guide.category} · ${guide.steps.length} steps${
-              guideVideos.length > 0 ? ` · ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
+            description={`${guide.category}, ${guide.steps.length} steps${
+              guideVideos.length > 0 ? `, ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
             }`}
             action={
               <Button
@@ -366,7 +366,7 @@ export function GuideVideosPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-textStrong">{video.title}</p>
                       <p className="mt-1 text-sm text-textMuted">
-                        {describeSlot(video, guide)} · {formatDuration(video.durationSeconds)} ·{" "}
+                        {describeSlot(video, guide)}, {formatDuration(video.durationSeconds)},{" "}
                         {video.isPublished ? "Published" : "Hidden"}
                       </p>
                     </div>
@@ -481,9 +481,9 @@ export function GuideVideosPage() {
               </Button>
 
               {uploadPercent !== null ? (
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-navSelected">
                   <div
-                    className="h-full rounded-full bg-accent transition-all"
+                    className="h-full rounded-full bg-ink2"
                     style={{ width: `${uploadPercent}%` }}
                   />
                 </div>

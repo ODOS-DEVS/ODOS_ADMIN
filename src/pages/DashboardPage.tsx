@@ -1,6 +1,6 @@
 import {
   AlertTriangle,
-  ArrowRight,
+  BarChart3,
   Bell,
   CircleDollarSign,
   MessageSquareMore,
@@ -27,8 +27,7 @@ import {
 import { getVendorWithdrawalRequests } from "@/api/payoutsApi";
 import { AdminPageIntro } from "@/components/admin/PageIntro";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
-import { ChartCard, ChartLegend, RangeControl } from "@/components/charts/ChartCard";
-import { CATEGORICAL } from "@/components/charts/chartPalette";
+import { ChartCard, RangeControl } from "@/components/charts/ChartCard";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { MetricStat } from "@/components/directory/MetricStat";
@@ -49,6 +48,7 @@ import type {
   VendorApplication,
 } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { formatMoney } from "@/utils/money";
 
 const DASHBOARD_RANGES = [
   { value: 7, label: "7d" },
@@ -304,6 +304,11 @@ export function DashboardPage() {
     );
   }
 
+  const todayLabel = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
   const pendingOrders = data.stats.pendingOrders;
   const pendingApplications = data.stats.pendingVendorApplications;
   const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
@@ -313,13 +318,13 @@ export function DashboardPage() {
       <AdminPageIntro
         eyebrow="Overview"
         title="Dashboard"
-        description={
-          attentionTotal > 0
-            ? `${attentionTotal} item${attentionTotal === 1 ? "" : "s"} in your queues · ${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"} · ${data.stats.ordersToday} today`
-            : pendingOrders > 0 || pendingApplications > 0
-              ? `${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"} · ${pendingApplications} vendor application${pendingApplications === 1 ? "" : "s"} to review`
+        description={`${todayLabel}. ${
+          pendingOrders > 0 || data.stats.ordersToday > 0
+            ? `${pendingOrders} order${pendingOrders === 1 ? "" : "s"} pending, ${data.stats.ordersToday} placed today.`
+            : pendingApplications > 0
+              ? `${pendingApplications} vendor application${pendingApplications === 1 ? "" : "s"} to review.`
               : "Nothing urgent in the queues right now."
-        }
+        }`}
         actions={
           <AdminHeaderActions>
             <HeaderActionButton
@@ -334,7 +339,7 @@ export function DashboardPage() {
             </HeaderActionButton>
             {canAccessRoute("/analytics") ? (
               <HeaderActionButton
-                leftIcon={<ArrowRight className="size-4" />}
+                leftIcon={<BarChart3 className="size-4" />}
                 onClick={() => navigate("/analytics/full")}
               >
                 Analytics
@@ -344,41 +349,43 @@ export function DashboardPage() {
         }
       />
 
-      {attentionItems.length > 0 ? (
-        <SectionCard
-          compact
-          animationDelay={40}
-          title="Needs attention"
-          description="Queues that block customers, vendors, or cash-out"
-        >
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {attentionItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => navigate(item.route)}
-                  className="flex items-center gap-3 rounded-xl border border-warning/25 bg-warning/[0.07] px-3.5 py-3 text-left transition hover:border-warning/40 hover:bg-warning/[0.12]"
-                >
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-warning/15 text-warning">
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-textStrong">
-                      {item.label}
-                    </span>
-                    <span className="block text-xs text-textMuted">Open queue</span>
-                  </span>
-                  <span className="text-lg font-semibold tabular-nums text-textStrong">
-                    {item.count}
-                  </span>
-                </button>
-              );
-            })}
+      <section aria-labelledby="queue-rail-title">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <h2 id="queue-rail-title" className="text-[15px] font-semibold text-ink">
+            Waiting on you
+          </h2>
+          {attentionItems.length > 0 ? (
+            <span className="text-[13px] tabular-nums text-textMuted">
+              {attentionTotal} item{attentionTotal === 1 ? "" : "s"}
+            </span>
+          ) : null}
+        </div>
+        {attentionItems.length > 0 ? (
+          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+            {attentionItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => navigate(item.route)}
+                className="group bg-surface px-4 py-4 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
+              >
+                <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink2">
+                  <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+                  {item.label}
+                </span>
+                <span className="figure mt-1.5 block text-[30px] font-semibold leading-[34px] text-ink">
+                  {item.count}
+                </span>
+                <span className="mt-0.5 block text-[12.5px] text-textMuted group-hover:text-accent">
+                  Open queue
+                </span>
+              </button>
+            ))}
           </div>
-        </SectionCard>
-      ) : null}
+        ) : (
+          <p className="text-[13.5px] text-textMuted">All queues are clear.</p>
+        )}
+      </section>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
         {visibleHeroStats.map((item, index) => (
@@ -394,29 +401,23 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <div
-        className="animate-fade-up opacity-0 rounded-2xl border border-line bg-surfaceMuted p-2"
-        style={{ animationDelay: "280ms" }}
-      >
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          {secondaryStats.map((item, index) => (
-            <StatCard
-              key={item.key}
-              variant="compact"
-              label={item.label}
-              value={formatStatValue(item.key, data.stats[item.key])}
-              icon={item.icon}
-              animationDelay={300 + index * 40}
-              onClick={() => canAccessRoute(item.route) && navigate(item.route)}
-            />
-          ))}
-        </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
+        {secondaryStats.map((item) => (
+          <StatCard
+            key={item.key}
+            variant="compact"
+            label={item.label}
+            value={formatStatValue(item.key, data.stats[item.key])}
+            icon={item.icon}
+            onClick={() => canAccessRoute(item.route) && navigate(item.route)}
+          />
+        ))}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
-          title="Revenue"
+          title={sales ? `${formatCurrency(Math.round(sales.totalRevenue))} revenue in the last ${rangeDays} days` : "Revenue"}
           description="Paid and delivered orders per day."
           animationDelay={340}
           control={
@@ -426,19 +427,6 @@ export function DashboardPage() {
               value={rangeDays}
               onChange={setRangeDays}
             />
-          }
-          legend={
-            sales ? (
-              <ChartLegend
-                items={[
-                  {
-                    label: "Revenue",
-                    color: CATEGORICAL[0],
-                    value: formatCurrency(Math.round(sales.totalRevenue)),
-                  },
-                ]}
-              />
-            ) : undefined
           }
         >
           <TrendChart
@@ -493,8 +481,8 @@ export function DashboardPage() {
                 header: "Order",
                 render: (order) => (
                   <div>
-                    <p className="font-medium">{order.orderNumber}</p>
-                    <p className="text-xs text-textMuted">{order.customerName}</p>
+                    <p className="ref-id">{order.orderNumber}</p>
+                    <p className="text-[12.5px] text-textMuted">{order.customerName}</p>
                   </div>
                 ),
               },
@@ -504,7 +492,7 @@ export function DashboardPage() {
                 render: (order) => (
                   <div>
                     <p className="line-clamp-1">{order.storeName}</p>
-                    <p className="text-xs text-textMuted">{formatDateTime(order.createdAt)}</p>
+                    <p className="text-[12.5px] text-textMuted">{formatDateTime(order.createdAt)}</p>
                   </div>
                 ),
               },
@@ -512,9 +500,9 @@ export function DashboardPage() {
                 key: "status",
                 header: "Status",
                 render: (order) => (
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-col items-start gap-0.5">
                     <StatusBadge status={order.status} />
-                    <StatusBadge status={order.paymentStatus} />
+                    <StatusBadge status={order.paymentStatus} className="text-[12.5px] text-textMuted" />
                   </div>
                 ),
               },
@@ -523,8 +511,8 @@ export function DashboardPage() {
                 header: "Amount",
                 className: "text-right",
                 render: (order) => (
-                  <div className="text-right font-medium tabular-nums">
-                    {formatCurrency(order.totalAmount)}
+                  <div className="text-right tabular-nums">
+                    {formatMoney(order.totalAmount)}
                   </div>
                 ),
               },
@@ -542,69 +530,56 @@ export function DashboardPage() {
               title="Payout queue"
               description="Vendor withdrawal approvals"
               action={
-                <Button
-                  variant="ghost"
-                  leftIcon={<ArrowRight className="size-4" />}
-                  onClick={() => navigate("/payouts?status=pending")}
-                >
+                <Button variant="ghost" onClick={() => navigate("/payouts?status=pending")}>
                   Open queue
                 </Button>
               }
+              bodyClassName="p-0"
             >
-              <div
-                className={
-                  payoutSummary.pendingCount > 0
-                    ? "rounded-xl border border-warning/30 bg-warning/[0.08] px-3.5 py-3"
-                    : "rounded-xl border border-line bg-surfaceMuted px-3.5 py-3"
-                }
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-medium tracking-[0.14em] text-textMuted">
-                      Awaiting action
-                    </p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums text-textStrong">
-                      {payoutSummary.pendingCount}{" "}
-                      <span className="text-sm font-normal text-textMuted">requests</span>
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-textMuted">Value</p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-textStrong">
-                      {formatCurrency(payoutSummary.pendingAmount)}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <p className="border-b border-lineSoft px-4 py-3 text-[13.5px] text-ink2">
+                {payoutSummary.pendingCount > 0 ? (
+                  <>
+                    <span className="font-semibold text-ink">{payoutSummary.pendingCount}</span>{" "}
+                    request{payoutSummary.pendingCount === 1 ? "" : "s"} awaiting action,{" "}
+                    <span className="font-semibold tabular-nums text-ink">
+                      {formatMoney(payoutSummary.pendingAmount)}
+                    </span>{" "}
+                    in total
+                  </>
+                ) : (
+                  "No requests awaiting action."
+                )}
+              </p>
 
               {payoutSummary.recent.length === 0 ? (
-                <p className="mt-3 text-xs leading-5 text-textMuted">
-                  No withdrawal requests yet. They will appear here when vendors cash out.
+                <p className="px-4 py-4 text-[13px] text-textMuted">
+                  No withdrawal requests yet. They appear here when vendors cash out.
                 </p>
               ) : (
-                <div className="mt-3 space-y-2">
+                <ul className="divide-y divide-lineSoft">
                   {payoutSummary.recent.map((request) => (
-                    <button
-                      key={request.id}
-                      type="button"
-                      onClick={() => navigate("/payouts?status=pending")}
-                      className="group w-full rounded-xl border border-line bg-surfaceMuted px-3 py-2.5 text-left transition hover:border-accent/30 hover:bg-surfaceMuted"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-textStrong">
-                            {request.vendorName}
-                          </p>
-                          <p className="truncate text-xs text-textMuted">
-                            {request.currency} {request.amount.toFixed(2)} ·{" "}
+                    <li key={request.id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/payouts?status=pending")}
+                        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 text-left transition-colors hover:bg-surfaceMuted"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13.5px] text-ink">{request.vendorName}</span>
+                          <span className="block truncate text-[12.5px] text-textMuted">
                             {formatDateTime(request.createdAt)}
-                          </p>
-                        </div>
-                        <StatusBadge status={request.status} />
-                      </div>
-                    </button>
+                          </span>
+                        </span>
+                        <span className="flex flex-col items-end gap-0.5">
+                          <span className="text-[13.5px] tabular-nums text-ink">
+                            {request.currency === "GHS" ? formatMoney(request.amount) : `${request.currency} ${request.amount.toFixed(2)}`}
+                          </span>
+                          <StatusBadge status={request.status} className="text-[12.5px]" />
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </SectionCard>
           ) : null}
@@ -614,9 +589,9 @@ export function DashboardPage() {
             animationDelay={480}
             title="Operations feed"
             description="Reviews and marketplace signals"
-            bodyClassName="pt-3"
+            bodyClassName="p-0"
           >
-            <div className="mb-3 flex gap-1 rounded-xl border border-line bg-surfaceMuted p-1">
+            <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_#ebeae6]" role="tablist">
               {(
                 [
                   {
@@ -635,40 +610,42 @@ export function DashboardPage() {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={feedTab === tab.id}
                   onClick={() => setFeedTab(tab.id)}
                   className={
                     feedTab === tab.id
-                      ? "flex-1 rounded-lg bg-accent/15 px-3 py-2 text-xs font-semibold text-accent transition"
-                      : "flex-1 rounded-lg px-3 py-2 text-xs font-medium text-textMuted transition hover:bg-surfaceMuted hover:text-textStrong"
+                      ? "inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-ink text-[13.5px] font-medium text-ink"
+                      : "inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-[13.5px] font-medium text-textMuted transition-colors hover:text-ink"
                   }
                 >
                   {tab.label}
-                  <span className="ml-1.5 tabular-nums opacity-70">({tab.count})</span>
+                  {tab.id !== "audit" ? (
+                    <span className="text-[12.5px] font-normal tabular-nums">{tab.count}</span>
+                  ) : null}
                 </button>
               ))}
             </div>
 
-            <div className="max-h-[240px] space-y-2 overflow-y-auto pr-1">
+            <div className="max-h-[260px] divide-y divide-lineSoft overflow-y-auto">
               {feedTab === "applications" ? (
                 data.recentVendorApplications.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-textMuted">
-                    No vendor applications in the queue.
-                  </p>
+                  <p className="px-4 py-6 text-[13px] text-textMuted">No vendor applications in the queue.</p>
                 ) : (
                   data.recentVendorApplications.map((application: VendorApplication) => (
                     <button
                       key={application.id}
                       type="button"
                       onClick={() => navigate("/vendor-applications/full")}
-                      className="w-full rounded-xl border border-line bg-surfaceMuted px-3 py-2.5 text-left transition hover:border-accent/25 hover:bg-surfaceMuted"
+                      className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-surfaceMuted"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-textStrong">
+                          <p className="truncate text-[13.5px] text-ink">
                             {application.businessName}
                           </p>
-                          <p className="truncate text-xs text-textMuted">
-                            {application.storeName} · {application.city}
+                          <p className="truncate text-[12.5px] text-textMuted">
+                            {application.storeName}, {application.city}
                           </p>
                         </div>
                         <StatusBadge status={application.status} />
@@ -679,27 +656,25 @@ export function DashboardPage() {
               ) : feedTab === "audit" ? (
                 <LiveEventFeed compact />
               ) : data.recentNotifications.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-textMuted">
-                  No recent notifications.
-                </p>
+                <p className="px-4 py-6 text-[13px] text-textMuted">No recent notifications.</p>
               ) : (
                 data.recentNotifications.map((notification: NotificationItem) => (
                   <div
                     key={notification.id}
-                    className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5"
+                    className="px-4 py-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-textStrong">
+                        <p className="truncate text-[13.5px] text-ink">
                           {notification.title}
                         </p>
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-textMuted">
+                        <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-5 text-textMuted">
                           {notification.message}
                         </p>
                       </div>
                       <StatusBadge status={notification.read ? "active" : "unread"} />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-textMuted">
+                    <p className="mt-1 text-[12.5px] text-textMuted">
                       {formatDateTime(notification.createdAt)}
                     </p>
                   </div>
@@ -707,7 +682,7 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="mt-3 flex justify-end">
+            <div className="flex justify-end border-t border-lineSoft px-2 py-1.5">
               <Button
                 variant="ghost"
                 onClick={() =>

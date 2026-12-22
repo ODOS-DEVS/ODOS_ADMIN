@@ -60,22 +60,6 @@ export function TrendChart({
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 4 }}>
-          <defs>
-            {series.map((entry) => (
-              <linearGradient
-                key={entry.key}
-                id={`trend-${entry.key}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={colorAt(entry.colorIndex)} stopOpacity={0.18} />
-                <stop offset="100%" stopColor={colorAt(entry.colorIndex)} stopOpacity={0} />
-              </linearGradient>
-            ))}
-          </defs>
-
           {/* Horizontal rules only, and in the lightest ink that still reads —
               vertical rules would compete with the crosshair. */}
           <CartesianGrid stroke={CHART_INK.grid} vertical={false} />
@@ -83,41 +67,41 @@ export function TrendChart({
           <XAxis
             dataKey={xKey}
             tickFormatter={formatX}
-            tick={{ fill: CHART_INK.label, fontSize: 11 }}
+            tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: CHART_INK.grid }}
+            axisLine={{ stroke: CHART_INK.axis }}
             minTickGap={24}
           />
           <YAxis
             tickFormatter={(value: number) => (formatTick ?? formatValue)(value)}
-            tick={{ fill: CHART_INK.label, fontSize: 11 }}
+            tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             width={formatTick ? 48 : 64}
           />
 
           <Tooltip
-            cursor={{ stroke: CHART_INK.axis, strokeWidth: 1, strokeDasharray: "3 3" }}
+            cursor={{ stroke: CHART_INK.axis, strokeWidth: 1 }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               return (
-                <div className="rounded-xl border border-line bg-surface px-3 py-2 shadow-[0_8px_24px_rgba(16,24,40,0.12)]">
-                  <p className="text-xs font-medium text-textMuted">
+                <div className="rounded-xl bg-surface px-3 py-2 shadow-overlay">
+                  <p className="text-[12.5px] text-textMuted">
                     {formatX ? formatX(String(label)) : String(label)}
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {payload.map((item) => (
                       <li key={String(item.dataKey)} className="flex items-center gap-2">
                         <span
-                          className="size-2 shrink-0 rounded-full"
+                          className="size-2 shrink-0 rounded-[2px]"
                           style={{ backgroundColor: item.color }}
                           aria-hidden
                         />
-                        <span className="text-xs text-textMuted">
+                        <span className="text-[13px] text-ink2">
                           {series.find((entry) => entry.key === item.dataKey)?.label ??
                             String(item.dataKey)}
                         </span>
-                        <span className="ml-auto text-xs font-semibold tabular-nums text-textStrong">
+                        <span className="ml-auto pl-3 text-[13px] font-medium tabular-nums text-ink">
                           {formatValue(Number(item.value ?? 0))}
                         </span>
                       </li>
@@ -139,7 +123,8 @@ export function TrendChart({
               dataKey={entry.key}
               stroke={colorAt(entry.colorIndex)}
               strokeWidth={2}
-              fill={`url(#trend-${entry.key})`}
+              fill={colorAt(entry.colorIndex)}
+              fillOpacity={0.08}
               // A dot per point turns a 90-day series into noise; the active dot
               // still appears under the crosshair.
               dot={false}

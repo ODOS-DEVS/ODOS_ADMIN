@@ -181,7 +181,7 @@ export function FullAdministratorsPage() {
             label="Administrators"
             value={overview.totalAdministrators.toLocaleString()}
             icon={Users}
-            caption={`${overview.activeAdministrators} active · ${overview.inactiveAdministrators} deactivated`}
+            caption={`${overview.activeAdministrators} active, ${overview.inactiveAdministrators} deactivated`}
             animationDelay={40}
           />
           <MetricStat
@@ -366,7 +366,7 @@ export function FullAdministratorsPage() {
               render: (row) => (
                 <span className="text-xs">
                   {formatDate(row.createdAt)}
-                  {row.sendCount > 1 ? ` · ${row.sendCount}×` : ""}
+                  {row.sendCount > 1 ? `, ${row.sendCount}×` : ""}
                 </span>
               ),
             },

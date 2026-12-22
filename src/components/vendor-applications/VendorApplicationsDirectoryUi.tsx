@@ -35,7 +35,7 @@ export function ApplicationMark({
   }
 
   return (
-    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accentSoft text-sm font-semibold text-accent ring-1 ring-accent/10">
+    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-navSelected text-sm font-semibold text-ink2">
       {initialsFromBusiness(name)}
     </span>
   );

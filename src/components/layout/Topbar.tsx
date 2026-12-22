@@ -117,7 +117,7 @@ export function Topbar({ onMenu }: TopbarProps) {
         >
           <Bell className="size-4" aria-hidden />
           {alertCount > 0 ? (
-            <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[11px] font-semibold leading-none tabular-nums text-white">
+            <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-xs font-semibold leading-none tabular-nums text-white">
               {alertCount > 99 ? "99+" : alertCount}
             </span>
           ) : null}

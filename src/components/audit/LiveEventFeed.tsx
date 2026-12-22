@@ -70,7 +70,7 @@ export function LiveEventFeed({ compact = false }: LiveEventFeedProps) {
 
   if (!canAccess("audit_log")) {
     return (
-      <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-textMuted">
+      <p className="rounded-card border border-line px-3 py-6 text-center text-xs text-textMuted">
         Audit log access is not enabled for your admin role.
       </p>
     );
@@ -82,7 +82,7 @@ export function LiveEventFeed({ compact = false }: LiveEventFeedProps) {
 
   if (events.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-textMuted">
+      <p className="rounded-card border border-line px-3 py-6 text-center text-xs text-textMuted">
         No audit events yet. Actions across the platform will stream here in real time.
       </p>
     );
@@ -90,8 +90,8 @@ export function LiveEventFeed({ compact = false }: LiveEventFeedProps) {
 
   return (
     <div className={compact ? "space-y-2" : "space-y-3"}>
-      <p className="text-[11px] tracking-[0.18em] text-textMuted">
-        Live stream · {connectionState === "connected" ? "connected" : "offline"}
+      <p className="text-xs text-textMuted">
+        Live stream, {connectionState === "connected" ? "connected" : "offline"}
       </p>
       <div className={compact ? "max-h-[240px] space-y-2 overflow-y-auto pr-1" : "space-y-2"}>
         {events.map((event) => (
@@ -108,11 +108,11 @@ export function LiveEventFeed({ compact = false }: LiveEventFeedProps) {
                   {summarizeEvent(event)}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[10px] text-textMuted">
+              <span className="shrink-0 rounded border border-line px-1.5 py-0.5 text-xs text-ink2">
                 {humanizeActorLabel(event.actorType)}
               </span>
             </div>
-            <p className="mt-1.5 text-[11px] text-textMuted">{formatDateTime(event.createdAt)}</p>
+            <p className="mt-1.5 text-xs text-textMuted">{formatDateTime(event.createdAt)}</p>
           </div>
         ))}
       </div>

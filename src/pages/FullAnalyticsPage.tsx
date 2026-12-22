@@ -76,7 +76,7 @@ export function FullAnalyticsPage() {
       <AdminFullHeader
         eyebrow="Analytics"
         title="Full report"
-        description={`Generated ${formatDateTime(report.loadedAt)} · treasury, vendors, orders, and support in one scroll.`}
+        description={`Generated ${formatDateTime(report.loadedAt)}, treasury, vendors, orders, and support in one scroll.`}
         backRoute="/analytics"
         onRefresh={() => void loadReport(true)}
         refreshing={isRefreshing}

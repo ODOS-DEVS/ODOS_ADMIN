@@ -310,9 +310,9 @@ export function CategoryStudioPage() {
                 {Math.round((readiness.score / readiness.total) * 100)}%
               </div>
             </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-surfaceMuted">
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-navSelected">
               <div
-                className="h-full rounded-full bg-accent transition-all"
+                className="h-full rounded-full bg-ink2"
                 style={{
                   width: `${(readiness.score / readiness.total) * 100}%`,
                 }}
@@ -349,7 +349,7 @@ export function CategoryStudioPage() {
                   onClick={() => setActiveSection(section.id)}
                   className={`rounded-card border px-4 py-3 text-left transition ${
                     active
-                      ? "border-accent/40 bg-accent/10 shadow-card"
+                      ? "border-ink bg-navSelected "
                       : "border-line bg-surfaceMuted hover:border-accent/30"
                   }`}
                 >
@@ -365,7 +365,7 @@ export function CategoryStudioPage() {
           {activeSection === "identity" ? (
             <section className="rounded-panel border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-accent/10 p-2.5 text-accent">
+                <div className="text-textMuted">
                   <Tag className="size-4" />
                 </div>
                 <div>
@@ -447,7 +447,7 @@ export function CategoryStudioPage() {
           {activeSection === "visual" ? (
             <section className="rounded-panel border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-accent/10 p-2.5 text-accent">
+                <div className="text-textMuted">
                   <ImagePlus className="size-4" />
                 </div>
                 <div>
@@ -530,7 +530,7 @@ export function CategoryStudioPage() {
           {activeSection === "taxonomy" ? (
             <section className="rounded-panel border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-accent/10 p-2.5 text-accent">
+                <div className="text-textMuted">
                   <Layers3 className="size-4" />
                 </div>
                 <div>
@@ -570,7 +570,7 @@ export function CategoryStudioPage() {
                   {form.subcategories.map((subcategory, index) => (
                     <span
                       key={`${subcategory}-${index}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong"
+                      className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-2 py-1 text-[13px] text-ink"
                     >
                       {subcategory}
                       <button
@@ -621,7 +621,7 @@ export function CategoryStudioPage() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="rounded-card border border-line bg-surfaceMuted p-4">
-                  <p className="text-xs tracking-[0.18em] text-textSubtle">
+                  <p className="text-xs text-textSubtle">
                     Summary
                   </p>
                   <p className="mt-2 text-lg font-semibold text-textStrong">
@@ -631,7 +631,7 @@ export function CategoryStudioPage() {
                     {form.description || "No description yet."}
                   </p>
                   <p className="mt-3 text-xs text-textMuted">
-                    {form.subcategories.length} subcategories ·{" "}
+                    {form.subcategories.length} subcategories,{" "}
                     {form.status === "active"
                       ? "Will be live"
                       : "Will stay hidden"}
@@ -639,7 +639,7 @@ export function CategoryStudioPage() {
                 </div>
 
                 <div className="rounded-card border border-line bg-surfaceMuted p-4">
-                  <p className="text-xs tracking-[0.18em] text-textSubtle">
+                  <p className="text-xs text-textSubtle">
                     Before you publish
                   </p>
                   <ul className="mt-3 space-y-2 text-sm text-textMuted">

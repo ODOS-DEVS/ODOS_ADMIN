@@ -211,14 +211,14 @@ export function FullReturnsPage() {
         sortable: true,
         className: "min-w-[14rem] max-w-[20rem]",
         render: (request) => {
-          const variant = [request.selectedColor, request.selectedSize].filter(Boolean).join(" · ");
+          const variant = [request.selectedColor, request.selectedSize].filter(Boolean).join(", ");
           return (
             <div className="min-w-0">
               <p className="truncate font-medium text-textStrong">{request.productTitle}</p>
               <p className="truncate text-xs text-textMuted">
-                <span className="font-mono">{request.orderNumber}</span> · {request.requestType} ·
+                <span className="font-mono">{request.orderNumber}</span>, {request.requestType},
                 {" "}Qty {request.quantity}
-                {variant ? ` · ${variant}` : ""}
+                {variant ? `, ${variant}` : ""}
               </p>
             </div>
           );
@@ -378,7 +378,7 @@ export function FullReturnsPage() {
             setSelectedRequest(null);
           }
         }}
-        title={selectedRequest ? `${selectedRequest.requestType} · ${selectedRequest.orderNumber}` : "Return request"}
+        title={selectedRequest ? `${selectedRequest.requestType}, ${selectedRequest.orderNumber}` : "Return request"}
         description="Review the request context, then update the case status, note, and refund amount if needed."
         size="xl"
         footer={
@@ -410,7 +410,7 @@ export function FullReturnsPage() {
                   value={
                     [selectedRequest.selectedColor, selectedRequest.selectedSize]
                       .filter(Boolean)
-                      .join(" · ") || "—"
+                      .join(", ") || "—"
                   }
                 />
                 <DetailField label="Store" value={selectedRequest.storeName} />

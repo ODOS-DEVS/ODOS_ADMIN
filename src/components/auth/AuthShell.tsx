@@ -2,10 +2,14 @@ import type { ReactNode } from "react";
 
 import { AuthBrandMark } from "@/components/auth/AuthBrandMark";
 import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
+import { resolveEnvironment } from "@/utils/environment";
 
 export type AuthShowcaseContent = {
+  /** Kept for callers; not rendered on the panel. */
   title: string;
+  /** One plain, factual sentence shown on the orange panel. */
   description: string;
+  /** Kept for callers; not rendered. */
   tagline?: string;
 };
 
@@ -17,33 +21,33 @@ type AuthShellProps = {
 };
 
 export function AuthShell({ children, footer, showcase, brandLinkTo = "/login" }: AuthShellProps) {
-  return (
-    <div className="flex h-dvh w-full overflow-hidden bg-canvas">
-      <div className="flex w-full flex-1 flex-col overflow-y-auto lg:w-[54%] xl:w-[52%]">
-        <div className="px-8 pt-7 sm:px-10 lg:px-14 lg:pt-9">
-          <AuthBrandMark to={brandLinkTo} />
-        </div>
+  const environment = resolveEnvironment();
 
-        <div className="flex flex-1 flex-col justify-center px-8 py-8 sm:px-10 lg:px-14">
-          <div className="mx-auto w-full max-w-[380px] animate-fade-up opacity-0">{children}</div>
+  return (
+    <div className="flex min-h-dvh w-full flex-col bg-canvas lg:h-dvh lg:flex-row lg:overflow-hidden">
+      {/* Below lg the orange panel collapses into a slim bar. */}
+      <div className="flex h-14 shrink-0 items-center justify-between bg-accent px-5 text-white lg:hidden">
+        <AuthBrandMark to={brandLinkTo} tone="inverse" />
+        <span className="flex items-center gap-1.5 text-[12.5px] text-white/85">
+          <span className="size-1.5 rounded-full bg-white" aria-hidden />
+          {environment.label}
+        </span>
+      </div>
+
+      <div className="hidden shrink-0 lg:block lg:w-[42%]">
+        <AuthShowcasePanel description={showcase.description} brandLinkTo={brandLinkTo} environmentLabel={environment.label} />
+      </div>
+
+      <main className="flex w-full flex-1 flex-col lg:overflow-y-auto">
+        <div className="flex flex-1 flex-col px-5 pb-10 pt-10 sm:px-10 lg:justify-center lg:px-16 lg:py-12">
+          <div className="w-full max-w-[360px] lg:mx-auto">{children}</div>
           {footer ? (
-            <div
-              className="mx-auto mt-8 w-full max-w-[380px] animate-fade-up border-t border-line pt-5 text-center text-sm text-textMuted opacity-0"
-              style={{ animationDelay: "140ms" }}
-            >
+            <div className="mt-8 w-full max-w-[360px] border-t border-line pt-5 text-left text-[13.5px] text-textMuted lg:mx-auto">
               {footer}
             </div>
           ) : null}
         </div>
-      </div>
-
-      <div className="hidden shrink-0 border-l border-line lg:block lg:w-[46%] xl:w-[48%]">
-        <AuthShowcasePanel
-          title={showcase.title}
-          description={showcase.description}
-          tagline={showcase.tagline}
-        />
-      </div>
+      </main>
     </div>
   );
 }

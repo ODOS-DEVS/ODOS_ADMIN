@@ -114,7 +114,7 @@ export function UsersPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-textMuted">
             {snapshot.blockedUsers > 0
-              ? `${snapshot.blockedUsers} blocked account${snapshot.blockedUsers === 1 ? "" : "s"} · ${snapshot.pendingVendors} vendor applications pending`
+              ? `${snapshot.blockedUsers} blocked account${snapshot.blockedUsers === 1 ? "" : "s"}, ${snapshot.pendingVendors} vendor applications pending`
               : `${snapshot.totalUsers} accounts tracked across the platform`}
           </p>
           <Button leftIcon={<ArrowRight className="size-4" />} onClick={() => navigate("/users/full")}>

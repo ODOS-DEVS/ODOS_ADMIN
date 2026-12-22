@@ -80,7 +80,7 @@ function slugify(value: string) {
 
 function eventWindowLabel(event: FlashSaleEvent) {
   const start = event.startsAt ? formatDate(event.startsAt) : "Live now";
-  return `${start} → ${formatDate(event.endsAt)}`;
+  return `${start} – ${formatDate(event.endsAt)}`;
 }
 
 export function FullFlashSaleEventsPage() {
@@ -885,7 +885,7 @@ export function FullFlashSaleEventsPage() {
                     <span>
                       <span className="block font-medium text-textStrong">{product.name}</span>
                       <span className="block text-xs text-textMuted">
-                        {product.id} · {product.category}
+                        {product.id}, {product.category}
                       </span>
                     </span>
                   </label>

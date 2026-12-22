@@ -203,7 +203,7 @@ export function FullVendorsPage() {
             <p className="font-semibold tabular-nums text-textStrong">
               {formatCurrency(vendor.totalSales)}
             </p>
-            <p className="mt-0.5 text-[11px] text-textSubtle">Lifetime GMV</p>
+            <p className="mt-0.5 text-xs text-textSubtle">Lifetime GMV</p>
           </div>
         ),
       },

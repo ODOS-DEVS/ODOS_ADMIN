@@ -38,7 +38,7 @@ export function ProductNameCell({ product }: { product: Product }) {
       <div className="min-w-0 space-y-0.5">
         <p className="truncate font-semibold text-textStrong">{product.name}</p>
         <p className="truncate text-xs text-textMuted">{categoryLabel}</p>
-        <p className="truncate text-[11px] text-textSubtle">
+        <p className="truncate text-xs text-textSubtle">
           {product.subcategory ?? "No subcategory"}
         </p>
       </div>

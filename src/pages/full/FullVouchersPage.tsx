@@ -290,7 +290,7 @@ function VoucherDateTimeField({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="rounded-full border border-line bg-surfaceMuted px-3 py-1.5 text-xs font-medium text-textMuted transition hover:text-textStrong"
+            className="rounded-control border border-lineStrong bg-surface px-2.5 py-1 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-surfaceMuted hover:text-ink"
           >
             Clear date
           </button>
@@ -794,7 +794,7 @@ export function FullVouchersPage() {
               {(voucher.scope === "store"
                 ? voucher.storeName || voucher.issuerName
                 : voucher.issuerName) ?? "ODOS"}
-              {" · "}
+              {", "}
               {voucher.availability === "auto"
                 ? "Auto"
                 : voucher.availability === "claim"
@@ -813,7 +813,7 @@ export function FullVouchersPage() {
             <p className="truncate font-medium text-textStrong">{voucher.rewardText}</p>
             <p className="truncate text-xs text-textMuted">
               Min spend {formatCurrency(voucher.minSubtotal)}
-              {voucher.maxDiscount ? ` · Cap ${formatCurrency(voucher.maxDiscount)}` : ""}
+              {voucher.maxDiscount ? `, Cap ${formatCurrency(voucher.maxDiscount)}` : ""}
             </p>
           </div>
         ),
@@ -862,7 +862,7 @@ export function FullVouchersPage() {
             {voucher.approvalStatus && voucher.approvalStatus !== "approved" ? (
               <StatePill label={labelForStatus(voucher.approvalStatus)} tone="warning" />
             ) : null}
-            <p className="text-[11px] text-textSubtle">{describeWindow(voucher)}</p>
+            <p className="text-xs text-textSubtle">{describeWindow(voucher)}</p>
           </div>
         ),
       },
@@ -1011,7 +1011,7 @@ export function FullVouchersPage() {
       >
         <div className="space-y-5">
           <div className="flex items-start gap-3 rounded-panel border border-accent/15 bg-accent/8 px-4 py-4 text-sm text-textMuted">
-            <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-textMuted">
               <Info className="size-4" />
             </div>
             <p className="leading-6">
@@ -1533,7 +1533,7 @@ export function FullVouchersPage() {
               <div className="rounded-panel border border-line bg-surfaceMuted p-5">
                 <div className="flex flex-col gap-4">
                   <div>
-                    <p className="text-xs font-semibold tracking-[0.22em] text-textMuted">
+                    <p className="text-xs font-semibold text-textMuted">
                       Reward preview
                     </p>
                     <p className="mt-3 text-2xl font-semibold text-textStrong">{rewardPreview}</p>
@@ -1616,12 +1616,12 @@ export function FullVouchersPage() {
                 voucherForm.discountType,
                 parseRequiredNumber(voucherForm.discountValue, 0),
               )}{" "}
-              · min spend {formatCurrency(parseRequiredNumber(voucherForm.minSubtotal, 0))}
+             , min spend {formatCurrency(parseRequiredNumber(voucherForm.minSubtotal, 0))}
             </p>
             <p className="mt-1">
-              {voucherForm.promotionType} · priority {voucherForm.priority || "0"}
-              {voucherForm.stackable ? " · stackable" : ""}
-              {voucherForm.autoApply ? " · auto-apply" : ""}
+              {voucherForm.promotionType}, priority {voucherForm.priority || "0"}
+              {voucherForm.stackable ? ", stackable" : ""}
+              {voucherForm.autoApply ? ", auto-apply" : ""}
             </p>
           </div>
 

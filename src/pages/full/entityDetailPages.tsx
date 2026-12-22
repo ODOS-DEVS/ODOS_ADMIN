@@ -191,7 +191,7 @@ export function VendorApplicationDetailPage() {
           <DetailShell
             eyebrow="Application dossier"
             title={app.businessName}
-            description={`${app.fullName} · ${app.email}`}
+            description={`${app.fullName}, ${app.email}`}
             backRoute="/vendor-applications/full"
             tabs={[
               { id: "overview", label: "Overview" },
@@ -324,7 +324,7 @@ export function StoreDetailPage() {
         <DetailShell
           eyebrow="Store dossier"
           title={store.name}
-          description={`@${store.slug} · ${store.status}`}
+          description={`@${store.slug}, ${store.status}`}
           backRoute="/stores/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -382,7 +382,7 @@ export function StoreDetailPage() {
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{product.name}</span>
                         <span className="text-xs text-textMuted">
-                          {formatCurrency(product.price)} · stock {product.stock}
+                          {formatCurrency(product.price)}, stock {product.stock}
                         </span>
                       </span>
                       <StatusBadge status={product.status} />
@@ -485,7 +485,7 @@ export function ProductDetailPage() {
         <DetailShell
           eyebrow="Product dossier"
           title={product.name}
-          description={`${product.storeName ?? "No store"} · ${product.status}`}
+          description={`${product.storeName ?? "No store"}, ${product.status}`}
           backRoute="/products/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -556,7 +556,7 @@ export function ProductDetailPage() {
                     />
                     <AdminDetailTile
                       label="Specifications"
-                      value={product.specifications?.join(" · ") || "—"}
+                      value={product.specifications?.join(", ") || "—"}
                     />
                     <AdminDetailTile
                       label="Placement tags"
@@ -660,7 +660,7 @@ export function PayoutDetailPage() {
         <DetailShell
           eyebrow="Payout dossier"
           title={payout.vendorName}
-          description={`${formatCurrency(payout.amount)} · ${payout.status}`}
+          description={`${formatCurrency(payout.amount)}, ${payout.status}`}
           backRoute="/payouts"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -829,7 +829,7 @@ export function ReturnDetailPage() {
         <DetailShell
           eyebrow="Return dossier"
           title={item.orderNumber}
-          description={`${item.productTitle} · ${item.status}`}
+          description={`${item.productTitle}, ${item.status}`}
           backRoute="/returns/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -863,7 +863,7 @@ export function ReturnDetailPage() {
                     {
                       label: "Variant",
                       value:
-                        [item.selectedColor, item.selectedSize].filter(Boolean).join(" · ") || "—",
+                        [item.selectedColor, item.selectedSize].filter(Boolean).join(", ") || "—",
                     },
                     { label: "Store", value: item.storeName },
                     { label: "Created", value: formatDateTime(item.createdAt) },
@@ -1035,7 +1035,7 @@ export function ReviewDetailPage() {
         <DetailShell
           eyebrow="Review dossier"
           title={review.productName}
-          description={`${review.rating}/5 · ${review.userName}`}
+          description={`${review.rating}/5, ${review.userName}`}
           backRoute="/reviews/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -1187,7 +1187,7 @@ export function VoucherDetailPage() {
         <DetailShell
           eyebrow="Voucher dossier"
           title={voucher.code}
-          description={`${voucher.title} · ${voucher.status}`}
+          description={`${voucher.title}, ${voucher.status}`}
           backRoute="/vouchers/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -1375,7 +1375,7 @@ export function SupportThreadDetailPage() {
                       <div key={message.id} className="rounded-xl border border-line p-3">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-xs text-textMuted">{message.senderRole}</p>
-                          <p className="text-[11px] text-textMuted">
+                          <p className="text-xs text-textMuted">
                             {formatDateTime(message.time)}
                           </p>
                         </div>

@@ -102,7 +102,7 @@ export function FullPromoBannersPage() {
               {banner.imageUrl ? (
                 <img src={banner.imageUrl} alt="" className="size-full object-cover" />
               ) : (
-                <div className="flex size-full items-center justify-center text-[10px] text-textMuted">
+                <div className="flex size-full items-center justify-center text-xs text-textMuted">
                   No image
                 </div>
               )}

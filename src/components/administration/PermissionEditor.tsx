@@ -92,7 +92,7 @@ export function PermissionEditor({
           {totalSelected} selected
           {sensitiveSelected > 0 ? (
             <span className="ml-1 font-medium text-warning-text">
-              · {sensitiveSelected} sensitive
+             , {sensitiveSelected} sensitive
             </span>
           ) : null}
         </p>
@@ -108,7 +108,7 @@ export function PermissionEditor({
           return (
             <div key={module.module}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-textMuted">
+                <p className="text-xs font-semibold text-textMuted">
                   {module.label}
                 </p>
                 {!disabled ? (
@@ -157,14 +157,14 @@ export function PermissionEditor({
                           <span className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm text-textStrong">{p.label}</span>
                             {p.isSensitive ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-warning-text">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning-text">
                                 <ShieldAlert className="size-3" aria-hidden />
                                 sensitive
                               </span>
                             ) : null}
                           </span>
                           <span className="block text-xs text-textMuted">{p.description}</span>
-                          <span className="block font-mono text-[10px] text-textSubtle">
+                          <span className="block text-xs text-textSubtle">
                             {p.code}
                           </span>
                         </span>

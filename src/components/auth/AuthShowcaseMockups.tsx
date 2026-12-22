@@ -45,11 +45,11 @@ export function AuthShowcaseMockups() {
 
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl bg-surfaceMuted px-3 py-2">
-            <p className="text-[10px] text-textMuted">Orders today</p>
+            <p className="text-xs text-textMuted">Orders today</p>
             <p className="mt-0.5 font-mono text-sm font-semibold text-textStrong">128</p>
           </div>
           <div className="rounded-xl bg-surfaceMuted px-3 py-2">
-            <p className="text-[10px] text-textMuted">Vendor payouts</p>
+            <p className="text-xs text-textMuted">Vendor payouts</p>
             <p className="mt-0.5 font-mono text-sm font-semibold text-textStrong">12 queued</p>
           </div>
         </div>
@@ -64,7 +64,7 @@ export function AuthShowcaseMockups() {
             <Wallet className="size-3.5" strokeWidth={2.25} />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[10px] text-textMuted">Vendor wallet</p>
+            <p className="truncate text-xs text-textMuted">Vendor wallet</p>
             <p className="text-sm font-semibold text-textStrong">GH₵1,284.50</p>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function AuthShowcaseMockups() {
           <svg viewBox="0 0 48 20" className="h-4 w-12">
             <path d={MINI_CHART_PATH} fill="none" stroke="#2E7D32" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <span className="flex items-center gap-0.5 text-[11px] font-semibold text-success">
+          <span className="flex items-center gap-0.5 text-xs font-semibold text-success">
             <TrendingUp className="size-3" strokeWidth={2.5} />
             18%
           </span>

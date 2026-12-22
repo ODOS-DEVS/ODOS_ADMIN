@@ -60,7 +60,7 @@ export function MiniBarTrend({
                   title={`${bar.label}: ${bar.value}`}
                 />
               </div>
-              <span className="truncate text-[10px] font-medium text-textSubtle">{bar.label}</span>
+              <span className="truncate text-xs font-medium text-textSubtle">{bar.label}</span>
             </div>
           );
         })}
@@ -87,7 +87,7 @@ export function DonutMixChart({
 
   if (total <= 0) {
     return (
-      <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surfaceMuted/40 p-6 text-center">
+      <div className="flex min-h-[220px] flex-col items-center justify-center rounded-card border border-line bg-surface p-6 text-center">
         <p className="text-sm font-medium text-textStrong">{title}</p>
         <p className="mt-1 text-xs text-textMuted">No distribution data yet.</p>
       </div>
@@ -126,7 +126,7 @@ export function DonutMixChart({
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <p className="text-lg font-bold tabular-nums text-textStrong">{centerValue}</p>
-            <p className="text-[10px] font-medium text-textSubtle">{centerLabel}</p>
+            <p className="text-xs font-medium text-textSubtle">{centerLabel}</p>
           </div>
         </div>
         <ul className="w-full min-w-0 space-y-2 sm:max-w-[11rem]">
@@ -197,7 +197,7 @@ export function MarketplaceHealthGrid({
         <div key={item.label} className={clsx("rounded-xl border px-3 py-3", toneBg[item.tone])}>
           <p className="text-xs font-medium text-textMuted">{item.label}</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-textStrong">{item.value}</p>
-          <p className="mt-1 text-[11px] text-textMuted">{item.hint}</p>
+          <p className="mt-1 text-xs text-textMuted">{item.hint}</p>
         </div>
       ))}
     </div>
@@ -323,11 +323,11 @@ export function KpiStripItem({
   return (
     <div className="flex min-w-[140px] flex-1 flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-lg bg-accentSoft p-2 text-accent">
+        <span className="text-textMuted">
           <Icon className="size-4" aria-hidden />
         </span>
         {delta ? (
-          <span className="rounded-md bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success">
+          <span className="rounded-md bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
             {delta}
           </span>
         ) : null}
