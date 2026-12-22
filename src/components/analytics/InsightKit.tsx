@@ -388,7 +388,7 @@ export function HourHeatmap({ grid, unit = "order" }: { grid: number[][]; unit?:
                 onMouseEnter={() => setActive({ day, hour })}
                 onClick={() => setActive({ day, hour })}
                 className={clsx(
-                  "aspect-square min-h-[10px] rounded-[3px] transition-shadow",
+                  "h-3 rounded-[3px] transition-shadow sm:h-5",
                   active?.day === day && active?.hour === hour && "ring-2 ring-ink ring-offset-1",
                 )}
                 style={{ backgroundColor: cellColor(value, max) }}

@@ -1,6 +1,7 @@
 import { getPaymentTransactionsPage } from "@/api/financeApi";
 import { getOrdersPage } from "@/api/ordersApi";
 import { ADMIN_FETCH_PAGE_SIZE } from "@/api/adminPagination";
+import { requestJson } from "@/api/client";
 import type { AdminPaymentTransaction, Order } from "@/types";
 
 /**
@@ -72,4 +73,75 @@ export function getPaymentsSince(token: string, since: Date) {
 /** Midnight (local) `days` days before today; `days = 0` is today's midnight. */
 export function startOfDayOffset(days: number, from = new Date()) {
   return new Date(from.getFullYear(), from.getMonth(), from.getDate() - days);
+}
+
+export type CustomerSegment = {
+  segment: string;
+  userCount: number;
+  avgLifetimeSpend: number;
+  avgOrderValue: number;
+  avgOrders: number;
+  avgChurnRisk: number | null;
+};
+
+/**
+ * Customer segments as the segmentation service actually returns them.
+ * (The older `getSegmentsOverview` type names `engagement_score`; the payload
+ * carries `avg_engagement_score`, `avg_orders` and `avg_churn_risk`.)
+ */
+export async function getCustomerSegments(token: string) {
+  const payload = await requestJson<{
+    total_users: number;
+    total_lifetime_spend?: number;
+    segments: Array<{
+      segment: string;
+      user_count: number;
+      avg_lifetime_spend: number;
+      avg_order_value: number;
+      avg_orders?: number;
+      avg_churn_risk?: number;
+    }>;
+  }>("/customer-segmentation/overview", { token });
+  return {
+    totalUsers: payload.total_users,
+    totalLifetimeSpend: payload.total_lifetime_spend ?? null,
+    segments: payload.segments.map<CustomerSegment>((segment) => ({
+      segment: segment.segment,
+      userCount: segment.user_count,
+      avgLifetimeSpend: segment.avg_lifetime_spend,
+      avgOrderValue: segment.avg_order_value,
+      avgOrders: segment.avg_orders ?? 0,
+      avgChurnRisk: segment.avg_churn_risk ?? null,
+    })),
+  };
+}
+
+export async function getChurnRiskCount(token: string, threshold = 0.7) {
+  const payload = await requestJson<{ count: number }>(
+    `/customer-segmentation/churn-risk?threshold=${threshold}&limit=50`,
+    { token },
+  );
+  return payload.count;
+}
+
+type BackendCategoryRow = { category: string; revenue: number; orders: number; avg_rating: number };
+
+/**
+ * Revenue by category. The endpoint returns `{ categories: [...] }`; the older
+ * `marketplaceAnalyticsApi.getCategoryPerformance` expects a bare array, throws
+ * on `.map`, and its caller swallows that into "no category has revenue". This
+ * reader accepts either shape.
+ */
+export async function getCategoryRevenue(token: string, limit = 8) {
+  const payload = await requestJson<BackendCategoryRow[] | { categories: BackendCategoryRow[] }>(
+    `/admin/analytics/categories?limit=${limit}`,
+    { token },
+  );
+  const rows = Array.isArray(payload) ? payload : payload.categories ?? [];
+  return rows.map((row) => ({
+    category: row.category,
+    revenue: row.revenue,
+    orders: row.orders,
+    avgRating: row.avg_rating,
+  }));
 }
