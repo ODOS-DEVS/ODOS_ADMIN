@@ -11,7 +11,7 @@ export function PromoBannersPage() {
       {(banners) => {
         const s = buildPromoBannerSnapshot(banners);
         return (
-          <div className="grid grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-line bg-line">
+          <div className="kpi-strip">
             <StatCard label="Banners" value={String(s.total)} icon={Megaphone} animationDelay={60} />
             <StatCard label="Active" value={String(s.active)} icon={Zap} tone="success" animationDelay={110} />
             <StatCard label="Disabled" value={String(s.disabled)} icon={PauseCircle} animationDelay={160} />

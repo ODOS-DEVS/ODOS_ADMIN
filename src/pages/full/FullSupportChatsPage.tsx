@@ -621,7 +621,7 @@ export function FullSupportChatsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-4">
+      <div className="kpi-strip">
         {[
           { label: "Open threads", value: threadCounts.all },
           { label: "Waiting on admin", value: threadCounts.waiting_on_admin },

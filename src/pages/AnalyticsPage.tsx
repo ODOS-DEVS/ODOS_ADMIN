@@ -228,7 +228,7 @@ export function AnalyticsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <MetricStat
           label="Gross collected"
           value={formatCurrency(Math.round(grossCollected))}

@@ -415,7 +415,7 @@ export function FullFlashSaleEventsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <MetricStat label="Events" value={events.length.toLocaleString()} icon={Zap} caption="Loaded on this page" animationDelay={40} />
         <MetricStat label="Live now" value={events.filter((event) => event.status === "active").length.toLocaleString()} icon={Radio} tone="success" caption="Running in the app" animationDelay={80} />
         <MetricStat label="Featured products" value={events.reduce((total, event) => total + event.productIds.length, 0).toLocaleString()} icon={Package} tone="info" caption="Across every event" animationDelay={120} />

@@ -14,7 +14,7 @@ export function SupportChatsPage() {
         const s = buildSupportSnapshot(threads);
         return (
           <>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+            <div className="kpi-strip">
               <StatCard label="Threads" value={String(s.total)} icon={MessageSquareMore} animationDelay={60} />
               <StatCard label="Open" value={String(s.open)} icon={Inbox} tone="warning" animationDelay={110} />
               <StatCard label="Waiting admin" value={String(s.waitingAdmin)} icon={Clock} tone="warning" animationDelay={160} />

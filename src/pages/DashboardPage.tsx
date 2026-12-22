@@ -361,7 +361,7 @@ export function DashboardPage() {
           ) : null}
         </div>
         {attentionItems.length > 0 ? (
-          <div className="flex flex-wrap gap-px overflow-hidden rounded-card border border-line bg-line">
+          <div className="kpi-strip">
             {attentionItems.map((item) => (
               <button
                 key={item.key}
@@ -387,7 +387,7 @@ export function DashboardPage() {
         )}
       </section>
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         {visibleHeroStats.map((item, index) => (
           <MetricStat
             key={item.key}

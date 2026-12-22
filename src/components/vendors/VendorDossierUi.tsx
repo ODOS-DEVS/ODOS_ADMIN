@@ -127,7 +127,7 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+        <div className="kpi-strip mt-6">
           <StatCard
             variant="compact"
             label="Stores"
@@ -217,7 +217,7 @@ export function VendorDossierPerformancePanel({ vendor }: { vendor: Vendor }) {
 
   return (
     <SectionCard compact title="Commerce performance" description="Aggregated metrics from ODOS marketplace activity">
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <StatCard variant="compact" label="Stores" value={String(vendor.totalStores)} icon={Store} />
         <StatCard variant="compact" label="Products" value={String(vendor.totalProducts)} icon={Package} />
         <StatCard

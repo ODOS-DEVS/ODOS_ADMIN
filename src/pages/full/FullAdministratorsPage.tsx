@@ -176,7 +176,7 @@ export function FullAdministratorsPage() {
       />
 
       {overview ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+        <div className="kpi-strip">
           <MetricStat
             label="Administrators"
             value={overview.totalAdministrators.toLocaleString()}

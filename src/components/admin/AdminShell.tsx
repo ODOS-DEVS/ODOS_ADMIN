@@ -240,10 +240,10 @@ export function AdminKpiGrid({
   items: Array<{ label: string; value: string; hint?: string }>;
   columns?: 2 | 3 | 4;
 }) {
-  const columnClass =
-    columns === 2 ? "md:grid-cols-2" : columns === 3 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2 xl:grid-cols-4";
+  // Wider minimum cells when the caller asked for fewer columns.
+  const basisClass = columns === 2 ? "[&>*]:basis-[16rem]" : columns === 3 ? "[&>*]:basis-[13rem]" : "";
   return (
-    <div className={clsx("grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line", columnClass)}>
+    <div className={clsx("kpi-strip", basisClass)}>
       {items.map((item) => (
         <div key={item.label} className="bg-surface px-4 py-3">
           <InsightPill label={item.label} value={item.value} hint={item.hint} />

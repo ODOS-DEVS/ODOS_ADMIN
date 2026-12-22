@@ -217,7 +217,7 @@ export function FootprintTiles({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line">
+    <div className="kpi-strip">
       {tiles.map((tile) => (
         <div key={tile.label} className="bg-surface px-4 py-3">
           <div>

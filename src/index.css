@@ -158,6 +158,35 @@ body {
   }
 
   /* Key figures are set in Lora with lining, tabular numerals. */
+  /* KPI strip: one container split by hairlines. Cells wrap at a minimum
+     width and grow to fill their row, so a short last row never leaves an
+     empty grey cell. Each cell draws its own top/left hairline; the outer
+     ones are clipped by the container. */
+  .kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid #dddbd5;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .kpi-strip-flush {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .kpi-strip > *,
+  .kpi-strip-flush > * {
+    flex: 1 1 10.5rem;
+    min-width: 0;
+    background: #ffffff;
+    box-shadow: -1px -1px 0 0 #ebeae6;
+  }
+  .kpi-strip > * {
+    box-shadow: -1px -1px 0 0 #dddbd5;
+  }
+
   .figure {
     font-family: var(--font-display);
     font-variant-numeric: lining-nums tabular-nums;

@@ -11,7 +11,7 @@ export function CategoriesPage() {
       {(categories) => {
         const s = buildCategorySnapshot(categories);
         return (
-          <div className="grid grid-cols-2 xl:grid-cols-3 gap-px overflow-hidden rounded-card border border-line bg-line">
+          <div className="kpi-strip">
             <StatCard label="Categories" value={String(s.total)} icon={Tags} animationDelay={60} />
             <StatCard label="Active" value={String(s.active)} icon={CheckCircle2} tone="success" animationDelay={110} />
             <StatCard label="Inactive" value={String(s.inactive)} icon={PauseCircle} animationDelay={160} />

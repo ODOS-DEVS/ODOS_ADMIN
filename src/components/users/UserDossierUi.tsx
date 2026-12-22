@@ -114,7 +114,7 @@ export function UserProfileHero({ user }: { user: AdminUserDetail }) {
 
 export function UserOverviewKpiRow({ user }: { user: AdminUserDetail }) {
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+    <div className="kpi-strip">
       <StatCard
         label="Cart items"
         value={String(user.stats.totalCartItems)}

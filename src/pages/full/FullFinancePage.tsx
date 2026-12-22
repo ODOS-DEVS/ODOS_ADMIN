@@ -110,7 +110,7 @@ export function FullFinancePage() {
         refreshing={isOverviewLoading || isPaymentsLoading || isLedgerLoading}
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <MetricStat
           label="Treasury cash"
           value={formatCurrency(overview.currentBalance, overview.currency)}

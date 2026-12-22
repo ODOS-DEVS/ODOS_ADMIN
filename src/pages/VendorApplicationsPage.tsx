@@ -14,7 +14,7 @@ export function VendorApplicationsPage() {
         const s = buildVendorApplicationSnapshot(apps);
         return (
           <>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+            <div className="kpi-strip">
               <StatCard label="Applications" value={String(s.total)} icon={ClipboardList} animationDelay={60} />
               <StatCard label="Pending" value={String(s.pending)} icon={Clock} tone="warning" animationDelay={110} />
               <StatCard label="Approved" value={String(s.approved)} icon={CheckCircle2} tone="success" animationDelay={160} />

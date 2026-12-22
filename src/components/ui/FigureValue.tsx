@@ -17,4 +17,4 @@ export function FigureValue({ value, className = "" }: { value: string; classNam
 
 /** Wrapper for a row of KPI cells: one container, cells split by hairlines. */
 export const KPI_STRIP_CLASS =
-  "grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-4";
+  "kpi-strip";

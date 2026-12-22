@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {kpiMetrics && (
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+        <div className="kpi-strip">
           <div className={cell}>
             <p className={label}>Today's revenue</p>
             <p className={figure}>{money(kpiMetrics.today.revenue)}</p>
@@ -141,7 +141,7 @@ export default function AdminDashboardPage() {
           <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
             Month-over-month growth
           </h2>
-          <div className="grid grid-cols-2 gap-px bg-lineSoft md:grid-cols-4">
+          <div className="kpi-strip-flush">
             <div className={cell}>
               <p className={label}>This month revenue</p>
               <p className="figure mt-1 text-xl font-semibold text-ink">{money(kpiMetrics.this_month.revenue)}</p>
@@ -200,7 +200,7 @@ export default function AdminDashboardPage() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-px border-t border-lineSoft bg-lineSoft md:grid-cols-4">
+          <div className="kpi-strip-flush mt-2 border-t border-lineSoft">
             <div className={cell}>
               <p className={label}>Total revenue</p>
               <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.total_revenue)}</p>

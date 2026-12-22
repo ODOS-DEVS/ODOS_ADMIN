@@ -374,7 +374,7 @@ export function FullOrdersPage() {
         }
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <MetricStat
           label="Orders this month"
           value={metrics ? metrics.monthOrders.toLocaleString() : "—"}

@@ -137,7 +137,7 @@ export function FullDeliveryOpsPage() {
         refreshing={isLoading}
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <MetricStat
           label="Active orders"
           value={String(snapshot?.totalActive ?? 0)}

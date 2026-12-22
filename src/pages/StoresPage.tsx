@@ -27,14 +27,14 @@ export function StoresPage() {
         const restorable = countRestorable(stores);
         return (
           <>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+            <div className="kpi-strip">
               <StatCard label="Stores" value={String(s.total)} icon={Store} animationDelay={60} />
               <StatCard label="Active" value={String(s.active)} icon={CheckCircle2} tone="success" animationDelay={110} />
               <StatCard label="Suspended" value={String(s.suspended)} icon={PauseCircle} tone="warning" animationDelay={160} />
               <StatCard label="Draft" value={String(s.draft)} icon={FileEdit} animationDelay={210} />
             </div>
             {awaiting > 0 || restorable > 0 ? (
-              <div className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line sm:auto-cols-fr sm:grid-flow-col">
+              <div className="kpi-strip">
                 {awaiting > 0 ? (
                   <StatCard
                     label="Certificates awaiting review"

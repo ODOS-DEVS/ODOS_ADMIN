@@ -208,7 +208,7 @@ export function FullRolesPage() {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <MetricStat
           label="Roles"
           value={totals.total.toLocaleString()}

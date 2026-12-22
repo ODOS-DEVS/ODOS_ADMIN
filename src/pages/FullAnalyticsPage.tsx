@@ -82,7 +82,7 @@ export function FullAnalyticsPage() {
         refreshing={isRefreshing}
       />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+      <div className="kpi-strip">
         <StatCard
           label="Gross collected"
           value={formatCurrency(Math.round(headlineStats.gross))}

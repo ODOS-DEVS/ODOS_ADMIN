@@ -14,7 +14,7 @@ export function ProductsPage() {
         const s = buildProductSnapshot(products);
         return (
           <>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+            <div className="kpi-strip">
               <StatCard label="Products" value={String(s.total)} icon={Package} animationDelay={60} />
               <StatCard label="Active" value={String(s.active)} icon={CheckCircle2} tone="success" animationDelay={110} />
               <StatCard label="Pending" value={String(s.pending)} icon={Clock} tone="warning" animationDelay={160} />

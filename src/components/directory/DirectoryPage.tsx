@@ -128,7 +128,7 @@ export function DirectoryPage<T>({
       />
 
       {metrics && metrics.length > 0 ? (
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line">
+        <div className="kpi-strip">
           {metrics.map((metric) => (
             <MetricStat
               key={metric.label}
