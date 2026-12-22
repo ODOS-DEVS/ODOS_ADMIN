@@ -178,7 +178,7 @@ export function AnalyticsPage() {
   }, [state?.sales?.data]);
 
   const pipelineRows = useMemo(
-    () => (state ? withOverflow(orderStatusMix.map((item) => ({ label: item.label, value: item.count }))) : []),
+    () => (state ? withOverflow(orderStatusMix.map((item) => ({ label: labelForStatus(String(item.label)), value: item.count }))) : []),
     [orderStatusMix, state],
   );
 
@@ -305,6 +305,7 @@ export function AnalyticsPage() {
             formatValue={(value) => formatCurrency(Math.round(value))}
             formatTick={formatCompactGhs}
             formatX={formatChartDay}
+            fillDays={rangeDays}
             height={300}
             emptyMessage="No paid orders in this period yet."
           />
@@ -317,6 +318,7 @@ export function AnalyticsPage() {
         >
           <BreakdownDonut
             rows={pipelineRows}
+            labelHeader="Status"
             formatValue={(value) => `${value} order${value === 1 ? "" : "s"}`}
             centerLabel={{
               value: String(dashboard.recentOrders.length),
@@ -337,9 +339,12 @@ export function AnalyticsPage() {
           <TrendChart
             data={state.sales?.data ?? []}
             xKey="date"
-            series={[{ key: "orders", label: "Orders", colorIndex: 1 }]}
-            formatValue={(value) => new Intl.NumberFormat("en-GH").format(value)}
+            series={[{ key: "orders", label: "Orders", colorIndex: 0 }]}
+            formatValue={(value) => `${new Intl.NumberFormat("en-GH").format(value)} ${value === 1 ? "order" : "orders"}`}
+            formatTick={(value) => String(value)}
             formatX={formatChartDay}
+            fillDays={rangeDays}
+            integer
             height={200}
             emptyMessage="No orders in this period yet."
           />
@@ -438,9 +443,9 @@ export function AnalyticsPage() {
           <BarChart
             rows={weekdayRows}
             orientation="vertical"
-            color={CATEGORICAL[1]}
+            color={CATEGORICAL[0]}
             formatValue={(value) => `${value} order${value === 1 ? "" : "s"} avg`}
-            formatTick={(value) => String(Math.round(value))}
+            formatTick={(value) => (Number.isInteger(value) ? String(value) : value.toFixed(1))}
             height={220}
             emptyMessage="Not enough history to show a weekday pattern."
           />

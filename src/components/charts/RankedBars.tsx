@@ -57,7 +57,7 @@ export function RankedBars({
                 <span
                   className="block h-full rounded-[3px]"
                   style={{
-                    width: `${Math.max((row.value / max) * 100, 2)}%`,
+                    width: row.value > 0 ? `${Math.max((row.value / max) * 100, 2)}%` : "0%",
                     backgroundColor: barColor,
                   }}
                 />

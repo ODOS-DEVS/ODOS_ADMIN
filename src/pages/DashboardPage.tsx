@@ -464,6 +464,7 @@ export function DashboardPage() {
             formatValue={(value) => formatCurrency(Math.round(value))}
             formatTick={formatCompactGhs}
             formatX={formatDashboardDay}
+            fillDays={rangeDays}
             height={300}
             emptyMessage="No paid orders in this period yet."
           />

@@ -120,6 +120,7 @@ export function BarChart({
             axisLine={{ stroke: CHART_INK.axis }}
           />
           <YAxis
+            allowDecimals={false}
             tickFormatter={(value: number) => tick(value)}
             tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}

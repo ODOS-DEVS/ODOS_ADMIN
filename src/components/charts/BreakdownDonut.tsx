@@ -20,8 +20,11 @@ export function BreakdownDonut({
   height = 200,
   centerLabel,
   emptyMessage = "Nothing to break down yet.",
+  labelHeader = "Category",
 }: {
   rows: BreakdownRow[];
+  /** Heading for the label column of the legend table. */
+  labelHeader?: string;
   formatValue: (value: number) => string;
   height?: number;
   centerLabel?: { value: string; caption: string };
@@ -116,7 +119,7 @@ export function BreakdownDonut({
           <thead>
             <tr className="border-b border-line">
               <th className="pb-1.5 text-left text-[12.5px] font-medium text-textMuted">
-                Source
+                {labelHeader}
               </th>
               <th className="whitespace-nowrap pb-1.5 pl-3 text-right text-[12.5px] font-medium text-textMuted">
                 Value
