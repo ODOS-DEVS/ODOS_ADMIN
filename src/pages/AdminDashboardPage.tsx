@@ -83,7 +83,10 @@ export default function AdminDashboardPage() {
   const { token } = useAdminAuth();
   // Paid-today comes from the same order rows and helper as the Dashboard's
   // "N of them are paid (GH₵…)", so the two pages can never disagree.
-  const { data: insight } = useInsightData(1);
+  const { data: insight, loading: insightLoading } = useInsightData(1);
+  // While the order rows load, hold the figure rather than flash the server's
+  // different (delivered-only) number first.
+  const paidTodayPending = insightLoading && !insight;
   const paidToday = insight?.orders ? compareSameTime(insight.orders.rows, insight.loadedAt).today : null;
 
   useEffect(() => {
@@ -148,7 +151,7 @@ export default function AdminDashboardPage() {
         <div className="kpi-strip">
           <div className={cell}>
             <p className={label}>
-              {paidToday ? "Paid today" : "Delivered today"}
+              {paidToday || paidTodayPending ? "Paid today" : "Delivered today"}
               <InfoTip
                 text={
                   paidToday
@@ -157,7 +160,9 @@ export default function AdminDashboardPage() {
                 }
               />
             </p>
-            <p className={figure}>{money(paidToday ? paidToday.paidValue : kpiMetrics.today.revenue)}</p>
+            <p className={figure}>
+              {paidTodayPending ? <span className="text-textSubtle">…</span> : money(paidToday ? paidToday.paidValue : kpiMetrics.today.revenue)}
+            </p>
             {paidToday ? (
               <p className="mt-1 text-[13px] text-textMuted">
                 {paidToday.paid} of {paidToday.placed} order{paidToday.placed === 1 ? "" : "s"}
