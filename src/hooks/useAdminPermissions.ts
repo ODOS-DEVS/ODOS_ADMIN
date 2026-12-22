@@ -88,6 +88,9 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
 export const ROUTE_FEATURES: Record<string, string> = {
   "/dashboard": "dashboard",
   "/analytics": "analytics",
+  // Its own path, not a child of /analytics, so the prefix match never reached it
+  // and every role, super admins included, was refused.
+  "/analytics-dashboard": "analytics",
   "/audit": "audit_log",
   "/users": "users",
   "/vendors": "vendors",
