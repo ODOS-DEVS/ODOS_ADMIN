@@ -255,3 +255,14 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #a19d94;
 }
+
+/* Phone stacked rows: long references, emails and IDs wrap inside the row
+   instead of widening the page. Desktop tables are unaffected. */
+.stacked-rows {
+  overflow-wrap: anywhere;
+}
+.stacked-rows dd,
+.stacked-rows dd * {
+  white-space: normal;
+  min-width: 0;
+}

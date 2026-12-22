@@ -38,7 +38,7 @@ export function DataTable<T>({
   return (
     <>
     {/* Phones: stacked, labelled rows instead of a table you have to scroll. */}
-    <ul className="divide-y divide-lineSoft bg-surface sm:hidden">
+    <ul className="stacked-rows divide-y divide-lineSoft bg-surface sm:hidden">
       {data.map((row) => (
         <li
           key={keyExtractor(row)}

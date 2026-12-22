@@ -78,7 +78,7 @@ export function DirectoryTable<T>({
   return (
     <>
     {/* Phones: one stacked row per record, every field labelled. */}
-    <ul className="divide-y divide-lineSoft bg-surface sm:hidden">
+    <ul className="stacked-rows divide-y divide-lineSoft bg-surface sm:hidden">
       {data.map((row) => {
         const id = keyExtractor(row);
         const isSelected = selectable && selectedIds!.has(id);
