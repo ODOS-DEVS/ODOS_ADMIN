@@ -644,7 +644,7 @@ export function FullSupportChatsPage() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by person, topic, or message"
             />
-            <div className="no-scrollbar mt-2 flex gap-4 overflow-x-auto" role="tablist" aria-label="Filter threads">
+            <div className="mt-2 flex flex-wrap gap-x-4" role="tablist" aria-label="Filter threads">
               {statusFilters.map((filter) => {
                 const isActive = statusFilter === filter;
                 return (

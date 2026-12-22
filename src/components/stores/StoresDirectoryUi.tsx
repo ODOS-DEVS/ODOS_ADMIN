@@ -199,10 +199,10 @@ export function StoreMarketBadge({ name }: { name: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex max-w-full truncate rounded-lg border px-2.5 py-1 text-xs font-medium",
+        "inline-flex max-w-full truncate rounded-chip border px-2 py-0.5 text-[12.5px]",
         unassigned
-          ? "border-line bg-surfaceMuted text-textMuted"
-          : "border-accent/20 bg-accentSoft text-accent",
+          ? "border-transparent text-textSubtle"
+          : "border-line bg-surface text-ink2",
       )}
     >
       {name}

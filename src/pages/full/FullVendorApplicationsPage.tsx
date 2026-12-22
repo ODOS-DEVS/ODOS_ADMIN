@@ -259,7 +259,7 @@ export function FullVendorApplicationsPage() {
         render: (application) => (
           <StatePill
             label={labelForStatus(application.status)}
-            tone={toneForStatus(application.status)}
+            tone={application.status === "approved" ? "success" : toneForStatus(application.status)}
           />
         ),
       },

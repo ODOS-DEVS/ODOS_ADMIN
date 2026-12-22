@@ -285,7 +285,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           />
         </div>
 
-        <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
+        <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]" aria-label="Admin navigation">
           {visibleNavGroups.length === 0 ? (
             <p className="px-2.5 text-[13px] text-textMuted">No pages match “{navQuery.trim()}”.</p>
           ) : null}
