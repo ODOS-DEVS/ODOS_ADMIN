@@ -560,6 +560,7 @@ export function FullStoresPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(store) => navigate(`/stores/full/${store.id}`)}
       eyebrow="Stores"
       title="Store directory"
       description="Every storefront on ODOS, with location, market and visibility status."

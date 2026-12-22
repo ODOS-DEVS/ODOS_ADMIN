@@ -241,6 +241,7 @@ export function FullVendorsPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(vendor) => navigate(`/vendors/full/${vendor.id}`)}
       eyebrow="Vendors"
       title="Complete vendor directory"
       description="Every vendor on ODOS, with catalogue size, lifetime sales and account standing."

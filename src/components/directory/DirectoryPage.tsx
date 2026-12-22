@@ -15,6 +15,8 @@ export type DirectoryMetric = {
 };
 
 type DirectoryPageProps<T> = {
+  /** Whole-row click, usually "open the detail page". */
+  onRowClick?: (row: T) => void;
   // --- header ---
   eyebrow: string;
   title: string;
@@ -96,6 +98,7 @@ export function DirectoryPage<T>({
   count,
   listSummary,
   cardAction,
+  onRowClick,
   columns,
   data,
   keyExtractor,
@@ -164,6 +167,7 @@ export function DirectoryPage<T>({
         search={search}
         filters={filters}
         tabs={tabs}
+        onRowClick={onRowClick}
       />
 
       {children}

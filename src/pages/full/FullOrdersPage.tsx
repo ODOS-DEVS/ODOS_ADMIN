@@ -480,6 +480,7 @@ export function FullOrdersPage() {
         ) : (
           <>
             <DirectoryTable
+      onRowClick={(order) => navigate(`/orders/full/${order.id}`)}
               columns={orderColumns}
               data={visibleOrders}
               keyExtractor={(order) => order.id}

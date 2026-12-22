@@ -556,6 +556,7 @@ export function FullProductsPage() {
         ) : (
           <>
             <DirectoryTable
+      onRowClick={(product) => void openProductDetail(product)}
               columns={productColumns}
               data={visibleProducts}
               keyExtractor={(product) => product.id}

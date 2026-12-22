@@ -283,6 +283,7 @@ export function FullVendorApplicationsPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(application) => navigate(`/vendor-applications/full/${application.id}`)}
       eyebrow="Vendor applications"
       title="Complete application queue"
       description="Approve or reject vendor sign-ups, with full KYC in each dossier."

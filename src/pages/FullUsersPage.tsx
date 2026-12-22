@@ -225,6 +225,7 @@ export function FullUsersPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(user) => navigate(`/users/full/${user.id}`)}
       eyebrow="People"
       title="Complete account registry"
       description="Every ODOS account, with roles, vendor standing and access status."

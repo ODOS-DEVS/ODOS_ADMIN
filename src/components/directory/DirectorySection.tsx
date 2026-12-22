@@ -12,6 +12,8 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { TableSkeleton } from "@/components/ui/TableSkeleton";
 
 export type DirectorySectionProps<T> = {
+  /** Whole-row click, usually "open the detail page". */
+  onRowClick?: (row: T) => void;
   cardTitle: string;
   count: number;
   listSummary?: string;
@@ -75,6 +77,7 @@ export function DirectorySection<T>({
   search,
   filters,
   tabs,
+  onRowClick,
 }: DirectorySectionProps<T>) {
   return (
     <section className="min-w-0 rounded-card border border-line bg-surface">
@@ -114,6 +117,7 @@ export function DirectorySection<T>({
             onToggleAll={onToggleAll}
             sort={sort}
             onSortChange={onSortChange}
+            onRowClick={onRowClick}
             emptyState={
               <EmptyState
                 title={emptyTitle}
