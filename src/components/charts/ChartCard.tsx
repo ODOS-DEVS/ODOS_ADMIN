@@ -54,14 +54,14 @@ export function ChartCard({
 export function ChartLegend({
   items,
 }: {
-  items: Array<{ label: string; color: string; value?: string }>;
+  items: Array<{ label: string; color: string; value?: string; shape?: "rect" | "line" }>;
 }) {
   return (
     <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-2">
           <span
-            className="size-2 shrink-0 rounded-[2px]"
+            className={item.shape === "line" ? "h-0.5 w-3 shrink-0 rounded-full" : "size-2 shrink-0 rounded-[2px]"}
             style={{ backgroundColor: item.color }}
             aria-hidden
           />

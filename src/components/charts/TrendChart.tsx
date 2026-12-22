@@ -3,6 +3,7 @@ import {
   Bar,
   CartesianGrid,
   ComposedChart,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,7 +11,7 @@ import {
 } from "recharts";
 
 import { ChartEmpty } from "@/components/charts/ChartCard";
-import { CHART_INK, colorAt } from "@/components/charts/chartPalette";
+import { CHART_INK, OVERFLOW_COLOR, colorAt } from "@/components/charts/chartPalette";
 
 export type TrendSeries = {
   key: string;
@@ -72,6 +73,7 @@ export function TrendChart({
   variant = "bars",
   fillDays,
   integer = false,
+  ghost,
 }: {
   data: TrendPoint[];
   series: TrendSeries[];
@@ -88,9 +90,18 @@ export function TrendChart({
   fillDays?: number;
   /** Counts: whole-number ticks only. */
   integer?: boolean;
+  /**
+   * The same measure for the previous period, drawn as a thin grey line
+   * behind the current series so "more or less than before" reads at a
+   * glance. Same unit, same axis; `dateKey` names the field holding the
+   * previous period's date for the tooltip.
+   */
+  ghost?: { key: string; label: string; dateKey?: string };
 }) {
-  const hasValues = data.some((point) =>
-    series.some((entry) => Number(point[entry.key] ?? 0) !== 0),
+  const hasValues = data.some(
+    (point) =>
+      series.some((entry) => Number(point[entry.key] ?? 0) !== 0) ||
+      (ghost ? Number(point[ghost.key] ?? 0) !== 0 : false),
   );
 
   if (data.length === 0 || !hasValues) {
@@ -135,22 +146,35 @@ export function TrendChart({
                     {formatX ? formatX(String(label)) : String(label)}
                   </p>
                   <ul className="mt-1.5 space-y-1">
-                    {payload.map((item) => (
+                    {payload.map((item) => {
+                      const isGhost = ghost && item.dataKey === ghost.key;
+                      const ghostDate =
+                        isGhost && ghost.dateKey
+                          ? String((item.payload as TrendPoint | undefined)?.[ghost.dateKey] ?? "")
+                          : "";
+                      return (
                       <li key={String(item.dataKey)} className="flex items-center gap-2">
+                        {isGhost ? (
+                          <span className="h-0.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: OVERFLOW_COLOR }} aria-hidden />
+                        ) : (
                         <span
                           className="size-2 shrink-0 rounded-[2px]"
                           style={{ backgroundColor: item.color }}
                           aria-hidden
                         />
+                        )}
                         <span className="text-[13px] text-ink2">
-                          {series.find((entry) => entry.key === item.dataKey)?.label ??
-                            String(item.dataKey)}
+                          {isGhost
+                            ? `${ghost.label}${ghostDate && formatX ? `, ${formatX(ghostDate)}` : ""}`
+                            : series.find((entry) => entry.key === item.dataKey)?.label ??
+                              String(item.dataKey)}
                         </span>
                         <span className="ml-auto pl-3 text-[13px] font-medium tabular-nums text-ink">
                           {formatValue(Number(item.value ?? 0))}
                         </span>
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                 </div>
               );
@@ -187,6 +211,18 @@ export function TrendChart({
             />
             ),
           )}
+          {ghost ? (
+            <Line
+              isAnimationActive={false}
+              type="linear"
+              dataKey={ghost.key}
+              stroke={OVERFLOW_COLOR}
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+              dot={false}
+              activeDot={{ r: 3, strokeWidth: 2, stroke: CHART_INK.surface, fill: OVERFLOW_COLOR }}
+            />
+          ) : null}
         </ComposedChart>
       </ResponsiveContainer>
     </div>
