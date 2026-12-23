@@ -12,6 +12,8 @@ const LEDGER_KIND_LABELS: Record<string, string> = {
   platform_commission_earned: "ODOS commission earned",
   refund_cash_out: "Refund paid to customer",
   vendor_liability_reversed: "Vendor amount reversed by a refund",
+  // D26 / BIZ-045: the vendor's share of delivery fees handed back on a refund.
+  vendor_delivery_fee_reversed: "Delivery fee returned (refund)",
   platform_commission_reversed: "ODOS commission reversed by a refund",
   vendor_payout_paid: "Payout paid to vendor",
 };
