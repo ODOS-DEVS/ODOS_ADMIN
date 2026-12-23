@@ -33,7 +33,7 @@ import { SelectionAction, SelectionBar } from "@/components/directory/SelectionB
 import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
 import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { StatePill } from "@/components/directory/StatePill";
-import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
+import { labelForStatus, labelForStoreStatus, toneForStatus } from "@/components/directory/statusTone";
 import { DetailField, DetailFields, DetailSection, DetailStack } from "@/components/ui/DetailList";
 import {
   StoreLocationCell,
@@ -525,7 +525,7 @@ export function FullStoresPage() {
         header: "Status",
         className: "w-[8rem]",
         render: (store) => (
-          <StatePill label={labelForStatus(store.status)} tone={toneForStatus(store.status)} />
+          <StatePill label={labelForStoreStatus(store.status, store.suspensionCause)} tone={toneForStatus(store.status)} />
         ),
       },
       {
@@ -958,7 +958,7 @@ export function FullStoresPage() {
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-semibold text-textStrong">{selectedStore.name}</h3>
-                      <StatePill label={labelForStatus(selectedStore.status)} tone={toneForStatus(selectedStore.status)} />
+                      <StatePill label={labelForStoreStatus(selectedStore.status, selectedStore.suspensionCause)} tone={toneForStatus(selectedStore.status)} />
                     </div>
                     <p className="text-sm text-textMuted">{selectedStore.category}</p>
                     <p className="text-sm text-textMuted">

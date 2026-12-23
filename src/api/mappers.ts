@@ -291,6 +291,8 @@ type BackendStore = {
   deleted_at?: string | null;
   restore_deadline?: string | null;
   can_restore?: boolean | null;
+  /** Why a suspended store is suspended: "admin" | "vendor_suspension" | null. */
+  suspension_cause?: string | null;
 };
 
 type BackendStoreDetail = BackendStore & {
@@ -960,6 +962,7 @@ export function mapStore(store: BackendStore): Store {
     deletedAt: store.deleted_at ?? null,
     restoreDeadline: store.restore_deadline ?? null,
     canRestore: Boolean(store.can_restore),
+    suspensionCause: store.suspension_cause ?? null,
   };
 }
 

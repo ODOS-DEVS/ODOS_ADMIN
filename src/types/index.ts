@@ -324,6 +324,12 @@ export type Store = {
   logoImage?: string | null;
   status: StoreStatus;
   createdAt: string;
+  /**
+   * Why a suspended store is suspended: "admin" (suspended on its own) or
+   * "vendor_suspension" (went down with its owner's account; restoring the
+   * vendor restores it). null when not suspended or unknown.
+   */
+  suspensionCause?: string | null;
 
   /**
    * Whether ODOS has read this business's certificate and accepted it.

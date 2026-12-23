@@ -22,7 +22,7 @@ import {
   DecisionBar,
   HeaderActionButton,
 } from "@/components/admin/AdminShell";
-import { labelForStatus } from "@/components/directory/statusTone";
+import { labelForStatus, labelForStoreStatus } from "@/components/directory/statusTone";
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
 import { getSupportChatMessages, getSupportChatThreads } from "@/api/chatApi";
 import { getReturnRequest, updateReturnRequest } from "@/api/ordersApi";
@@ -373,7 +373,10 @@ export function StoreDetailPage() {
             tab === "overview" ? (
               <SectionCard compact title="Store profile">
                 <DetailFields columns={3}>
-                  <AdminDetailTile label="Status" value={<StatusBadge status={store.status} />} />
+                  <AdminDetailTile
+                    label="Status"
+                    value={<StatusBadge status={store.status} label={labelForStoreStatus(store.status, store.suspensionCause)} />}
+                  />
                   <AdminDetailTile label="Category" value={store.category} />
                   <AdminDetailTile label="Vendor" value={store.vendorName ?? "—"} />
                   <AdminDetailTile label="Vendor email" value={store.vendorEmail ?? "—"} />

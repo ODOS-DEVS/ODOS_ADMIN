@@ -57,6 +57,16 @@ export function labelForStatus(status: string): string {
   return status.replace(/_/g, " ").replace(/^\w/, (character) => character.toUpperCase());
 }
 
+/**
+ * A store's status, saying why it is suspended (backlog 79a0c65): an admin
+ * suspended the store itself, or it went down with its vendor's account.
+ */
+export function labelForStoreStatus(status: string, suspensionCause?: string | null): string {
+  if (status === "suspended" && suspensionCause === "admin") return "Suspended by admin";
+  if (status === "suspended" && suspensionCause === "vendor_suspension") return "Suspended with vendor";
+  return labelForStatus(status);
+}
+
 const PAYMENT_LABELS: Record<string, string> = {
   paid: "Paid",
   pending: "Awaiting payment",
