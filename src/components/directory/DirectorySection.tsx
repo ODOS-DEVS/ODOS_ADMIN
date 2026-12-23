@@ -34,8 +34,7 @@ export type DirectorySectionProps<T> = {
   pagination?: {
     page: number;
     pageSize: number;
-    onPageChange: (page: number) => void;
-    onPageSizeChange?: (size: number) => void;
+    onPageChange: (page: number) => void | Promise<unknown>;
     hasMore: boolean;
     isLoadingPage?: boolean;
     loadedLabel: string;
@@ -130,7 +129,6 @@ export function DirectorySection<T>({
               page={pagination.page}
               pageSize={pagination.pageSize}
               onPageChange={pagination.onPageChange}
-              onPageSizeChange={pagination.onPageSizeChange}
               hasMore={pagination.hasMore}
               isLoading={pagination.isLoadingPage}
               loadedLabel={pagination.loadedLabel}

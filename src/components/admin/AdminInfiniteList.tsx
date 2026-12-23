@@ -24,7 +24,7 @@ type AdminInfiniteListProps<T> = {
   isLoadingPage: boolean;
   hasMore: boolean;
   error: string | null;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number) => void | Promise<unknown>;
   onRetry: () => void;
   emptyTitle: string;
   emptyDescription?: string;

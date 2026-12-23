@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2 } from "lucide-react";
 import { requestJson } from "@/api/client";
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -89,27 +90,23 @@ export default function AdminDashboardPage() {
   const paidTodayPending = insightLoading && !insight;
   const paidToday = insight?.orders ? compareSameTime(insight.orders.rows, insight.loadedAt).today : null;
 
-  useEffect(() => {
-    fetchDashboardData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartDays, token]);
+  // The range select only drives the sales trend, so it refetches that chart
+  // alone; the KPI tiles and top vendors load once and stay put.
+  const [chartLoading, setChartLoading] = useState(true);
+  const chartTicket = useRef(0);
+  const hasChart = useRef(false);
 
-  const fetchDashboardData = async () => {
+  const fetchOverview = useCallback(async () => {
     if (!token) return;
     try {
       setLoading(true);
       setError(null);
-
-      // Fetch all data in parallel
       // The routes live under /admin/dashboard, not /dashboard -- the old
       // axios client pointed at localhost and never got far enough to 404.
-      const [salesRes, vendorsRes, kpiRes] = await Promise.all([
-        requestJson<any>(`/admin/dashboard/sales-chart?days=${chartDays}`, { token }),
+      const [vendorsRes, kpiRes] = await Promise.all([
         requestJson<any>(`/admin/dashboard/top-vendors?limit=10&days=30`, { token }),
         requestJson<any>("/admin/dashboard/kpi-metrics", { token }),
       ]);
-
-      setSalesData(salesRes);
       setTopVendors(vendorsRes);
       setKpiMetrics(kpiRes);
     } catch (err) {
@@ -117,9 +114,38 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
-  if (loading) {
+  const fetchSalesChart = useCallback(async () => {
+    if (!token) return;
+    const ticket = ++chartTicket.current;
+    setChartLoading(true);
+    try {
+      const salesRes = await requestJson<any>(`/admin/dashboard/sales-chart?days=${chartDays}`, { token });
+      if (ticket !== chartTicket.current) return;
+      setSalesData(salesRes);
+      hasChart.current = true;
+    } catch (err) {
+      if (ticket !== chartTicket.current) return;
+      // After the first load, keep the previous chart rather than replacing
+      // the page with an error.
+      if (!hasChart.current) setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+    } finally {
+      if (ticket === chartTicket.current) setChartLoading(false);
+    }
+  }, [chartDays, token]);
+
+  useEffect(() => {
+    void fetchOverview();
+  }, [fetchOverview]);
+
+  useEffect(() => {
+    void fetchSalesChart();
+  }, [fetchSalesChart]);
+
+  // Full-page loading only on the first visit; later range changes update
+  // the sales trend in place.
+  if (loading || (chartLoading && !salesData && !error)) {
     return <LoadingState label="Loading dashboard…" />;
   }
 
@@ -227,9 +253,14 @@ export default function AdminDashboardPage() {
       )}
 
       {salesData && (
-        <section className="rounded-card border border-line bg-surface">
+        <section
+          aria-busy={chartLoading || undefined}
+          className="rounded-card border border-line bg-surface"
+        >
           <div className="flex items-center justify-between gap-3 border-b border-lineSoft px-4 py-3">
             <h2 className="font-display text-base font-semibold text-ink">Sales trend</h2>
+            <div className="flex items-center gap-2">
+            {chartLoading ? <Loader2 className="size-3.5 animate-spin text-textMuted" aria-label="Updating" /> : null}
             <select
               value={chartDays}
               onChange={(e) => setChartDays(parseInt(e.target.value))}
@@ -240,7 +271,9 @@ export default function AdminDashboardPage() {
               <option value={30}>Last 30 days</option>
               <option value={90}>Last 90 days</option>
             </select>
+            </div>
           </div>
+          <div className={`transition-opacity duration-200 motion-reduce:transition-none ${chartLoading ? "opacity-60" : ""}`}>
           {/* Two charts rather than one dual-axis chart: revenue and orders
               are different units, and two y-scales make any crossing meaningless. */}
           <div className="grid gap-px bg-lineSoft lg:grid-cols-2">
@@ -290,6 +323,7 @@ export default function AdminDashboardPage() {
               <p className={label}>Average order value, last {chartDays} days</p>
               <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.avg_order_value)}</p>
             </div>
+          </div>
           </div>
         </section>
       )}

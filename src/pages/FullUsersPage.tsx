@@ -101,7 +101,7 @@ export function FullUsersPage() {
 
   const pageSize = ADMIN_PAGE_SIZE;
   const pagedUsers = useMemo(
-    () => filteredUsers.slice((page - 1) * pageSize, page * pageSize),
+    () => filteredUsers.slice(0, page * pageSize),
     [filteredUsers, page, pageSize],
   );
   const hasMore = page * pageSize < filteredUsers.length;

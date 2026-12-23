@@ -62,8 +62,7 @@ type DirectoryPageProps<T> = {
   pagination?: {
     page: number;
     pageSize: number;
-    onPageChange: (page: number) => void;
-    onPageSizeChange?: (size: number) => void;
+    onPageChange: (page: number) => void | Promise<unknown>;
     hasMore: boolean;
     isLoadingPage?: boolean;
     loadedLabel: string;

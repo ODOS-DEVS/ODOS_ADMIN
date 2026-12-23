@@ -123,7 +123,7 @@ export function FullVendorsPage() {
 
   const pageSize = ADMIN_PAGE_SIZE;
   const pagedVendors = useMemo(
-    () => filteredVendors.slice((page - 1) * pageSize, page * pageSize),
+    () => filteredVendors.slice(0, page * pageSize),
     [filteredVendors, page, pageSize],
   );
   const hasMore = page * pageSize < filteredVendors.length;
