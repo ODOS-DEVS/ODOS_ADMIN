@@ -57,7 +57,7 @@ export function EmailOutboxPage() {
     <div className="space-y-5">
       <PageHeader
         title="Email outbox"
-        description="Staging doesn't send email. Every message it would have sent lands here, newest first, so testers can read sign-up and reset codes."
+        description="Staging doesn't send email or texts. Every message it would have sent lands here, newest first, so testers can read sign-up, reset and phone codes."
         actions={
           <Button variant="secondary" leftIcon={<RefreshCw className="size-4" aria-hidden />} onClick={() => void load()}>
             Refresh
@@ -68,8 +68,8 @@ export function EmailOutboxPage() {
       <SearchInput
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Filter by recipient email"
-        aria-label="Filter by recipient email"
+        placeholder="Filter by email or phone number"
+        aria-label="Filter by email or phone number"
       />
 
       {error ? (
@@ -79,7 +79,7 @@ export function EmailOutboxPage() {
       ) : emails.length === 0 ? (
         <EmptyState
           title={query ? "No emails to that address" : "No emails yet"}
-          description="Sign up, ask for a password reset or resend a code, and the email appears here."
+          description="Sign up, reset a password or ask for a phone code, and the message appears here."
         />
       ) : (
         <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
