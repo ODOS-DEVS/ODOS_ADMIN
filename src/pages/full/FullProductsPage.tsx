@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { useNavigate } from "react-router-dom";
 
 import { getCategories } from "@/api/categoriesApi";
-import { getProduct, getProductsPage, updateProductStatus } from "@/api/productsApi";
+import { getProduct, getProductsPage, getProductsSummary, updateProductStatus, type ProductsSummary } from "@/api/productsApi";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useBulkAction } from "@/hooks/useBulkAction";
 import { DirectoryFooter } from "@/components/directory/DirectoryFooter";
@@ -160,12 +160,34 @@ export function FullProductsPage() {
     });
   }, [categoriesBySlug, categoryFilter, products, query, statusFilter, stockFilter]);
 
+  // Whole-catalogue counts from the API. Counting the loaded rows said
+  // "All 15, Active 1" over hundreds of live products. Re-read whenever the
+  // list changes, so an approval moves the numbers too.
+  const [summary, setSummary] = useState<ProductsSummary | null>(null);
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    getProductsSummary(token)
+      .then((next) => { if (!cancelled) setSummary(next); })
+      .catch(() => { if (!cancelled) setSummary(null); });
+    return () => { cancelled = true; };
+  }, [token, products]);
+
   const snapshot = useMemo(() => {
+    if (summary) {
+      return {
+        total: summary.total,
+        active: summary.by_status.active ?? 0,
+        pending: summary.by_status.pending ?? 0,
+        outOfStock: summary.out_of_stock,
+        wholeCatalogue: true,
+      };
+    }
     const active = products.filter((product) => product.status === "active").length;
     const pending = products.filter((product) => product.status === "pending").length;
     const outOfStock = products.filter((product) => product.stock <= 0).length;
-    return { total: products.length, active, pending, outOfStock };
-  }, [products]);
+    return { total: products.length, active, pending, outOfStock, wholeCatalogue: false };
+  }, [products, summary]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredProducts.length })}${
     hasMore ? ", more pages available" : ""
@@ -176,15 +198,15 @@ export function FullProductsPage() {
 
   const statusTabs = useMemo<Array<SegmentedTab<string>>>(() => {
     const countFor = (status: string) =>
-      products.filter((product) => product.status === status).length;
+      summary ? summary.by_status[status] ?? 0 : products.filter((product) => product.status === status).length;
     return [
-      { value: "all", label: "All", count: products.length },
+      { value: "all", label: "All", count: summary ? summary.total : products.length },
       { value: "active", label: "Active", count: countFor("active") },
       { value: "pending", label: "Pending", count: countFor("pending") },
       { value: "hidden", label: "Hidden", count: countFor("hidden") },
       { value: "suspended", label: "Suspended", count: countFor("suspended") },
     ];
-  }, [products]);
+  }, [products, summary]);
 
   const [bulkStatus, setBulkStatus] = useState<ProductStatus | null>(null);
   const bulk = useBulkAction();
@@ -482,7 +504,7 @@ export function FullProductsPage() {
           label="Total products"
           value={snapshot.total.toLocaleString()}
           icon={Package}
-          caption="Loaded on this page"
+          caption={snapshot.wholeCatalogue ? "Across the catalogue" : "Loaded on this page"}
           animationDelay={40}
         />
         <MetricStat

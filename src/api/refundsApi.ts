@@ -118,6 +118,18 @@ export const markRefundPaid = (
     body: JSON.stringify({ provider_reference: providerReference, note: note ?? null }),
   }).then(mapRefund);
 
+/**
+ * Pays the refund into the shopper's ODOS wallet. No reference is typed: ODOS
+ * makes this transfer itself and the wallet transaction it creates is the proof.
+ */
+export const payRefundToWallet = (token: string, refundId: string, note?: string | null) =>
+  requestJson<BackendRefund>(`/admin/order-refunds/${refundId}/pay-to-wallet`, {
+    token,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ note: note ?? null }),
+  }).then(mapRefund);
+
 /** A transfer that did not go through. The order stays cancelled either way. */
 export const markRefundFailed = (token: string, refundId: string, reason: string) =>
   requestJson<BackendRefund>(`/admin/order-refunds/${refundId}/failed`, {

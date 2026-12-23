@@ -7,6 +7,7 @@ import {
   getRefundsPage,
   markRefundFailed,
   markRefundPaid,
+  payRefundToWallet,
   type AdminCancellationRequest,
   type AdminRefund,
 } from "@/api/refundsApi";
@@ -82,6 +83,7 @@ export function FullRefundsPage() {
   const [statusFilter, setStatusFilter] = useState("pending");
   const [paying, setPaying] = useState<AdminRefund | null>(null);
   const [failing, setFailing] = useState<AdminRefund | null>(null);
+  const [walleting, setWalleting] = useState<AdminRefund | null>(null);
   const [deciding, setDeciding] = useState<AdminCancellationRequest | null>(null);
   const [providerReference, setProviderReference] = useState("");
   const [note, setNote] = useState("");
@@ -120,6 +122,7 @@ export function FullRefundsPage() {
   const closeDialogs = () => {
     setPaying(null);
     setFailing(null);
+    setWalleting(null);
     setDeciding(null);
     setProviderReference("");
     setNote("");
@@ -288,7 +291,10 @@ export function FullRefundsPage() {
                 </span>
               ) : (
                 <div className="flex gap-2">
-                  <Button onClick={() => setPaying(row)}>Mark paid</Button>
+                  <Button onClick={() => setWalleting(row)}>Pay into wallet</Button>
+                  <Button variant="secondary" onClick={() => setPaying(row)}>
+                    Mark paid
+                  </Button>
                   <Button variant="ghost" onClick={() => setFailing(row)}>
                     Failed
                   </Button>
@@ -440,6 +446,47 @@ export function FullRefundsPage() {
             />
           </FormField>
         </div>
+      </Modal>
+
+      {/* Paying into the wallet: ODOS moves the money itself, so nothing is typed. */}
+      <Modal
+        open={Boolean(walleting)}
+        onClose={closeDialogs}
+        title={walleting ? `Pay ${walleting.reference} into the wallet` : ""}
+        description={
+          walleting
+            ? `Adds ${money(walleting.amount)} to ${walleting.customerName ?? "the customer"}'s ODOS wallet now. They can spend it at checkout straight away.`
+            : undefined
+        }
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button variant="ghost" onClick={closeDialogs} disabled={actionLoading}>
+              Cancel
+            </Button>
+            <Button
+              isLoading={actionLoading}
+              onClick={() =>
+                walleting &&
+                run(
+                  () => payRefundToWallet(token!, walleting.id, note.trim() || null),
+                  `${walleting.reference} paid into the wallet`,
+                )
+              }
+            >
+              Pay into wallet
+            </Button>
+          </div>
+        }
+      >
+        <FormField label="Note" optional htmlFor="refund-wallet-note">
+          <textarea
+            id="refund-wallet-note"
+            className={`${inputClass} h-20 resize-y`}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={500}
+          />
+        </FormField>
       </Modal>
 
       <Modal

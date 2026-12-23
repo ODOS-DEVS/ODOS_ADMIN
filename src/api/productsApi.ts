@@ -68,6 +68,17 @@ const productsListApi = createPaginatedAdminApi<BackendProduct, Product>({
 export const getProductsPage = productsListApi.getPage;
 export const getProducts = productsListApi.getAll;
 
+/** Catalogue-wide counts. The list is paged, so counting loaded rows undercounts. */
+export type ProductsSummary = {
+  total: number;
+  by_status: Record<string, number>;
+  out_of_stock: number;
+};
+
+export async function getProductsSummary(token: string) {
+  return requestJson<ProductsSummary>("/admin/products/summary", { token });
+}
+
 export async function getProduct(token: string, productId: string) {
   const product = await requestJson<BackendProduct>(
     `/admin/products/${productId}`,
