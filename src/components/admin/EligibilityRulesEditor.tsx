@@ -53,21 +53,21 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
   };
 
   return (
-    <fieldset className="border rounded-lg p-4 mb-4">
-      <legend className="text-sm font-semibold mb-3">
+    <fieldset className="mb-4 rounded-card border border-line p-4">
+      <legend className="mb-3 px-1 font-display text-[15px] font-semibold text-ink">
         Who should see this promotion? (Optional)
       </legend>
 
       {/* Quick Presets */}
       <div className="mb-4">
-        <p className="text-xs text-gray-600 mb-2">Quick presets:</p>
+        <p className="mb-2 text-[12.5px] font-medium text-textMuted">Quick presets:</p>
         <div className="flex flex-wrap gap-2 mb-3">
           {Object.entries(ELIGIBILITY_PRESETS).map(([key, preset]) => (
             <button
               key={key}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="text-xs px-3 py-1 rounded border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700"
+              className="h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25"
               title={preset.description}
             >
               {preset.label}
@@ -77,7 +77,7 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
             <button
               type="button"
               onClick={clearRules}
-              className="text-xs px-3 py-1 rounded border border-red-300 bg-red-50 hover:bg-red-100 text-red-700"
+              className="h-8 rounded-control border border-dangerLine bg-surface px-3 text-[13px] font-medium text-danger-text transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-danger/25"
             >
               Clear rules
             </button>
@@ -88,7 +88,7 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
       {/* Manual Entry */}
       <div className="space-y-3 text-sm">
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
+          <label className="mb-1 block text-[13px] font-medium text-ink2">
             Minimum lifetime orders (customers must have at least this many orders)
           </label>
           <input
@@ -97,12 +97,12 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
             value={rules.minLifetimeOrderCount ?? ''}
             onChange={(e) => updateField('minLifetimeOrderCount', e.target.value)}
             placeholder="Leave blank to ignore"
-            className="w-full px-2 py-1 border rounded text-sm"
+            className="app-input w-full"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
+          <label className="mb-1 block text-[13px] font-medium text-ink2">
             Maximum lifetime orders (customers must have at most this many orders)
           </label>
           <input
@@ -111,12 +111,12 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
             value={rules.maxLifetimeOrderCount ?? ''}
             onChange={(e) => updateField('maxLifetimeOrderCount', e.target.value)}
             placeholder="Leave blank to ignore"
-            className="w-full px-2 py-1 border rounded text-sm"
+            className="app-input w-full"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
+          <label className="mb-1 block text-[13px] font-medium text-ink2">
             Minimum lifetime spend in GH₵ (customers must have spent at least this much)
           </label>
           <input
@@ -125,12 +125,12 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
             value={rules.minLifetimeSpend ?? ''}
             onChange={(e) => updateField('minLifetimeSpend', e.target.value)}
             placeholder="Leave blank to ignore"
-            className="w-full px-2 py-1 border rounded text-sm"
+            className="app-input w-full"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
+          <label className="mb-1 block text-[13px] font-medium text-ink2">
             Dormant days since last order (customers inactive for at least this many days)
           </label>
           <input
@@ -139,13 +139,13 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
             value={rules.dormantDaysSinceLastOrder ?? ''}
             onChange={(e) => updateField('dormantDaysSinceLastOrder', e.target.value)}
             placeholder="Leave blank to ignore"
-            className="w-full px-2 py-1 border rounded text-sm"
+            className="app-input w-full"
           />
         </div>
       </div>
 
-      <p className="text-xs text-gray-500 mt-3 italic">
-        💡 If you don't set any rules, everyone will see this promotion.
+      <p className="mt-3 text-[12.5px] text-textMuted">
+        If you don't set any rules, everyone will see this promotion.
       </p>
     </fieldset>
   );

@@ -51,7 +51,7 @@ const MARKET_TABS = [
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 export function FullMarketsPage() {
   const { token } = useAdminAuth();
@@ -104,7 +104,7 @@ export function FullMarketsPage() {
   }, [activeTab, markets, query, statusFilter]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredMarkets.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const activeTabLabel = MARKET_TABS.find((tab) => tab.id === activeTab)?.label ?? "All";
@@ -248,7 +248,7 @@ export function FullMarketsPage() {
   return (
     <DirectoryPage
       eyebrow="Markets"
-      title="Market directory"
+      title="Markets"
       description="Physical markets shoppers browse by, and the stores tied to each one."
       backRoute="/markets"
       onRefresh={() => void refresh()}
@@ -268,7 +268,6 @@ export function FullMarketsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search markets"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -280,7 +279,6 @@ export function FullMarketsPage() {
             { label: "Active", value: "active" },
             { label: "Disabled", value: "disabled" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="All markets"
@@ -294,7 +292,7 @@ export function FullMarketsPage() {
       onRetry={() => void refresh()}
       emptyTitle="No markets found"
       emptyDescription="Clear the filters or create a market."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${markets.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${markets.length} loaded` }}
     >
       <Modal
         open={isEditorOpen}
@@ -368,9 +366,9 @@ export function FullMarketsPage() {
 
           <div className="space-y-2 md:col-span-2">
             <label className="block text-sm font-medium text-textStrong">Market artwork</label>
-            <div className="rounded-2xl border border-dashed border-line bg-surfaceMuted p-4">
+            <div className="rounded-card border border-line bg-surface p-4">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-                <div className="flex h-32 w-44 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface">
+                <div className="flex h-32 w-44 items-center justify-center overflow-hidden rounded-card border border-line bg-surface">
                   {previewUrl ? (
                     <img src={previewUrl} alt="Market preview" className="h-full w-full object-cover" />
                   ) : (
@@ -382,7 +380,7 @@ export function FullMarketsPage() {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={handleImageChange}
-                    className="block w-full text-sm text-textMuted file:mr-4 file:rounded-xl file:border-0 file:bg-accentSoft file:px-4 file:py-2 file:text-sm file:font-medium file:text-accent hover:file:bg-accent/15"
+                    className="block w-full text-sm text-textMuted file:mr-4 file:rounded-control file:border file:border-solid file:border-lineStrong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-navHover"
                   />
                   <p className="mt-3 text-xs text-textMuted">
                     Upload the image shoppers see when browsing this market.
@@ -392,17 +390,17 @@ export function FullMarketsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-5 md:col-span-2">
+          <div className="rounded-card border border-line p-5 md:col-span-2">
             <div className="mb-3 flex items-center gap-2">
-              <ImagePlus className="size-4 text-accent" />
+              <ImagePlus className="size-4 text-textMuted" />
               <p className="text-sm font-semibold text-textStrong">Market preview</p>
             </div>
-            <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
-              <div className="h-28 w-36 overflow-hidden rounded-xl bg-surfaceMuted">
+            <div className="flex items-center gap-4 rounded-card border border-line bg-surface p-4">
+              <div className="h-28 w-36 overflow-hidden rounded-card bg-surfaceMuted">
                 {previewUrl ? (
                   <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-[11px] text-textMuted">
+                  <div className="flex h-full items-center justify-center text-xs text-textMuted">
                     No image yet
                   </div>
                 )}
@@ -412,7 +410,7 @@ export function FullMarketsPage() {
                   {marketForm.name.trim() || "Market name"}
                 </p>
                 <p className="mt-2 text-sm text-textMuted">Live artwork on the ODOS browse experience.</p>
-                <p className="mt-3 text-xs font-semibold tracking-[0.16em] text-accent">
+                <p className="mt-3 text-xs font-semibold text-textMuted">
                   Status: {marketForm.status}
                 </p>
               </div>

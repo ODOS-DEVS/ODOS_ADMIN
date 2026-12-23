@@ -211,14 +211,14 @@ export function FullReturnsPage() {
         sortable: true,
         className: "min-w-[14rem] max-w-[20rem]",
         render: (request) => {
-          const variant = [request.selectedColor, request.selectedSize].filter(Boolean).join(" · ");
+          const variant = [request.selectedColor, request.selectedSize].filter(Boolean).join(", ");
           return (
             <div className="min-w-0">
               <p className="truncate font-medium text-textStrong">{request.productTitle}</p>
               <p className="truncate text-xs text-textMuted">
-                <span className="font-mono">{request.orderNumber}</span> · {request.requestType} ·
+                <span className="font-mono">{request.orderNumber}</span>, {request.requestType},
                 {" "}Qty {request.quantity}
-                {variant ? ` · ${variant}` : ""}
+                {variant ? `, ${variant}` : ""}
               </p>
             </div>
           );
@@ -302,7 +302,7 @@ export function FullReturnsPage() {
   return (
     <DirectoryPage
       eyebrow="Returns"
-      title="Complete returns desk"
+      title="Returns"
       description="Every return, refund and exchange case across the platform."
       backRoute="/returns"
       onRefresh={() => void refresh()}
@@ -341,7 +341,6 @@ export function FullReturnsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Order, product, shopper or reason"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -349,7 +348,6 @@ export function FullReturnsPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as ReturnStatusFilter)}
           options={[{ label: "All statuses", value: "all" }, ...statusOptions]}
-          className="h-10"
         />
       }
       cardTitle="Return queue"
@@ -368,7 +366,7 @@ export function FullReturnsPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${requests.length} loaded`,
+        loadedLabel: `per page, ${requests.length} loaded`,
       }}
     >
       <Modal
@@ -378,7 +376,7 @@ export function FullReturnsPage() {
             setSelectedRequest(null);
           }
         }}
-        title={selectedRequest ? `${selectedRequest.requestType} · ${selectedRequest.orderNumber}` : "Return request"}
+        title={selectedRequest ? `${selectedRequest.requestType}, ${selectedRequest.orderNumber}` : "Return request"}
         description="Review the request context, then update the case status, note, and refund amount if needed."
         size="xl"
         footer={
@@ -410,7 +408,7 @@ export function FullReturnsPage() {
                   value={
                     [selectedRequest.selectedColor, selectedRequest.selectedSize]
                       .filter(Boolean)
-                      .join(" · ") || "—"
+                      .join(", ") || "—"
                   }
                 />
                 <DetailField label="Store" value={selectedRequest.storeName} />
@@ -505,12 +503,18 @@ export function FullReturnsPage() {
                       type="number"
                       min="0"
                       step="0.01"
+                      max={selectedRequest.refundAmount ?? undefined}
                       value={draftRefundAmount}
                       onChange={(event) => setDraftRefundAmount(event.target.value)}
                       placeholder="0.00"
                     />
                     <p className="text-xs leading-relaxed text-textMuted">
                       Set this when the case is being refunded. Leave it blank for exchange-only handling.
+                      {/* BIZ-005: the API caps a refund at what was paid for the
+                          units (less their discount share), and refuses more with 400. */}
+                      {selectedRequest.refundAmount != null
+                        ? ` The request is for ${formatCurrency(selectedRequest.refundAmount)}, which is what was paid for these units. ODOS won't refund more than was paid.`
+                        : ""}
                     </p>
                   </div>
                 </div>

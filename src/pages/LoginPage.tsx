@@ -5,6 +5,7 @@ import { getAdminBootstrapStatus } from "@/api/adminAuthApi";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useToast } from "@/hooks/useToast";
 
@@ -41,8 +42,7 @@ export function LoginPage() {
     try {
       await login({ email, password });
       showToast({
-        title: "Signed in successfully",
-        description: "Your ODOS admin workspace is ready.",
+        title: "Signed in",
         tone: "success",
       });
       navigate("/dashboard", { replace: true });
@@ -61,34 +61,32 @@ export function LoginPage() {
   return (
     <AuthShell
       showcase={{
-        tagline: "Built for ODOS",
-        title: "The control room for your marketplace",
+        tagline: "",
+        title: "",
         description:
-          "Everything your team needs to run vendors, orders, and payouts — with access that matches each person’s role.",
+          "Staff console for orders, payouts, vendors and support on the ODOS marketplace.",
       }}
       footer={
         bootstrapEnabled ? (
           <p>
             First install?{" "}
-            <Link to="/setup-admin" className="font-semibold text-accent hover:text-accent/80">
+            <Link to="/setup-admin" className="font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline">
               Create the super admin account
             </Link>
           </p>
         ) : (
-          <p className="text-textSubtle">
-            Need access? Ask your super admin to add you under Settings → Admin team.
-          </p>
+          <p>Need access? Ask a super admin to invite you from Administration, Administrators.</p>
         )
       }
     >
-      <div className="mb-8">
-        <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-textStrong">Sign in</h1>
-        <p className="mt-2 text-[15px] text-textMuted">Use your ODOS staff email to continue.</p>
+      <div className="mb-7">
+        <h1 className="font-display text-[30px] font-semibold leading-9 text-ink">Sign in</h1>
+        <p className="mt-1.5 text-[15px] text-textMuted">Use your ODOS staff email.</p>
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="login-email" className="mb-2 block text-sm font-medium text-textStrong">
+          <label htmlFor="login-email" className="mb-1.5 block text-[13.5px] font-medium text-ink">
             Work email
           </label>
           <input
@@ -103,11 +101,11 @@ export function LoginPage() {
           />
         </div>
         <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="login-password" className="block text-sm font-medium text-textStrong">
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
+            <label htmlFor="login-password" className="block text-[13.5px] font-medium text-ink">
               Password
             </label>
-            <span className="text-xs text-textSubtle">Ask a super admin to reset it</span>
+            <span className="text-[12.5px] text-textMuted">Forgot it? Ask a super admin to reset it.</span>
           </div>
           <AuthPasswordInput
             id="login-password"
@@ -118,12 +116,10 @@ export function LoginPage() {
         </div>
 
         {error ? (
-          <div className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">
-            {error}
-          </div>
+          <InlineAlert tone="danger">{error}</InlineAlert>
         ) : null}
 
-        <Button type="submit" className="mt-1 w-full py-3 text-[15px]" isLoading={isSigningIn}>
+        <Button type="submit" className="mt-2 !h-11 w-full text-[15px]" isLoading={isSigningIn}>
           Sign in
         </Button>
       </form>

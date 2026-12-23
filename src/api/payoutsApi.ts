@@ -25,6 +25,9 @@ type BackendAdminVendorWithdrawalRequest = {
   transfer_initiated_at?: string | null;
   wallet_available_balance: number;
   wallet_pending_withdrawal_balance: number;
+  wallet_lifetime_earnings?: number;
+  wallet_total_withdrawn?: number;
+  payout_shortfall?: number;
   reviewed_by_user_id?: string | null;
   reviewed_by_name?: string | null;
   reviewed_at?: string | null;

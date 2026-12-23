@@ -30,7 +30,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <span
-          className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent"
+          className="size-6 animate-spin rounded-full border-2 border-lineStrong border-t-ink2"
           role="status"
           aria-label="Checking your access"
         />
@@ -44,23 +44,22 @@ export function RouteGuard({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-warning-soft text-warning-text">
+      <span className="text-warning-text">
         <ShieldOff className="size-6" aria-hidden />
       </span>
-      <p className="text-xs font-semibold uppercase tracking-wide text-textSubtle">
+      <p className="text-xs font-semibold text-textSubtle">
         Access restricted
       </p>
-      <h1 className="text-xl font-semibold text-textStrong sm:text-2xl">
+      <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
         You don&apos;t have access to {resolvePageTitle(location.pathname)}
       </h1>
       <p className="text-sm text-textMuted">
         Your roles don&apos;t include this area. If you need it, ask a super admin to add the
-        matching permission — they can do that from Administrators without creating you a new
-        account.
+        matching permission in Administrators.
       </p>
       <Link
         to="/dashboard"
-        className="mt-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-textStrong transition hover:border-ink"
+        className="mt-2 inline-flex h-9 items-center rounded-control border border-lineStrong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surfaceMuted"
       >
         Back to the dashboard
       </Link>

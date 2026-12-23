@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useEffectivePermissions } from "@/hooks/useEffectivePermissions";
+import { actionDeniedReason, type AdminAction } from "@/permissions/adminActions";
 
 export type AdminPermissionLevel =
   | "super_admin"
@@ -88,6 +89,9 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
 export const ROUTE_FEATURES: Record<string, string> = {
   "/dashboard": "dashboard",
   "/analytics": "analytics",
+  // Its own path, not a child of /analytics, so the prefix match never reached it
+  // and every role, super admins included, was refused.
+  "/analytics-dashboard": "analytics",
   "/audit": "audit_log",
   "/users": "users",
   "/vendors": "vendors",
@@ -193,6 +197,10 @@ export function useAdminPermissions() {
        *  cannot answer at this granularity, so it reports false while unknown. */
       can: (code: string) => (live.isUnknown ? false : live.has(code)),
       canAny: (...codes: string[]) => (live.isUnknown ? false : live.hasAny(...codes)),
+      /** Whether a named UI action (see `ADMIN_ACTIONS`) will be accepted by the API. */
+      allows: (action: AdminAction) => actionDeniedReason(action, live.hasAny, !live.isUnknown) === null,
+      /** Plain-language reason an action is unavailable, or null when allowed. */
+      deniedReason: (action: AdminAction) => actionDeniedReason(action, live.hasAny, !live.isUnknown),
       roles: live.data?.roles ?? [],
       isLoadingPermissions: live.isLoading && live.isUnknown,
     };

@@ -14,7 +14,7 @@ export function ReviewsPage() {
         const s = buildReviewSnapshot(reviews);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="kpi-strip">
               <StatCard label="Reviews" value={String(s.total)} icon={MessageSquare} animationDelay={60} />
               <StatCard label="Average rating" value={s.average > 0 ? s.average.toFixed(1) : "—"} icon={Star} tone="info" animationDelay={110} />
               <StatCard label="Visible" value={String(s.total - s.hidden)} icon={Eye} tone="success" animationDelay={160} />
@@ -22,7 +22,7 @@ export function ReviewsPage() {
             </div>
             <SectionCard compact title="Moderation mix">
               <MetricBar label="Visible" value={s.total - s.hidden} max={s.total || 1} displayValue={String(s.total - s.hidden)} tone="emerald" />
-              <MetricBar label="Hidden" value={s.hidden} max={s.total || 1} displayValue={String(s.hidden)} tone="amber" />
+              <MetricBar label="Hidden" value={s.hidden} max={s.total || 1} displayValue={String(s.hidden)} tone="neutral" />
             </SectionCard>
           </>
         );

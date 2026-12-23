@@ -27,14 +27,14 @@ export function StoresPage() {
         const restorable = countRestorable(stores);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="kpi-strip">
               <StatCard label="Stores" value={String(s.total)} icon={Store} animationDelay={60} />
               <StatCard label="Active" value={String(s.active)} icon={CheckCircle2} tone="success" animationDelay={110} />
               <StatCard label="Suspended" value={String(s.suspended)} icon={PauseCircle} tone="warning" animationDelay={160} />
               <StatCard label="Draft" value={String(s.draft)} icon={FileEdit} animationDelay={210} />
             </div>
             {awaiting > 0 || restorable > 0 ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="kpi-strip">
                 {awaiting > 0 ? (
                   <StatCard
                     label="Certificates awaiting review"
@@ -56,7 +56,7 @@ export function StoresPage() {
             ) : null}
             <SectionCard compact title="Store status mix">
               <MetricBar label="Active" value={s.active} max={s.total || 1} displayValue={String(s.active)} tone="emerald" />
-              <MetricBar label="Suspended" value={s.suspended} max={s.total || 1} displayValue={String(s.suspended)} tone="amber" />
+              <MetricBar label="Suspended" value={s.suspended} max={s.total || 1} displayValue={String(s.suspended)} tone="fuchsia" />
             </SectionCard>
           </>
         );

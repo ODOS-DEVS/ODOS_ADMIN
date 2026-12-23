@@ -36,7 +36,7 @@ function DeliveryOpsRow({
       onClick={onOpen}
       className={
         order.isException
-          ? "cursor-pointer border-b border-line/70 bg-danger-soft/30 last:border-b-0 hover:bg-danger-soft/50"
+          ? "cursor-pointer border-b border-lineSoft last:border-b-0 hover:bg-surfaceMuted"
           : "cursor-pointer border-b border-line/70 last:border-b-0 hover:bg-surfaceMuted/60"
       }
     >
@@ -63,7 +63,7 @@ function DeliveryOpsRow({
         <span
           className={
             order.isDelayed
-              ? "inline-flex items-center gap-1 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger"
+              ? "inline-flex items-center gap-1 text-[13px] font-medium text-danger-text"
               : "text-sm text-textMuted"
           }
         >
@@ -72,7 +72,7 @@ function DeliveryOpsRow({
         </span>
       </td>
       <td className="min-w-[10rem] px-4 py-3 text-sm text-textMuted">
-        {order.deliveryMethod.replace(/_/g, " ")} · {order.addressCity || order.addressRegion}
+        {order.deliveryMethod.replace(/_/g, " ")}, {order.addressCity || order.addressRegion}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-textStrong">
         {formatCurrency(order.totalAmount)}
@@ -129,15 +129,15 @@ export function FullDeliveryOpsPage() {
     <div className="space-y-5">
       <AdminFullHeader
         eyebrow="Delivery"
-        title="Delivery Ops"
-        description="Every order still moving through fulfillment, live — sorted by how long it's been sitting in its current stage. Refreshes automatically every 20 seconds."
+        title="Delivery operations"
+        description="Orders still in fulfilment, longest in their current stage first. Refreshes every 20 seconds."
         backRoute="/orders/full"
         backLabel="Orders list"
         onRefresh={() => void load(true)}
         refreshing={isLoading}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat
           label="Active orders"
           value={String(snapshot?.totalActive ?? 0)}

@@ -98,11 +98,11 @@ export function FullPromoBannersPage() {
         className: "min-w-[16rem]",
         render: (banner) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="size-11 shrink-0 overflow-hidden rounded-xl border border-line bg-surfaceMuted">
+            <div className="size-11 shrink-0 overflow-hidden rounded-control border border-line bg-surfaceMuted">
               {banner.imageUrl ? (
                 <img src={banner.imageUrl} alt="" className="size-full object-cover" />
               ) : (
-                <div className="flex size-full items-center justify-center text-[10px] text-textMuted">
+                <div className="flex size-full items-center justify-center text-xs text-textMuted">
                   No image
                 </div>
               )}
@@ -193,7 +193,7 @@ export function FullPromoBannersPage() {
   return (
     <DirectoryPage
       eyebrow="Promo banners"
-      title="Campaign banners"
+      title="Promo banners"
       description="Home and deals artwork, where each banner sends shoppers, and when it runs."
       backRoute="/promo-banners"
       onRefresh={() => void refresh()}
@@ -213,7 +213,6 @@ export function FullPromoBannersPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search banners"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -225,7 +224,6 @@ export function FullPromoBannersPage() {
             { label: "Active", value: "active" },
             { label: "Disabled", value: "disabled" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="Banner library"
@@ -239,7 +237,7 @@ export function FullPromoBannersPage() {
       onRetry={() => void refresh()}
       emptyTitle="No promo banners found"
       emptyDescription="Create a banner in the studio or broaden the filters."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${banners.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${banners.length} loaded` }}
     >
       <ConfirmDialog
         open={Boolean(deleteTarget)}

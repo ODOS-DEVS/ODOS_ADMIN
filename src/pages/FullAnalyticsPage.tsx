@@ -76,13 +76,13 @@ export function FullAnalyticsPage() {
       <AdminFullHeader
         eyebrow="Analytics"
         title="Full report"
-        description={`Generated ${formatDateTime(report.loadedAt)} · treasury, vendors, orders, and support in one scroll.`}
+        description={`Generated ${formatDateTime(report.loadedAt)}, treasury, vendors, orders, and support in one scroll.`}
         backRoute="/analytics"
         onRefresh={() => void loadReport(true)}
         refreshing={isRefreshing}
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <StatCard
           label="Gross collected"
           value={formatCurrency(Math.round(headlineStats.gross))}

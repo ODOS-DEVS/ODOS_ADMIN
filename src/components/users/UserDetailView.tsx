@@ -88,7 +88,7 @@ export function UserDetailView({ report }: UserDetailViewProps) {
         onSelect={(id) => setActiveSection(id as UserSectionId)}
       />
 
-      <div key={activeSection} className="animate-fade-up opacity-0" style={{ animationDelay: "0ms" }}>
+      <div key={activeSection} className="">
         {activeSection === "overview" ? (
           <OverviewSection user={user} averageRating={averageRating} supportThreads={supportThreads} />
         ) : null}
@@ -219,11 +219,11 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
                     <div>
                       <p className="font-medium">{address.label || "Saved address"}</p>
                       <p className="text-xs text-textMuted">
-                        {address.fullName} · {address.phone}
+                        {address.fullName}, {address.phone}
                       </p>
                     </div>
                     {address.isDefault ? (
-                      <span className="text-[11px] text-accent">Default</span>
+                      <span className="text-xs text-textMuted">Default</span>
                     ) : null}
                   </div>
                   <p className="mt-1 text-sm text-textMuted">
@@ -241,20 +241,20 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
           ) : (
             <div className="space-y-3">
               {user.paymentMethods.map((method) => (
-                <div key={method.id} className="rounded-xl border border-line bg-surfaceMuted p-4">
+                <div key={method.id} className="rounded-card border border-line p-4">
                   <div className="flex items-center gap-2 font-medium">
                     <CreditCard className="size-4 text-textMuted" />
                     {method.label}
                     {method.isDefault ? (
-                      <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
+                      <span className="rounded-full border border-ink bg-navSelected px-2 py-0.5 text-xs text-ink">
                         Default
                       </span>
                     ) : null}
                   </div>
                   <p className="mt-2 text-xs text-textMuted">
                     {method.type.toUpperCase()}
-                    {method.cardLast4 ? ` · •••• ${method.cardLast4}` : ""}
-                    {method.network ? ` · ${method.network}` : ""}
+                    {method.cardLast4 ? `, •••• ${method.cardLast4}` : ""}
+                    {method.network ? `, ${method.network}` : ""}
                   </p>
                 </div>
               ))}
@@ -330,7 +330,14 @@ function CommerceSection({ user }: { user: AdminUserDetail }) {
                 {
                   key: "status",
                   header: "Status",
-                  render: (payment) => <StatusBadge status={payment.status} />,
+                  // An attempt closed by the payment window (D13) ended like a
+                  // failure, so it reads as one, with the reason.
+                  render: (payment) =>
+                    payment.status === "expired" ? (
+                      <StatusBadge status="failed" label="Expired (window closed)" />
+                    ) : (
+                      <StatusBadge status={payment.status} />
+                    ),
                 },
                 {
                   key: "amount",
@@ -447,7 +454,7 @@ function EngagementSection({
           ) : (
             <div className="space-y-2">
               {user.cartItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 rounded-xl border border-line p-3">
+                <div key={item.id} className="flex items-center gap-3 rounded-card border border-line p-3">
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="size-12 rounded-lg object-cover" />
                   ) : (
@@ -458,7 +465,7 @@ function EngagementSection({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{item.title}</p>
                     <p className="text-xs text-textMuted">
-                      Qty {item.quantity} · {item.price}
+                      Qty {item.quantity}, {item.price}
                     </p>
                   </div>
                 </div>
@@ -473,7 +480,7 @@ function EngagementSection({
           ) : (
             <div className="space-y-2">
               {user.wishlistItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 rounded-xl border border-line p-3">
+                <div key={item.id} className="flex items-center gap-3 rounded-card border border-line p-3">
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="size-12 rounded-lg object-cover" />
                   ) : (
@@ -532,7 +539,7 @@ function VendorSection({ user }: { user: AdminUserDetail }) {
         <SectionCard compact title="Linked stores" description="Stores owned by this vendor account">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {user.stores.map((store) => (
-              <div key={store.id} className="overflow-hidden rounded-2xl border border-line">
+              <div key={store.id} className="overflow-hidden rounded-card border border-line">
                 {store.bannerImage ? (
                   <img src={store.bannerImage} alt={store.name} className="h-24 w-full object-cover" />
                 ) : (
@@ -606,7 +613,7 @@ function SupportSection({
     >
       <div className="space-y-2">
         {threads.map((thread) => (
-          <div key={thread.id} className="rounded-xl border border-line bg-surfaceMuted p-4">
+          <div key={thread.id} className="rounded-card border border-line p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-medium">{thread.subject ?? "Support request"}</p>
@@ -614,7 +621,7 @@ function SupportSection({
               </div>
               {thread.supportStatus ? <StatusBadge status={thread.supportStatus} /> : null}
             </div>
-            <p className="mt-2 text-[11px] text-textMuted">
+            <p className="mt-2 text-xs text-textMuted">
               {thread.lastMessageAt ? formatDateTime(thread.lastMessageAt) : formatDateTime(thread.createdAt)}
             </p>
           </div>
@@ -639,7 +646,7 @@ function OrderTable({ orders, compact = false }: { orders: Order[]; compact?: bo
               className="text-left"
               onClick={() => navigate(`/orders/full/${order.id}`)}
             >
-              <p className="font-medium text-accent">{order.orderNumber}</p>
+              <p className="font-medium text-ink">{order.orderNumber}</p>
               <p className="text-xs text-textMuted">{order.storeName}</p>
             </button>
           ),
@@ -679,7 +686,7 @@ function NotificationList({ notifications }: { notifications: AdminUserNotificat
   return (
     <div className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
       {notifications.map((notification) => (
-        <div key={notification.id} className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5">
+        <div key={notification.id} className="rounded-card border border-line px-3 py-2.5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-sm font-medium">{notification.title}</p>
@@ -687,7 +694,7 @@ function NotificationList({ notifications }: { notifications: AdminUserNotificat
             </div>
             <StatusBadge status={notification.kind} />
           </div>
-          <p className="mt-1.5 text-[11px] text-textMuted">{formatDateTime(notification.createdAt)}</p>
+          <p className="mt-1.5 text-xs text-textMuted">{formatDateTime(notification.createdAt)}</p>
         </div>
       ))}
     </div>

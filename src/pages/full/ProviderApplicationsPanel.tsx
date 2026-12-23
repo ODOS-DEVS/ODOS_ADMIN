@@ -2,6 +2,7 @@ import { BadgeCheck, MapPin, ShieldAlert, Wrench } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
+  type ApplicationDecision,
   decideProviderApplication,
   getProviderApplications,
   getServiceCategories,
@@ -15,11 +16,13 @@ import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 import { formatDate } from "@/utils/format";
 
 const VERIFICATION_LABEL: Record<ProviderVerification, string> = {
-  pending: "Waiting",
+  pending: "Waiting on us",
+  changes_requested: "Waiting on them",
   verified: "Approved",
   unverified: "Not approved",
 };
@@ -38,13 +41,21 @@ const LOCATION_LABEL: Record<string, string> = {
  * why the whole application is readable in one place rather than summarised
  * into a row with an approve button.
  *
- * A refusal demands a reason, and that reason goes back to the vendor on
- * their services page. Without one the only possible next move is to apply
+ * Three answers, not two. Most applications that are not ready are not bad
+ * ones — the certificate is a photograph of a photograph, the portfolio is
+ * three stock images — and refusing those costs the vendor their standing
+ * while they retake one picture. "Ask for more" keeps the application open.
+ *
+ * A refusal and a request both demand a reason, and it goes back to the vendor
+ * on their services page. Without one the only possible next move is to apply
  * again, identically.
  */
 export function ProviderApplicationsPanel() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  // Reading an application is open to the services desk; deciding needs
+  // services.approve_providers or vendors.approve (SEC-001).
+  const decisionDenied = useAdminPermissions().deniedReason("servicesVerifyProviders");
 
   const [verification, setVerification] = useState<ProviderVerification>("pending");
   const [rows, setRows] = useState<ProviderApplication[]>([]);
@@ -86,24 +97,40 @@ export function ProviderApplicationsPanel() {
     return (ids: string[]) => ids.map((id) => byId.get(id) ?? id);
   }, [categories]);
 
-  const decide = async (approved: boolean) => {
+  const decide = async (decision: ApplicationDecision) => {
     if (!token || !reviewing) return;
-    if (!approved && !reason.trim()) {
+    if (decision !== "approve" && !reason.trim()) {
       showToast({
         title: "Say why",
-        description: "A refusal needs a reason the provider can act on.",
+        description:
+          decision === "reject"
+            ? "A refusal needs a reason the provider can act on."
+            : "Say what the vendor still needs to provide.",
         tone: "error",
       });
       return;
     }
     setSaving(true);
     try {
-      await decideProviderApplication(token, reviewing.storeId, approved, approved ? null : reason);
+      await decideProviderApplication(
+        token,
+        reviewing.storeId,
+        decision,
+        decision === "approve" ? null : reason,
+      );
       showToast({
-        title: approved ? "Provider approved" : "Application turned down",
-        description: approved
-          ? `${reviewing.storeName} can now submit listings for review.`
-          : `${reviewing.storeName} has been told what to fix.`,
+        title:
+          decision === "approve"
+            ? "Provider approved"
+            : decision === "request_changes"
+              ? "Sent back for more"
+              : "Application turned down",
+        description:
+          decision === "approve"
+            ? `${reviewing.storeName} can now submit listings for review.`
+            : decision === "request_changes"
+              ? `${reviewing.storeName} has been asked for more and can resubmit.`
+              : `${reviewing.storeName} has been told what to fix.`,
         tone: "success",
       });
       setReviewing(null);
@@ -174,7 +201,7 @@ export function ProviderApplicationsPanel() {
           tone={
             row.verification === "verified"
               ? "success"
-              : row.verification === "pending"
+              : row.verification === "pending" || row.verification === "changes_requested"
                 ? "warning"
                 : "neutral"
           }
@@ -209,6 +236,7 @@ export function ProviderApplicationsPanel() {
         aria-label="Filter provider applications"
         options={[
           { value: "pending", label: "Waiting on a decision" },
+          { value: "changes_requested", label: "Waiting on the vendor" },
           { value: "verified", label: "Approved" },
           { value: "unverified", label: "Not approved" },
         ]}
@@ -242,17 +270,32 @@ export function ProviderApplicationsPanel() {
         title={reviewing ? reviewing.storeName : "Review application"}
         description="Approving lets this provider submit listings for review. Each listing is still checked separately."
         footer={
+          decisionDenied ? (
+            <>
+              <p className="mr-auto text-[13px] text-textMuted">{decisionDenied}</p>
+              <Button variant="ghost" onClick={() => setReviewing(null)}>
+                Close
+              </Button>
+            </>
+          ) : (
           <>
             <Button variant="ghost" onClick={() => setReviewing(null)} disabled={saving}>
               Cancel
             </Button>
-            <Button variant="ghost" onClick={() => void decide(false)} disabled={saving}>
+            <Button variant="ghost" onClick={() => void decide("reject")} disabled={saving}>
               {saving ? "Saving…" : "Turn down"}
             </Button>
-            <Button onClick={() => void decide(true)} disabled={saving}>
+            {/* The middle answer, and usually the right one. Keeps the
+                application open so the vendor is correcting a photograph
+                rather than re-earning their standing. */}
+            <Button variant="ghost" onClick={() => void decide("request_changes")} disabled={saving}>
+              {saving ? "Saving…" : "Ask for more"}
+            </Button>
+            <Button onClick={() => void decide("approve")} disabled={saving}>
               {saving ? "Saving…" : "Approve"}
             </Button>
           </>
+          )
         }
       >
         {reviewing && (
@@ -295,7 +338,7 @@ export function ProviderApplicationsPanel() {
                 Certificates
               </p>
               <p className="text-[13px] text-textStrong">
-                {reviewing.credentials.length > 0 ? reviewing.credentials.join(" · ") : "None given"}
+                {reviewing.credentials.length > 0 ? reviewing.credentials.join(", ") : "None given"}
               </p>
             </div>
 
@@ -312,23 +355,34 @@ export function ProviderApplicationsPanel() {
               </div>
             )}
 
+            {reviewing.changesRequested && (
+              <div className="rounded-lg border border-border bg-surfaceMuted p-3">
+                <p className="text-xs font-medium text-textStrong">Already asked for</p>
+                <p className="mt-1 whitespace-pre-line text-[13px] text-textMuted">
+                  {reviewing.changesRequested}
+                </p>
+              </div>
+            )}
+
+            {!decisionDenied && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium text-textStrong">
-                If you&apos;re turning them down, say why
+                What do they still need to do?
               </span>
               <textarea
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 rows={3}
-                maxLength={500}
+                maxLength={1000}
                 placeholder="The portfolio photos don't show electrical work. Send three photos of jobs you've finished."
                 className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-[13px] text-textStrong outline-none focus:border-textStrong"
               />
               <span className="mt-1 flex items-start gap-1.5 text-xs text-textMuted">
                 <ShieldAlert className="mt-0.5 size-3 shrink-0" aria-hidden />
-                This is shown to the vendor so they know what to fix. Not needed to approve.
+                Shown to the vendor. Required to turn down or ask for more; not needed to approve.
               </span>
             </label>
+            )}
           </div>
         )}
       </Modal>

@@ -59,7 +59,7 @@ const reasonLabel = (code?: string | null) =>
 const money = (value?: number | null) => (value == null ? "—" : `GHS ${value.toLocaleString()}`);
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none focus:border-accent";
+  "w-full rounded-card border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none focus:border-accent";
 
 /**
  * The refund and cancellation desk.
@@ -160,7 +160,7 @@ export function FullRefundsPage() {
         refreshing={refunds.isLoading}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat
           label="Waiting to be paid"
           value={totals.open.toLocaleString()}
@@ -219,7 +219,7 @@ export function FullRefundsPage() {
               <div>
                 <p className="font-medium">{row.reference}</p>
                 <p className="mt-1 text-xs text-textMuted">
-                  {row.orderNumber} · raised {formatDate(row.createdAt)}
+                  {row.orderNumber}, raised {formatDate(row.createdAt)}
                 </p>
               </div>
             ),
@@ -245,7 +245,7 @@ export function FullRefundsPage() {
                   {row.deliveryAmount > 0 ? ` + delivery ${money(row.deliveryAmount)}` : ""}
                 </p>
                 <p className="mt-0.5 text-textMuted">
-                  order {money(row.orderTotal)} · already back {money(row.orderRefundedTotal)}
+                  order {money(row.orderTotal)}, already back {money(row.orderRefundedTotal)}
                 </p>
               </div>
             ),
@@ -302,7 +302,7 @@ export function FullRefundsPage() {
           onPageChange: refunds.goToPage,
           hasMore: refunds.hasMore,
           isLoadingPage: refunds.isLoadingPage,
-          loadedLabel: `per page · ${refunds.items.length} loaded`,
+          loadedLabel: `per page, ${refunds.items.length} loaded`,
         }}
       />
 
@@ -324,7 +324,7 @@ export function FullRefundsPage() {
               <div>
                 <p className="font-medium">{row.orderNumber}</p>
                 <p className="mt-1 text-xs text-textMuted">
-                  {row.customerName} · {money(row.total)}
+                  {row.customerName}, {money(row.total)}
                 </p>
               </div>
             ),
@@ -377,7 +377,7 @@ export function FullRefundsPage() {
           onPageChange: cancellations.goToPage,
           hasMore: cancellations.hasMore,
           isLoadingPage: cancellations.isLoadingPage,
-          loadedLabel: `per page · ${cancellations.items.length} loaded`,
+          loadedLabel: `per page, ${cancellations.items.length} loaded`,
         }}
       />
 
@@ -491,7 +491,7 @@ export function FullRefundsPage() {
         title={deciding ? `Cancellation on ${deciding.orderNumber}` : ""}
         description={
           deciding
-            ? `${deciding.customerName} asked to cancel — ${reasonLabel(deciding.reasonCode).toLowerCase()}. The vendor hasn't answered.`
+            ? `${deciding.customerName} asked to cancel: ${reasonLabel(deciding.reasonCode).toLowerCase()}. The vendor hasn't answered.`
             : undefined
         }
         footer={
@@ -531,7 +531,7 @@ export function FullRefundsPage() {
         }
       >
         <div className="space-y-4">
-          <p className="rounded-xl border border-line bg-surfaceMuted p-3 text-sm text-textMuted">
+          <p className="rounded-card border border-line p-3 text-sm text-textMuted">
             {deciding?.paymentStatus === "paid"
               ? `Approving stops the order and opens a refund for ${money(deciding?.total)}. It then appears in the refund list above, to be paid by transfer.`
               : "Approving stops the order. Nothing was paid, so there is nothing to refund."}

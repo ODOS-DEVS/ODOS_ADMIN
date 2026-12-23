@@ -19,9 +19,9 @@ export function DetailSection({
 }) {
   return (
     <section className={clsx("space-y-4", className)}>
-      <header className="border-b border-line/90 pb-2.5">
-        <h3 className="text-sm font-semibold text-textStrong">{title}</h3>
-        {description ? <p className="mt-1.5 text-xs leading-relaxed text-textMuted">{description}</p> : null}
+      <header className="border-b border-line pb-2.5">
+        <h3 className="font-display text-base font-semibold text-ink">{title}</h3>
+        {description ? <p className="mt-0.5 text-[13px] leading-relaxed text-textMuted">{description}</p> : null}
       </header>
       <div className="pt-0.5">{children}</div>
     </section>
@@ -46,7 +46,7 @@ export function DetailFields({
 }) {
   if (columns === 1) {
     return (
-      <dl className={clsx("divide-y divide-line/80 text-sm", className)}>{children}</dl>
+      <dl className={clsx("divide-y divide-lineSoft text-sm", className)}>{children}</dl>
     );
   }
 
@@ -78,15 +78,15 @@ export function DetailField({
   return (
     <div
       className={clsx(
-        "grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[minmax(8.75rem,11rem)_minmax(0,1fr)] sm:items-start sm:gap-x-4 sm:py-3",
+        "grid grid-cols-1 gap-0.5 py-2.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-baseline sm:gap-x-4",
         className,
       )}
     >
-      <dt className="text-xs font-medium leading-snug text-textMuted">{label}</dt>
+      <dt className="text-[13px] leading-snug text-textMuted">{label}</dt>
       <dd
         className={clsx(
-          "min-w-0 break-words text-sm leading-relaxed text-textStrong",
-          emphasize ? "font-semibold tabular-nums" : "font-medium",
+          "min-w-0 break-words text-sm leading-relaxed text-ink",
+          emphasize ? "font-semibold tabular-nums" : "font-normal",
         )}
       >
         {value}
@@ -113,7 +113,7 @@ export function DetailHero({
     <div className={clsx("space-y-4 border-b border-line pb-6", className)}>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="text-lg font-semibold tracking-tight text-textStrong">{title}</div>
+          <div className="text-[17px] font-semibold text-ink">{title}</div>
           {badges}
         </div>
         {meta ? <p className="text-sm text-textMuted">{meta}</p> : null}

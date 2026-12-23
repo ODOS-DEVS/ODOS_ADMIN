@@ -20,6 +20,7 @@ import { getVendorApplications } from "@/api/vendorApplicationsApi";
 import { getVendors } from "@/api/vendorsApi";
 import { getVouchers } from "@/api/vouchersApi";
 import type { FullAnalyticsReport } from "@/types/fullAnalytics";
+import { labelForLedgerKind } from "@/utils/ledgerKinds";
 import {
   buildAnalyticsSnapshot,
   buildDistribution,
@@ -151,7 +152,7 @@ export async function loadFullAnalyticsReport(token: string): Promise<FullAnalyt
       paymentStatus: buildPaymentStatusMix(orders),
       paymentTransactionStatus: buildDistribution(payments, (item) => item.status),
       paymentProviders: buildPaymentProviderMix(payments),
-      ledgerKinds: buildDistribution(ledger, (item) => item.kind),
+      ledgerKinds: buildDistribution(ledger, (item) => labelForLedgerKind(item.kind)),
       payoutStatus: buildDistribution(payouts, (item) => item.status),
       returnStatus: buildDistribution(returns, (item) => item.status),
       vendorStatus: buildDistribution(vendors, (item) => item.status),

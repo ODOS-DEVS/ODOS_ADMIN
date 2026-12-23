@@ -136,7 +136,7 @@ export function FullPromoAnalyticsPage() {
     <div className="flex flex-col gap-5">
       <AdminPageIntro
         eyebrow="Promotions"
-        title="Promotion performance"
+        title="Promo performance"
         description="Views, clicks and redemptions across campaigns, vouchers and banners."
         meta={state ? `Last ${state.overview.days} days` : undefined}
       />
@@ -149,8 +149,8 @@ export function FullPromoAnalyticsPage() {
             onClick={() => setEntityType(tab.value)}
             className={
               entityType === tab.value
-                ? "rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white"
-                : "rounded-full border border-line px-4 py-1.5 text-sm text-muted hover:text-body"
+                ? "rounded-control bg-navSelected px-4 py-1.5 text-sm font-medium text-ink"
+                : "rounded-control border border-line px-4 py-1.5 text-sm text-textMuted hover:text-ink"
             }
           >
             {tab.label}
@@ -180,7 +180,7 @@ export function FullPromoAnalyticsPage() {
         <ErrorState description={error} onRetry={() => void load()} />
       ) : state ? (
         <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="kpi-strip">
             <StatCard
               label="Views"
               value={(channel?.impressions ?? 0).toLocaleString()}

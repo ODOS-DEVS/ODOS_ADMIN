@@ -21,6 +21,7 @@ import { getStores } from "@/api/storesApi";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
+import { RowMenu } from "@/components/ui/RowMenu";
 import { Modal } from "@/components/ui/Modal";
 import { DirectoryPage } from "@/components/directory/DirectoryPage";
 import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
@@ -41,7 +42,7 @@ import type {
   VoucherDiscountType,
   VoucherScope,
 } from "@/types";
-import { formatCurrency, formatDate, formatDateTime } from "@/utils/format";
+import { formatCurrency, formatCurrencyExact, formatDate, formatDateTime } from "@/utils/format";
 
 type VoucherFormValues = {
   code: string;
@@ -177,16 +178,25 @@ function toIsoString(value: string) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-function buildRewardPreview(discountType: VoucherDiscountType, discountValue: number) {
-  if (discountType === "free_shipping") {
-    return "FREE SHIPPING";
+function buildRewardPreview(
+  discountType: VoucherDiscountType,
+  discountValue: number,
+  rewardText?: string | null,
+) {
+  switch (discountType) {
+    case "free_shipping":
+      return "Free shipping";
+    case "percent":
+      return `${discountValue}% off`;
+    case "fixed":
+      return `${
+        Number.isInteger(discountValue) ? formatCurrency(discountValue) : formatCurrencyExact(discountValue)
+      } off`;
+    default:
+      // "bogo" and any type added later: the amount is not a cedi discount, so
+      // trust the API's wording rather than inventing "GH₵0 off".
+      return rewardText?.trim() || (discountType === "bogo" ? "Buy X get Y" : "Custom reward");
   }
-
-  if (discountType === "percent") {
-    return `${discountValue}% OFF`;
-  }
-
-  return `GHS ${discountValue} OFF`;
 }
 
 function describeWindow(voucher: VoucherCampaign) {
@@ -254,7 +264,7 @@ function VoucherEditorSection({
   children,
 }: VoucherEditorSectionProps) {
   return (
-    <div className="rounded-[30px] border border-line bg-surfaceMuted p-5">
+    <div className="rounded-card border border-line bg-surfaceMuted p-5">
       <div className="mb-5">
         <p className="text-sm font-semibold text-textStrong">{title}</p>
         <p className="mt-1 text-sm leading-6 text-textMuted">{description}</p>
@@ -290,7 +300,7 @@ function VoucherDateTimeField({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="rounded-full border border-line bg-surfaceMuted px-3 py-1.5 text-xs font-medium text-textMuted transition hover:text-textStrong"
+            className="rounded-control border border-lineStrong bg-surface px-2.5 py-1 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-surfaceMuted hover:text-ink"
           >
             Clear date
           </button>
@@ -794,7 +804,7 @@ export function FullVouchersPage() {
               {(voucher.scope === "store"
                 ? voucher.storeName || voucher.issuerName
                 : voucher.issuerName) ?? "ODOS"}
-              {" · "}
+              {", "}
               {voucher.availability === "auto"
                 ? "Auto"
                 : voucher.availability === "claim"
@@ -810,10 +820,12 @@ export function FullVouchersPage() {
         className: "min-w-[11rem]",
         render: (voucher) => (
           <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{voucher.rewardText}</p>
+            <p className="truncate text-ink">
+              {buildRewardPreview(voucher.discountType, voucher.discountValue, voucher.rewardText)}
+            </p>
             <p className="truncate text-xs text-textMuted">
               Min spend {formatCurrency(voucher.minSubtotal)}
-              {voucher.maxDiscount ? ` · Cap ${formatCurrency(voucher.maxDiscount)}` : ""}
+              {voucher.maxDiscount ? `, Cap ${formatCurrency(voucher.maxDiscount)}` : ""}
             </p>
           </div>
         ),
@@ -862,7 +874,7 @@ export function FullVouchersPage() {
             {voucher.approvalStatus && voucher.approvalStatus !== "approved" ? (
               <StatePill label={labelForStatus(voucher.approvalStatus)} tone="warning" />
             ) : null}
-            <p className="text-[11px] text-textSubtle">{describeWindow(voucher)}</p>
+            <p className="text-xs text-textSubtle">{describeWindow(voucher)}</p>
           </div>
         ),
       },
@@ -929,23 +941,27 @@ export function FullVouchersPage() {
   return (
     <DirectoryPage
       eyebrow="Vouchers"
-      title="Complete voucher campaigns"
+      title="Vouchers"
       description="Create, edit and audit every promo code, with live usage and the discount each one has given away."
       backRoute="/vouchers"
       onRefresh={() => void refresh()}
       refreshing={isLoading}
       headerActions={
         <>
-          <Button
-            variant="secondary"
-            leftIcon={<Hash className="size-4" />}
-            onClick={() => setIsBulkOpen(true)}
-          >
-            Bulk generate
-          </Button>
           <Button leftIcon={<Plus className="size-4" />} onClick={openCreateModal}>
             Create voucher
           </Button>
+          <RowMenu
+            label="More voucher actions"
+            items={[
+              {
+                key: "bulk",
+                label: "Bulk generate codes",
+                icon: <Hash />,
+                onSelect: () => setIsBulkOpen(true),
+              },
+            ]}
+          />
         </>
       }
       metrics={[
@@ -959,7 +975,6 @@ export function FullVouchersPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Code, title or issuer"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -967,7 +982,6 @@ export function FullVouchersPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as "all" | VoucherCampaignStatus)}
           options={statusOptions}
-          className="h-10"
         />
       }
       cardTitle="Campaign library"
@@ -980,7 +994,7 @@ export function FullVouchersPage() {
       onRetry={() => void refresh()}
       emptyTitle="No vouchers found"
       emptyDescription="Create a campaign or broaden the filters."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${vouchers.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${vouchers.length} loaded` }}
     >
       <Modal
         open={isEditorOpen}
@@ -1010,8 +1024,8 @@ export function FullVouchersPage() {
         }
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-panel border border-accent/15 bg-accent/8 px-4 py-4 text-sm text-textMuted">
-            <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+          <div className="flex items-start gap-3 rounded-card border border-line bg-surfaceMuted px-4 py-4 text-sm text-textMuted">
+            <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-textMuted">
               <Info className="size-4" />
             </div>
             <p className="leading-6">
@@ -1077,7 +1091,7 @@ export function FullVouchersPage() {
                       className="app-textarea min-h-[120px]"
                       value={voucherForm.description}
                       onChange={(event) => updateForm("description", event.target.value)}
-                      placeholder="Great for first-time orders above GHS 100."
+                      placeholder="Great for first-time orders above GH₵100."
                     />
                   </VoucherEditorField>
                 </div>
@@ -1236,12 +1250,12 @@ export function FullVouchersPage() {
             <div className="space-y-5">
               <VoucherEditorSection
                 title="Discount rules"
-                description="Define what the shopper gets and the spend needed to unlock it."
+                description="Minimum spend and what the shopper gets."
               >
                 <div className="grid gap-5">
                   <VoucherEditorField
                     label="Discount type"
-                    helper="Choose a percentage, a flat GHS amount, or free shipping for ODOS-wide promos."
+                    helper="Choose a percentage, a flat GH₵ amount, or free shipping for ODOS-wide promos."
                   >
                     <select
                       className="app-select"
@@ -1270,7 +1284,7 @@ export function FullVouchersPage() {
                       voucherForm.discountType === "percent"
                         ? "Enter the percentage number only. Example: 10 means 10% off."
                         : voucherForm.discountType === "fixed"
-                          ? "Enter the GHS amount to take off the order."
+                          ? "Enter the GH₵ amount to take off the order."
                           : "Free shipping uses the current checkout shipping amount automatically."
                     }
                   >
@@ -1438,7 +1452,7 @@ export function FullVouchersPage() {
                   ) : null}
 
                   <div className="grid gap-3">
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.stackable}
@@ -1447,7 +1461,7 @@ export function FullVouchersPage() {
                       Stackable with other eligible promotions
                     </label>
 
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.autoApply}
@@ -1456,7 +1470,7 @@ export function FullVouchersPage() {
                       Auto-apply when eligible (no code required)
                     </label>
 
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.firstOrderOnly}
@@ -1465,7 +1479,7 @@ export function FullVouchersPage() {
                       First order only
                     </label>
 
-                    <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                    <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                       <input
                         type="checkbox"
                         checked={voucherForm.newUserOnly}
@@ -1530,10 +1544,10 @@ export function FullVouchersPage() {
                 </div>
               </VoucherEditorSection>
 
-              <div className="rounded-panel border border-line bg-surfaceMuted p-5">
+              <div className="rounded-card border border-line bg-surfaceMuted p-5">
                 <div className="flex flex-col gap-4">
                   <div>
-                    <p className="text-xs font-semibold tracking-[0.22em] text-textMuted">
+                    <p className="text-xs font-semibold text-textMuted">
                       Reward preview
                     </p>
                     <p className="mt-3 text-2xl font-semibold text-textStrong">{rewardPreview}</p>
@@ -1545,7 +1559,7 @@ export function FullVouchersPage() {
                     </p>
                   </div>
 
-                  <label className="flex items-center gap-3 rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-sm text-textStrong">
+                  <label className="flex min-h-10 items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-[13.5px] text-ink">
                     <input
                       type="checkbox"
                       checked={voucherForm.isActive}
@@ -1577,9 +1591,9 @@ export function FullVouchersPage() {
         }
       >
         <div className="space-y-5">
-          <div className="rounded-2xl border border-info/20 bg-info-soft p-4 text-sm leading-6 text-info">
+          <div className="rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px] leading-6 text-ink2">
             Configure discount rules in the create voucher form first, then generate a batch using those settings.
-            Open create voucher, set your template, and return here — or edit the form below before generating.
+            Set up a template in Create voucher, or edit the form below, then generate.
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
@@ -1609,19 +1623,19 @@ export function FullVouchersPage() {
             </VoucherEditorField>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surfaceMuted p-4 text-sm text-textMuted">
+          <div className="rounded-card border border-line p-4 text-sm text-textMuted">
             <p className="font-medium text-textStrong">Template preview</p>
             <p className="mt-2">
               {buildRewardPreview(
                 voucherForm.discountType,
                 parseRequiredNumber(voucherForm.discountValue, 0),
-              )}{" "}
-              · min spend {formatCurrency(parseRequiredNumber(voucherForm.minSubtotal, 0))}
+              )}
+              , min spend {formatCurrency(parseRequiredNumber(voucherForm.minSubtotal, 0))}
             </p>
             <p className="mt-1">
-              {voucherForm.promotionType} · priority {voucherForm.priority || "0"}
-              {voucherForm.stackable ? " · stackable" : ""}
-              {voucherForm.autoApply ? " · auto-apply" : ""}
+              {voucherForm.promotionType}, priority {voucherForm.priority || "0"}
+              {voucherForm.stackable ? ", stackable" : ""}
+              {voucherForm.autoApply ? ", auto-apply" : ""}
             </p>
           </div>
 

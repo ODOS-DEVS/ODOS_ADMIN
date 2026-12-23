@@ -163,13 +163,16 @@ export async function updateProductStatus(
   token: string,
   productId: string,
   status: ProductStatus,
+  /** Sent to the vendor when a pending product is not approved (A5-R5). Max 500. */
+  reason?: string,
 ) {
+  const trimmed = reason?.trim().slice(0, 500);
   const product = await requestJson<BackendProduct>(
     `/admin/products/${productId}/status`,
     {
       method: "PATCH",
       token,
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(trimmed ? { status, reason: trimmed } : { status }),
     },
   );
   return mapProduct(product);

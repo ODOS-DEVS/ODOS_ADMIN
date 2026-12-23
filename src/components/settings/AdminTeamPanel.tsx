@@ -198,14 +198,14 @@ export function AdminTeamPanel() {
       <SectionCard
         compact
         title="Admin team"
-        description={`${staff.length} staff account${staff.length === 1 ? "" : "s"} · you are signed in as ${labelForAdminPermission(adminUser?.adminPermission ?? "super_admin")}`}
+        description={`${staff.length} staff account${staff.length === 1 ? "" : "s"}, you are signed in as ${labelForAdminPermission(adminUser?.adminPermission ?? "super_admin")}`}
       >
         {isLoading ? (
           <p className="text-sm text-textMuted">Loading admin team…</p>
         ) : staff.length === 0 ? (
           <p className="text-sm text-textMuted">No admin accounts yet.</p>
         ) : (
-          <div className="divide-y divide-line rounded-xl border border-line">
+          <div className="divide-y divide-line rounded-card border border-line">
             {staff.map((member) => (
               <div
                 key={member.id}
@@ -217,7 +217,7 @@ export function AdminTeamPanel() {
                     <p className="font-semibold text-textStrong">
                       {member.fullName}
                       {member.id === adminUser?.id ? (
-                        <span className="ml-2 text-xs font-medium text-accent">(you)</span>
+                        <span className="ml-2 text-xs font-medium text-textMuted">(you)</span>
                       ) : null}
                     </p>
                     <p className="truncate text-sm text-textMuted">{member.email}</p>
@@ -249,8 +249,8 @@ export function AdminTeamPanel() {
         )}
       </SectionCard>
 
-      <div className="flex items-start gap-3 rounded-xl border border-accent/20 bg-accentSoft px-4 py-3 text-sm text-textMuted">
-        <Shield className="mt-0.5 size-4 shrink-0 text-accent" />
+      <div className="flex items-start gap-3 rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px] text-ink2">
+        <Shield className="mt-0.5 size-4 shrink-0 text-textMuted" />
         <p>
           Super admin accounts bypass all permission checks. Other bands only see the desks allowed
           in their band after they sign in on the login page.

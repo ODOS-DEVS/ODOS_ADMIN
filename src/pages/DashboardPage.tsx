@@ -1,6 +1,6 @@
 import {
   AlertTriangle,
-  ArrowRight,
+  BarChart3,
   Bell,
   CircleDollarSign,
   MessageSquareMore,
@@ -28,10 +28,28 @@ import { getVendorWithdrawalRequests } from "@/api/payoutsApi";
 import { AdminPageIntro } from "@/components/admin/PageIntro";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { ChartCard, ChartLegend, RangeControl } from "@/components/charts/ChartCard";
-import { CATEGORICAL } from "@/components/charts/chartPalette";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { MetricStat } from "@/components/directory/MetricStat";
+import {
+  DeltaText,
+  FunnelBars,
+  InsightCard,
+  TrendStat,
+} from "@/components/analytics/InsightKit";
+import { MarketplaceHealth, TodayAtAGlance } from "@/components/dashboard/DashboardInsights";
+import { useInsightData } from "@/components/dashboard/useInsightData";
+import { CATEGORICAL, OVERFLOW_COLOR } from "@/components/charts/chartPalette";
+import {
+  dailySeries,
+  guardedFinding,
+  newVsReturning,
+  orderFunnel,
+  percentChange,
+  periodPair,
+  SHARE_MIN_ITEMS,
+  totalsFor,
+} from "@/utils/analyticsInsights";
 import { DataTable } from "@/components/tables/DataTable";
 import { AdminHeaderActions, HeaderActionButton } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
@@ -49,6 +67,8 @@ import type {
   VendorApplication,
 } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { formatMoney } from "@/utils/money";
+import { labelForPaymentStatus } from "@/components/directory/statusTone";
 
 const DASHBOARD_RANGES = [
   { value: 7, label: "7d" },
@@ -84,7 +104,7 @@ const heroStats = [
     key: "revenueToday",
     label: "Revenue today",
     icon: CircleDollarSign,
-    hint: "Gross revenue since midnight UTC",
+    hint: "Gross, all orders placed today",
     tone: "success" as const,
     route: "/finance/full",
     feature: "finance" as const,
@@ -147,6 +167,7 @@ export function DashboardPage() {
   const [rangeDays, setRangeDays] = useState(30);
   const [sales, setSales] = useState<SalesChart | null>(null);
   const [topVendors, setTopVendors] = useState<TopVendor[]>([]);
+  const { data: insight, reload: reloadInsight } = useInsightData(rangeDays);
 
   const loadOverview = useCallback(
     async (background = false) => {
@@ -230,8 +251,18 @@ export function DashboardPage() {
     const s = data.stats;
     const items = [
       {
+        key: "orders",
+        label: "Orders to fulfil",
+        caption: "Placed, not yet confirmed",
+        count: s.pendingOrders,
+        route: "/orders/full?status=pending",
+        icon: ShoppingCart,
+        feature: "orders" as const,
+      },
+      {
         key: "applications",
         label: "Vendor applications",
+        caption: "Waiting for a decision",
         count: s.pendingVendorApplications,
         route: "/vendor-applications/full?status=pending",
         icon: WalletCards,
@@ -239,7 +270,8 @@ export function DashboardPage() {
       },
       {
         key: "products",
-        label: "Products awaiting review",
+        label: "Products to review",
+        caption: "Hidden from shoppers until approved",
         count: s.pendingProducts,
         route: "/products/full?status=pending",
         icon: Package,
@@ -247,7 +279,8 @@ export function DashboardPage() {
       },
       {
         key: "returns",
-        label: "Open returns",
+        label: "Returns to decide",
+        caption: "Customers waiting on an answer",
         count: s.openReturnRequests,
         route: "/returns/full?queue=open",
         icon: RefreshCcw,
@@ -255,7 +288,8 @@ export function DashboardPage() {
       },
       {
         key: "support",
-        label: "Support waiting on admin",
+        label: "Support chats",
+        caption: "Waiting on a reply from us",
         count: s.supportWaitingOnAdmin,
         route: "/support-chats/full?status=waiting_on_admin",
         icon: MessageSquareMore,
@@ -263,7 +297,8 @@ export function DashboardPage() {
       },
       {
         key: "stock",
-        label: "Low-stock products",
+        label: "Low stock",
+        caption: "Products close to selling out",
         count: s.lowStockProducts,
         route: "/products/full?stock=low",
         icon: AlertTriangle,
@@ -271,23 +306,29 @@ export function DashboardPage() {
       },
       {
         key: "payouts",
-        label: "Payout queue",
+        label: "Payouts to approve",
+        caption:
+          payoutSummary.pendingAmount > 0
+            ? `${formatMoney(payoutSummary.pendingAmount)} requested`
+            : "Vendor withdrawal requests",
         count: s.pendingWithdrawals || payoutSummary.pendingCount,
         route: "/payouts?status=pending",
         icon: WalletCards,
         feature: "payouts" as const,
       },
     ];
+    // Every queue the operator can act on is listed; empty ones stay, muted,
+    // so "clear" is visible information rather than a missing tile.
     return items.filter(
       (item) =>
-        item.count > 0 &&
         canAccess(item.feature) &&
         canAccessRoute(item.route.split("?")[0]),
     );
-  }, [canAccess, canAccessRoute, data, payoutSummary.pendingCount]);
+  }, [canAccess, canAccessRoute, data, payoutSummary.pendingCount, payoutSummary.pendingAmount]);
 
   const visibleHeroStats = useMemo(
-    () => heroStats.filter((item) => canAccess(item.feature)),
+    // Pending orders live in "Waiting on you" now, so the KPI row doesn't repeat them.
+    () => heroStats.filter((item) => item.key !== "pendingOrders" && canAccess(item.feature)),
     [canAccess],
   );
 
@@ -304,22 +345,64 @@ export function DashboardPage() {
     );
   }
 
+  const todayLabel = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
   const pendingOrders = data.stats.pendingOrders;
   const pendingApplications = data.stats.pendingVendorApplications;
   const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
+  const openQueues = attentionItems.filter((item) => item.count > 0);
+  const clearQueues = attentionItems.filter((item) => item.count === 0);
+
+  const showMoney = canAccess("finance");
+  const orderRows = insight?.orders?.rows ?? null;
+  const ordersTruncated = Boolean(insight?.orders?.truncated);
+  const periods = periodPair(rangeDays, insight?.loadedAt ?? new Date());
+  const periodLabel = `vs previous ${rangeDays} days`;
+  const currentTotals = orderRows ? totalsFor(orderRows, periods.current.from, periods.current.to) : null;
+  const previousTotals = orderRows ? totalsFor(orderRows, periods.previous.from, periods.previous.to) : null;
+  // Comparisons need the whole previous window; a truncated list can't promise that.
+  const canCompare = Boolean(orderRows && !ordersTruncated);
+  const series = orderRows ? dailySeries(orderRows, rangeDays, insight?.loadedAt) : null;
+  const spark = (key: "sales" | "orders") => {
+    if (!series) return undefined;
+    // At most ~30 points: a 90-day sparkline is summed into 3-day steps.
+    const step = Math.max(1, Math.ceil(series.length / 30));
+    const out: number[] = [];
+    for (let index = 0; index < series.length; index += step) {
+      out.push(series.slice(index, index + step).reduce((sum, point) => sum + point[key], 0));
+    }
+    return out;
+  };
+  const avgOrder = (totals: typeof currentTotals) =>
+    totals && totals.sales > 0 ? totals.salesValue / totals.sales : 0;
+  const customers =
+    insight?.payments && !insight.payments.truncated
+      ? {
+          current: newVsReturning(insight.payments.rows, periods.current.from, periods.current.to).customers,
+          previous: newVsReturning(insight.payments.rows, periods.previous.from, periods.previous.to).customers,
+        }
+      : null;
+  const funnel = orderRows ? orderFunnel(orderRows, periods.current.from, periods.current.to) : null;
+  const paidShare =
+    funnel && funnel.stages[0].count > 0 ? Math.round((funnel.stages[1].count / funnel.stages[0].count) * 100) : null;
+  const journeyGuard = guardedFinding({
+    sample: funnel?.stages[0].count ?? 0,
+    min: SHARE_MIN_ITEMS,
+    neutral: "Order journey",
+    finding: paidShare === null ? "Order journey" : `${paidShare}% of orders placed were paid for`,
+  });
+  const revenueTotal = series ? series.reduce((sum, point) => sum + point.sales, 0) : sales?.totalRevenue ?? 0;
+  const previousRevenueTotal = series ? series.reduce((sum, point) => sum + point.previousSales, 0) : 0;
 
   return (
     <div className="space-y-4">
       <AdminPageIntro
         eyebrow="Overview"
         title="Dashboard"
-        description={
-          attentionTotal > 0
-            ? `${attentionTotal} item${attentionTotal === 1 ? "" : "s"} in your queues · ${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"} · ${data.stats.ordersToday} today`
-            : pendingOrders > 0 || pendingApplications > 0
-              ? `${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"} · ${pendingApplications} vendor application${pendingApplications === 1 ? "" : "s"} to review`
-              : "Nothing urgent in the queues right now."
-        }
+        description={todayLabel}
         actions={
           <AdminHeaderActions>
             <HeaderActionButton
@@ -327,14 +410,18 @@ export function DashboardPage() {
               leftIcon={
                 <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
               }
-              onClick={() => void loadOverview(true)}
+              onClick={() => {
+                void loadOverview(true);
+                void reloadInsight();
+              }}
               disabled={isRefreshing}
             >
               Refresh
             </HeaderActionButton>
             {canAccessRoute("/analytics") ? (
               <HeaderActionButton
-                leftIcon={<ArrowRight className="size-4" />}
+                variant="secondary"
+                leftIcon={<BarChart3 className="size-4" />}
                 onClick={() => navigate("/analytics/full")}
               >
                 Analytics
@@ -344,134 +431,90 @@ export function DashboardPage() {
         }
       />
 
-      {attentionItems.length > 0 ? (
-        <SectionCard
-          compact
-          animationDelay={40}
-          title="Needs attention"
-          description="Queues that block customers, vendors, or cash-out"
-        >
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {attentionItems.map((item) => {
-              const Icon = item.icon;
-              return (
+      <TodayAtAGlance
+        insight={insight}
+        payoutRequests={payoutRequests}
+        showMoney={showMoney}
+        showPayouts={canAccess("payouts") || canAccess("finance")}
+      />
+
+      <section aria-labelledby="queue-rail-title">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <h2 id="queue-rail-title" className="font-display text-base font-semibold text-ink">
+            Waiting on you
+          </h2>
+          {openQueues.length > 0 ? (
+            <span className="text-[13px] tabular-nums text-textMuted">
+              {attentionTotal} item{attentionTotal === 1 ? "" : "s"} across {openQueues.length}{" "}
+              {openQueues.length === 1 ? "queue" : "queues"}
+            </span>
+          ) : (
+            <span className="text-[13px] text-textMuted">All queues are clear</span>
+          )}
+        </div>
+        {openQueues.length > 0 ? (
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line min-[480px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {openQueues.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => navigate(item.route)}
+                className="group bg-surface px-4 py-3.5 text-left transition-colors hover:bg-surfaceMuted focus-visible:relative focus-visible:z-[1]"
+              >
+                <span className="flex items-center gap-2 text-[13px] font-medium text-ink">
+                  <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+                  {item.label}
+                </span>
+                <span className="figure mt-1 block text-[26px] font-semibold leading-[30px] text-ink">
+                  {item.count}
+                </span>
+                <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-[18px] text-textMuted">
+                  {item.caption}
+                </span>
+              </button>
+            ))}
+            {/* Fill the last row at each column count so the grid never shows a grey gap. */}
+            {(
+              [
+                [2, "hidden min-[480px]:block lg:hidden"],
+                [3, "hidden lg:block 2xl:hidden"],
+                [4, "hidden 2xl:block"],
+              ] as const
+            ).flatMap(([columns, visibility]) =>
+              Array.from({ length: (columns - (openQueues.length % columns)) % columns }).map((_, index) => (
+                <div key={`pad-${columns}-${index}`} aria-hidden className={`bg-surface ${visibility}`} />
+              )),
+            )}
+          </div>
+        ) : null}
+        {clearQueues.length > 0 ? (
+          <p className="mt-2.5 text-[13px] leading-5 text-textMuted">
+            Nothing waiting in{" "}
+            {clearQueues.map((item, index) => (
+              <span key={item.key}>
                 <button
-                  key={item.key}
                   type="button"
                   onClick={() => navigate(item.route)}
-                  className="flex items-center gap-3 rounded-xl border border-warning/25 bg-warning/[0.07] px-3.5 py-3 text-left transition hover:border-warning/40 hover:bg-warning/[0.12]"
+                  className="text-ink2 underline decoration-lineStrong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
                 >
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-warning/15 text-warning">
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-textStrong">
-                      {item.label}
-                    </span>
-                    <span className="block text-xs text-textMuted">Open queue</span>
-                  </span>
-                  <span className="text-lg font-semibold tabular-nums text-textStrong">
-                    {item.count}
-                  </span>
+                  {item.label.charAt(0).toLowerCase() + item.label.slice(1)}
                 </button>
-              );
-            })}
-          </div>
-        </SectionCard>
-      ) : null}
+                {index < clearQueues.length - 2 ? ", " : index === clearQueues.length - 2 ? " or " : ""}
+              </span>
+            ))}
+            .
+          </p>
+        ) : null}
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {visibleHeroStats.map((item, index) => (
-          <MetricStat
-            key={item.key}
-            label={item.label}
-            value={formatStatValue(item.key, data.stats[item.key])}
-            caption={item.hint}
-            icon={item.icon}
-            tone={item.tone}
-            animationDelay={60 + index * 50}
-          />
-        ))}
-      </div>
+      <MarketplaceHealth
+        insight={insight}
+        payoutRequests={payoutRequests}
+        showPayouts={canAccess("payouts") || canAccess("finance")}
+      />
 
-      <div
-        className="animate-fade-up opacity-0 rounded-2xl border border-line bg-surfaceMuted p-2"
-        style={{ animationDelay: "280ms" }}
-      >
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          {secondaryStats.map((item, index) => (
-            <StatCard
-              key={item.key}
-              variant="compact"
-              label={item.label}
-              value={formatStatValue(item.key, data.stats[item.key])}
-              icon={item.icon}
-              animationDelay={300 + index * 40}
-              onClick={() => canAccessRoute(item.route) && navigate(item.route)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <ChartCard
-          className="xl:col-span-2"
-          title="Revenue"
-          description="Paid and delivered orders per day."
-          animationDelay={340}
-          control={
-            <RangeControl
-              ariaLabel="Revenue period"
-              options={DASHBOARD_RANGES}
-              value={rangeDays}
-              onChange={setRangeDays}
-            />
-          }
-          legend={
-            sales ? (
-              <ChartLegend
-                items={[
-                  {
-                    label: "Revenue",
-                    color: CATEGORICAL[0],
-                    value: formatCurrency(Math.round(sales.totalRevenue)),
-                  },
-                ]}
-              />
-            ) : undefined
-          }
-        >
-          <TrendChart
-            data={sales?.data ?? []}
-            xKey="date"
-            series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
-            formatValue={(value) => formatCurrency(Math.round(value))}
-            formatTick={formatCompactGhs}
-            formatX={formatDashboardDay}
-            height={300}
-            emptyMessage="No paid orders in this period yet."
-          />
-        </ChartCard>
-
-        <ChartCard
-          title="Top stores"
-          description={`By gross merchandise value, last ${rangeDays} days.`}
-          animationDelay={380}
-        >
-          <RankedBars
-            rows={topVendors.map((vendor) => ({
-              id: vendor.storeId,
-              label: vendor.storeName,
-              caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}`,
-              value: vendor.gmv,
-              valueLabel: formatCurrency(Math.round(vendor.gmv)),
-            }))}
-            emptyMessage="No store has recorded a paid order in this period."
-          />
-        </ChartCard>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-12">
+      {/* Working lists come before analysis: these are what an admin acts on. */}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
         <SectionCard
           compact
           className="xl:col-span-7"
@@ -493,8 +536,8 @@ export function DashboardPage() {
                 header: "Order",
                 render: (order) => (
                   <div>
-                    <p className="font-medium">{order.orderNumber}</p>
-                    <p className="text-xs text-textMuted">{order.customerName}</p>
+                    <p className="ref-id">{order.orderNumber}</p>
+                    <p className="text-[12.5px] text-textMuted">{order.customerName}</p>
                   </div>
                 ),
               },
@@ -504,7 +547,7 @@ export function DashboardPage() {
                 render: (order) => (
                   <div>
                     <p className="line-clamp-1">{order.storeName}</p>
-                    <p className="text-xs text-textMuted">{formatDateTime(order.createdAt)}</p>
+                    <p className="text-[12.5px] text-textMuted">{formatDateTime(order.createdAt)}</p>
                   </div>
                 ),
               },
@@ -512,9 +555,11 @@ export function DashboardPage() {
                 key: "status",
                 header: "Status",
                 render: (order) => (
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-col items-start gap-0.5">
                     <StatusBadge status={order.status} />
-                    <StatusBadge status={order.paymentStatus} />
+                    <span className="text-[12.5px] text-textMuted">
+                      {labelForPaymentStatus(order.paymentStatus)}
+                    </span>
                   </div>
                 ),
               },
@@ -523,8 +568,8 @@ export function DashboardPage() {
                 header: "Amount",
                 className: "text-right",
                 render: (order) => (
-                  <div className="text-right font-medium tabular-nums">
-                    {formatCurrency(order.totalAmount)}
+                  <div className="text-right tabular-nums">
+                    {formatMoney(order.totalAmount)}
                   </div>
                 ),
               },
@@ -542,69 +587,56 @@ export function DashboardPage() {
               title="Payout queue"
               description="Vendor withdrawal approvals"
               action={
-                <Button
-                  variant="ghost"
-                  leftIcon={<ArrowRight className="size-4" />}
-                  onClick={() => navigate("/payouts?status=pending")}
-                >
+                <Button variant="ghost" onClick={() => navigate("/payouts?status=pending")}>
                   Open queue
                 </Button>
               }
+              bodyClassName="p-0"
             >
-              <div
-                className={
-                  payoutSummary.pendingCount > 0
-                    ? "rounded-xl border border-warning/30 bg-warning/[0.08] px-3.5 py-3"
-                    : "rounded-xl border border-line bg-surfaceMuted px-3.5 py-3"
-                }
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-medium tracking-[0.14em] text-textMuted">
-                      Awaiting action
-                    </p>
-                    <p className="mt-1 text-xl font-semibold tabular-nums text-textStrong">
-                      {payoutSummary.pendingCount}{" "}
-                      <span className="text-sm font-normal text-textMuted">requests</span>
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-textMuted">Value</p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-textStrong">
-                      {formatCurrency(payoutSummary.pendingAmount)}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <p className="border-b border-lineSoft px-4 py-3 text-[13.5px] text-ink2">
+                {payoutSummary.pendingCount > 0 ? (
+                  <>
+                    <span className="font-semibold text-ink">{payoutSummary.pendingCount}</span>{" "}
+                    request{payoutSummary.pendingCount === 1 ? "" : "s"} awaiting action,{" "}
+                    <span className="font-semibold tabular-nums text-ink">
+                      {formatMoney(payoutSummary.pendingAmount)}
+                    </span>{" "}
+                    in total
+                  </>
+                ) : (
+                  "No requests awaiting action."
+                )}
+              </p>
 
               {payoutSummary.recent.length === 0 ? (
-                <p className="mt-3 text-xs leading-5 text-textMuted">
-                  No withdrawal requests yet. They will appear here when vendors cash out.
+                <p className="px-4 py-4 text-[13px] text-textMuted">
+                  No withdrawal requests yet. They appear here when vendors cash out.
                 </p>
               ) : (
-                <div className="mt-3 space-y-2">
+                <ul className="divide-y divide-lineSoft">
                   {payoutSummary.recent.map((request) => (
-                    <button
-                      key={request.id}
-                      type="button"
-                      onClick={() => navigate("/payouts?status=pending")}
-                      className="group w-full rounded-xl border border-line bg-surfaceMuted px-3 py-2.5 text-left transition hover:border-accent/30 hover:bg-surfaceMuted"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-textStrong">
-                            {request.vendorName}
-                          </p>
-                          <p className="truncate text-xs text-textMuted">
-                            {request.currency} {request.amount.toFixed(2)} ·{" "}
+                    <li key={request.id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/payouts?status=pending")}
+                        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 text-left transition-colors hover:bg-surfaceMuted"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13.5px] text-ink">{request.vendorName}</span>
+                          <span className="block truncate text-[12.5px] text-textMuted">
                             {formatDateTime(request.createdAt)}
-                          </p>
-                        </div>
-                        <StatusBadge status={request.status} />
-                      </div>
-                    </button>
+                          </span>
+                        </span>
+                        <span className="flex flex-col items-end gap-0.5">
+                          <span className="text-[13.5px] tabular-nums text-ink">
+                            {request.currency === "GHS" ? formatMoney(request.amount) : `${request.currency} ${request.amount.toFixed(2)}`}
+                          </span>
+                          <StatusBadge status={request.status} className="text-[12.5px]" />
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </SectionCard>
           ) : null}
@@ -614,9 +646,9 @@ export function DashboardPage() {
             animationDelay={480}
             title="Operations feed"
             description="Reviews and marketplace signals"
-            bodyClassName="pt-3"
+            bodyClassName="p-0"
           >
-            <div className="mb-3 flex gap-1 rounded-xl border border-line bg-surfaceMuted p-1">
+            <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_theme(colors.lineSoft)]" role="tablist">
               {(
                 [
                   {
@@ -635,40 +667,42 @@ export function DashboardPage() {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={feedTab === tab.id}
                   onClick={() => setFeedTab(tab.id)}
                   className={
                     feedTab === tab.id
-                      ? "flex-1 rounded-lg bg-accent/15 px-3 py-2 text-xs font-semibold text-accent transition"
-                      : "flex-1 rounded-lg px-3 py-2 text-xs font-medium text-textMuted transition hover:bg-surfaceMuted hover:text-textStrong"
+                      ? "inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-ink text-[13.5px] font-medium text-ink"
+                      : "inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-[13.5px] font-medium text-textMuted transition-colors hover:text-ink"
                   }
                 >
                   {tab.label}
-                  <span className="ml-1.5 tabular-nums opacity-70">({tab.count})</span>
+                  {tab.id !== "audit" ? (
+                    <span className="text-[12.5px] font-normal tabular-nums">{tab.count}</span>
+                  ) : null}
                 </button>
               ))}
             </div>
 
-            <div className="max-h-[240px] space-y-2 overflow-y-auto pr-1">
+            <div className="max-h-[260px] divide-y divide-lineSoft overflow-y-auto">
               {feedTab === "applications" ? (
                 data.recentVendorApplications.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-textMuted">
-                    No vendor applications in the queue.
-                  </p>
+                  <p className="px-4 py-6 text-[13px] text-textMuted">No vendor applications in the queue.</p>
                 ) : (
                   data.recentVendorApplications.map((application: VendorApplication) => (
                     <button
                       key={application.id}
                       type="button"
                       onClick={() => navigate("/vendor-applications/full")}
-                      className="w-full rounded-xl border border-line bg-surfaceMuted px-3 py-2.5 text-left transition hover:border-accent/25 hover:bg-surfaceMuted"
+                      className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-surfaceMuted"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-textStrong">
+                          <p className="truncate text-[13.5px] text-ink">
                             {application.businessName}
                           </p>
-                          <p className="truncate text-xs text-textMuted">
-                            {application.storeName} · {application.city}
+                          <p className="truncate text-[12.5px] text-textMuted">
+                            {application.storeName}, {application.city}
                           </p>
                         </div>
                         <StatusBadge status={application.status} />
@@ -679,27 +713,25 @@ export function DashboardPage() {
               ) : feedTab === "audit" ? (
                 <LiveEventFeed compact />
               ) : data.recentNotifications.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-textMuted">
-                  No recent notifications.
-                </p>
+                <p className="px-4 py-6 text-[13px] text-textMuted">No recent notifications.</p>
               ) : (
                 data.recentNotifications.map((notification: NotificationItem) => (
                   <div
                     key={notification.id}
-                    className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5"
+                    className="px-4 py-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-textStrong">
+                        <p className="truncate text-[13.5px] text-ink">
                           {notification.title}
                         </p>
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-textMuted">
+                        <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-5 text-textMuted">
                           {notification.message}
                         </p>
                       </div>
                       <StatusBadge status={notification.read ? "active" : "unread"} />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-textMuted">
+                    <p className="mt-1 text-[12.5px] text-textMuted">
                       {formatDateTime(notification.createdAt)}
                     </p>
                   </div>
@@ -707,7 +739,7 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="mt-3 flex justify-end">
+            <div className="flex justify-end border-t border-lineSoft px-2 py-1.5">
               <Button
                 variant="ghost"
                 onClick={() =>
@@ -731,6 +763,261 @@ export function DashboardPage() {
           </SectionCard>
         </div>
       </div>
+
+      <section aria-labelledby="period-title" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+          <div>
+            <h2 id="period-title" className="font-display text-base font-semibold text-ink">
+              Last {rangeDays} days
+            </h2>
+            <p className="text-[13px] text-textMuted">
+              {canCompare
+                ? `Each figure is compared with the ${rangeDays} days before.`
+                : "Totals for the period."}
+            </p>
+          </div>
+          <RangeControl
+            ariaLabel="Period for the figures and charts below"
+            options={DASHBOARD_RANGES}
+            value={rangeDays}
+            onChange={setRangeDays}
+          />
+        </div>
+
+        {currentTotals && previousTotals ? (
+          <div className="kpi-strip">
+            {showMoney ? (
+              <TrendStat
+                label="Confirmed sales"
+                info="Value of orders the store has accepted (confirmed, packing, ready, out for delivery or delivered). Unpaid, unaccepted and cancelled orders are not counted. Same rule as the vendor dashboard."
+                value={formatCurrency(Math.round(currentTotals.salesValue))}
+                spark={spark("sales")}
+                delta={
+                  canCompare ? (
+                    <DeltaText
+                      percent={percentChange(currentTotals.salesValue, previousTotals.salesValue)}
+                      label={periodLabel}
+                      emptyLabel={`None in the previous ${rangeDays} days`}
+                    />
+                  ) : undefined
+                }
+              />
+            ) : null}
+            <TrendStat
+              label="Orders placed"
+              info="Every checkout that created an order in the period, whether or not it was paid or fulfilled."
+              value={new Intl.NumberFormat("en-GH").format(currentTotals.placed)}
+              spark={spark("orders")}
+              delta={
+                canCompare ? (
+                  <DeltaText
+                    percent={percentChange(currentTotals.placed, previousTotals.placed)}
+                    label={periodLabel}
+                    emptyLabel={`None in the previous ${rangeDays} days`}
+                  />
+                ) : undefined
+              }
+              footnote={`${currentTotals.paid} paid`}
+            />
+            {showMoney ? (
+              <TrendStat
+                label="Average sale"
+                info="Confirmed sales divided by the number of confirmed orders. A rise is not good or bad by itself, so the change is shown in plain ink."
+                value={formatCurrency(Math.round(avgOrder(currentTotals)))}
+                delta={
+                  canCompare ? (
+                    <DeltaText
+                      percent={percentChange(avgOrder(currentTotals), avgOrder(previousTotals))}
+                      label={periodLabel}
+                      upIsGood={null}
+                      emptyLabel={`No sales in the previous ${rangeDays} days`}
+                    />
+                  ) : undefined
+                }
+                footnote={`${currentTotals.sales} confirmed order${currentTotals.sales === 1 ? "" : "s"}`}
+              />
+            ) : null}
+            {customers ? (
+              <TrendStat
+                label="Paying customers"
+                info="Distinct customers with at least one successful payment in the period."
+                value={String(customers.current)}
+                delta={
+                  <DeltaText
+                    percent={percentChange(customers.current, customers.previous)}
+                    label={periodLabel}
+                    emptyLabel={`None in the previous ${rangeDays} days`}
+                  />
+                }
+              />
+            ) : null}
+            {visibleHeroStats
+              .filter((item) => item.key === "totalRevenue")
+              .map((item) => (
+                <TrendStat
+                  key={item.key}
+                  label={item.label}
+                  info="Value of every order ever placed on ODOS (gross merchandise value), before refunds and fees."
+                  value={formatStatValue(item.key, data.stats[item.key])}
+                  footnote={item.hint}
+                />
+              ))}
+          </div>
+        ) : (
+          <div className="kpi-strip">
+            {visibleHeroStats.map((item, index) => (
+              <MetricStat
+                key={item.key}
+                label={item.label}
+                value={formatStatValue(item.key, data.stats[item.key])}
+                caption={item.hint}
+                icon={item.icon}
+                tone={item.tone}
+                animationDelay={60 + index * 50}
+              />
+            ))}
+          </div>
+        )}
+        {ordersTruncated ? (
+          <p className="text-[12.5px] text-textMuted">
+            Figures cover the newest 2,000 orders only, so comparisons are hidden.
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap gap-x-5 gap-y-1 px-1">
+          {secondaryStats.map((item) => (
+            <StatCard
+              key={item.key}
+              variant="compact"
+              label={item.label}
+              value={formatStatValue(item.key, data.stats[item.key])}
+              icon={item.icon}
+              onClick={() => canAccessRoute(item.route) && navigate(item.route)}
+            />
+          ))}
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-3">
+          <ChartCard
+            className="xl:col-span-2"
+            title={
+              series
+                ? `${formatCurrency(Math.round(revenueTotal))} in confirmed sales${
+                    canCompare && previousRevenueTotal > 0
+                      ? `, ${revenueTotal >= previousRevenueTotal ? "up" : "down"} from ${formatCurrency(Math.round(previousRevenueTotal))}`
+                      : ""
+                  }`
+                : sales
+                  ? `${formatCurrency(Math.round(sales.totalRevenue))} paid and delivered in ${rangeDays} days`
+                  : "Revenue"
+            }
+            description={
+              series
+                ? `Confirmed sales per day${canCompare ? `, with the previous ${rangeDays} days as a grey line` : ""}.`
+                : "Revenue from paid and delivered orders, per day."
+            }
+            animationDelay={340}
+            legend={
+              series && canCompare ? (
+                <ChartLegend
+                  items={[
+                    { label: `Last ${rangeDays} days`, color: CATEGORICAL[0] },
+                    { label: `Previous ${rangeDays} days`, color: OVERFLOW_COLOR, shape: "line" },
+                  ]}
+                />
+              ) : undefined
+            }
+          >
+            {series ? (
+              <TrendChart
+                data={series}
+                xKey="date"
+                series={[{ key: "sales", label: "Confirmed sales", colorIndex: 0 }]}
+                ghost={canCompare ? { key: "previousSales", label: "Previous period", dateKey: "previousDate" } : undefined}
+                formatValue={(value) => formatCurrency(Math.round(value))}
+                formatTick={formatCompactGhs}
+                formatX={formatDashboardDay}
+                height={300}
+                emptyMessage="No confirmed sales in this period or the one before."
+              />
+            ) : (
+              <TrendChart
+                data={sales?.data ?? []}
+                xKey="date"
+                series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
+                formatValue={(value) => formatCurrency(Math.round(value))}
+                formatTick={formatCompactGhs}
+                formatX={formatDashboardDay}
+                fillDays={rangeDays}
+                height={300}
+                emptyMessage="No paid orders in this period yet."
+              />
+            )}
+          </ChartCard>
+
+          <ChartCard
+            title="Top stores"
+            description={`By gross merchandise value, last ${rangeDays} days.`}
+            animationDelay={380}
+          >
+            <RankedBars
+              rows={topVendors.map((vendor) => ({
+                id: vendor.storeId,
+                label: vendor.storeName,
+                caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}`,
+                value: vendor.gmv,
+                valueLabel: formatCurrency(Math.round(vendor.gmv)),
+              }))}
+              emptyMessage="No store has recorded a paid order in this period."
+            />
+          </ChartCard>
+        </div>
+
+        {/* Busy-times heatmap lives on /analytics only: it is a staffing
+            question, not a morning one. */}
+        {funnel ? (
+          <div className="grid gap-4">
+            <InsightCard
+              title={
+                journeyGuard.title
+              }
+              description={`What happened to the ${funnel.stages[0].count} orders placed in the last ${rangeDays} days.`}
+              table={{
+                filename: `odos-order-funnel-${rangeDays}d.csv`,
+                rows: funnel.stages,
+                columns: [
+                  { header: "Step", value: (row) => row.label },
+                  { header: "Orders", value: (row) => row.count, numeric: true },
+                  {
+                    header: "Share of placed",
+                    value: (row) =>
+                      funnel.stages[0].count > 0 ? `${Math.round((row.count / funnel.stages[0].count) * 100)}%` : "0%",
+                    numeric: true,
+                  },
+                ],
+              }}
+            >
+              <FunnelBars
+                stages={funnel.stages}
+                note={
+                  <>
+                    Based on each order's current status.
+                    {funnel.cancelled > 0 ? ` ${funnel.cancelled} cancelled.` : ""}{" "}
+                    <button
+                      type="button"
+                      onClick={() => navigate("/orders/full")}
+                      className="text-ink2 underline decoration-lineStrong underline-offset-4 hover:text-ink"
+                    >
+                      Open orders
+                    </button>
+                  </>
+                }
+              />
+            </InsightCard>
+          </div>
+        ) : null}
+      </section>
+
     </div>
   );
 }

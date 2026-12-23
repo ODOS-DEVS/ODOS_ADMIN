@@ -80,7 +80,7 @@ function slugify(value: string) {
 
 function eventWindowLabel(event: FlashSaleEvent) {
   const start = event.startsAt ? formatDate(event.startsAt) : "Live now";
-  return `${start} → ${formatDate(event.endsAt)}`;
+  return `${start} – ${formatDate(event.endsAt)}`;
 }
 
 export function FullFlashSaleEventsPage() {
@@ -401,7 +401,7 @@ export function FullFlashSaleEventsPage() {
     <div className="space-y-6">
       <AdminFullHeader
         eyebrow="Flash sale events"
-        title="Complete flash sale calendar"
+        title="Flash sale events"
         description="Every flash event, product roster, and schedule."
         backRoute="/flash-sale-events"
         onRefresh={() => void (view === "events" ? refresh() : refreshNominations())}
@@ -415,7 +415,7 @@ export function FullFlashSaleEventsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat label="Events" value={events.length.toLocaleString()} icon={Zap} caption="Loaded on this page" animationDelay={40} />
         <MetricStat label="Live now" value={events.filter((event) => event.status === "active").length.toLocaleString()} icon={Radio} tone="success" caption="Running in the app" animationDelay={80} />
         <MetricStat label="Featured products" value={events.reduce((total, event) => total + event.productIds.length, 0).toLocaleString()} icon={Package} tone="info" caption="Across every event" animationDelay={120} />
@@ -547,7 +547,7 @@ export function FullFlashSaleEventsPage() {
             onPageChange: goToNominationsPage,
             hasMore: nominationsHasMore,
             isLoadingPage: isLoadingNominationsPage,
-            loadedLabel: `per page · ${nominations.length} loaded`,
+            loadedLabel: `per page, ${nominations.length} loaded`,
           }}
         />
       ) : null}
@@ -644,7 +644,7 @@ export function FullFlashSaleEventsPage() {
           onPageChange: goToPage,
           hasMore,
           isLoadingPage,
-          loadedLabel: `per page · ${events.length} loaded`,
+          loadedLabel: `per page, ${events.length} loaded`,
         }}
       />
       ) : null}
@@ -676,7 +676,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Flash sale event</span>
             <select
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-select"
               value={approveEventId}
               onChange={(event) => setApproveEventId(event.target.value)}
             >
@@ -695,7 +695,7 @@ export function FullFlashSaleEventsPage() {
               <input
                 type="number"
                 min={0}
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={approvePrice}
                 onChange={(event) => setApprovePrice(event.target.value)}
               />
@@ -705,7 +705,7 @@ export function FullFlashSaleEventsPage() {
               <input
                 type="number"
                 min={0}
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={approveOldPrice}
                 onChange={(event) => setApproveOldPrice(event.target.value)}
               />
@@ -718,7 +718,7 @@ export function FullFlashSaleEventsPage() {
               type="number"
               min={0}
               placeholder="Leave blank for unlimited"
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={approveStockLimit}
               onChange={(event) => setApproveStockLimit(event.target.value)}
             />
@@ -760,7 +760,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Title</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={eventForm.title}
               onChange={(event) =>
                 setEventForm((current) => ({
@@ -775,7 +775,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Slug</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={eventForm.slug}
               onChange={(event) =>
                 setEventForm((current) => ({ ...current, slug: slugify(event.target.value) }))
@@ -786,7 +786,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Subtitle</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={eventForm.subtitle}
               onChange={(event) =>
                 setEventForm((current) => ({ ...current, subtitle: event.target.value }))
@@ -799,7 +799,7 @@ export function FullFlashSaleEventsPage() {
               <span className="text-sm text-textMuted">Starts at</span>
               <input
                 type="datetime-local"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={eventForm.startsAt}
                 onChange={(event) =>
                   setEventForm((current) => ({ ...current, startsAt: event.target.value }))
@@ -810,7 +810,7 @@ export function FullFlashSaleEventsPage() {
               <span className="text-sm text-textMuted">Ends at</span>
               <input
                 type="datetime-local"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={eventForm.endsAt}
                 onChange={(event) =>
                   setEventForm((current) => ({ ...current, endsAt: event.target.value }))
@@ -825,7 +825,7 @@ export function FullFlashSaleEventsPage() {
               <input
                 type="number"
                 min={0}
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={eventForm.sortOrder}
                 onChange={(event) =>
                   setEventForm((current) => ({
@@ -838,7 +838,7 @@ export function FullFlashSaleEventsPage() {
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Status</span>
               <select
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-select"
                 value={eventForm.status}
                 onChange={(event) =>
                   setEventForm((current) => ({
@@ -868,14 +868,14 @@ export function FullFlashSaleEventsPage() {
                 className="sm:w-72"
               />
             </div>
-            <div className="max-h-64 space-y-2 overflow-y-auto rounded-2xl border border-line p-3">
+            <div className="max-h-64 space-y-2 overflow-y-auto rounded-card border border-line p-3">
               {filteredProducts.length === 0 ? (
                 <p className="text-sm text-textMuted">No active products match this search.</p>
               ) : (
                 filteredProducts.map((product) => (
                   <label
                     key={product.id}
-                    className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-surfaceMuted"
+                    className="flex cursor-pointer items-start gap-3 rounded-control px-2 py-2 hover:bg-surfaceMuted"
                   >
                     <input
                       type="checkbox"
@@ -885,7 +885,7 @@ export function FullFlashSaleEventsPage() {
                     <span>
                       <span className="block font-medium text-textStrong">{product.name}</span>
                       <span className="block text-xs text-textMuted">
-                        {product.id} · {product.category}
+                        {product.id}, {product.category}
                       </span>
                     </span>
                   </label>

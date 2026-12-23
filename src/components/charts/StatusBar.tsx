@@ -10,8 +10,8 @@ export type StatusSegment = {
 
 const TONE = {
   good: { fill: "bg-success", text: "text-success", soft: "bg-success-soft" },
-  warning: { fill: "bg-warning", text: "text-warning", soft: "bg-warning-soft" },
-  critical: { fill: "bg-danger", text: "text-danger", soft: "bg-danger-soft" },
+  warning: { fill: "bg-warning", text: "text-warning-text", soft: "bg-warning-soft" },
+  critical: { fill: "bg-danger", text: "text-danger-text", soft: "bg-danger-soft" },
 } as const;
 
 /**
@@ -32,7 +32,7 @@ export function StatusBar({
 
   if (total <= 0) {
     return (
-      <div className="px-2 py-6 text-center text-sm text-textMuted">
+      <div className="px-2 py-6 text-center text-[13.5px] text-textMuted">
         Nothing in the catalog yet.
       </div>
     );
@@ -41,21 +41,21 @@ export function StatusBar({
   return (
     <div className="space-y-3 px-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-2xl font-bold tabular-nums tracking-tight text-textStrong">
+        <span className="figure text-[26px] font-semibold leading-[30px] text-ink">
           {total.toLocaleString()}
         </span>
-        <span className="text-xs text-textMuted">{totalLabel}</span>
+        <span className="text-[12.5px] text-textMuted">{totalLabel}</span>
       </div>
 
       {/* A 2px surface gap between segments keeps adjacent fills from reading as
           one continuous block. */}
-      <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full">
+      <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-[3px]">
         {segments
           .filter((segment) => segment.value > 0)
           .map((segment) => (
             <span
               key={segment.label}
-              className={clsx("block h-full first:rounded-l-full last:rounded-r-full", TONE[segment.tone].fill)}
+              className={clsx("block h-full", TONE[segment.tone].fill)}
               style={{ width: `${(segment.value / total) * 100}%` }}
               aria-hidden
             />
@@ -68,16 +68,16 @@ export function StatusBar({
           const share = total > 0 ? (segment.value / total) * 100 : 0;
           return (
             <li key={segment.label} className="flex items-center gap-2.5">
-              <span className={clsx("rounded-md p-1", TONE[segment.tone].soft, TONE[segment.tone].text)}>
+              <span className={clsx("inline-flex", TONE[segment.tone].text)}>
                 <Icon className="size-3.5" aria-hidden />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm text-textStrong">
+              <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">
                 {segment.label}
               </span>
-              <span className="text-sm font-semibold tabular-nums text-textStrong">
+              <span className="text-[13.5px] font-medium tabular-nums text-ink">
                 {segment.value.toLocaleString()}
               </span>
-              <span className="w-12 text-right text-xs tabular-nums text-textMuted">
+              <span className="w-12 text-right text-[12.5px] tabular-nums text-textMuted">
                 {share.toFixed(1)}%
               </span>
             </li>

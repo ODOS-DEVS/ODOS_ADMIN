@@ -36,31 +36,33 @@ import { TABLE_ACTIONS_COLUMN_CLASS_WIDE } from "@/components/ui/IconButton";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useQueueSearchParams } from "@/hooks/useQueueSearchParams";
 import { useToast } from "@/hooks/useToast";
 import type { AdminOrderDetail, Order, OrderStatus } from "@/types";
+import { formatMoney } from "@/utils/money";
+import {
+  orderStatusOptionsFor,
+  statusUpdateErrorToast,
+  statusUpdateSuccessDescription,
+} from "@/utils/orderStatusUpdate";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { exportCsv } from "@/utils/exportCsv";
 import { formatPaginationRange } from "@/utils/paginationUi";
 import { resolveAdminMediaUrl } from "@/utils/media";
 
-const orderStatusOptions: Array<{ label: string; value: OrderStatus }> = [
-  { label: "Pending", value: "pending" },
-  { label: "Confirmed", value: "confirmed" },
-  { label: "Processing", value: "processing" },
-  { label: "Ready", value: "ready" },
-  { label: "Out for delivery", value: "out_for_delivery" },
-  { label: "Delivered", value: "delivered" },
-  { label: "Cancelled", value: "cancelled" },
-];
 
 export function FullOrdersPage() {
   const { token } = useAdminAuth();
+  const { allows, deniedReason } = useAdminPermissions();
+  const canUpdateStatus = allows("ordersUpdateStatus");
+  const cancelDenied = deniedReason("ordersCancel");
   const navigate = useNavigate();
   const { showToast } = useToast();
   const {
@@ -123,7 +125,7 @@ export function FullOrdersPage() {
   }, [orders]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredOrders.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const [metrics, setMetrics] = useState<AdminKpiMetrics | null>(null);
@@ -261,17 +263,13 @@ export function FullOrdersPage() {
       replaceItem(updated);
       showToast({
         title: "Order updated",
-        description: `${editingOrder.orderNumber} is now ${pendingStatus}.`,
+        description: statusUpdateSuccessDescription(editingOrder, pendingStatus),
         tone: "success",
       });
       setEditingOrder(null);
       setOverrideNote("");
     } catch (updateError) {
-      showToast({
-        title: "Unable to update order",
-        description: updateError instanceof Error ? updateError.message : "Please try again.",
-        tone: "error",
-      });
+      showToast({ ...statusUpdateErrorToast(updateError, pendingStatus), tone: "error" });
     } finally {
       setActionLoading(false);
     }
@@ -286,10 +284,8 @@ export function FullOrdersPage() {
         className: "min-w-[11rem]",
         render: (order) => (
           <div className="min-w-0">
-            <p className="truncate font-mono text-[13px] font-semibold text-textStrong">
-              {order.orderNumber}
-            </p>
-            <p className="mt-0.5 text-xs text-textMuted">{formatDateTime(order.createdAt)}</p>
+            <p className="ref-id truncate">{order.orderNumber}</p>
+            <p className="mt-0.5 text-[12.5px] text-textMuted">{formatDateTime(order.createdAt)}</p>
           </div>
         ),
       },
@@ -300,8 +296,8 @@ export function FullOrdersPage() {
         className: "min-w-[11rem] max-w-[15rem]",
         render: (order) => (
           <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{order.customerName}</p>
-            <p className="truncate text-xs text-textMuted">{order.storeName}</p>
+            <p className="truncate text-ink">{order.customerName}</p>
+            <p className="truncate text-[12.5px] text-textMuted">{order.storeName}</p>
           </div>
         ),
       },
@@ -309,11 +305,9 @@ export function FullOrdersPage() {
         key: "amount",
         header: "Amount",
         sortable: true,
-        className: "whitespace-nowrap",
+        className: "whitespace-nowrap text-right",
         render: (order) => (
-          <p className="font-semibold tabular-nums text-textStrong">
-            {formatCurrency(order.totalAmount)}
-          </p>
+          <p className="text-right tabular-nums text-ink">{formatMoney(order.totalAmount)}</p>
         ),
       },
       {
@@ -335,21 +329,26 @@ export function FullOrdersPage() {
       },
       {
         key: "actions",
-        header: "Action",
+        header: "Actions",
         className: TABLE_ACTIONS_COLUMN_CLASS_WIDE,
         render: (order) => (
           <OrderTableActions
             onQuickView={() => void handleViewOrder(order)}
             onOpenDetail={() => navigate(`/orders/full/${order.id}`)}
-            onUpdateStatus={() => {
-              setEditingOrder(order);
-              setPendingStatus(order.status);
-            }}
+            // Without orders.update the API refuses every change, so the action isn't offered.
+            onUpdateStatus={
+              canUpdateStatus
+                ? () => {
+                    setEditingOrder(order);
+                    setPendingStatus(order.status);
+                  }
+                : undefined
+            }
           />
         ),
       },
     ],
-    [handleViewOrder, navigate],
+    [handleViewOrder, navigate, canUpdateStatus],
   );
 
   if (isLoading && orders.length === 0) {
@@ -360,7 +359,7 @@ export function FullOrdersPage() {
     <div className="space-y-4">
       <AdminFullHeader
         eyebrow="Orders"
-        title="Order list"
+        title="Orders"
         description="Track fulfilment, payment and delivery across every store."
         backRoute="/orders"
         onRefresh={() => void refresh()}
@@ -376,7 +375,7 @@ export function FullOrdersPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat
           label="Orders this month"
           value={metrics ? metrics.monthOrders.toLocaleString() : "—"}
@@ -420,73 +419,69 @@ export function FullOrdersPage() {
         />
       </div>
 
-      <DirectoryToolbar
-        search={
-          <SearchInput
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Order number, customer or store"
-            className="h-10 py-0"
-          />
-        }
-        filters={
-          <FilterSelect
-            value={paymentFilter}
-            onChange={(event) => setPaymentFilter(event.target.value)}
-            options={[
-              { label: "All payments", value: "all" },
-              { label: "Paid", value: "paid" },
-              { label: "Pending", value: "pending" },
-              { label: "Failed", value: "failed" },
-              { label: "Part refunded", value: "partially_refunded" },
-              { label: "Refunded", value: "refunded" },
-            ]}
-            className="h-10"
-          />
-        }
-        trailing={
-          <SegmentedTabs
-            ariaLabel="Filter orders by status"
-            tabs={statusTabs}
-            value={statusFilter}
-            onChange={setStatusFilter}
-          />
-        }
-      />
-
-      <section className="animate-fade-up rounded-2xl border border-line bg-surface opacity-0 shadow-card">
-        <header className="flex flex-col gap-3 border-b border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="min-w-0 rounded-card border border-line bg-surface">
+        <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-textStrong">
-              All orders{" "}
-              <span className="tabular-nums font-normal text-textMuted">
-                ({visibleOrders.length})
+            <h2 className="font-display text-base font-semibold leading-6 text-ink">
+              All orders
+              <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">
+                {visibleOrders.length}
               </span>
             </h2>
-            <p className="mt-0.5 text-xs text-textMuted">{listSummary}</p>
+            <p className="mt-0.5 text-[13px] text-textMuted">{listSummary}</p>
           </div>
           <Button
             variant="secondary"
             leftIcon={<Download className="size-4" />}
             onClick={() => exportOrders(visibleOrders)}
             disabled={visibleOrders.length === 0}
-            className="h-10 py-0"
           >
             Export page
           </Button>
         </header>
+
+        <DirectoryToolbar
+          search={
+            <SearchInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Order number, customer or store"
+            />
+          }
+          filters={
+            <FilterSelect
+              value={paymentFilter}
+              onChange={(event) => setPaymentFilter(event.target.value)}
+              options={[
+                { label: "All payments", value: "all" },
+                { label: "Paid", value: "paid" },
+                { label: "Pending", value: "pending" },
+                { label: "Failed", value: "failed" },
+                { label: "Part refunded", value: "partially_refunded" },
+                { label: "Refunded", value: "refunded" },
+              ]}
+            />
+          }
+          trailing={
+            <SegmentedTabs
+              ariaLabel="Filter orders by status"
+              tabs={statusTabs}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
+          }
+        />
 
         {error ? (
           <div className="p-4">
             <ErrorState description={error} onRetry={() => void refresh()} />
           </div>
         ) : isLoading ? (
-          <div className="p-4">
-            <LoadingState label="Loading orders..." />
-          </div>
+          <TableSkeleton label="Loading orders…" />
         ) : (
           <>
             <DirectoryTable
+      onRowClick={(order) => navigate(`/orders/full/${order.id}`)}
               columns={orderColumns}
               data={visibleOrders}
               keyExtractor={(order) => order.id}
@@ -496,12 +491,10 @@ export function FullOrdersPage() {
               sort={sort}
               onSortChange={changeSort}
               emptyState={
-                <div className="p-4">
-                  <EmptyState
-                    title="No orders found"
-                    description="Clear the filters or try another search."
-                  />
-                </div>
+                <EmptyState
+                  title="No orders match these filters"
+                  description="Clear the filters or try another search."
+                />
               }
             />
             <DirectoryFooter
@@ -510,7 +503,7 @@ export function FullOrdersPage() {
               onPageChange={goToPage}
               hasMore={hasMore}
               isLoading={isLoadingPage}
-              loadedLabel={`per page · ${orders.length} loaded`}
+              loadedLabel={`per page, ${orders.length} loaded`}
             />
           </>
         )}
@@ -551,7 +544,7 @@ export function FullOrdersPage() {
           <DetailStack>
             <DetailHero
               title={selectedOrder.orderNumber}
-              meta={`${selectedOrder.storeName} · ${formatDateTime(selectedOrder.placedAt)}`}
+              meta={`${selectedOrder.storeName}, ${formatDateTime(selectedOrder.placedAt)}`}
               badges={
                 <>
                   <StatePill label={labelForStatus(selectedOrder.status)} tone={toneForStatus(selectedOrder.status)} />
@@ -644,7 +637,7 @@ export function FullOrdersPage() {
                     value={
                       [selectedOrder.paymentNetwork, selectedOrder.paymentPhone]
                         .filter(Boolean)
-                        .join(" · ") || "Not provided"
+                        .join(", ") || "Not provided"
                     }
                   />
                   <DetailField
@@ -688,7 +681,7 @@ export function FullOrdersPage() {
                         <p className="text-xs text-textMuted">{formatDateTime(request.createdAt)}</p>
                       </div>
                       <p className="text-sm text-textMuted">
-                        {request.requestType} · Qty {request.quantity} · {request.reason}
+                        {request.requestType}, Qty {request.quantity}, {request.reason}
                       </p>
                       {request.details ? (
                         <p className="text-sm text-textMuted">{request.details}</p>
@@ -746,7 +739,7 @@ export function FullOrdersPage() {
                         <div>
                           <p className="font-medium text-textStrong">{item.title}</p>
                           <p className="text-sm text-textMuted">
-                            {item.category ?? "Uncategorised"} · Qty {item.quantity}
+                            {item.category ?? "Uncategorised"}, Qty {item.quantity}
                           </p>
                         </div>
                         <div className="text-right text-sm">
@@ -760,7 +753,7 @@ export function FullOrdersPage() {
                         <DetailField
                           label="Variant"
                           value={
-                            [item.selectedColor, item.selectedSize].filter(Boolean).join(" · ") ||
+                            [item.selectedColor, item.selectedSize].filter(Boolean).join(", ") ||
                             "—"
                           }
                         />
@@ -807,17 +800,20 @@ export function FullOrdersPage() {
             value={pendingStatus}
             onChange={(event) => setPendingStatus(event.target.value as OrderStatus)}
           >
-            {orderStatusOptions.map((option) => (
+            {orderStatusOptionsFor(editingOrder?.status ?? pendingStatus, cancelDenied === null).map((option) => (
               <option key={option.value} value={option.value} className="bg-panel">
                 {option.label}
               </option>
             ))}
           </select>
+          {cancelDenied && editingOrder?.status !== "cancelled" ? (
+            <p className="text-xs text-textMuted">Cancelling isn't offered here. {cancelDenied}</p>
+          ) : null}
           {pendingStatus === "delivered" ? (
             <FormField
               label="Override reason"
               required
-              helper="The customer normally confirms delivery themselves (or it auto-releases after 48h) — explain why you're force-completing it here instead."
+              helper="Customers usually confirm delivery themselves, or it releases after 48 hours. Say why you're completing it."
             >
               <textarea
                 className="app-textarea"

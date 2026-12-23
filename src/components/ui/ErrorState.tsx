@@ -6,24 +6,26 @@ type ErrorStateProps = {
   title?: string;
   description: string;
   onRetry?: () => void;
+  retryLabel?: string;
 };
 
 export function ErrorState({
-  title = "Something went wrong",
+  title = "Couldn't load this",
   description,
   onRetry,
+  retryLabel = "Retry",
 }: ErrorStateProps) {
   return (
-    <div className="rounded-2xl border border-danger/20 bg-danger-soft px-6 py-12 text-center">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
-        <AlertTriangle className="size-5" />
-      </div>
-      <h3 className="mt-4 text-lg font-semibold text-textStrong">{title}</h3>
-      <p className="mx-auto mt-2 max-w-xl text-sm text-textMuted">{description}</p>
+    <div role="alert" className="rounded-card border border-line bg-surface px-6 py-10 text-center">
+      <h3 className="inline-flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <AlertTriangle className="size-4 shrink-0 text-danger-text" aria-hidden />
+        {title}
+      </h3>
+      <p className="mx-auto mt-1.5 max-w-[60ch] text-[13.5px] text-textMuted">{description}</p>
       {onRetry ? (
-        <div className="mt-5 flex justify-center">
-          <Button variant="danger" onClick={onRetry}>
-            Try again
+        <div className="mt-4 flex justify-center">
+          <Button variant="secondary" onClick={onRetry}>
+            {retryLabel}
           </Button>
         </div>
       ) : null}

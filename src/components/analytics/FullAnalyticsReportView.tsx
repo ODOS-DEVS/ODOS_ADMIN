@@ -23,6 +23,7 @@ import type {
   VendorApplication,
 } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { labelForLedgerKind } from "@/utils/ledgerKinds";
 
 const REPORT_SECTIONS = [
   { id: "executive", label: "Executive" },
@@ -119,12 +120,12 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
         </SectionCard>
       ) : null}
 
-      <div key={activeSection} className="animate-fade-up opacity-0" style={{ animationDelay: "0ms" }}>
+      <div key={activeSection} className="">
       {activeSection === "executive" ? (
         <SectionCard
           compact
           title="Executive summary"
-          description={`Platform-wide owner report · generated ${formatDateTime(report.loadedAt)}`}
+          description={`Platform-wide owner report, generated ${formatDateTime(report.loadedAt)}`}
         >
           <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
             <StatGrid
@@ -195,7 +196,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             />
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Order status distribution
                 </p>
                 <DistributionList
@@ -205,20 +206,20 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                 />
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Payment status distribution
                 </p>
                 <DistributionList
                   items={breakdowns.paymentStatus}
                   emptyLabel="No payment statuses recorded."
-                  tone="sky"
+                  tone="accent"
                 />
               </div>
             </div>
           </div>
 
           <div className="mt-5">
-            <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+            <p className="mb-2 text-xs font-semibold text-textMuted">
               Recent orders
             </p>
             <DataTable<Order>
@@ -344,7 +345,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
               </div>
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-line px-3 py-5 text-xs text-textMuted">
+            <p className="rounded-card border border-line px-3 py-5 text-xs text-textMuted">
               Finance overview unavailable. Treasury metrics appear once checkout payments are recorded.
             </p>
           )}
@@ -374,23 +375,23 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             />
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Transaction status
                 </p>
                 <DistributionList
                   items={breakdowns.paymentTransactionStatus}
                   emptyLabel="No payment transactions."
-                  tone="emerald"
+                  tone="accent"
                 />
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">
+                <p className="mb-2 text-xs font-semibold text-textMuted">
                   Paid provider mix
                 </p>
                 <DistributionList
                   items={breakdowns.paymentProviders}
                   emptyLabel="No paid provider activity."
-                  tone="sky"
+                  tone="accent"
                 />
               </div>
             </div>
@@ -410,7 +411,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             <DistributionList
               items={breakdowns.ledgerKinds}
               emptyLabel="No ledger entries."
-              tone="amber"
+              tone="accent"
             />
             <StatGrid
               columns={2}
@@ -439,7 +440,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                   render: (entry) => (
                     <div>
                       <p className="font-medium">{entry.title}</p>
-                      <p className="text-xs text-textMuted">{entry.kind}</p>
+                      <p className="text-xs text-textMuted">{labelForLedgerKind(entry.kind)}</p>
                     </div>
                   ),
                 },
@@ -497,9 +498,9 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
               ]}
             />
             <div className="space-y-4">
-              <DistributionBlock title="Account status" items={breakdowns.accountStatus} tone="sky" />
-              <DistributionBlock title="Store status" items={breakdowns.storeStatus} tone="emerald" />
-              <DistributionBlock title="Product status" items={breakdowns.productStatus} tone="fuchsia" />
+              <DistributionBlock title="Account status" items={breakdowns.accountStatus} tone="accent" />
+              <DistributionBlock title="Store status" items={breakdowns.storeStatus} tone="accent" />
+              <DistributionBlock title="Product status" items={breakdowns.productStatus} tone="accent" />
             </div>
           </div>
         </SectionCard>
@@ -537,12 +538,12 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
               <DistributionBlock
                 title="Vendor status"
                 items={breakdowns.vendorStatus}
-                tone="emerald"
+                tone="accent"
               />
               <DistributionBlock
                 title="Application status"
                 items={breakdowns.vendorApplicationStatus}
-                tone="amber"
+                tone="accent"
               />
               <DistributionBlock title="Payout status" items={breakdowns.payoutStatus} tone="accent" />
             </div>
@@ -630,9 +631,9 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-line bg-surface px-4 py-3"
+                className="rounded-card border border-line bg-surface px-4 py-3"
               >
-                <p className="text-[10px] font-semibold text-textSubtle">
+                <p className="text-xs font-semibold text-textSubtle">
                   {item.label}
                 </p>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-textStrong">{item.value}</p>
@@ -641,17 +642,17 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
-              <DistributionBlock title="Return status" items={breakdowns.returnStatus} tone="amber" />
+            <div className="rounded-card border border-line p-4">
+              <DistributionBlock title="Return status" items={breakdowns.returnStatus} tone="accent" />
             </div>
-            <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
-              <DistributionBlock title="Support status" items={breakdowns.supportStatus} tone="sky" />
+            <div className="rounded-card border border-line p-4">
+              <DistributionBlock title="Support status" items={breakdowns.supportStatus} tone="accent" />
             </div>
-            <div className="rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+            <div className="rounded-card border border-line p-4">
               <DistributionBlock
                 title="Notification types"
                 items={breakdowns.notificationTypes}
-                tone="fuchsia"
+                tone="accent"
               />
             </div>
           </div>
@@ -897,11 +898,11 @@ function DistributionBlock({
 }: {
   title: string;
   items: Array<{ key: string; label: string; count: number }>;
-  tone: "sky" | "amber" | "emerald" | "accent" | "fuchsia";
+  tone: "sky" | "amber" | "emerald" | "accent" | "fuchsia" | "neutral";
 }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-textMuted">{title}</p>
+      <p className="mb-2 text-xs font-semibold text-textMuted">{title}</p>
       <DistributionList items={items} emptyLabel={`No ${title.toLowerCase()} data.`} tone={tone} />
     </div>
   );
@@ -909,12 +910,12 @@ function DistributionBlock({
 
 function PaymentRow({ payment }: { payment: AdminPaymentTransaction }) {
   return (
-    <div className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5">
+    <div className="rounded-card border border-line px-3 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-textStrong">{payment.orderNumber}</p>
           <p className="truncate text-xs text-textMuted">
-            {payment.provider} · {payment.reference}
+            {payment.provider}, {payment.reference}
           </p>
         </div>
         <StatusBadge status={payment.status} />
@@ -931,7 +932,7 @@ function PaymentRow({ payment }: { payment: AdminPaymentTransaction }) {
 
 function NotificationRow({ notification }: { notification: NotificationItem }) {
   return (
-    <div className="rounded-xl border border-line bg-surfaceMuted px-3 py-2.5">
+    <div className="rounded-card border border-line px-3 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-textStrong">{notification.title}</p>
@@ -941,7 +942,7 @@ function NotificationRow({ notification }: { notification: NotificationItem }) {
         </div>
         <StatusBadge status={notification.read ? "active" : "unread"} />
       </div>
-      <p className="mt-1.5 text-[11px] text-textMuted">{formatDateTime(notification.createdAt)}</p>
+      <p className="mt-1.5 text-xs text-textMuted">{formatDateTime(notification.createdAt)}</p>
     </div>
   );
 }

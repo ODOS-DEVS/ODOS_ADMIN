@@ -42,7 +42,7 @@ function MethodFields({
   onEnabledChange: (value: boolean) => void;
 }) {
   return (
-    <div className="rounded-panel border border-line bg-surfaceMuted p-5">
+    <div className="rounded-card border border-line bg-surfaceMuted p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-textStrong">{title}</p>
@@ -178,7 +178,7 @@ export function DeliverySettingsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Operations"
-        title="Delivery settings"
+        title="Delivery"
         description="Control shipping fees, free-delivery thresholds, same-day regions, and the labels shoppers see at checkout."
       />
 
@@ -301,22 +301,22 @@ export function DeliverySettingsPage() {
               <p className="text-textMuted">
                 Last updated {formatDateTime(settings.updatedAt)}
               </p>
-              <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
+              <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Standard</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.economyTitle} · {formatCurrency(draft.economyFee)} · free over {formatCurrency(draft.freeShippingThreshold)}
+                  {draft.economyTitle}, {formatCurrency(draft.economyFee)}, free over {formatCurrency(draft.freeShippingThreshold)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
+              <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Express</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.expressTitle} · {formatCurrency(draft.expressFee)} · {draft.expressEta}
+                  {draft.expressTitle}, {formatCurrency(draft.expressFee)}, {draft.expressEta}
                 </p>
               </div>
-              <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
+              <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Same-day</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.sameDayTitle} · {formatCurrency(draft.sameDayFee)} · before {draft.sameDayCutoffHour}:00 in eligible regions
+                  {draft.sameDayTitle}, {formatCurrency(draft.sameDayFee)}, before {draft.sameDayCutoffHour}:00 in eligible regions
                 </p>
               </div>
             </div>

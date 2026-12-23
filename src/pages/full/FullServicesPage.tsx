@@ -4,16 +4,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PROVIDER_VERIFICATIONS,
   SERVICE_LISTING_STATUSES,
+  TIME_WINDOW_LABELS,
   createServiceCategory,
   deactivateServiceCategory,
   getServiceBookingsPage,
   getServiceCategories,
   getServiceListingsPage,
   getServicesOverview,
-  setProviderVerification,
   resolveBookingDispute,
+  setProviderVerification,
   setServiceListingStatus,
-  updateServiceCategory,
   type DisputeOutcome,
   type ProviderVerification,
   type ServiceBooking,
@@ -21,8 +21,10 @@ import {
   type ServiceListing,
   type ServiceListingStatus,
   type ServicesOverview,
+  updateServiceCategory,
 } from "@/api/adminServicesApi";
 import { AdminFullHeader } from "@/components/admin/AdminShell";
+import { DisputeDeskPanel } from "./DisputeDeskPanel";
 import { ProviderApplicationsPanel } from "./ProviderApplicationsPanel";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import { MetricStat } from "@/components/directory/MetricStat";
@@ -30,16 +32,18 @@ import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
 import { StatePill } from "@/components/directory/StatePill";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDate } from "@/utils/format";
 
-type PageView = "listings" | "providers" | "categories" | "bookings";
+type PageView = "listings" | "providers" | "categories" | "bookings" | "disputes";
 
 const EMPTY_CATEGORY = {
   slug: "",
@@ -57,6 +61,15 @@ const NEEDS_REASON: ServiceListingStatus = "rejected";
 export function FullServicesPage() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  // SEC-001 moved every write on this page behind its own permission. A role
+  // that can open the page (services.view) is offered only what it can do, and
+  // told in words why the rest is missing — not a 403 toast per button.
+  const { allows, deniedReason } = useAdminPermissions();
+  const canModerate = allows("servicesModerate");
+  const canVerify = allows("servicesVerifyProviders");
+  const canManageCategories = allows("servicesManageCategories");
+  const canSeeBookings = allows("servicesViewBookings");
+  const canSettle = allows("servicesSettleDisputes");
 
   const [view, setView] = useState<PageView>("listings");
   const [overview, setOverview] = useState<ServicesOverview | null>(null);
@@ -95,7 +108,7 @@ export function FullServicesPage() {
   const bookings = usePaginatedAdminList<ServiceBooking>({
     loadPage: getServiceBookingsPage,
     getId: (row) => row.id,
-    enabled: view === "bookings",
+    enabled: view === "bookings" && canSeeBookings,
   });
 
   const loadOverview = useCallback(async () => {
@@ -289,7 +302,7 @@ export function FullServicesPage() {
     <div className="space-y-5">
       <AdminFullHeader
         eyebrow="Marketplace"
-        title="Services"
+        title="Service marketplace"
         description="Moderate service listings, manage the taxonomy, verify providers and watch bookings."
         backRoute="/dashboard"
         onRefresh={() => {
@@ -301,7 +314,7 @@ export function FullServicesPage() {
       />
 
       {overview && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="kpi-strip">
           <MetricStat
             label="Pending review"
             value={String(overview.listingsPendingReview)}
@@ -331,7 +344,7 @@ export function FullServicesPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3 [&>*]:min-w-0 [&>*]:max-w-full">
         <SegmentedTabs
           ariaLabel="Services view"
           value={view}
@@ -340,11 +353,19 @@ export function FullServicesPage() {
             { value: "listings", label: "Listings" },
             { value: "providers", label: "Providers" },
             { value: "categories", label: "Categories" },
-            { value: "bookings", label: "Bookings" },
+            // Money desks: offered only to the dispute desk and finance.
+            ...(canSeeBookings
+              ? [
+                  { value: "bookings" as const, label: "Bookings" },
+                  { value: "disputes" as const, label: "Disputes" },
+                ]
+              : []),
           ]}
         />
 
         {view === "providers" && <ProviderApplicationsPanel />}
+
+        {view === "disputes" && <DisputeDeskPanel />}
 
         {view === "listings" && (
           <>
@@ -366,7 +387,7 @@ export function FullServicesPage() {
           </>
         )}
 
-        {view === "categories" && (
+        {view === "categories" && canManageCategories && (
           <Button
             leftIcon={<Plus className="size-4" />}
             onClick={() => {
@@ -379,6 +400,23 @@ export function FullServicesPage() {
           </Button>
         )}
       </div>
+
+      {view === "listings" && (!canModerate || !canVerify) && (
+        <InlineAlert>
+          You can read listings.{" "}
+          {[!canModerate && deniedReason("servicesModerate"), !canVerify && deniedReason("servicesVerifyProviders")]
+            .filter(Boolean)
+            .join(" ")}
+        </InlineAlert>
+      )}
+
+      {view === "categories" && !canManageCategories && (
+        <InlineAlert>You can read the taxonomy. {deniedReason("servicesManageCategories")}</InlineAlert>
+      )}
+
+      {view === "bookings" && !canSettle && (
+        <InlineAlert>{deniedReason("servicesSettleDisputes")}</InlineAlert>
+      )}
 
       {view === "listings" && (
         <DirectorySection<ServiceListing>
@@ -400,7 +438,7 @@ export function FullServicesPage() {
                 <div className="min-w-0">
                   <p className="truncate font-medium text-textStrong">{row.title}</p>
                   <p className="truncate text-[12.5px] text-textMuted">
-                    {categoryTitle(row.categoryId)} · {row.slug}
+                    {categoryTitle(row.categoryId)}, {row.slug}
                   </p>
                 </div>
               ),
@@ -411,7 +449,11 @@ export function FullServicesPage() {
               render: (row) =>
                 row.pricingModel === "quote"
                   ? "On request"
-                  : `${formatCurrency(row.basePrice)}${row.pricingModel === "hourly" ? "/hr" : ""}`,
+                  : // The price a customer would actually see. `basePrice`
+                    // disagreed with the storefront wherever a menu existed.
+                    `${formatCurrency(row.fromPrice ?? row.basePrice)}${
+                      row.pricingModel === "hourly" ? "/hr" : ""
+                    }`,
             },
             {
               key: "bookings",
@@ -419,7 +461,7 @@ export function FullServicesPage() {
               render: (row) => (
                 <span className="tabular-nums">
                   {row.bookingCount}
-                  {row.reviewCount > 0 && row.rating ? ` · ${row.rating.toFixed(1)}★` : ""}
+                  {row.reviewCount > 0 && row.rating ? `, ${row.rating.toFixed(1)}★` : ""}
                 </span>
               ),
             },
@@ -434,6 +476,7 @@ export function FullServicesPage() {
               className: "text-right",
               render: (row) => (
                 <div className="flex justify-end gap-1.5">
+                  {canModerate && (
                   <Button
                     variant="ghost"
                     onClick={() => {
@@ -445,10 +488,13 @@ export function FullServicesPage() {
                   >
                     Moderate
                   </Button>
-                  <Button variant="ghost" onClick={() => void handleVerify(row, "verified")}>
-                    <BadgeCheck className="size-4" />
-                    <span className="sr-only">Verify provider for {row.title}</span>
-                  </Button>
+                  )}
+                  {canVerify && (
+                    <Button variant="ghost" onClick={() => void handleVerify(row, "verified")}>
+                      <BadgeCheck className="size-4" />
+                      <span className="sr-only">Verify provider for {row.title}</span>
+                    </Button>
+                  )}
                 </div>
               ),
             },
@@ -502,7 +548,8 @@ export function FullServicesPage() {
               key: "actions",
               header: "",
               className: "text-right",
-              render: (row) => (
+              render: (row) =>
+                canManageCategories ? (
                 <div className="flex justify-end gap-1.5">
                   <Button
                     variant="ghost"
@@ -529,7 +576,7 @@ export function FullServicesPage() {
                     </Button>
                   )}
                 </div>
-              ),
+                ) : null,
             },
           ]}
         />
@@ -550,12 +597,46 @@ export function FullServicesPage() {
             {
               key: "number",
               header: "Booking",
-              render: (row) => <span className="font-medium text-textStrong">{row.bookingNumber}</span>,
+              render: (row) => (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-textStrong">
+                    {row.serviceTitle ?? row.bookingNumber}
+                    {row.packageTitle && (
+                      <span className="font-normal text-textMuted">, {row.packageTitle}</span>
+                    )}
+                  </p>
+                  <p className="truncate text-xs text-textMuted">
+                    {row.customerName ?? "Customer"}, {row.bookingNumber}
+                    {/* Where it came from, as the vendor and shopper lists
+                        already show. An operator reading a dispute needs to
+                        know whether a price was quoted or taken off the menu. */}
+                    {row.quotationReference ? `, from ${row.quotationReference}` : ""}
+                  </p>
+                </div>
+              ),
             },
             {
               key: "when",
-              header: "Scheduled",
-              render: (row) => (row.scheduledStartAt ? formatDate(row.scheduledStartAt) : "Not scheduled"),
+              header: "When",
+              render: (row) => {
+                if (row.scheduledStartAt) return formatDate(row.scheduledStartAt);
+                // "Not scheduled" was wrong on a by-request booking: there is
+                // no slot, but the customer did name a day, and an operator
+                // reading a complaint needs to know which.
+                if (row.preferredDate) {
+                  const windowLabel = row.preferredTimeWindow
+                    ? TIME_WINDOW_LABELS[row.preferredTimeWindow]
+                    : null;
+                  return (
+                    <span className="text-xs text-textStrong">
+                      {formatDate(row.preferredDate)}
+                      {windowLabel ? `, ${windowLabel}` : ""}
+                      <span className="block text-textMuted">requested</span>
+                    </span>
+                  );
+                }
+                return <span className="text-textMuted">No date chosen</span>;
+              },
             },
             {
               key: "amount",
@@ -580,7 +661,7 @@ export function FullServicesPage() {
               header: "",
               className: "text-right",
               render: (row) =>
-                row.status === "disputed" ? (
+                row.status === "disputed" && canSettle ? (
                   <Button
                     variant="ghost"
                     onClick={() => {
@@ -642,7 +723,7 @@ export function FullServicesPage() {
               onChange={(event) => setModerationReason(event.target.value)}
               maxLength={500}
               rows={3}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
               placeholder="What the provider needs to change."
             />
           </label>
@@ -683,7 +764,7 @@ export function FullServicesPage() {
             <input
               value={categoryForm.title}
               onChange={(event) => setCategoryForm((f) => ({ ...f, title: event.target.value }))}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
           <label className="block">
@@ -691,7 +772,7 @@ export function FullServicesPage() {
             <input
               value={categoryForm.slug}
               onChange={(event) => setCategoryForm((f) => ({ ...f, slug: event.target.value }))}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
           <label className="block sm:col-span-2">
@@ -699,7 +780,7 @@ export function FullServicesPage() {
             <input
               value={categoryForm.subtitle}
               onChange={(event) => setCategoryForm((f) => ({ ...f, subtitle: event.target.value }))}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
           <label className="block">
@@ -724,7 +805,7 @@ export function FullServicesPage() {
                 setCategoryForm((f) => ({ ...f, sortOrder: Number(event.target.value.replace(/[^0-9]/g, "")) || 0 }))
               }
               inputMode="numeric"
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
             />
           </label>
         </div>
@@ -748,14 +829,14 @@ export function FullServicesPage() {
       >
         <div className="space-y-4">
           {resolving && (
-            <p className="rounded-xl border border-line bg-surfaceMuted/60 p-3 text-[13px] text-textMuted">
+            <p className="rounded-card border border-line p-3 text-[13px] text-textMuted">
               {formatCurrency(resolving.amountPaid)} is held on this booking.
             </p>
           )}
 
           <fieldset className="space-y-2">
             <legend className="mb-1 text-[13px] font-medium text-textStrong">Outcome</legend>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line p-3">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line p-3">
               <input
                 type="radio"
                 name="outcome"
@@ -765,7 +846,7 @@ export function FullServicesPage() {
               />
               <span>
                 <span className="block text-[13.5px] font-medium text-textStrong">
-                  The work stands — release to the provider
+                  The work stands: release to the provider
                 </span>
                 <span className="block text-[12.5px] text-textMuted">
                   Pays out through the ordinary escrow path; the ledger entry is identical to a customer
@@ -773,7 +854,7 @@ export function FullServicesPage() {
                 </span>
               </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line p-3">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line p-3">
               <input
                 type="radio"
                 name="outcome"
@@ -783,7 +864,7 @@ export function FullServicesPage() {
               />
               <span>
                 <span className="block text-[13.5px] font-medium text-textStrong">
-                  The work does not stand — hold for refund
+                  The work does not stand: hold for refund
                 </span>
                 <span className="block text-[12.5px] text-textMuted">
                   The hold is <strong>not</strong> released. Funds stay in treasury for the existing refund
@@ -800,7 +881,7 @@ export function FullServicesPage() {
               onChange={(event) => setDisputeNote(event.target.value)}
               maxLength={500}
               rows={3}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
+              className="w-full rounded-card border border-line bg-surface px-3 py-2 text-[13.5px] focus:border-accent focus:outline-none"
               placeholder="What was decided, and on what evidence."
             />
             <span className="mt-1 block text-[12px] text-textMuted">

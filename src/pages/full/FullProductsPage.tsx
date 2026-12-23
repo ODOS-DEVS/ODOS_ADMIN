@@ -34,9 +34,11 @@ import {
   ProductTableActions,
 } from "@/components/products/ProductsDirectoryUi";
 import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { TABLE_ACTIONS_COLUMN_CLASS_WIDE } from "@/components/ui/IconButton";
 import { Modal } from "@/components/ui/Modal";
@@ -44,6 +46,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useQueueSearchParams } from "@/hooks/useQueueSearchParams";
+import { formatMoney } from "@/utils/money";
 import { useToast } from "@/hooks/useToast";
 import type { Category, Product, ProductStatus } from "@/types";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -86,6 +89,9 @@ export function FullProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [statusProduct, setStatusProduct] = useState<Product | null>(null);
   const [pendingStatus, setPendingStatus] = useState<ProductStatus>("active");
+  // Optional note for the vendor when a pending product is not approved (A5-R5).
+  const [rejectReason, setRejectReason] = useState("");
+  const isRejecting = statusProduct?.status === "pending" && pendingStatus !== "pending" && pendingStatus !== "active";
   const [actionLoading, setActionLoading] = useState(false);
   const [productDetailLoading, setProductDetailLoading] = useState(false);
   const [productDetailError, setProductDetailError] = useState<string | null>(null);
@@ -162,7 +168,7 @@ export function FullProductsPage() {
   }, [products]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredProducts.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -307,7 +313,12 @@ export function FullProductsPage() {
     if (!token || !statusProduct) return;
     setActionLoading(true);
     try {
-      const updated = await updateProductStatus(token, statusProduct.id, pendingStatus);
+      const updated = await updateProductStatus(
+        token,
+        statusProduct.id,
+        pendingStatus,
+        isRejecting ? rejectReason : undefined,
+      );
       replaceItem(updated);
       setSelectedProduct((current) => (current?.id === updated.id ? updated : current));
       showToast({
@@ -316,6 +327,7 @@ export function FullProductsPage() {
         tone: "success",
       });
       setStatusProduct(null);
+      setRejectReason("");
     } catch (updateError) {
       showToast({
         title: "Unable to update product",
@@ -358,17 +370,17 @@ export function FullProductsPage() {
     () => [
       {
         key: "product",
-        header: "Product name",
+        header: "Product",
         sortable: true,
         className: "min-w-[15rem]",
         render: (product) => (
           <div className="flex min-w-0 items-center gap-3">
             <ProductMark name={product.name} imageUrl={product.images[0]} />
             <div className="min-w-0">
-              <p className="truncate font-medium text-textStrong">{product.name}</p>
-              <p className="truncate text-xs text-textMuted">
+              <p className="truncate text-ink">{product.name}</p>
+              <p className="truncate text-[12.5px] text-textMuted">
                 {product.category}
-                {product.storeName ? ` · ${product.storeName}` : ""}
+                {product.storeName ? `, ${product.storeName}` : ""}
               </p>
             </div>
           </div>
@@ -376,13 +388,13 @@ export function FullProductsPage() {
       },
       {
         key: "created",
-        header: "ID & created",
+        header: "ID, created",
         sortable: true,
         className: "min-w-[10rem]",
         render: (product) => (
           <div className="min-w-0">
-            <p className="truncate font-mono text-[13px] text-textStrong">#{product.id}</p>
-            <p className="mt-0.5 text-xs text-textMuted">{formatDate(product.createdAt)}</p>
+            <p className="ref-id truncate">#{product.id}</p>
+            <p className="mt-0.5 text-[12.5px] text-textMuted">{formatDate(product.createdAt)}</p>
           </div>
         ),
       },
@@ -390,15 +402,15 @@ export function FullProductsPage() {
         key: "price",
         header: "Price",
         sortable: true,
-        className: "whitespace-nowrap",
+        className: "w-[8rem] whitespace-nowrap text-right",
         render: (product) => (
-          <div>
-            <p className="font-semibold tabular-nums text-textStrong">
-              {formatCurrency(product.price)}
+          <div className="text-right">
+            <p className="tabular-nums text-ink">
+              {formatMoney(product.price)}
             </p>
             {product.oldPrice ? (
-              <p className="mt-0.5 text-xs tabular-nums text-textMuted line-through">
-                {formatCurrency(product.oldPrice)}
+              <p className="mt-0.5 text-[12.5px] tabular-nums text-textMuted line-through">
+                {formatMoney(product.oldPrice)}
               </p>
             ) : null}
           </div>
@@ -424,7 +436,7 @@ export function FullProductsPage() {
       },
       {
         key: "actions",
-        header: "Action",
+        header: "Actions",
         className: TABLE_ACTIONS_COLUMN_CLASS_WIDE,
         render: (product) => (
           <ProductTableActions
@@ -450,7 +462,7 @@ export function FullProductsPage() {
     <div className="space-y-4">
       <AdminFullHeader
         eyebrow="Products"
-        title="Product list"
+        title="Products"
         description="Manage inventory, pricing and availability across every store."
         backRoute="/products"
         onRefresh={() => void refresh()}
@@ -465,7 +477,7 @@ export function FullProductsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat
           label="Total products"
           value={snapshot.total.toLocaleString()}
@@ -499,66 +511,62 @@ export function FullProductsPage() {
         />
       </div>
 
-      <DirectoryToolbar
-        search={
-          <SearchInput
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Product, store or category"
-            className="h-10 py-0"
-          />
-        }
-        filters={
-          <FilterSelect
-            value={categoryFilter}
-            onChange={(event) => setCategoryFilter(event.target.value)}
-            options={categoryOptions}
-            className="h-10"
-          />
-        }
-        trailing={
-          <SegmentedTabs
-            ariaLabel="Filter products by status"
-            tabs={statusTabs}
-            value={statusFilter}
-            onChange={setStatusFilter}
-          />
-        }
-      />
-
-      <section className="animate-fade-up rounded-2xl border border-line bg-surface opacity-0 shadow-card">
-        <header className="flex flex-col gap-3 border-b border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="min-w-0 rounded-card border border-line bg-surface">
+        <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-textStrong">
-              All products{" "}
-              <span className="font-normal tabular-nums text-textMuted">
-                ({visibleProducts.length})
+            <h2 className="font-display text-base font-semibold leading-6 text-ink">
+              All products
+              <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">
+                {visibleProducts.length}
               </span>
             </h2>
-            <p className="mt-0.5 text-xs text-textMuted">{listSummary}</p>
+            <p className="mt-0.5 text-[13px] text-textMuted">{listSummary}</p>
           </div>
           <Button
             variant="secondary"
             leftIcon={<Download className="size-4" />}
             onClick={() => exportProducts(visibleProducts)}
             disabled={visibleProducts.length === 0}
-            className="h-10 py-0"
           >
             Export page
           </Button>
         </header>
+
+        <DirectoryToolbar
+          search={
+            <SearchInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Product, store or category"
+            />
+          }
+          filters={
+            <FilterSelect
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              options={categoryOptions}
+            />
+          }
+          trailing={
+            <SegmentedTabs
+              ariaLabel="Filter products by status"
+              tabs={statusTabs}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
+          }
+        />
 
         {error ? (
           <div className="p-4">
             <ErrorState description={error} onRetry={() => void refresh()} />
           </div>
         ) : isLoading ? (
-          <div className="p-4">
-            <LoadingState label="Loading products..." />
-          </div>
+          <TableSkeleton label="Loading products…" />
         ) : (
           <>
             <DirectoryTable
+      onRowClick={(product) => void openProductDetail(product)}
               columns={productColumns}
               data={visibleProducts}
               keyExtractor={(product) => product.id}
@@ -582,7 +590,7 @@ export function FullProductsPage() {
               onPageChange={goToPage}
               hasMore={hasMore}
               isLoading={isLoadingPage}
-              loadedLabel={`per page · ${products.length} loaded`}
+              loadedLabel={`per page, ${products.length} loaded`}
             />
           </>
         )}
@@ -679,7 +687,7 @@ export function FullProductsPage() {
         {selectedProduct ? (
           <DetailStack>
             {productDetailError ? (
-              <div className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">
+              <div className="rounded-control border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-[13.5px] text-danger">
                 {productDetailError}
               </div>
             ) : null}
@@ -834,7 +842,7 @@ export function FullProductsPage() {
                 label="Rating"
                 value={
                   typeof selectedProduct.rating === "number"
-                    ? `${selectedProduct.rating.toFixed(1)}${selectedProduct.reviews ? ` · ${selectedProduct.reviews}` : ""}`
+                    ? `${selectedProduct.rating.toFixed(1)}${selectedProduct.reviews ? `, ${selectedProduct.reviews}` : ""}`
                     : "Not set"
                 }
               />
@@ -889,13 +897,21 @@ export function FullProductsPage() {
         onClose={() => {
           if (!actionLoading) {
             setStatusProduct(null);
+            setRejectReason("");
           }
         }}
         title={statusProduct ? `Update ${statusProduct.name}` : "Update product"}
         description="Choose whether this product should stay pending, go live, remain hidden, or be suspended."
         footer={
           <div className="flex justify-end gap-3">
-            <Button variant="ghost" onClick={() => setStatusProduct(null)} disabled={actionLoading}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setStatusProduct(null);
+                setRejectReason("");
+              }}
+              disabled={actionLoading}
+            >
               Cancel
             </Button>
             <Button onClick={() => void handleStatusUpdate()} isLoading={actionLoading}>
@@ -920,6 +936,21 @@ export function FullProductsPage() {
             <p className="text-xs text-textMuted">
               `Active` approves the product and makes it available to ODOS shoppers. `Hidden` keeps the listing out of the app without removing the submission.
             </p>
+          ) : null}
+          {isRejecting ? (
+            <FormField
+              label="Reason (optional)"
+              helper="The vendor gets a “Product not approved” notification. Say what to fix so they can submit it again."
+            >
+              <textarea
+                className="app-textarea"
+                rows={3}
+                maxLength={500}
+                value={rejectReason}
+                onChange={(event) => setRejectReason(event.target.value)}
+                placeholder="e.g. Photos show a different brand from the title"
+              />
+            </FormField>
           ) : null}
         </div>
       </Modal>

@@ -1,7 +1,9 @@
 import {
   Area,
-  AreaChart,
+  Bar,
   CartesianGrid,
+  ComposedChart,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -9,7 +11,7 @@ import {
 } from "recharts";
 
 import { ChartEmpty } from "@/components/charts/ChartCard";
-import { CHART_INK, colorAt } from "@/components/charts/chartPalette";
+import { CHART_INK, OVERFLOW_COLOR, colorAt } from "@/components/charts/chartPalette";
 
 export type TrendSeries = {
   key: string;
@@ -19,6 +21,37 @@ export type TrendSeries = {
 };
 
 type TrendPoint = Record<string, string | number>;
+
+function isoDay(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Lays the points on the full window, one per day ending today, with zeros
+ * for days the API did not return. Two data points must not read as a trend.
+ */
+function fillDailyWindow(data: TrendPoint[], xKey: string, days: number, keys: string[]) {
+  const byDay = new Map<string, TrendPoint>();
+  for (const point of data) {
+    const raw = String(point[xKey] ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}/.test(raw)) return data; // not daily ISO data: leave as is
+    byDay.set(raw.slice(0, 10), point);
+  }
+  const today = new Date();
+  const filled: TrendPoint[] = [];
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+    const key = isoDay(day);
+    const existing = byDay.get(key);
+    const point: TrendPoint = { ...(existing ?? {}), [xKey]: key };
+    for (const seriesKey of keys) point[seriesKey] = Number(existing?.[seriesKey] ?? 0);
+    filled.push(point);
+  }
+  return filled;
+}
 
 /**
  * Change over time, one or more series, sharing a single y-axis.
@@ -37,6 +70,10 @@ export function TrendChart({
   formatX,
   height = 260,
   emptyMessage = "No activity in this period.",
+  variant = "bars",
+  fillDays,
+  integer = false,
+  ghost,
 }: {
   data: TrendPoint[];
   series: TrendSeries[];
@@ -47,35 +84,37 @@ export function TrendChart({
   formatX?: (value: string) => string;
   height?: number;
   emptyMessage?: string;
+  /** Daily bars (default) for per-day quantities; "area" for continuous values. */
+  variant?: "bars" | "area";
+  /** Zero-fill a daily series across this many days ending today. */
+  fillDays?: number;
+  /** Counts: whole-number ticks only. */
+  integer?: boolean;
+  /**
+   * The same measure for the previous period, drawn as a thin grey line
+   * behind the current series so "more or less than before" reads at a
+   * glance. Same unit, same axis; `dateKey` names the field holding the
+   * previous period's date for the tooltip.
+   */
+  ghost?: { key: string; label: string; dateKey?: string };
 }) {
-  const hasValues = data.some((point) =>
-    series.some((entry) => Number(point[entry.key] ?? 0) !== 0),
+  const hasValues = data.some(
+    (point) =>
+      series.some((entry) => Number(point[entry.key] ?? 0) !== 0) ||
+      (ghost ? Number(point[ghost.key] ?? 0) !== 0 : false),
   );
 
   if (data.length === 0 || !hasValues) {
     return <ChartEmpty message={emptyMessage} />;
   }
+  const points = fillDays
+    ? fillDailyWindow(data, xKey, fillDays, series.map((entry) => entry.key))
+    : data;
 
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 4 }}>
-          <defs>
-            {series.map((entry) => (
-              <linearGradient
-                key={entry.key}
-                id={`trend-${entry.key}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={colorAt(entry.colorIndex)} stopOpacity={0.18} />
-                <stop offset="100%" stopColor={colorAt(entry.colorIndex)} stopOpacity={0} />
-              </linearGradient>
-            ))}
-          </defs>
-
+        <ComposedChart data={points} margin={{ top: 8, right: 12, bottom: 4, left: 8 }} barCategoryGap="22%">
           {/* Horizontal rules only, and in the lightest ink that still reads —
               vertical rules would compete with the crosshair. */}
           <CartesianGrid stroke={CHART_INK.grid} vertical={false} />
@@ -83,52 +122,76 @@ export function TrendChart({
           <XAxis
             dataKey={xKey}
             tickFormatter={formatX}
-            tick={{ fill: CHART_INK.label, fontSize: 11 }}
+            tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: CHART_INK.grid }}
+            axisLine={{ stroke: CHART_INK.axis }}
             minTickGap={24}
           />
           <YAxis
+            allowDecimals={!integer}
             tickFormatter={(value: number) => (formatTick ?? formatValue)(value)}
-            tick={{ fill: CHART_INK.label, fontSize: 11 }}
+            tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
-            width={formatTick ? 48 : 64}
+            width={formatTick ? 60 : 72}
           />
 
           <Tooltip
-            cursor={{ stroke: CHART_INK.axis, strokeWidth: 1, strokeDasharray: "3 3" }}
+            cursor={variant === "bars" ? { fill: CHART_INK.grid } : { stroke: CHART_INK.axis, strokeWidth: 1 }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               return (
-                <div className="rounded-xl border border-line bg-surface px-3 py-2 shadow-[0_8px_24px_rgba(16,24,40,0.12)]">
-                  <p className="text-xs font-medium text-textMuted">
+                <div className="rounded-card bg-surface px-3 py-2 shadow-overlay">
+                  <p className="text-[12.5px] text-textMuted">
                     {formatX ? formatX(String(label)) : String(label)}
                   </p>
                   <ul className="mt-1.5 space-y-1">
-                    {payload.map((item) => (
+                    {payload.map((item) => {
+                      const isGhost = ghost && item.dataKey === ghost.key;
+                      const ghostDate =
+                        isGhost && ghost.dateKey
+                          ? String((item.payload as TrendPoint | undefined)?.[ghost.dateKey] ?? "")
+                          : "";
+                      return (
                       <li key={String(item.dataKey)} className="flex items-center gap-2">
+                        {isGhost ? (
+                          <span className="h-0.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: OVERFLOW_COLOR }} aria-hidden />
+                        ) : (
                         <span
-                          className="size-2 shrink-0 rounded-full"
+                          className="size-2 shrink-0 rounded-[2px]"
                           style={{ backgroundColor: item.color }}
                           aria-hidden
                         />
-                        <span className="text-xs text-textMuted">
-                          {series.find((entry) => entry.key === item.dataKey)?.label ??
-                            String(item.dataKey)}
+                        )}
+                        <span className="text-[13px] text-ink2">
+                          {isGhost
+                            ? `${ghost.label}${ghostDate && formatX ? `, ${formatX(ghostDate)}` : ""}`
+                            : series.find((entry) => entry.key === item.dataKey)?.label ??
+                              String(item.dataKey)}
                         </span>
-                        <span className="ml-auto text-xs font-semibold tabular-nums text-textStrong">
+                        <span className="ml-auto pl-3 text-[13px] font-medium tabular-nums text-ink">
                           {formatValue(Number(item.value ?? 0))}
                         </span>
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                 </div>
               );
             }}
           />
 
-          {series.map((entry) => (
+          {series.map((entry) =>
+            variant === "bars" ? (
+              <Bar
+                key={entry.key}
+                isAnimationActive={false}
+                dataKey={entry.key}
+                fill={colorAt(entry.colorIndex)}
+                radius={[4, 4, 0, 0]}
+                maxBarSize={28}
+              />
+            ) : (
             <Area
               key={entry.key}
               // No mount animation: these plots appear only after a network
@@ -139,14 +202,28 @@ export function TrendChart({
               dataKey={entry.key}
               stroke={colorAt(entry.colorIndex)}
               strokeWidth={2}
-              fill={`url(#trend-${entry.key})`}
+              fill={colorAt(entry.colorIndex)}
+              fillOpacity={0.08}
               // A dot per point turns a 90-day series into noise; the active dot
               // still appears under the crosshair.
               dot={false}
               activeDot={{ r: 4, strokeWidth: 2, stroke: CHART_INK.surface }}
             />
-          ))}
-        </AreaChart>
+            ),
+          )}
+          {ghost ? (
+            <Line
+              isAnimationActive={false}
+              type="linear"
+              dataKey={ghost.key}
+              stroke={OVERFLOW_COLOR}
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+              dot={false}
+              activeDot={{ r: 3, strokeWidth: 2, stroke: CHART_INK.surface, fill: OVERFLOW_COLOR }}
+            />
+          ) : null}
+        </ComposedChart>
       </ResponsiveContainer>
     </div>
   );
