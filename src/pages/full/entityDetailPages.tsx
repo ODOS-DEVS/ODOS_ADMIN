@@ -125,6 +125,13 @@ const STANDARD_OPS_TABS = {
   relationships: { id: "relationships", label: "Relationships" },
 } as const;
 
+function businessTypeLabel(offerings: readonly string[]): string {
+  const products = offerings.includes("products");
+  const services = offerings.includes("services");
+  if (products && services) return "Products and services";
+  return services ? "Services" : "Products";
+}
+
 export function VendorApplicationDetailPage() {
   const navigate = useNavigate();
   const { applicationId = "" } = useParams();
@@ -144,7 +151,11 @@ export function VendorApplicationDetailPage() {
     setActionLoading(true);
     try {
       const updated = await approveVendorApplication(token, record.id);
-      setRecord(updated);
+      // UX-008: the approve response used to lack the applicant's name and
+      // email, so the header read "Unknown applicant". Identity doesn't change
+      // on a decision, so keep the loaded values and refetch in the background.
+      setRecord({ ...updated, fullName: record.fullName, email: record.email });
+      void reload(true);
       showToast({ title: "Application approved", description: updated.businessName, tone: "success" });
       setConfirmApprove(false);
     } catch (updateError) {
@@ -163,7 +174,8 @@ export function VendorApplicationDetailPage() {
     setActionLoading(true);
     try {
       const updated = await rejectVendorApplication(token, record.id, rejectionReason.trim() || "Rejected by admin");
-      setRecord(updated);
+      setRecord({ ...updated, fullName: record.fullName, email: record.email });
+      void reload(true);
       showToast({ title: "Application rejected", description: updated.businessName, tone: "success" });
       setConfirmReject(false);
       setRejectionReason("");
@@ -239,7 +251,13 @@ export function VendorApplicationDetailPage() {
                   <AdminKpiGrid
                     items={[
                       { label: "Status", value: labelForStatus(String(app.status)) },
-                      { label: "Category", value: app.businessCategory },
+                      // UX-008: a plumber read as "Category: Plumbers" with no sign
+                      // the application is for services.
+                      { label: "Business type", value: businessTypeLabel(app.offerings) },
+                      {
+                        label: "Category",
+                        value: app.offerings.includes("products") ? app.businessCategory : "Services only",
+                      },
                       { label: "City", value: app.city },
                       { label: "Submitted", value: formatDateTime(app.submittedAt) },
                     ]}
