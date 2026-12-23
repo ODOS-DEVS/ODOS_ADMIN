@@ -19,6 +19,7 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import type { AdminFinanceOverview } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { labelForLedgerKind } from "@/utils/ledgerKinds";
 
 export function FullFinancePage() {
   const { token } = useAdminAuth();
@@ -243,7 +244,7 @@ export function FullFinancePage() {
                 <div className="space-y-1">
                   <p className="text-ink">{entry.title}</p>
                   <p className="text-xs text-textMuted">
-                    {entry.description ?? entry.kind.replace(/_/g, " ")}
+                    {entry.description ?? labelForLedgerKind(entry.kind)}
                   </p>
                 </div>
               ),

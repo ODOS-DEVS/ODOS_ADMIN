@@ -23,6 +23,7 @@ import type {
   VendorApplication,
 } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { labelForLedgerKind } from "@/utils/ledgerKinds";
 
 const REPORT_SECTIONS = [
   { id: "executive", label: "Executive" },
@@ -439,7 +440,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
                   render: (entry) => (
                     <div>
                       <p className="font-medium">{entry.title}</p>
-                      <p className="text-xs text-textMuted">{entry.kind}</p>
+                      <p className="text-xs text-textMuted">{labelForLedgerKind(entry.kind)}</p>
                     </div>
                   ),
                 },
