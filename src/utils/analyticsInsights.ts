@@ -321,7 +321,8 @@ export function storesFromOrders(orders: Order[], from: Date, to: Date) {
 /* ------------------------------------------------------------------------ */
 
 const PAYMENT_SUCCESS = new Set(["paid", "refunded", "partially_refunded", "success", "successful"]);
-const PAYMENT_FAILED = new Set(["failed", "abandoned", "declined", "reversed"]);
+// "expired": the attempt was closed when the order's payment window ran out (D13).
+const PAYMENT_FAILED = new Set(["failed", "abandoned", "declined", "reversed", "expired"]);
 
 export function paymentOutcomes(payments: AdminPaymentTransaction[], from: Date, to: Date) {
   const counts = new Map<string, { count: number; amount: number }>();

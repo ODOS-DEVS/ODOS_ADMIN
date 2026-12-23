@@ -3,6 +3,8 @@ import clsx from "clsx";
 type StatusBadgeProps = {
   status: string;
   className?: string;
+  /** Overrides the wording; the tone still comes from `status`. */
+  label?: string;
 };
 
 /**
@@ -90,7 +92,7 @@ function toLabel(status: string) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
+export function StatusBadge({ status, className, label }: StatusBadgeProps) {
   const tone = toneMap[status] ?? "neutral";
 
   return (
@@ -109,7 +111,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
         aria-hidden
         className={clsx("size-[7px] shrink-0 rounded-full", dotClasses[tone])}
       />
-      {toLabel(status)}
+      {label ?? toLabel(status)}
     </span>
   );
 }

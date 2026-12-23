@@ -330,7 +330,14 @@ function CommerceSection({ user }: { user: AdminUserDetail }) {
                 {
                   key: "status",
                   header: "Status",
-                  render: (payment) => <StatusBadge status={payment.status} />,
+                  // An attempt closed by the payment window (D13) ended like a
+                  // failure, so it reads as one, with the reason.
+                  render: (payment) =>
+                    payment.status === "expired" ? (
+                      <StatusBadge status="failed" label="Expired (window closed)" />
+                    ) : (
+                      <StatusBadge status={payment.status} />
+                    ),
                 },
                 {
                   key: "amount",
