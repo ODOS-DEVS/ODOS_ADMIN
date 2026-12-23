@@ -2,7 +2,7 @@ import { ShieldOff } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
-import { useAdminPermissions } from "@/hooks/useAdminPermissions";
+import { ROUTE_FEATURES, useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useEffectivePermissions } from "@/hooks/useEffectivePermissions";
 import { resolvePageTitle } from "@/utils/pageTitles";
 
@@ -42,6 +42,12 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
+  // Somewhere this person can actually go. Linking to the dashboard sent
+  // admins without dashboard access straight back to this same page.
+  const wayOut = Object.keys(ROUTE_FEATURES).find(
+    (route) => route !== location.pathname && canAccessRoute(route),
+  );
+
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
       <span className="text-warning-text">
@@ -57,12 +63,14 @@ export function RouteGuard({ children }: { children: ReactNode }) {
         Your roles don&apos;t include this area. If you need it, ask a super admin to add the
         matching permission in Administrators.
       </p>
-      <Link
-        to="/dashboard"
-        className="mt-2 inline-flex h-9 items-center rounded-control border border-lineStrong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surfaceMuted"
-      >
-        Back to the dashboard
-      </Link>
+      {wayOut ? (
+        <Link
+          to={wayOut}
+          className="mt-2 inline-flex h-9 items-center rounded-control border border-lineStrong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surfaceMuted"
+        >
+          Go to {resolvePageTitle(wayOut)}
+        </Link>
+      ) : null}
     </div>
   );
 }
