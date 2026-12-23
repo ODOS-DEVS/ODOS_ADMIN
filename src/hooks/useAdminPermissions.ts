@@ -94,6 +94,8 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/analytics-dashboard": "analytics",
   "/audit": "audit_log",
   "/users": "users",
+  // Staging only: codes belong to user accounts, so the users band reads them.
+  "/email-outbox": "users",
   "/vendors": "vendors",
   "/vendor-applications": "vendors",
   "/stores": "stores",
