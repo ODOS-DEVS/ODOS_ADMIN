@@ -303,6 +303,9 @@ export type Vendor = {
   totalOrders: number;
   totalSales: number;
   joinedAt: string;
+  /** Orders with an undelivered package from this vendor (detail view only; null when unknown). */
+  openOrders: number | null;
+  openOrderNumbers: string[];
 };
 
 export type Store = {

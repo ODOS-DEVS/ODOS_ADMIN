@@ -262,6 +262,9 @@ type BackendVendor = {
   total_orders: number;
   total_sales: number;
   joined_at: string;
+  /** BIZ-020: detail/status responses only (null in the list). */
+  open_orders?: number | null;
+  open_order_numbers?: string[] | null;
 };
 
 type BackendStore = {
@@ -929,6 +932,8 @@ export function mapVendor(vendor: BackendVendor): Vendor {
     totalOrders: vendor.total_orders,
     totalSales: vendor.total_sales,
     joinedAt: vendor.joined_at,
+    openOrders: vendor.open_orders ?? null,
+    openOrderNumbers: vendor.open_order_numbers ?? [],
   };
 }
 
