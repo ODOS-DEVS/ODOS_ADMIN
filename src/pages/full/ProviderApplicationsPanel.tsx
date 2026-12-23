@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 import { formatDate } from "@/utils/format";
 
@@ -52,6 +53,9 @@ const LOCATION_LABEL: Record<string, string> = {
 export function ProviderApplicationsPanel() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  // Reading an application is open to the services desk; deciding needs
+  // services.approve_providers or vendors.approve (SEC-001).
+  const decisionDenied = useAdminPermissions().deniedReason("servicesVerifyProviders");
 
   const [verification, setVerification] = useState<ProviderVerification>("pending");
   const [rows, setRows] = useState<ProviderApplication[]>([]);
@@ -266,6 +270,14 @@ export function ProviderApplicationsPanel() {
         title={reviewing ? reviewing.storeName : "Review application"}
         description="Approving lets this provider submit listings for review. Each listing is still checked separately."
         footer={
+          decisionDenied ? (
+            <>
+              <p className="mr-auto text-[13px] text-textMuted">{decisionDenied}</p>
+              <Button variant="ghost" onClick={() => setReviewing(null)}>
+                Close
+              </Button>
+            </>
+          ) : (
           <>
             <Button variant="ghost" onClick={() => setReviewing(null)} disabled={saving}>
               Cancel
@@ -283,6 +295,7 @@ export function ProviderApplicationsPanel() {
               {saving ? "Saving…" : "Approve"}
             </Button>
           </>
+          )
         }
       >
         {reviewing && (
@@ -351,6 +364,7 @@ export function ProviderApplicationsPanel() {
               </div>
             )}
 
+            {!decisionDenied && (
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium text-textStrong">
                 What do they still need to do?
@@ -368,6 +382,7 @@ export function ProviderApplicationsPanel() {
                 Shown to the vendor. Required to turn down or ask for more; not needed to approve.
               </span>
             </label>
+            )}
           </div>
         )}
       </Modal>

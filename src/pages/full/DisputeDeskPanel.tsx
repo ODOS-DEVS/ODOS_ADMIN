@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDate } from "@/utils/format";
 
@@ -91,6 +92,11 @@ function EvidenceGrid({ evidence }: { evidence: DisputeEvidence[] }) {
  */
 export function DisputeDeskPanel() {
   const { token } = useAdminAuth();
+  // Reading the desk needs services.resolve_disputes or finance.view_dashboard;
+  // settling or adding a note moves held money and needs
+  // services.resolve_disputes or finance.approve_refunds (SEC-001). Treasury can
+  // read a case but not decide it.
+  const settleDenied = useAdminPermissions().deniedReason("servicesSettleDisputes");
   const { showToast } = useToast();
 
   const [status, setStatus] = useState<DisputeStatus>("open");
@@ -265,7 +271,8 @@ export function DisputeDeskPanel() {
     },
   ];
 
-  const open = reading?.status === "open";
+  const isOpenCase = reading?.status === "open";
+  const open = isOpenCase && !settleDenied;
 
   return (
     <>
@@ -305,7 +312,7 @@ export function DisputeDeskPanel() {
         onClose={() => setReading(null)}
         title={reading ? `${reading.reference}, ${reading.bookingNumber ?? ""}` : "Dispute"}
         description={
-          open
+          isOpenCase
             ? "Read both accounts before settling. The outcome moves the held payment."
             : "This case has been settled."
         }
@@ -314,6 +321,9 @@ export function DisputeDeskPanel() {
             <Button variant="ghost" onClick={() => setReading(null)} disabled={saving}>
               Close
             </Button>
+            {isOpenCase && settleDenied && (
+              <p className="mr-auto text-[13px] text-textMuted">{settleDenied}</p>
+            )}
             {open && (
               <>
                 <Button variant="ghost" onClick={() => void saveNote()} disabled={saving || !note.trim()}>

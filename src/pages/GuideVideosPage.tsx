@@ -16,6 +16,7 @@ import {
 } from "@/api/guideVideosApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -25,6 +26,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Toggle } from "@/components/ui/Toggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 
 /** Cloudinary's own hard limit on an unchunked upload. */
@@ -54,6 +56,9 @@ function describeSlot(video: GuideVideo, guide: GuideCatalogEntry | undefined) {
 
 export function GuideVideosPage() {
   const { token } = useAdminAuth();
+  // Every write here needs guides.manage (SEC-001); guides.view only reads.
+  const manageDenied = useAdminPermissions().deniedReason("guidesManage");
+  const canManage = manageDenied === null;
   const { showToast } = useToast();
 
   const [catalog, setCatalog] = useState<GuideCatalog | null>(null);
@@ -274,11 +279,15 @@ export function GuideVideosPage() {
         title="Guide videos"
         description="Attach tutorial videos to the step-by-step guides in the app's resource center. Guides without a video show no player."
         actions={
-          <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
-            Add video
-          </Button>
+          canManage ? (
+            <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
+              Add video
+            </Button>
+          ) : undefined
         }
       />
+
+      {!canManage ? <InlineAlert>You can see which guides have videos. {manageDenied}</InlineAlert> : null}
 
       <SectionCard
         title="Coverage"
@@ -330,13 +339,15 @@ export function GuideVideosPage() {
               guideVideos.length > 0 ? `, ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
             }`}
             action={
-              <Button
-                variant="secondary"
-                leftIcon={<Plus className="size-4" />}
-                onClick={() => openEditor(null, guide.slug)}
-              >
-                Add
-              </Button>
+              canManage ? (
+                <Button
+                  variant="secondary"
+                  leftIcon={<Plus className="size-4" />}
+                  onClick={() => openEditor(null, guide.slug)}
+                >
+                  Add
+                </Button>
+              ) : undefined
             }
           >
             {guideVideos.length === 0 ? (
@@ -370,6 +381,7 @@ export function GuideVideosPage() {
                       </p>
                     </div>
 
+                    {canManage && (
                     <div className="flex items-center gap-2">
                       <Button
                         variant="secondary"
@@ -386,6 +398,7 @@ export function GuideVideosPage() {
                         Delete
                       </Button>
                     </div>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -50,6 +50,8 @@ import {
   exportSegmentForCampaign,
 } from '@/api/advancedAnalyticsApi';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminPermissions } from '@/hooks/useAdminPermissions';
+import { contactOrHidden } from '@/permissions/adminActions';
 import { CATEGORICAL, colorAt } from '@/components/charts/chartPalette';
 import { color } from '@/theme/tokens';
 
@@ -72,6 +74,9 @@ function TabPanel(props: any) {
 
 export function AdvancedAnalyticsDashboardPage() {
   const { token } = useAdminAuth();
+  const { deniedReason } = useAdminPermissions();
+  // SEC-001: the export endpoint needs users.export, which no built-in role holds.
+  const exportDenied = deniedReason("segmentsExport");
   const [tab, setTab] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -160,7 +165,7 @@ export function AdvancedAnalyticsDashboardPage() {
       setExportSegment(segment);
       setExportData(data);
     } catch (err) {
-      alert('Failed to export segment');
+      alert(err instanceof Error ? err.message : 'Failed to export segment');
     }
   };
 
@@ -540,14 +545,18 @@ export function AdvancedAnalyticsDashboardPage() {
                             <Box sx={{ fontSize: '0.875rem', color: 'text.secondary', mb: 2 }}>
                               Engagement: {segment.engagement_score.toFixed(2)}/1
                             </Box>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              fullWidth
-                              onClick={() => handleExportSegment(segment.segment)}
-                            >
-                              Export
-                            </Button>
+                            {exportDenied ? (
+                              <Box sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{exportDenied}</Box>
+                            ) : (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                fullWidth
+                                onClick={() => handleExportSegment(segment.segment)}
+                              >
+                                Export
+                              </Button>
+                            )}
                           </Paper>
                         </Grid>
                       ))}
@@ -635,8 +644,12 @@ export function AdvancedAnalyticsDashboardPage() {
                       <TableBody>
                         {churnRiskUsers.slice(0, 10).map((user) => (
                           <TableRow key={user.user_id}>
-                            <TableCell>{user.email}</TableCell>
-                            <TableCell>{user.name}</TableCell>
+                            <TableCell sx={user.email ? undefined : { color: 'text.secondary', fontStyle: 'italic' }}>
+                              {contactOrHidden(user.email)}
+                            </TableCell>
+                            <TableCell sx={user.name ? undefined : { color: 'text.secondary', fontStyle: 'italic' }}>
+                              {contactOrHidden(user.name)}
+                            </TableCell>
                             <TableCell align="right">
                               <Chip
                                 label={`${(user.churn_risk_score * 100).toFixed(0)}%`}

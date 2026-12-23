@@ -32,11 +32,13 @@ import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
 import { StatePill } from "@/components/directory/StatePill";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -59,6 +61,15 @@ const NEEDS_REASON: ServiceListingStatus = "rejected";
 export function FullServicesPage() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  // SEC-001 moved every write on this page behind its own permission. A role
+  // that can open the page (services.view) is offered only what it can do, and
+  // told in words why the rest is missing — not a 403 toast per button.
+  const { allows, deniedReason } = useAdminPermissions();
+  const canModerate = allows("servicesModerate");
+  const canVerify = allows("servicesVerifyProviders");
+  const canManageCategories = allows("servicesManageCategories");
+  const canSeeBookings = allows("servicesViewBookings");
+  const canSettle = allows("servicesSettleDisputes");
 
   const [view, setView] = useState<PageView>("listings");
   const [overview, setOverview] = useState<ServicesOverview | null>(null);
@@ -97,7 +108,7 @@ export function FullServicesPage() {
   const bookings = usePaginatedAdminList<ServiceBooking>({
     loadPage: getServiceBookingsPage,
     getId: (row) => row.id,
-    enabled: view === "bookings",
+    enabled: view === "bookings" && canSeeBookings,
   });
 
   const loadOverview = useCallback(async () => {
@@ -342,8 +353,13 @@ export function FullServicesPage() {
             { value: "listings", label: "Listings" },
             { value: "providers", label: "Providers" },
             { value: "categories", label: "Categories" },
-            { value: "bookings", label: "Bookings" },
-            { value: "disputes", label: "Disputes" },
+            // Money desks: offered only to the dispute desk and finance.
+            ...(canSeeBookings
+              ? [
+                  { value: "bookings" as const, label: "Bookings" },
+                  { value: "disputes" as const, label: "Disputes" },
+                ]
+              : []),
           ]}
         />
 
@@ -371,7 +387,7 @@ export function FullServicesPage() {
           </>
         )}
 
-        {view === "categories" && (
+        {view === "categories" && canManageCategories && (
           <Button
             leftIcon={<Plus className="size-4" />}
             onClick={() => {
@@ -384,6 +400,23 @@ export function FullServicesPage() {
           </Button>
         )}
       </div>
+
+      {view === "listings" && (!canModerate || !canVerify) && (
+        <InlineAlert>
+          You can read listings.{" "}
+          {[!canModerate && deniedReason("servicesModerate"), !canVerify && deniedReason("servicesVerifyProviders")]
+            .filter(Boolean)
+            .join(" ")}
+        </InlineAlert>
+      )}
+
+      {view === "categories" && !canManageCategories && (
+        <InlineAlert>You can read the taxonomy. {deniedReason("servicesManageCategories")}</InlineAlert>
+      )}
+
+      {view === "bookings" && !canSettle && (
+        <InlineAlert>{deniedReason("servicesSettleDisputes")}</InlineAlert>
+      )}
 
       {view === "listings" && (
         <DirectorySection<ServiceListing>
@@ -443,6 +476,7 @@ export function FullServicesPage() {
               className: "text-right",
               render: (row) => (
                 <div className="flex justify-end gap-1.5">
+                  {canModerate && (
                   <Button
                     variant="ghost"
                     onClick={() => {
@@ -454,10 +488,13 @@ export function FullServicesPage() {
                   >
                     Moderate
                   </Button>
-                  <Button variant="ghost" onClick={() => void handleVerify(row, "verified")}>
-                    <BadgeCheck className="size-4" />
-                    <span className="sr-only">Verify provider for {row.title}</span>
-                  </Button>
+                  )}
+                  {canVerify && (
+                    <Button variant="ghost" onClick={() => void handleVerify(row, "verified")}>
+                      <BadgeCheck className="size-4" />
+                      <span className="sr-only">Verify provider for {row.title}</span>
+                    </Button>
+                  )}
                 </div>
               ),
             },
@@ -511,7 +548,8 @@ export function FullServicesPage() {
               key: "actions",
               header: "",
               className: "text-right",
-              render: (row) => (
+              render: (row) =>
+                canManageCategories ? (
                 <div className="flex justify-end gap-1.5">
                   <Button
                     variant="ghost"
@@ -538,7 +576,7 @@ export function FullServicesPage() {
                     </Button>
                   )}
                 </div>
-              ),
+                ) : null,
             },
           ]}
         />
@@ -623,7 +661,7 @@ export function FullServicesPage() {
               header: "",
               className: "text-right",
               render: (row) =>
-                row.status === "disputed" ? (
+                row.status === "disputed" && canSettle ? (
                   <Button
                     variant="ghost"
                     onClick={() => {
