@@ -27,6 +27,9 @@ function RouteFallback() {
   );
 }
 
+const EmailOutboxPage = lazy(() =>
+  import("@/pages/EmailOutboxPage").then((module) => ({ default: module.EmailOutboxPage })),
+);
 const AuditLogPage = lazy(() =>
   import("@/pages/AuditLogPage").then((module) => ({ default: module.AuditLogPage })),
 );
@@ -137,6 +140,7 @@ export function AppRoutes() {
         />
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/audit" element={<AuditLogPage />} />
+        <Route path="/email-outbox" element={<EmailOutboxPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/vendors" element={<VendorsPage />} />
         <Route path="/vendor-applications" element={<VendorApplicationsPage />} />

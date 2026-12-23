@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Landmark,
   LayoutDashboard,
+  Mail,
   Megaphone,
   MessageSquareMore,
   Package,
@@ -32,6 +33,7 @@ import {
 } from "lucide-react";
 
 import type { OpsQueueBadges } from "@/hooks/useOpsQueueBadges";
+import { resolveEnvironment } from "@/utils/environment";
 
 export type NavItem = {
   to: string;
@@ -122,6 +124,10 @@ export const navGroups: NavGroup[] = [
         icon: FolderKanban,
         badgeKey: "pendingVendorApplications",
       },
+      // Staging keeps email instead of sending it; production has no outbox.
+      ...(resolveEnvironment().key === "production"
+        ? []
+        : [{ to: "/email-outbox", label: "Email outbox", icon: Mail }]),
     ],
   },
   {

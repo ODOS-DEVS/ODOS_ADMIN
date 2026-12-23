@@ -14,6 +14,7 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/analytics-dashboard")) return "Analytics dashboard";
   if (pathname.startsWith("/analytics")) return "Analytics";
   if (pathname.startsWith("/audit")) return "Audit log";
+  if (pathname.startsWith("/email-outbox")) return "Email outbox";
   if (pathname.startsWith("/settings")) return "Settings";
   if (pathname.startsWith("/finance/full")) return "Finance";
   if (pathname.startsWith("/payouts")) return "Payouts";
