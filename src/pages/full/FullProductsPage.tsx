@@ -34,6 +34,7 @@ import {
   ProductTableActions,
 } from "@/components/products/ProductsDirectoryUi";
 import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -88,6 +89,9 @@ export function FullProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [statusProduct, setStatusProduct] = useState<Product | null>(null);
   const [pendingStatus, setPendingStatus] = useState<ProductStatus>("active");
+  // Optional note for the vendor when a pending product is not approved (A5-R5).
+  const [rejectReason, setRejectReason] = useState("");
+  const isRejecting = statusProduct?.status === "pending" && pendingStatus !== "pending" && pendingStatus !== "active";
   const [actionLoading, setActionLoading] = useState(false);
   const [productDetailLoading, setProductDetailLoading] = useState(false);
   const [productDetailError, setProductDetailError] = useState<string | null>(null);
@@ -309,7 +313,12 @@ export function FullProductsPage() {
     if (!token || !statusProduct) return;
     setActionLoading(true);
     try {
-      const updated = await updateProductStatus(token, statusProduct.id, pendingStatus);
+      const updated = await updateProductStatus(
+        token,
+        statusProduct.id,
+        pendingStatus,
+        isRejecting ? rejectReason : undefined,
+      );
       replaceItem(updated);
       setSelectedProduct((current) => (current?.id === updated.id ? updated : current));
       showToast({
@@ -318,6 +327,7 @@ export function FullProductsPage() {
         tone: "success",
       });
       setStatusProduct(null);
+      setRejectReason("");
     } catch (updateError) {
       showToast({
         title: "Unable to update product",
@@ -887,13 +897,21 @@ export function FullProductsPage() {
         onClose={() => {
           if (!actionLoading) {
             setStatusProduct(null);
+            setRejectReason("");
           }
         }}
         title={statusProduct ? `Update ${statusProduct.name}` : "Update product"}
         description="Choose whether this product should stay pending, go live, remain hidden, or be suspended."
         footer={
           <div className="flex justify-end gap-3">
-            <Button variant="ghost" onClick={() => setStatusProduct(null)} disabled={actionLoading}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setStatusProduct(null);
+                setRejectReason("");
+              }}
+              disabled={actionLoading}
+            >
               Cancel
             </Button>
             <Button onClick={() => void handleStatusUpdate()} isLoading={actionLoading}>
@@ -918,6 +936,21 @@ export function FullProductsPage() {
             <p className="text-xs text-textMuted">
               `Active` approves the product and makes it available to ODOS shoppers. `Hidden` keeps the listing out of the app without removing the submission.
             </p>
+          ) : null}
+          {isRejecting ? (
+            <FormField
+              label="Reason (optional)"
+              helper="The vendor gets a “Product not approved” notification. Say what to fix so they can submit it again."
+            >
+              <textarea
+                className="app-textarea"
+                rows={3}
+                maxLength={500}
+                value={rejectReason}
+                onChange={(event) => setRejectReason(event.target.value)}
+                placeholder="e.g. Photos show a different brand from the title"
+              />
+            </FormField>
           ) : null}
         </div>
       </Modal>

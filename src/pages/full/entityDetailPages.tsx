@@ -39,6 +39,7 @@ import {
 import { getVouchers, pauseVoucher, resumeVoucher } from "@/api/vouchersApi";
 import { VendorApplicationDetails } from "@/components/vendor/VendorApplicationDetails";
 import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DetailFields } from "@/components/ui/DetailList";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -466,6 +467,9 @@ export function ProductDetailPage() {
   });
   const [pendingStatus, setPendingStatus] = useState<ProductStatus>("active");
   const [actionLoading, setActionLoading] = useState(false);
+  // Optional note for the vendor when a pending product is not approved (A5-R5).
+  const [rejectReason, setRejectReason] = useState("");
+  const isRejecting = record?.status === "pending" && pendingStatus !== "pending" && pendingStatus !== "active";
 
   useEffect(() => {
     if (record) setPendingStatus(record.status);
@@ -475,8 +479,14 @@ export function ProductDetailPage() {
     if (!token || !record) return;
     setActionLoading(true);
     try {
-      const updated = await updateProductStatus(token, record.id, nextStatus);
+      const updated = await updateProductStatus(
+        token,
+        record.id,
+        nextStatus,
+        isRejecting && nextStatus === pendingStatus ? rejectReason : undefined,
+      );
       setRecord(updated);
+      setRejectReason("");
       showToast({
         title: "Product updated",
         description: `${updated.name} is now ${updated.status}.`,
@@ -639,6 +649,22 @@ export function ProductDetailPage() {
                     Save status
                   </Button>
                 </div>
+                {isRejecting ? (
+                  <FormField
+                    label="Reason (optional)"
+                    helper="The vendor gets a “Product not approved” notification. Say what to fix so they can submit it again."
+                    className="mt-3"
+                  >
+                    <textarea
+                      className="app-textarea"
+                      rows={2}
+                      maxLength={500}
+                      value={rejectReason}
+                      onChange={(event) => setRejectReason(event.target.value)}
+                      placeholder="e.g. Photos show a different brand from the title"
+                    />
+                  </FormField>
+                ) : null}
               </SectionCard>
             ) : tab === "relationships" ? (
               <RelatedRecordsCard
