@@ -303,6 +303,9 @@ export type Vendor = {
   totalOrders: number;
   totalSales: number;
   joinedAt: string;
+  /** Orders with an undelivered package from this vendor (detail view only; null when unknown). */
+  openOrders: number | null;
+  openOrderNumbers: string[];
 };
 
 export type Store = {
@@ -321,6 +324,12 @@ export type Store = {
   logoImage?: string | null;
   status: StoreStatus;
   createdAt: string;
+  /**
+   * Why a suspended store is suspended: "admin" (suspended on its own) or
+   * "vendor_suspension" (went down with its owner's account; restoring the
+   * vendor restores it). null when not suspended or unknown.
+   */
+  suspensionCause?: string | null;
 
   /**
    * Whether ODOS has read this business's certificate and accepted it.
@@ -656,6 +665,16 @@ export type AdminVendorWithdrawalRequest = {
   transferInitiatedAt?: string | null;
   walletAvailableBalance: number;
   walletPendingWithdrawalBalance: number;
+  walletLifetimeEarnings: number;
+  walletTotalWithdrawn: number;
+  /**
+   * How much of this payout the vendor has not earned, net of refunds -- and so
+   * the amount the backend will refuse to pay. 0 when the payout is covered.
+   *
+   * Computed server-side by the same function that enforces it, so this cannot
+   * drift from what pressing "Mark paid" will actually do.
+   */
+  payoutShortfall: number;
   reviewedByUserId?: string | null;
   reviewedByName?: string | null;
   reviewedAt?: string | null;

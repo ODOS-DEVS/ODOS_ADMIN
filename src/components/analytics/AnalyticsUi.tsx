@@ -7,7 +7,7 @@ type MetricBarProps = {
   value: number;
   max: number;
   displayValue: string;
-  tone?: "sky" | "amber" | "emerald" | "accent" | "fuchsia";
+  tone?: "sky" | "amber" | "emerald" | "accent" | "fuchsia" | "neutral";
   animationDelay?: number;
 };
 
@@ -16,8 +16,9 @@ const toneClasses = {
   sky: "bg-info",
   amber: "bg-warning",
   emerald: "bg-success",
-  accent: "bg-accent",
+  accent: "bg-series-1", // chart data, blue first
   fuchsia: "bg-danger",
+  neutral: "bg-neutral",
 };
 
 export function MetricBar({
@@ -32,16 +33,15 @@ export function MetricBar({
 
   return (
     <div
-      className="animate-fade-up opacity-0"
-      style={{ animationDelay: `${animationDelay}ms` }}
+      className=""
     >
-      <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-        <span className="capitalize text-textMuted">{label}</span>
-        <span className="shrink-0 font-medium tabular-nums text-textStrong">{displayValue}</span>
+      <div className="mb-1.5 flex items-center justify-between gap-3 text-[13px]">
+        <span className="text-ink2 first-letter:uppercase">{label}</span>
+        <span className="shrink-0 tabular-nums text-ink">{displayValue}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-line/80">
+      <div className="h-1.5 overflow-hidden rounded-full bg-lineSoft">
         <div
-          className={clsx("h-full rounded-full transition-[width] duration-700 ease-out", toneClasses[tone])}
+          className={clsx("h-full rounded-full", toneClasses[tone])}
           style={{ width: `${width}%` }}
         />
       </div>
@@ -63,25 +63,24 @@ export function MetricRow({
   animationDelay?: number;
 }) {
   const toneBorder = {
-    default: "border-line bg-surface",
-    success: "border-success/25 bg-success-soft",
-    warning: "border-warning/25 bg-warning-soft",
-    info: "border-info/25 bg-info-soft",
+    default: "",
+    success: "",
+    warning: "",
+    info: "",
   };
 
   return (
     <div
       className={clsx(
-        "animate-fade-up opacity-0 rounded-xl border px-3 py-2.5",
+        " rounded-card border px-3 py-2.5",
         toneBorder[tone],
       )}
-      style={{ animationDelay: `${animationDelay}ms` }}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-textMuted">{label}</p>
-        <p className="text-sm font-semibold tabular-nums text-textStrong">{value}</p>
+        <p className="text-[13px] text-ink2">{label}</p>
+        <p className="text-[13.5px] font-medium tabular-nums text-ink">{value}</p>
       </div>
-      {hint ? <p className="mt-1 text-[11px] leading-4 text-textMuted">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[12.5px] leading-4 text-textMuted">{hint}</p> : null}
     </div>
   );
 }
@@ -99,13 +98,12 @@ export function InsightPill({
 }) {
   return (
     <div
-      className="animate-fade-up opacity-0 py-1"
-      style={{ animationDelay: `${animationDelay}ms` }}
+      className="py-1"
       title={hint}
     >
-      <p className="text-xs text-textMuted">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold tabular-nums text-textStrong">{value}</p>
-      {hint ? <p className="mt-0.5 line-clamp-1 text-xs text-textSubtle">{hint}</p> : null}
+      <p className="text-[13px] text-textMuted">{label}</p>
+      <p className="figure mt-0.5 text-lg font-semibold text-ink">{value}</p>
+      {hint ? <p className="mt-0.5 text-[12.5px] text-textMuted">{hint}</p> : null}
     </div>
   );
 }
@@ -121,7 +119,7 @@ export function DistributionList({
 }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line bg-surfaceMuted px-3 py-5 text-center text-xs text-textMuted">
+      <p className="rounded-card border border-line bg-surface px-3 py-5 text-center text-xs text-textMuted">
         {emptyLabel}
       </p>
     );
@@ -149,13 +147,13 @@ export function DistributionList({
 export function AnalyticsSkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-48 rounded-panel" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-2xl" />
+      <SkeletonBlock className="h-48 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
       <div className="grid gap-4 xl:grid-cols-12">
-        <SkeletonBlock className="h-72 rounded-2xl xl:col-span-8" />
-        <SkeletonBlock className="h-72 rounded-2xl xl:col-span-4" />
+        <SkeletonBlock className="h-72 rounded-card xl:col-span-8" />
+        <SkeletonBlock className="h-72 rounded-card xl:col-span-4" />
       </div>
-      <SkeletonBlock className="h-64 rounded-2xl" />
+      <SkeletonBlock className="h-64 rounded-card" />
     </div>
   );
 }
@@ -163,10 +161,10 @@ export function AnalyticsSkeleton() {
 export function FullAnalyticsSkeleton() {
   return (
     <div className="space-y-4">
-      <SkeletonBlock className="h-20 rounded-2xl" />
-      <SkeletonBlock className="h-10 rounded-xl" />
+      <SkeletonBlock className="h-20 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
       {Array.from({ length: 8 }).map((_, index) => (
-        <SkeletonBlock key={`full-analytics-section-${index}`} className="h-48 rounded-2xl" />
+        <SkeletonBlock key={`full-analytics-section-${index}`} className="h-48 rounded-card" />
       ))}
     </div>
   );
@@ -204,33 +202,30 @@ export function ReportSectionNav({
   activeId?: string;
   onSelect: (id: string) => void;
 }) {
+  // Underline tabs, as everywhere else: the active section is ink with an ink
+  // rule, never an orange pill (orange is reserved for "act here").
   return (
-    <div className="sticky top-0 z-20 overflow-hidden rounded-2xl border border-line/80 bg-surface/95 backdrop-blur-sm">
-      <div className="overflow-x-auto">
-        <div className="flex min-w-max items-center gap-1 p-2">
+    <nav aria-label="Report sections" className="sticky top-14 z-20 rounded-card border border-line bg-surface">
+      <div className="no-scrollbar overflow-x-auto px-4">
+        <div className="flex min-w-max items-center gap-5" role="tablist">
           {groups.map((group, groupIndex) => (
-            <div key={group.label} className="flex items-center gap-1">
-              {groupIndex > 0 ? (
-                <div
-                  className="mx-1 flex shrink-0 flex-col items-center gap-0.5 px-1"
-                  aria-hidden
-                >
-                  <span className="h-8 w-px bg-line" />
-                </div>
-              ) : null}
-              <span className="hidden shrink-0 px-2 text-[10px] font-semibold tracking-[0.18em] text-textSubtle sm:inline">
+            <div key={group.label} className="flex items-center gap-5" role="presentation">
+              {groupIndex > 0 ? <span className="h-5 w-px shrink-0 bg-line" aria-hidden /> : null}
+              <span className="shrink-0 text-[12.5px] text-textMuted" aria-hidden>
                 {group.label}
               </span>
               {group.sections.map((section) => (
                 <button
                   key={section.id}
                   type="button"
+                  role="tab"
+                  aria-selected={activeId === section.id}
                   onClick={() => onSelect(section.id)}
                   className={clsx(
-                    "shrink-0 rounded-xl px-3.5 py-2 text-xs font-medium transition",
+                    "-mb-px h-11 shrink-0 border-b-2 text-[13.5px] font-medium transition-colors",
                     activeId === section.id
-                      ? "bg-accent text-accentForeground"
-                      : "text-textMuted hover:bg-surfaceMuted hover:text-textStrong",
+                      ? "border-ink text-ink"
+                      : "border-transparent text-textMuted hover:text-ink",
                   )}
                 >
                   {section.label}
@@ -240,6 +235,6 @@ export function ReportSectionNav({
           ))}
         </div>
       </div>
-    </div>
+    </nav>
   );
 }

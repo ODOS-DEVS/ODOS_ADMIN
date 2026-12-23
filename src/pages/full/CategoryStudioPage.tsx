@@ -262,8 +262,7 @@ export function CategoryStudioPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-textMuted">Categories</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">
+          <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
             {isCreate ? "New category" : form.name || "Edit category"}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-textMuted">
@@ -306,13 +305,13 @@ export function CategoryStudioPage() {
                   {readiness.score} of {readiness.total} checks complete
                 </p>
               </div>
-              <div className="text-2xl font-semibold text-accent">
+              <div className="figure text-2xl font-semibold text-ink">
                 {Math.round((readiness.score / readiness.total) * 100)}%
               </div>
             </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-surfaceMuted">
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-navSelected">
               <div
-                className="h-full rounded-full bg-accent transition-all"
+                className="h-full rounded-full bg-ink2"
                 style={{
                   width: `${(readiness.score / readiness.total) * 100}%`,
                 }}
@@ -349,8 +348,8 @@ export function CategoryStudioPage() {
                   onClick={() => setActiveSection(section.id)}
                   className={`rounded-card border px-4 py-3 text-left transition ${
                     active
-                      ? "border-accent/40 bg-accent/10 shadow-card"
-                      : "border-line bg-surfaceMuted hover:border-accent/30"
+                      ? "border-ink bg-navSelected "
+                      : "border-line bg-surface hover:border-lineStrong hover:bg-surfaceMuted"
                   }`}
                 >
                   <p className="text-sm font-semibold text-textStrong">
@@ -363,13 +362,13 @@ export function CategoryStudioPage() {
           </div>
 
           {activeSection === "identity" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-accent/10 p-2.5 text-accent">
+                <div className="text-textMuted">
                   <Tag className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Category identity
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -415,10 +414,10 @@ export function CategoryStudioPage() {
                     }
                   >
                     <option value="active" className="bg-panel">
-                      Active — visible to shoppers
+                      Active (visible to shoppers)
                     </option>
                     <option value="disabled" className="bg-panel">
-                      Disabled — hidden from browse
+                      Disabled (hidden from browse)
                     </option>
                   </select>
                 </FormField>
@@ -445,13 +444,13 @@ export function CategoryStudioPage() {
           ) : null}
 
           {activeSection === "visual" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-accent/10 p-2.5 text-accent">
+                <div className="text-textMuted">
                   <ImagePlus className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Visual artwork
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -470,7 +469,7 @@ export function CategoryStudioPage() {
               />
 
               <div
-                className="rounded-panel border border-dashed border-line bg-surfaceMuted p-6"
+                className="rounded-card border border-dashed border-line bg-surfaceMuted p-6"
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   event.preventDefault();
@@ -480,7 +479,7 @@ export function CategoryStudioPage() {
                 }}
               >
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
-                  <div className="size-44 overflow-hidden rounded-panel border border-line bg-surface">
+                  <div className="size-44 overflow-hidden rounded-card border border-line bg-surface">
                     {previewUrl ? (
                       <img
                         src={previewUrl}
@@ -528,13 +527,13 @@ export function CategoryStudioPage() {
           ) : null}
 
           {activeSection === "taxonomy" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-accent/10 p-2.5 text-accent">
+                <div className="text-textMuted">
                   <Layers3 className="size-4" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Subcategory taxonomy
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -570,7 +569,7 @@ export function CategoryStudioPage() {
                   {form.subcategories.map((subcategory, index) => (
                     <span
                       key={`${subcategory}-${index}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-line bg-surfaceMuted px-3 py-2 text-sm text-textStrong"
+                      className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-2 py-1 text-[13px] text-ink"
                     >
                       {subcategory}
                       <button
@@ -593,7 +592,7 @@ export function CategoryStudioPage() {
                       key={suggestion}
                       type="button"
                       onClick={() => addSubcategory(suggestion)}
-                      className="rounded-[18px] border border-line bg-surfaceMuted px-4 py-3 text-left text-sm text-textMuted transition hover:border-accent/30 hover:text-textStrong"
+                      className="rounded-card border border-line bg-surfaceMuted px-4 py-3 text-left text-sm text-textMuted transition hover:border-lineStrong hover:text-textStrong"
                     >
                       + {suggestion}
                     </button>
@@ -604,13 +603,11 @@ export function CategoryStudioPage() {
           ) : null}
 
           {activeSection === "publish" ? (
-            <section className="rounded-panel border border-line bg-surface p-6">
+            <section className="rounded-card border border-line bg-surface p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="rounded-2xl bg-success/10 p-2.5 text-success">
-                  <CheckCircle2 className="size-4" />
-                </div>
+                <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
                 <div>
-                  <h2 className="text-lg font-semibold text-textStrong">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     Review & publish
                   </h2>
                   <p className="text-sm text-textMuted">
@@ -621,7 +618,7 @@ export function CategoryStudioPage() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="rounded-card border border-line bg-surfaceMuted p-4">
-                  <p className="text-xs tracking-[0.18em] text-textSubtle">
+                  <p className="text-xs text-textSubtle">
                     Summary
                   </p>
                   <p className="mt-2 text-lg font-semibold text-textStrong">
@@ -631,7 +628,7 @@ export function CategoryStudioPage() {
                     {form.description || "No description yet."}
                   </p>
                   <p className="mt-3 text-xs text-textMuted">
-                    {form.subcategories.length} subcategories ·{" "}
+                    {form.subcategories.length} subcategories,{" "}
                     {form.status === "active"
                       ? "Will be live"
                       : "Will stay hidden"}
@@ -639,7 +636,7 @@ export function CategoryStudioPage() {
                 </div>
 
                 <div className="rounded-card border border-line bg-surfaceMuted p-4">
-                  <p className="text-xs tracking-[0.18em] text-textSubtle">
+                  <p className="text-xs text-textSubtle">
                     Before you publish
                   </p>
                   <ul className="mt-3 space-y-2 text-sm text-textMuted">

@@ -2,7 +2,7 @@ import { BriefSectionPage } from "@/components/admin/BriefSectionPage";
 import { getMerchandisingCampaignsPage } from "@/api/merchandisingCampaignsApi";
 import { StatCard } from "@/components/ui/StatCard";
 import { ADMIN_BRIEF_SECTIONS } from "@/utils/adminSections";
-import { CheckCircle2, Megaphone, Sparkles } from "lucide-react";
+import { CheckCircle2, Megaphone, PenSquare } from "lucide-react";
 
 async function loadCampaigns(token: string) {
   const page = await getMerchandisingCampaignsPage(token, { limit: 100, offset: 0 });
@@ -19,7 +19,7 @@ export function MerchandisingCampaignsPage() {
         const active = campaigns.filter((campaign) => campaign.status === "active").length;
         const featured = campaigns.filter((campaign) => campaign.isFeatured).length;
         return (
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+          <div className="kpi-strip">
             <StatCard
               label="Campaigns"
               value={String(campaigns.length)}
@@ -36,7 +36,7 @@ export function MerchandisingCampaignsPage() {
             <StatCard
               label="Featured"
               value={String(featured)}
-              icon={Sparkles}
+              icon={PenSquare}
               animationDelay={160}
             />
           </div>

@@ -14,7 +14,7 @@ export function ReturnsPage() {
         const s = buildReturnSnapshot(returns);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="kpi-strip">
               <StatCard label="Total cases" value={String(s.total)} icon={RefreshCcw} animationDelay={60} />
               <StatCard label="Open" value={String(s.open)} icon={Clock} tone="warning" animationDelay={110} />
               <StatCard label="Refunded" value={String(s.refunded)} icon={CheckCircle2} tone="success" animationDelay={160} />

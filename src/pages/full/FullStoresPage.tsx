@@ -33,7 +33,7 @@ import { SelectionAction, SelectionBar } from "@/components/directory/SelectionB
 import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
 import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { StatePill } from "@/components/directory/StatePill";
-import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
+import { labelForStatus, labelForStoreStatus, toneForStatus } from "@/components/directory/statusTone";
 import { DetailField, DetailFields, DetailSection, DetailStack } from "@/components/ui/DetailList";
 import {
   StoreLocationCell,
@@ -78,7 +78,7 @@ const STORE_TABS = [
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 type StoreFormState = {
   name: string;
@@ -123,13 +123,14 @@ function AudienceChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+      aria-pressed={active}
+      className={`inline-flex h-8 items-center rounded-chip border px-3 text-[13px] font-medium transition-colors ${
         active
-          ? "border-accent/40 bg-accent/15 text-textStrong"
-          : "border-line bg-surfaceMuted text-textMuted hover:border-accent/25 hover:text-textStrong"
+          ? "border-ink bg-navSelected text-ink"
+          : "border-line bg-surface text-textMuted hover:border-lineStrong hover:text-ink"
       }`}
     >
-      {label}
+      {label.charAt(0).toUpperCase() + label.slice(1)}
     </button>
   );
 }
@@ -259,7 +260,7 @@ export function FullStoresPage() {
   }, [activeTab, query, statusFilter, stores]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredStores.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const activeTabLabel = STORE_TABS.find((tab) => tab.id === activeTab)?.label ?? "All";
@@ -524,7 +525,7 @@ export function FullStoresPage() {
         header: "Status",
         className: "w-[8rem]",
         render: (store) => (
-          <StatePill label={labelForStatus(store.status)} tone={toneForStatus(store.status)} />
+          <StatePill label={labelForStoreStatus(store.status, store.suspensionCause)} tone={toneForStatus(store.status)} />
         ),
       },
       {
@@ -560,8 +561,9 @@ export function FullStoresPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(store) => navigate(`/stores/full/${store.id}`)}
       eyebrow="Stores"
-      title="Store directory"
+      title="Stores"
       description="Every storefront on ODOS, with location, market and visibility status."
       backRoute="/stores"
       onRefresh={() => void refresh()}
@@ -604,7 +606,6 @@ export function FullStoresPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Store, city or category"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -617,7 +618,6 @@ export function FullStoresPage() {
             { label: "Draft", value: "draft" },
             { label: "Suspended", value: "suspended" },
           ]}
-          className="h-10"
         />
       }
       tabs={
@@ -652,7 +652,7 @@ export function FullStoresPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${stores.length} loaded`,
+        loadedLabel: `per page, ${stores.length} loaded`,
       }}
     >
       <Modal
@@ -767,7 +767,7 @@ export function FullStoresPage() {
               className="app-textarea min-h-28"
               value={form.description}
               onChange={(event) => updateForm("description", event.target.value)}
-              placeholder="Describe the store vibe, specialty, and what customers should expect."
+              placeholder="What the store sells, opening hours, anything shoppers should know."
             />
           </div>
 
@@ -820,7 +820,7 @@ export function FullStoresPage() {
                 setLogoPreview(file ? URL.createObjectURL(file) : null);
                 event.target.value = "";
               }}
-              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-xl file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
+              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-card file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
             />
           </div>
 
@@ -838,11 +838,11 @@ export function FullStoresPage() {
                 setBannerPreview(file ? URL.createObjectURL(file) : null);
                 event.target.value = "";
               }}
-              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-xl file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
+              className="block w-full text-sm text-textMuted file:mr-4 file:rounded-card file:border-0 file:bg-surfaceMuted file:px-4 file:py-2 file:text-sm file:font-medium file:text-textStrong hover:file:bg-line"
             />
           </div>
 
-          <div className="md:col-span-2 rounded-panel border border-line bg-surfaceMuted p-5">
+          <div className="md:col-span-2 rounded-card border border-line bg-surfaceMuted p-5">
             <p className="text-sm font-semibold text-textStrong">Storefront preview</p>
             <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface">
               <div className="h-40 w-full bg-surfaceMuted">
@@ -859,7 +859,7 @@ export function FullStoresPage() {
                   {logoPreview ? (
                     <img src={logoPreview} alt="Logo preview" className="size-full object-cover" />
                   ) : (
-                    <div className="flex size-full items-center justify-center text-[11px] text-textMuted">
+                    <div className="flex size-full items-center justify-center text-xs text-textMuted">
                       Logo
                     </div>
                   )}
@@ -871,7 +871,7 @@ export function FullStoresPage() {
                   <p className="mt-1 text-sm text-textMuted">
                     {form.category || "Category"} {form.city.trim() ? `· ${form.city.trim()}` : ""}
                   </p>
-                  <p className="mt-2 text-xs tracking-[0.18em] text-textSubtle">
+                  <p className="mt-2 text-xs text-textSubtle">
                     {(form.audienceSlugs.length ? form.audienceSlugs.join(", ") : "all shoppers").toUpperCase()}
                   </p>
                 </div>
@@ -958,12 +958,12 @@ export function FullStoresPage() {
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-semibold text-textStrong">{selectedStore.name}</h3>
-                      <StatePill label={labelForStatus(selectedStore.status)} tone={toneForStatus(selectedStore.status)} />
+                      <StatePill label={labelForStoreStatus(selectedStore.status, selectedStore.suspensionCause)} tone={toneForStatus(selectedStore.status)} />
                     </div>
                     <p className="text-sm text-textMuted">{selectedStore.category}</p>
                     <p className="text-sm text-textMuted">
                       {selectedStore.marketName ?? "No market"}
-                      {" · "}
+                      {", "}
                       {selectedStore.audienceSlugs?.join(", ") ?? "All shoppers"}
                     </p>
                   </div>
@@ -1049,7 +1049,7 @@ export function FullStoresPage() {
                             <p className="font-medium text-textStrong">{product.name}</p>
                             <p className="text-sm text-textMuted">
                               {product.category}
-                              {product.subcategory ? ` · ${product.subcategory}` : ""}
+                              {product.subcategory ? `, ${product.subcategory}` : ""}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">

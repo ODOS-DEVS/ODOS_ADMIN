@@ -7,6 +7,7 @@ import { SectionCard } from "@/components/ui/SectionCard";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useToast } from "@/hooks/useToast";
 import type { AdminVendorWithdrawalRequest, VendorWithdrawalStatus } from "@/types";
+import { formatCurrencyExact } from "@/utils/format";
 
 function nextStatusOptions(
   request: AdminVendorWithdrawalRequest,
@@ -88,6 +89,46 @@ export function VendorWithdrawalApprovalPanel({
       title="Admin decision"
       description="Approve the request, reject it, or confirm payout after the vendor has been paid."
     >
+      {request.payoutShortfall > 0 && !isLocked ? (
+        <div
+          role="alert"
+          className="mb-4 rounded-control border border-danger/30 bg-danger-soft p-3"
+        >
+          <p className="text-sm font-semibold text-danger-text">
+            This payout is more than the vendor has earned
+          </p>
+          <p className="mt-1 text-sm text-danger-text">
+            Paying {formatCurrencyExact(request.amount, request.currency)} would be{" "}
+            {formatCurrencyExact(request.payoutShortfall, request.currency)} more than{" "}
+            {request.vendorName} has earned. They have earned{" "}
+            {formatCurrencyExact(request.walletLifetimeEarnings, request.currency)} and been
+            paid {formatCurrencyExact(request.walletTotalWithdrawn, request.currency)} of it
+            already. A refund was most likely settled after this withdrawal was
+            requested.
+          </p>
+          <p className="mt-2 text-sm text-danger-text">
+            The payout will be refused if you try to send it. Reject this request and
+            ask the vendor to raise a new one for the amount now available.
+          </p>
+        </div>
+      ) : null}
+
+      {request.walletAvailableBalance < 0 ? (
+        <div
+          role="alert"
+          className="mb-4 rounded-control border border-warning/30 bg-warning-soft p-3"
+        >
+          <p className="text-sm font-semibold text-warning-text">
+            This vendor&apos;s balance is negative
+          </p>
+          <p className="mt-1 text-sm text-warning-text">
+            Available balance is{" "}
+            {formatCurrencyExact(request.walletAvailableBalance, request.currency)}. A refund
+            has been taken against money this vendor had already withdrawn or reserved.
+          </p>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         {request.status === "pending" ? (
           <>
@@ -131,7 +172,7 @@ export function VendorWithdrawalApprovalPanel({
 
       <div className="mt-4 grid gap-4 md:grid-cols-[220px,1fr]">
         <div>
-          <label className="mb-2 block text-xs tracking-[0.2em] text-textMuted">
+          <label className="mb-2 block text-xs text-textMuted">
             Status
           </label>
           <FilterSelect
@@ -144,7 +185,7 @@ export function VendorWithdrawalApprovalPanel({
           />
         </div>
         <div>
-          <label className="mb-2 block text-xs tracking-[0.2em] text-textMuted">
+          <label className="mb-2 block text-xs text-textMuted">
             Admin note
           </label>
           <textarea

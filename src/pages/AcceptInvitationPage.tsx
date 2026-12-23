@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { requestJson } from "@/api/client";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { formatDate } from "@/utils/format";
@@ -15,10 +16,41 @@ type Preview = {
   invitedByName: string | null;
 };
 
-const MIN_PASSWORD = 12;
+/**
+ * Mirrors `app/core/password_policy.py` in the backend, which is the authority.
+ *
+ * Under PASSPHRASE_LENGTH a password must carry all four character classes; at
+ * or above it, length alone qualifies. Keep in step with the backend, the
+ * website's `libs/password.ts` and the app's `constants/password.ts`.
+ */
+const MIN_PASSWORD = 8;
+const PASSPHRASE_LENGTH = 12;
+
+/** Why this password is unacceptable, or null when it is fine. */
+function passwordRuleProblem(value: string): string | null {
+  if (!value) return null;
+  if (value.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;
+  if (value.length >= PASSPHRASE_LENGTH) return null;
+  const missing: string[] = [];
+  if (!/[a-z]/.test(value)) missing.push("a lower-case letter");
+  if (!/[A-Z]/.test(value)) missing.push("a capital letter");
+  if (!/[0-9]/.test(value)) missing.push("a number");
+  if (!/[^a-zA-Z0-9]/.test(value)) missing.push("a symbol");
+  if (missing.length > 0) {
+    const list =
+      missing.length === 1
+        ? missing[0]
+        : `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}`;
+    return `Add ${list}, or use ${PASSPHRASE_LENGTH} characters or more.`;
+  }
+  if (new Set(value).size < 5) {
+    return `Repeating a few characters is not enough. Try ${PASSPHRASE_LENGTH} characters or more.`;
+  }
+  return null;
+}
 
 const inputClass =
-  "w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-textStrong outline-none focus:border-accent";
+  "app-input h-11";
 
 /**
  * Accepting an administrator invitation.
@@ -89,8 +121,8 @@ export function AcceptInvitationPage() {
   }, [token]);
 
   const passwordProblem =
-    password.length > 0 && password.length < MIN_PASSWORD
-      ? `Use at least ${MIN_PASSWORD} characters.`
+    password.length > 0 && passwordRuleProblem(password)
+      ? passwordRuleProblem(password)
       : confirm.length > 0 && password !== confirm
         ? "The two passwords do not match."
         : null;
@@ -98,7 +130,7 @@ export function AcceptInvitationPage() {
   const canSubmit =
     !busy &&
     fullName.trim().length >= 2 &&
-    password.length >= MIN_PASSWORD &&
+    passwordRuleProblem(password) === null &&
     password === confirm;
 
   const submit = async () => {
@@ -121,93 +153,94 @@ export function AcceptInvitationPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex items-center gap-2.5">
-          <div className="grid size-9 shrink-0 place-items-center rounded-control bg-accentSoft text-sm font-bold text-accent">
-            O
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-textStrong">odos admin</p>
-            <p className="text-xs text-textMuted">Business operations</p>
-          </div>
-        </div>
-
-        <div className="rounded-card border border-line bg-surface p-6 shadow-card">
+    <AuthShell
+      showcase={{
+        title: "",
+        description: loadError
+          ? ""
+          : done
+            ? "You're in. Sign in with the email and password you just set."
+            : "You've been invited to help run the ODOS marketplace. Set a password to finish.",
+      }}
+    >
+      <div>
+        <div>
           {isLoading ? (
-            <div className="flex items-center gap-3 py-6 text-sm text-textMuted">
+            <div className="flex items-center gap-2.5 py-6 text-[13.5px] text-textMuted">
               <span
-                className="size-5 animate-spin rounded-full border-2 border-accent border-t-transparent"
+                className="size-4 animate-spin rounded-full border-2 border-lineStrong border-t-ink2"
                 role="status"
                 aria-label="Checking your invitation"
               />
               Checking your invitation…
             </div>
           ) : done ? (
-            <div className="space-y-4 text-center">
-              <CheckCircle2 className="mx-auto size-10 text-success" aria-hidden />
+            <div className="space-y-5">
               <div>
-                <h1 className="text-lg font-semibold text-textStrong">You&apos;re all set</h1>
-                <p className="mt-1 text-sm text-textMuted">
+                <h1 className="flex items-center gap-2.5 font-display text-[30px] font-semibold leading-9 text-ink">
+                  <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
+                  Your account is ready
+                </h1>
+                <p className="mt-1.5 text-[15px] text-textMuted">
                   Your administrator account is ready. Sign in with{" "}
-                  <span className="font-medium text-textStrong">{preview?.email}</span>.
+                  <span className="font-medium text-ink">{preview?.email}</span>.
                 </p>
               </div>
-              <Button className="w-full" onClick={() => navigate("/login")}>
+              <Button className="!h-11 w-full text-[15px]" onClick={() => navigate("/login")}>
                 Go to sign in
               </Button>
             </div>
           ) : loadError ? (
-            <div className="space-y-4 text-center">
-              <TriangleAlert className="mx-auto size-10 text-warning-text" aria-hidden />
+            <div className="space-y-5">
               <div>
-                <h1 className="text-lg font-semibold text-textStrong">
+                <TriangleAlert className="mb-3 size-5 text-warning-text" aria-hidden />
+                <h1 className="font-display text-[26px] font-semibold leading-8 text-ink">
                   This invitation can&apos;t be used
                 </h1>
-                <p className="mt-1 text-sm text-textMuted">{loadError}</p>
-                <p className="mt-3 text-sm text-textMuted">
+                <p className="mt-1.5 text-[15px] text-textMuted">{loadError}</p>
+                <p className="mt-3 text-[14px] text-textMuted">
                   Invitations expire, and each one works only once. Ask whoever invited you to
                   send a new link.
                 </p>
               </div>
               <Link
                 to="/login"
-                className="inline-block text-sm font-medium text-accent hover:underline"
+                className="inline-block text-sm font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline"
               >
                 Back to sign in
               </Link>
             </div>
           ) : preview ? (
             <>
-              <h1 className="text-lg font-semibold text-textStrong">
+              <h1 className="font-display text-[30px] font-semibold leading-9 text-ink">
                 Join ODOS as an administrator
               </h1>
-              <p className="mt-1 text-sm text-textMuted">
+              <p className="mt-1.5 text-[15px] text-textMuted">
                 {preview.invitedByName
                   ? `${preview.invitedByName} invited you.`
                   : "You have been invited."}{" "}
                 Choose a password to finish setting up {preview.email}.
               </p>
 
-              <div className="mt-4 rounded-control border border-line bg-surfaceMuted p-3">
-                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-textMuted">
-                  <ShieldCheck className="size-3.5" aria-hidden />
+              <div className="mt-5 border-y border-line py-3">
+                <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
+                  <ShieldCheck className="size-4 text-textMuted" aria-hidden />
                   What you&apos;ll be able to do
                 </p>
                 {preview.roleNames.length ? (
                   <ul className="mt-1.5 space-y-0.5">
                     {preview.roleNames.map((name) => (
-                      <li key={name} className="text-sm text-textStrong">
+                      <li key={name} className="text-sm text-ink2">
                         {name}
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <p className="mt-1.5 text-sm text-textMuted">
-                    No areas yet — whoever invited you will assign them after you sign in.
+                    No areas yet. Whoever invited you will assign them after you sign in.
                   </p>
                 )}
-                <p className="mt-2 text-xs text-textMuted">
+                <p className="mt-2 text-[12.5px] text-textMuted">
                   This link expires {formatDate(preview.expiresAt)}.
                 </p>
               </div>
@@ -234,7 +267,7 @@ export function AcceptInvitationPage() {
                   label="Password"
                   required
                   htmlFor="accept-password"
-                  helper={`At least ${MIN_PASSWORD} characters.`}
+                  helper={`At least ${MIN_PASSWORD} characters. Under ${PASSPHRASE_LENGTH}, include a capital, a number and a symbol.`}
                 >
                   <input
                     id="accept-password"
@@ -265,12 +298,15 @@ export function AcceptInvitationPage() {
                 </FormField>
 
                 {submitError ? (
-                  <p className="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger-text">
+                  <p
+                    role="alert"
+                    className="rounded-control border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-[13.5px] text-danger-text"
+                  >
                     {submitError}
                   </p>
                 ) : null}
 
-                <Button type="submit" className="w-full" isLoading={busy} disabled={!canSubmit}>
+                <Button type="submit" className="!h-11 w-full text-[15px]" isLoading={busy} disabled={!canSubmit}>
                   Create my account
                 </Button>
               </form>
@@ -278,6 +314,6 @@ export function AcceptInvitationPage() {
           ) : null}
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }

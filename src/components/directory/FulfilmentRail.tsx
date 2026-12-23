@@ -34,13 +34,13 @@ const STAGE_LABELS: Record<string, string> = {
 export function FulfilmentRail({ status }: { status: OrderStatus }) {
   if (status === "cancelled") {
     return (
-      <div className="flex min-w-[7.5rem] flex-col gap-1.5">
+      <div className="flex min-w-[7rem] flex-col gap-1.5">
         <div className="flex items-center gap-0.5" aria-hidden>
           {STAGES.map((stage) => (
-            <span key={stage} className="h-1 flex-1 rounded-full bg-danger-soft" />
+            <span key={stage} className="h-[3px] flex-1 rounded-[2px] bg-danger/40" />
           ))}
         </div>
-        <span className="text-[11px] font-medium text-danger">Cancelled</span>
+        <span className="text-[12.5px] text-danger-text">Cancelled</span>
       </div>
     );
   }
@@ -48,9 +48,10 @@ export function FulfilmentRail({ status }: { status: OrderStatus }) {
   const reachedIndex = STAGES.indexOf(status);
   const stagesDone = reachedIndex < 0 ? 0 : reachedIndex + 1;
   const isComplete = status === "delivered";
+  const currentClass = status === "pending" ? "bg-warning" : "bg-info";
 
   return (
-    <div className="flex min-w-[7.5rem] flex-col gap-1.5">
+    <div className="flex min-w-[7rem] flex-col gap-1.5">
       <div
         className="flex items-center gap-0.5"
         role="img"
@@ -60,24 +61,19 @@ export function FulfilmentRail({ status }: { status: OrderStatus }) {
           <span
             key={stage}
             className={clsx(
-              "h-1 flex-1 rounded-full transition-colors",
-              index < stagesDone
-                ? isComplete
-                  ? "bg-success"
-                  : "bg-accent"
-                : "bg-line",
+              "h-[3px] flex-1 rounded-[2px]",
+              isComplete
+                ? "bg-success"
+                : index < stagesDone - 1
+                  ? "bg-ink2"
+                  : index === stagesDone - 1
+                    ? currentClass
+                    : "bg-navSelected",
             )}
           />
         ))}
       </div>
-      <span
-        className={clsx(
-          "text-[11px] font-medium",
-          isComplete ? "text-success" : "text-textMuted",
-        )}
-      >
-        {STAGE_LABELS[status] ?? status}
-      </span>
+      <span className="text-[12.5px] text-ink">{STAGE_LABELS[status] ?? status}</span>
     </div>
   );
 }

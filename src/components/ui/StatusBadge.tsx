@@ -3,6 +3,8 @@ import clsx from "clsx";
 type StatusBadgeProps = {
   status: string;
   className?: string;
+  /** Overrides the wording; the tone still comes from `status`. */
+  label?: string;
 };
 
 /**
@@ -20,7 +22,9 @@ type StatusBadgeProps = {
  * The keys below are unchanged, so all 16 call sites keep working: only what
  * a key resolves to has moved, from a pill class to a dot tone.
  */
-type Tone = "success" | "danger" | "warning" | "accent" | "neutral";
+// One meaning per colour (SPEC amendment 2): green done/healthy, amber
+// waiting, red failed/blocked, blue in progress, orange unread, grey closed.
+type Tone = "success" | "danger" | "warning" | "info" | "accent" | "neutral";
 
 const toneMap: Record<string, Tone> = {
   active: "success",
@@ -31,36 +35,39 @@ const toneMap: Record<string, Tone> = {
   visible: "success",
   credit: "success",
   settled: "success",
-  eligible: "accent",
+  eligible: "success",
   not_eligible: "neutral",
   not_dispatched: "neutral",
   rescheduled: "warning",
   held: "danger",
   customer_problem: "danger",
   customer: "neutral",
-  vendor: "accent",
-  admin: "accent",
-  super_admin: "accent",
+  // Roles are not states, so they carry no colour.
+  vendor: "neutral",
+  admin: "neutral",
+  super_admin: "neutral",
   pending: "warning",
   pending_payment: "warning",
   requested: "warning",
   limit_reached: "warning",
-  partially_refunded: "warning",
-  under_review: "accent",
-  processing: "accent",
-  ready: "accent",
-  out_for_delivery: "accent",
+  partially_refunded: "neutral", // money already went back (part of it): closed like "refunded", not waiting
+  non_refundable: "neutral", // D25: cancelled booking, terms kept the whole payment
+  under_review: "info",
+  processing: "info",
+  ready: "info",
+  out_for_delivery: "info",
   unread: "accent",
-  scheduled: "accent",
-  confirmed: "accent",
+  scheduled: "info",
+  confirmed: "info",
   blocked: "danger",
   rejected: "danger",
   suspended: "danger",
   cancelled: "danger",
-  expired: "danger",
+  expired: "neutral",
   failed: "danger",
-  refunded: "danger",
-  debit: "danger",
+  // Money returned or paid out is a closed state, not a failure.
+  refunded: "neutral",
+  debit: "neutral",
   hidden: "neutral",
   disabled: "neutral",
   inactive: "neutral",
@@ -72,6 +79,7 @@ const dotClasses: Record<Tone, string> = {
   success: "bg-success",
   danger: "bg-danger",
   warning: "bg-warning",
+  info: "bg-info",
   accent: "bg-accent",
   neutral: "bg-neutral",
 };
@@ -81,18 +89,17 @@ const DANGER_TEXT = new Set(["failed", "blocked", "rejected", "suspended"]);
 const MUTED_TEXT = new Set(["deleted", "inactive", "disabled", "none", "draft", "hidden"]);
 
 function toLabel(status: string) {
-  return status
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+  const words = status.replace(/_/g, " ").trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
+export function StatusBadge({ status, className, label }: StatusBadgeProps) {
   const tone = toneMap[status] ?? "neutral";
 
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-2 text-[13.5px]",
+        "inline-flex items-center gap-2 whitespace-nowrap text-[13px]",
         DANGER_TEXT.has(status)
           ? "text-danger-text"
           : MUTED_TEXT.has(status)
@@ -105,7 +112,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
         aria-hidden
         className={clsx("size-[7px] shrink-0 rounded-full", dotClasses[tone])}
       />
-      {toLabel(status)}
+      {label ?? toLabel(status)}
     </span>
   );
 }

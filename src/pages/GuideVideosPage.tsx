@@ -16,6 +16,7 @@ import {
 } from "@/api/guideVideosApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -25,6 +26,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Toggle } from "@/components/ui/Toggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 
 /** Cloudinary's own hard limit on an unchunked upload. */
@@ -54,6 +56,9 @@ function describeSlot(video: GuideVideo, guide: GuideCatalogEntry | undefined) {
 
 export function GuideVideosPage() {
   const { token } = useAdminAuth();
+  // Every write here needs guides.manage (SEC-001); guides.view only reads.
+  const manageDenied = useAdminPermissions().deniedReason("guidesManage");
+  const canManage = manageDenied === null;
   const { showToast } = useToast();
 
   const [catalog, setCatalog] = useState<GuideCatalog | null>(null);
@@ -218,7 +223,7 @@ export function GuideVideosPage() {
         title: editing ? "Video updated" : "Video attached",
         description: draft.isPublished
           ? "It is live in the app's resource center now."
-          : "Saved as unpublished — shoppers will not see it yet.",
+          : "Saved as unpublished. Shoppers won't see it yet.",
         tone: "success",
       });
       setEditorOpen(false);
@@ -266,27 +271,34 @@ export function GuideVideosPage() {
   }
 
   const orphaned = catalog?.unknownSlugs ?? [];
+  // The alert said "below", but videos were only listed under guides the app
+  // still has, so these could never be found to re-point or delete.
+  const orphanedVideos = videos.filter((video) => orphaned.includes(video.guideSlug));
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Content"
         title="Guide videos"
-        description="Attach tutorial videos to the step-by-step guides in the app's resource center. A guide with no video simply shows no video section — shoppers never see an empty player."
+        description="Attach tutorial videos to the step-by-step guides in the app's resource center. Guides without a video show no player."
         actions={
-          <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
-            Add video
-          </Button>
+          canManage ? (
+            <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
+              Add video
+            </Button>
+          ) : undefined
         }
       />
+
+      {!canManage ? <InlineAlert>You can see which guides have videos. {manageDenied}</InlineAlert> : null}
 
       <SectionCard
         title="Coverage"
         description={`${coverage.withVideo} of ${coverage.total} guides have a published video.`}
       >
-        <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-navSelected">
           <div
-            className="h-full rounded-full bg-accent transition-all"
+            className="h-full rounded-full bg-ink2"
             style={{
               width: `${coverage.total > 0 ? (coverage.withVideo / coverage.total) * 100 : 0}%`,
             }}
@@ -305,8 +317,30 @@ export function GuideVideosPage() {
               </p>
               <p className="mt-1 text-sm text-textMuted">
                 These were probably attached before a guide was renamed, and nothing in the app will
-                play them: {orphaned.join(", ")}. Re-point or delete them below.
+                play them: {orphaned.join(", ")}. Edit one to pick the guide it belongs to, or delete it.
               </p>
+              {orphanedVideos.length > 0 ? (
+                <ul className="mt-3 space-y-2">
+                  {orphanedVideos.map((video) => (
+                    <li key={video.id} className="flex flex-wrap items-center gap-3 rounded-card border border-line p-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-textStrong">{video.title}</p>
+                        <p className="text-sm text-textMuted">Attached to “{video.guideSlug}”</p>
+                      </div>
+                      {canManage && (
+                        <div className="flex items-center gap-2">
+                          <Button variant="secondary" leftIcon={<Pencil className="size-4" />} onClick={() => openEditor(video)}>
+                            Edit
+                          </Button>
+                          <Button variant="danger" leftIcon={<Trash2 className="size-4" />} onClick={() => setPendingDelete(video)}>
+                            Delete
+                          </Button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </div>
         </SectionCard>
@@ -326,30 +360,31 @@ export function GuideVideosPage() {
           <SectionCard
             key={guide.slug}
             title={guide.title}
-            description={`${guide.category} · ${guide.steps.length} steps${
-              guideVideos.length > 0 ? ` · ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
+            description={`${guide.category}, ${guide.steps.length} steps${
+              guideVideos.length > 0 ? `, ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
             }`}
             action={
-              <Button
-                variant="secondary"
-                leftIcon={<Plus className="size-4" />}
-                onClick={() => openEditor(null, guide.slug)}
-              >
-                Add
-              </Button>
+              canManage ? (
+                <Button
+                  variant="secondary"
+                  leftIcon={<Plus className="size-4" />}
+                  onClick={() => openEditor(null, guide.slug)}
+                >
+                  Add
+                </Button>
+              ) : undefined
             }
           >
             {guideVideos.length === 0 ? (
               <p className="text-sm text-textMuted">
-                No video yet. The guide reads perfectly well without one — add a walkthrough when you
-                have filmed it.
+                No video yet. The guide still works without one.
               </p>
             ) : (
               <ul className="space-y-3">
                 {guideVideos.map((video) => (
                   <li
                     key={video.id}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surfaceMuted p-4"
+                    className="flex flex-wrap items-center gap-4 rounded-card border border-line p-4"
                   >
                     {video.thumbnailUrl ? (
                       <img
@@ -366,11 +401,12 @@ export function GuideVideosPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-textStrong">{video.title}</p>
                       <p className="mt-1 text-sm text-textMuted">
-                        {describeSlot(video, guide)} · {formatDuration(video.durationSeconds)} ·{" "}
+                        {describeSlot(video, guide)}, {formatDuration(video.durationSeconds)},{" "}
                         {video.isPublished ? "Published" : "Hidden"}
                       </p>
                     </div>
 
+                    {canManage && (
                     <div className="flex items-center gap-2">
                       <Button
                         variant="secondary"
@@ -387,6 +423,7 @@ export function GuideVideosPage() {
                         Delete
                       </Button>
                     </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -481,9 +518,9 @@ export function GuideVideosPage() {
               </Button>
 
               {uploadPercent !== null ? (
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-navSelected">
                   <div
-                    className="h-full rounded-full bg-accent transition-all"
+                    className="h-full rounded-full bg-ink2"
                     style={{ width: `${uploadPercent}%` }}
                   />
                 </div>
@@ -502,7 +539,7 @@ export function GuideVideosPage() {
           <FormField
             label="Video URL"
             required
-            helper="Filled in automatically after an upload. You can also paste a direct .mp4 or .m3u8 link — page links like YouTube cannot play in the app."
+            helper="Filled in automatically after an upload. You can also paste a direct .mp4 or .m3u8 link. YouTube page links won't play in the app."
           >
             <input
               className="app-input"
@@ -534,7 +571,7 @@ export function GuideVideosPage() {
             />
           </FormField>
 
-          <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surfaceMuted px-4 py-4">
+          <div className="flex items-start justify-between gap-4 rounded-card border border-line px-4 py-4">
             <div className="min-w-0">
               <p className="font-medium text-textStrong">Published</p>
               <p className="mt-1 text-sm text-textMuted">

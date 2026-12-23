@@ -48,7 +48,7 @@ const DIRECTORY_TABS = [
 ] as const;
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 export function FullVendorsPage() {
   const { token } = useAdminAuth();
@@ -203,7 +203,7 @@ export function FullVendorsPage() {
             <p className="font-semibold tabular-nums text-textStrong">
               {formatCurrency(vendor.totalSales)}
             </p>
-            <p className="mt-0.5 text-[11px] text-textSubtle">Lifetime GMV</p>
+            <p className="mt-0.5 text-xs text-textSubtle">Lifetime GMV</p>
           </div>
         ),
       },
@@ -241,8 +241,9 @@ export function FullVendorsPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(vendor) => navigate(`/vendors/full/${vendor.id}`)}
       eyebrow="Vendors"
-      title="Complete vendor directory"
+      title="Vendors"
       description="Every vendor on ODOS, with catalogue size, lifetime sales and account standing."
       backRoute="/vendors"
       onRefresh={() => void loadVendors(true)}
@@ -252,7 +253,7 @@ export function FullVendorsPage() {
           label: "Vendors",
           value: snapshot.totalVendors.toLocaleString(),
           icon: Store,
-          caption: `${snapshot.totalStores} stores`,
+          caption: `${snapshot.totalStores} ${snapshot.totalStores === 1 ? "store" : "stores"}`,
         },
         {
           label: "Active",
@@ -272,7 +273,7 @@ export function FullVendorsPage() {
           value: formatCurrency(snapshot.totalSales),
           icon: CircleDollarSign,
           tone: "info",
-          caption: `${snapshot.totalOrders} orders`,
+          caption: `${snapshot.totalOrders} ${snapshot.totalOrders === 1 ? "order" : "orders"}`,
         },
       ]}
       search={
@@ -280,7 +281,6 @@ export function FullVendorsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Business, email or phone"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -292,7 +292,6 @@ export function FullVendorsPage() {
             { label: "Active", value: "active" },
             { label: "Suspended", value: "suspended" },
           ]}
-          className="h-10"
         />
       }
       tabs={
@@ -323,7 +322,7 @@ export function FullVendorsPage() {
         pageSize,
         onPageChange: setPage,
         hasMore,
-        loadedLabel: `per page · ${filteredVendors.length} matching`,
+        loadedLabel: `per page, ${filteredVendors.length} matching`,
       }}
     >
       <Modal
@@ -353,7 +352,7 @@ export function FullVendorsPage() {
       >
         {selectedVendor ? (
           <div className="space-y-5">
-            <div className="flex items-center gap-4 rounded-xl border border-line bg-surfaceMuted p-4">
+            <div className="flex items-center gap-4 rounded-card border border-line p-4">
               <VendorMark name={selectedVendor.businessName} />
               <div className="min-w-0 space-y-1">
                 <p className="font-semibold text-textStrong">{selectedVendor.businessName}</p>

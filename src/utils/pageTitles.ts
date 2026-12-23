@@ -1,9 +1,9 @@
 /** Presentation-only route titles for the global top header. */
 export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/users/full/")) return "User profile";
-  if (pathname.startsWith("/users/full")) return "User management";
+  if (pathname.startsWith("/users/full")) return "Users";
   if (pathname.startsWith("/orders/full/")) return "Order detail";
-  if (pathname.startsWith("/orders/full")) return "Order queue";
+  if (pathname.startsWith("/orders/full")) return "Orders";
   if (pathname.startsWith("/vendors/full/")) return "Vendor profile";
   if (pathname.startsWith("/vendors/full")) return "Vendors";
   if (pathname.startsWith("/vendor-applications/full/")) return "Application detail";
@@ -11,6 +11,7 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/products/full")) return "Products";
   if (pathname.startsWith("/stores/full")) return "Stores";
   if (pathname.startsWith("/dashboard")) return "Dashboard";
+  if (pathname.startsWith("/analytics-dashboard")) return "Analytics dashboard";
   if (pathname.startsWith("/analytics")) return "Analytics";
   if (pathname.startsWith("/audit")) return "Audit log";
   if (pathname.startsWith("/settings")) return "Settings";
@@ -20,7 +21,14 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/returns/full")) return "Returns";
   if (pathname.startsWith("/reviews/full")) return "Reviews";
   if (pathname.startsWith("/notifications/full")) return "Notifications";
-  if (pathname.startsWith("/delivery-settings")) return "Delivery settings";
+  if (pathname.startsWith("/delivery-settings")) return "Delivery";
+  if (pathname.startsWith("/services")) return "Service marketplace";
+  if (pathname.startsWith("/merchandising-campaigns")) return "Campaigns";
+  if (pathname.startsWith("/promo-analytics")) return "Promo performance";
+  if (pathname.startsWith("/refunds")) return "Refunds & cancellations";
+  if (pathname.startsWith("/roles")) return "Roles & permissions";
+  if (pathname.startsWith("/analytics-dashboard")) return "Analytics dashboard";
+  if (pathname.startsWith("/delivery-ops")) return "Delivery operations";
   if (pathname.startsWith("/users")) return "Users";
   if (pathname.startsWith("/orders")) return "Orders";
 

@@ -54,7 +54,7 @@ export function UsersPage() {
     <div className="space-y-4">
       <AdminBriefHeader
         eyebrow="Users"
-        title="User base overview"
+        title="Users"
         description="At-a-glance account health across customers, vendors, and admins. Open the full directory to inspect any user in complete detail."
         fullRoute="/users/full"
         fullLabel="Open full user directory"
@@ -62,7 +62,7 @@ export function UsersPage() {
         refreshing={isRefreshing}
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <StatCard label="Total users" value={String(snapshot.totalUsers)} icon={UsersIcon} animationDelay={60} />
         <StatCard
           label="Active accounts"
@@ -91,17 +91,17 @@ export function UsersPage() {
       <div className="grid gap-4 xl:grid-cols-12">
         <SectionCard compact className="xl:col-span-7" title="Role composition" description="How the user base splits by role">
           <div className="space-y-3">
-            <MetricBar label="Customers" value={snapshot.customers} max={roleMax} displayValue={String(snapshot.customers)} tone="sky" />
-            <MetricBar label="Vendors" value={snapshot.vendors} max={roleMax} displayValue={String(snapshot.vendors)} tone="emerald" />
-            <MetricBar label="Admins" value={snapshot.admins} max={roleMax} displayValue={String(snapshot.admins)} tone="amber" />
+            <MetricBar label="Customers" value={snapshot.customers} max={roleMax} displayValue={String(snapshot.customers)} tone="accent" />
+            <MetricBar label="Vendors" value={snapshot.vendors} max={roleMax} displayValue={String(snapshot.vendors)} tone="accent" />
+            <MetricBar label="Admins" value={snapshot.admins} max={roleMax} displayValue={String(snapshot.admins)} tone="accent" />
           </div>
         </SectionCard>
 
         <SectionCard compact className="xl:col-span-5" title="Account health" description="Status mix across the platform">
           <div className="space-y-3">
             <MetricBar label="Active" value={snapshot.activeUsers} max={snapshot.totalUsers || 1} displayValue={String(snapshot.activeUsers)} tone="emerald" />
-            <MetricBar label="Blocked" value={snapshot.blockedUsers} max={snapshot.totalUsers || 1} displayValue={String(snapshot.blockedUsers)} tone="amber" />
-            <MetricBar label="Inactive" value={snapshot.inactiveUsers} max={snapshot.totalUsers || 1} displayValue={String(snapshot.inactiveUsers)} tone="fuchsia" />
+            <MetricBar label="Blocked" value={snapshot.blockedUsers} max={snapshot.totalUsers || 1} displayValue={String(snapshot.blockedUsers)} tone="fuchsia" />
+            <MetricBar label="Inactive" value={snapshot.inactiveUsers} max={snapshot.totalUsers || 1} displayValue={String(snapshot.inactiveUsers)} tone="neutral" />
           </div>
         </SectionCard>
       </div>
@@ -114,7 +114,7 @@ export function UsersPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-textMuted">
             {snapshot.blockedUsers > 0
-              ? `${snapshot.blockedUsers} blocked account${snapshot.blockedUsers === 1 ? "" : "s"} · ${snapshot.pendingVendors} vendor applications pending`
+              ? `${snapshot.blockedUsers} blocked account${snapshot.blockedUsers === 1 ? "" : "s"}, ${snapshot.pendingVendors} vendor applications pending`
               : `${snapshot.totalUsers} accounts tracked across the platform`}
           </p>
           <Button leftIcon={<ArrowRight className="size-4" />} onClick={() => navigate("/users/full")}>

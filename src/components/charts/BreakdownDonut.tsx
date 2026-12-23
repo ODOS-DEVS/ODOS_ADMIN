@@ -20,8 +20,11 @@ export function BreakdownDonut({
   height = 200,
   centerLabel,
   emptyMessage = "Nothing to break down yet.",
+  labelHeader = "Category",
 }: {
   rows: BreakdownRow[];
+  /** Heading for the label column of the legend table. */
+  labelHeader?: string;
   formatValue: (value: number) => string;
   height?: number;
   centerLabel?: { value: string; caption: string };
@@ -34,6 +37,22 @@ export function BreakdownDonut({
   }
 
   const share = (value: number) => (total > 0 ? (value / total) * 100 : 0);
+
+  // One non-zero part is not a breakdown: say it in a line instead of a ring.
+  const nonZero = rows.filter((row) => row.value > 0);
+  if (nonZero.length === 1) {
+    const only = nonZero[0];
+    return (
+      <div className="flex min-h-32 flex-col justify-center px-2">
+        <p className="figure text-[26px] font-semibold leading-[30px] text-ink">{formatValue(only.value)}</p>
+        <p className="mt-1 flex items-center gap-2 text-[13.5px] text-ink2">
+          <span className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: only.color }} aria-hidden />
+          All of it is {only.label.toLowerCase()}
+          {centerLabel ? <span className="text-textMuted">({centerLabel.caption.toLowerCase()})</span> : null}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 px-2">
@@ -63,16 +82,16 @@ export function BreakdownDonut({
                 if (!active || !payload?.length) return null;
                 const row = payload[0].payload as BreakdownRow;
                 return (
-                  <div className="rounded-xl border border-line bg-surface px-3 py-2 shadow-[0_8px_24px_rgba(16,24,40,0.12)]">
+                  <div className="rounded-card bg-surface px-3 py-2 shadow-overlay">
                     <div className="flex items-center gap-2">
                       <span
-                        className="size-2 shrink-0 rounded-full"
+                        className="size-2 shrink-0 rounded-[2px]"
                         style={{ backgroundColor: row.color }}
                         aria-hidden
                       />
-                      <span className="text-xs text-textMuted">{row.label}</span>
+                      <span className="text-[12.5px] text-textMuted">{row.label}</span>
                     </div>
-                    <p className="mt-1 text-sm font-semibold tabular-nums text-textStrong">
+                    <p className="mt-1 text-[13px] font-medium tabular-nums text-ink">
                       {formatValue(row.value)}
                       <span className="ml-1.5 text-xs font-normal text-textMuted">
                         {share(row.value).toFixed(1)}%
@@ -87,10 +106,10 @@ export function BreakdownDonut({
 
         {centerLabel ? (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-bold tabular-nums tracking-tight text-textStrong">
+            <span className="figure text-xl font-semibold text-ink">
               {centerLabel.value}
             </span>
-            <span className="text-[11px] text-textMuted">{centerLabel.caption}</span>
+            <span className="text-[12.5px] text-textMuted">{centerLabel.caption}</span>
           </div>
         ) : null}
       </div>
@@ -99,34 +118,34 @@ export function BreakdownDonut({
         <table className="min-w-full">
           <thead>
             <tr className="border-b border-line">
-              <th className="pb-1.5 text-left text-[11px] font-semibold tracking-[0.06em] text-textMuted">
-                Source
+              <th className="pb-1.5 text-left text-[12.5px] font-medium text-textMuted">
+                {labelHeader}
               </th>
-              <th className="whitespace-nowrap pb-1.5 pl-3 text-right text-[11px] font-semibold tracking-[0.06em] text-textMuted">
+              <th className="whitespace-nowrap pb-1.5 pl-3 text-right text-[12.5px] font-medium text-textMuted">
                 Value
               </th>
-              <th className="whitespace-nowrap pb-1.5 pl-3 text-right text-[11px] font-semibold tracking-[0.06em] text-textMuted">
+              <th className="whitespace-nowrap pb-1.5 pl-3 text-right text-[12.5px] font-medium text-textMuted">
                 Share
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.label} className="border-b border-line/60 last:border-b-0">
+              <tr key={row.label} className="border-b border-lineSoft last:border-b-0">
                 <td className="py-2">
                   <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className="size-2.5 shrink-0 rounded-full"
+                      className="size-2 shrink-0 rounded-[2px]"
                       style={{ backgroundColor: row.color }}
                       aria-hidden
                     />
-                    <span className="truncate text-sm text-textStrong">{row.label}</span>
+                    <span className="truncate text-[13.5px] text-ink">{row.label}</span>
                   </span>
                 </td>
-                <td className="whitespace-nowrap py-2 pl-3 text-right text-sm font-medium tabular-nums text-textStrong">
+                <td className="whitespace-nowrap py-2 pl-3 text-right text-[13.5px] tabular-nums text-ink">
                   {formatValue(row.value)}
                 </td>
-                <td className="whitespace-nowrap py-2 pl-3 text-right text-sm tabular-nums text-textMuted">
+                <td className="whitespace-nowrap py-2 pl-3 text-right text-[13.5px] tabular-nums text-textMuted">
                   {share(row.value).toFixed(1)}%
                 </td>
               </tr>

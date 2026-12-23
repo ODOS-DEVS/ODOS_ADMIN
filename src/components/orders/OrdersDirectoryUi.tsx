@@ -25,7 +25,8 @@ export function OrderTableActions({
 }: {
   onQuickView: () => void;
   onOpenDetail: () => void;
-  onUpdateStatus: () => void;
+  /** Omitted when the administrator can't change order status. */
+  onUpdateStatus?: () => void;
 }) {
   return (
     <TableActionsCell>
@@ -36,9 +37,11 @@ export function OrderTableActions({
         <TableActionBarItem label="Full order" onClick={onOpenDetail}>
           <ArrowRight className="size-4 shrink-0" strokeWidth={2} />
         </TableActionBarItem>
-        <TableActionBarItem label="Change status" onClick={onUpdateStatus}>
-          <Edit3 className="size-4 shrink-0" strokeWidth={2} />
-        </TableActionBarItem>
+        {onUpdateStatus ? (
+          <TableActionBarItem label="Change status" onClick={onUpdateStatus}>
+            <Edit3 className="size-4 shrink-0" strokeWidth={2} />
+          </TableActionBarItem>
+        ) : null}
       </TableActionBar>
     </TableActionsCell>
   );
@@ -55,9 +58,9 @@ export function OrderAmountCell({ order }: { order: Order }) {
 export function OrdersDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }

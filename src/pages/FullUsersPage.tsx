@@ -153,11 +153,8 @@ export function FullUsersPage() {
         header: "Roles",
         className: "min-w-[9rem]",
         render: (user) => (
-          <div className="flex flex-wrap gap-1">
-            {user.roles.map((role) => (
-              <StatePill key={role} label={labelForStatus(role)} tone={toneForStatus(role)} />
-            ))}
-          </div>
+          // Roles are not states, so they are plain text (no status dot).
+          <span className="text-[13.5px] text-ink2">{user.roles.map((role) => labelForStatus(role)).join(", ")}</span>
         ),
       },
       {
@@ -167,7 +164,8 @@ export function FullUsersPage() {
         render: (user) => (
           <StatePill
             label={labelForStatus(user.vendorStatus)}
-            tone={toneForStatus(user.vendorStatus)}
+            // An approved vendor is a done state (green); "approved" is blue only for refunds.
+            tone={user.vendorStatus === "approved" ? "success" : toneForStatus(user.vendorStatus)}
           />
         ),
       },
@@ -225,8 +223,9 @@ export function FullUsersPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(user) => navigate(`/users/full/${user.id}`)}
       eyebrow="People"
-      title="Complete account registry"
+      title="Users"
       description="Every ODOS account, with roles, vendor standing and access status."
       backRoute="/users"
       onRefresh={() => void loadUsers(true)}
@@ -264,7 +263,6 @@ export function FullUsersPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Name, email or phone"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -277,7 +275,6 @@ export function FullUsersPage() {
             { label: "Blocked", value: "blocked" },
             { label: "Inactive", value: "inactive" },
           ]}
-          className="h-10"
         />
       }
       tabs={
@@ -308,7 +305,7 @@ export function FullUsersPage() {
         pageSize,
         onPageChange: setPage,
         hasMore,
-        loadedLabel: `per page · ${filteredUsers.length} matching`,
+        loadedLabel: `per page, ${filteredUsers.length} matching`,
       }}
     >
       <ConfirmDialog

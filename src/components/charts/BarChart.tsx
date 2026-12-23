@@ -11,6 +11,7 @@ import {
 
 import { ChartEmpty } from "@/components/charts/ChartCard";
 import { CHART_INK, colorAt } from "@/components/charts/chartPalette";
+import { inkAlpha } from "@/theme/tokens";
 
 export type BarRow = { label: string; value: number; caption?: string };
 
@@ -49,18 +50,18 @@ export function BarChart({
 
   const tooltip = (
     <Tooltip
-      cursor={{ fill: "rgba(15, 23, 42, 0.04)" }}
+      cursor={{ fill: inkAlpha(0.04) }}
       content={({ active, payload }) => {
         if (!active || !payload?.length) return null;
         const row = payload[0].payload as BarRow;
         return (
-          <div className="rounded-xl border border-line bg-surface px-3 py-2 shadow-[0_8px_24px_rgba(16,24,40,0.12)]">
-            <p className="text-xs text-textMuted">{row.label}</p>
-            <p className="mt-0.5 text-sm font-semibold tabular-nums text-textStrong">
+          <div className="rounded-card bg-surface px-3 py-2 shadow-overlay">
+            <p className="text-[12.5px] text-textMuted">{row.label}</p>
+            <p className="mt-0.5 text-[13px] font-medium tabular-nums text-ink">
               {formatValue(row.value)}
             </p>
             {row.caption ? (
-              <p className="mt-0.5 text-[11px] text-textMuted">{row.caption}</p>
+              <p className="mt-0.5 text-xs text-textMuted">{row.caption}</p>
             ) : null}
           </div>
         );
@@ -82,14 +83,14 @@ export function BarChart({
             <XAxis
               type="number"
               tickFormatter={(value: number) => tick(value)}
-              tick={{ fill: CHART_INK.label, fontSize: 11 }}
+              tick={{ fill: CHART_INK.label, fontSize: 12 }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               type="category"
               dataKey="label"
-              tick={{ fill: CHART_INK.label, fontSize: 11 }}
+              tick={{ fill: CHART_INK.label, fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               width={132}
@@ -97,7 +98,7 @@ export function BarChart({
             {tooltip}
             {/* 4px rounded end on the data side only — the baseline end stays
                 square so every bar starts from the same hard edge. */}
-            <Bar dataKey="value" radius={[0, 4, 4, 0]} isAnimationActive={false}>
+            <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={20} isAnimationActive={false}>
               {rows.map((row) => (
                 <Cell key={row.label} fill={barColor} />
               ))}
@@ -115,19 +116,20 @@ export function BarChart({
           <CartesianGrid stroke={CHART_INK.grid} vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fill: CHART_INK.label, fontSize: 11 }}
+            tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: CHART_INK.grid }}
+            axisLine={{ stroke: CHART_INK.axis }}
           />
           <YAxis
+            allowDecimals={false}
             tickFormatter={(value: number) => tick(value)}
-            tick={{ fill: CHART_INK.label, fontSize: 11 }}
+            tick={{ fill: CHART_INK.label, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             width={48}
           />
           {tooltip}
-          <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+          <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={20} isAnimationActive={false}>
             {rows.map((row) => (
               <Cell key={row.label} fill={barColor} />
             ))}

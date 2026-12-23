@@ -22,7 +22,7 @@ export function FinancePage() {
         const s = buildFinanceSnapshot(overview, payments);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="kpi-strip">
               <StatCard label="Current balance" value={formatCurrency(Math.round(s.balance))} icon={Landmark} tone="success" animationDelay={60} />
               <StatCard label="Gross collected" value={formatCurrency(Math.round(s.gross))} icon={CircleDollarSign} animationDelay={110} />
               <StatCard label="Commission" value={formatCurrency(Math.round(s.commission))} icon={Wallet} animationDelay={160} />
@@ -30,7 +30,7 @@ export function FinancePage() {
             </div>
             <SectionCard compact title="Treasury snapshot" description="Open the full treasury view for ledger entries and payout exposure.">
               <p className="text-sm text-textMuted">
-                Vendor liability {formatCurrency(overview?.vendorLiabilityBalance ?? 0)} · Pending withdrawals{" "}
+                Vendor liability {formatCurrency(overview?.vendorLiabilityBalance ?? 0)}, Pending withdrawals{" "}
                 {formatCurrency(overview?.pendingWithdrawalTotal ?? 0)}
               </p>
             </SectionCard>

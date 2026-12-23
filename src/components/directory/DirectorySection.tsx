@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DirectoryFooter } from "@/components/directory/DirectoryFooter";
+import { DirectoryToolbar } from "@/components/directory/DirectoryToolbar";
 import {
   DirectoryTable,
   type DirectoryColumn,
@@ -8,9 +9,11 @@ import {
 } from "@/components/directory/DirectoryTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 
 export type DirectorySectionProps<T> = {
+  /** Whole-row click, usually "open the detail page". */
+  onRowClick?: (row: T) => void;
   cardTitle: string;
   count: number;
   listSummary?: string;
@@ -38,6 +41,10 @@ export type DirectorySectionProps<T> = {
     loadedLabel: string;
   };
   animationDelay?: number;
+  /** Search field, filter selects and status tabs, shown inside the container. */
+  search?: ReactNode;
+  filters?: ReactNode;
+  tabs?: ReactNode;
 };
 
 /**
@@ -67,31 +74,38 @@ export function DirectorySection<T>({
   emptyTitle,
   emptyDescription,
   pagination,
-  animationDelay = 0,
+  search,
+  filters,
+  tabs,
+  onRowClick,
 }: DirectorySectionProps<T>) {
   return (
-    <section
-      style={{ animationDelay: `${animationDelay}ms` }}
-      className="animate-fade-up rounded-2xl border border-line bg-surface opacity-0 shadow-card"
-    >
-      <header className="flex flex-col gap-3 border-b border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <section className="min-w-0 rounded-card border border-line bg-surface">
+      <header
+        className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+          tabs ? "" : "border-b border-lineSoft"
+        }`}
+      >
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-textStrong">
-            {cardTitle} <span className="font-normal tabular-nums text-textMuted">({count})</span>
+          <h2 className="font-display text-base font-semibold leading-6 text-ink">
+            {cardTitle}
+            <span className="ml-2 text-[13px] font-normal tabular-nums text-textMuted">{count}</span>
           </h2>
-          {listSummary ? <p className="mt-0.5 text-xs text-textMuted">{listSummary}</p> : null}
+          {listSummary ? <p className="mt-0.5 text-[13px] text-textMuted">{listSummary}</p> : null}
         </div>
-        {cardAction ? <div className="shrink-0">{cardAction}</div> : null}
+        {cardAction ? <div className="flex shrink-0 flex-wrap items-center gap-2">{cardAction}</div> : null}
       </header>
 
+      {search || filters || tabs ? (
+        <DirectoryToolbar search={search} filters={filters} trailing={tabs} />
+      ) : null}
+
       {error ? (
-        <div className="p-4">
+        <div className="p-4 [&>[role=alert]]:border-0">
           <ErrorState description={error} onRetry={onRetry} />
         </div>
       ) : isLoading ? (
-        <div className="p-4">
-          <LoadingState label="Loading records..." />
-        </div>
+        <TableSkeleton label="Loading records…" />
       ) : (
         <>
           <DirectoryTable
@@ -103,13 +117,12 @@ export function DirectorySection<T>({
             onToggleAll={onToggleAll}
             sort={sort}
             onSortChange={onSortChange}
+            onRowClick={onRowClick}
             emptyState={
-              <div className="p-4">
-                <EmptyState
-                  title={emptyTitle}
-                  description={emptyDescription ?? "Try adjusting your filters or search."}
-                />
-              </div>
+              <EmptyState
+                title={emptyTitle}
+                description={emptyDescription ?? "Clear the filters or try a different search."}
+              />
             }
           />
           {pagination ? (

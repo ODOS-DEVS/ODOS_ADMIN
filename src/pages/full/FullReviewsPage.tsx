@@ -160,7 +160,7 @@ export function FullReviewsPage() {
           <div className="min-w-0">
             <p className="truncate font-medium text-textStrong">{review.productName}</p>
             <p className="truncate text-xs text-textMuted">
-              {review.storeName ?? "ODOS store"} · {review.orderNumber}
+              {review.storeName ?? "ODOS store"}, {review.orderNumber}
             </p>
           </div>
         ),
@@ -183,7 +183,7 @@ export function FullReviewsPage() {
         className: "w-[6rem]",
         render: (review) => (
           <div className="flex items-center gap-1.5">
-            <Star className="size-4 fill-amber-300 text-amber-300" aria-hidden />
+            <Star className="size-3.5 fill-ink2 text-ink2" aria-hidden />
             <span className="font-semibold tabular-nums text-textStrong">
               {review.rating.toFixed(1)}
             </span>
@@ -258,7 +258,7 @@ export function FullReviewsPage() {
   return (
     <DirectoryPage
       eyebrow="Reviews"
-      title="Complete review moderation"
+      title="Reviews"
       description="Every product review, with the controls to hide anything that should not be public."
       backRoute="/reviews"
       onRefresh={() => void refresh()}
@@ -290,7 +290,6 @@ export function FullReviewsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Product, shopper, order or comment"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -302,7 +301,6 @@ export function FullReviewsPage() {
             { label: "Visible only", value: "visible" },
             { label: "Hidden only", value: "hidden" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="Customer reviews"
@@ -321,7 +319,7 @@ export function FullReviewsPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${reviews.length} loaded`,
+        loadedLabel: `per page, ${reviews.length} loaded`,
       }}
     >
       <Modal

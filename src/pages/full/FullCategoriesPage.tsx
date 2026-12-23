@@ -27,7 +27,7 @@ import { formatDate } from "@/utils/format";
 import { formatPaginationRange } from "@/utils/paginationUi";
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 type CategoryDeleteIntent = {
   category: Category;
@@ -102,7 +102,7 @@ export function FullCategoriesPage() {
   }, [categories]);
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredCategories.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   /** Apply one delete to every selected category, via the shared runner. */
@@ -256,8 +256,8 @@ export function FullCategoriesPage() {
   return (
     <DirectoryPage
       eyebrow="Categories"
-      title="Category list"
-      description="The taxonomy shoppers browse by — names, artwork, subcategories and visibility."
+      title="Categories"
+      description="Categories, subcategories and what shoppers can see."
       backRoute="/categories"
       onRefresh={() => void refresh()}
       refreshing={isLoading}
@@ -279,7 +279,6 @@ export function FullCategoriesPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Name, slug or subcategory"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -291,7 +290,6 @@ export function FullCategoriesPage() {
             { label: "Active", value: "active" },
             { label: "Disabled", value: "disabled" },
           ]}
-          className="h-10"
         />
       }
       cardTitle="All categories"
@@ -308,7 +306,7 @@ export function FullCategoriesPage() {
       selectedIds={selectedIds}
       onToggleRow={toggleRow}
       onToggleAll={toggleAll}
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${categories.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${categories.length} loaded` }}
     >
       <ConfirmDialog
         open={Boolean(deleteIntent)}

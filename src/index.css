@@ -3,36 +3,45 @@
 @tailwind utilities;
 
 :root {
-  /* BRIEF.md section 2. Mirrored as CSS variables so non-Tailwind surfaces —
-     chart series, inline styles, the few remaining MUI bits — can reach the
-     same palette instead of drifting to their own approximations. */
-  --canvas: #f4f4f1;
+  /* Mirrors src/theme/tokens.json (also read by tailwind.config.cjs) so non-Tailwind surfaces (chart series, inline
+     styles, the remaining MUI bits) reach the same palette. */
+  --canvas: #f3f3f1;
   --surface: #ffffff;
-  --ink: #15171a;
-  --ink-2: #3b4047;
-  --muted: #61666f;
-  --line: #e3e2dd;
-  --line-soft: #eeede8;
-  --nav-selected: #e4e3dd;
-  --nav-hover: #eae9e4;
-  --accent: #1e5b47;
-  --success: #2f8f5b;
-  --success-text: #1e6b3f;
+  --surface-muted: #f8f8f6;
+  --ink: #1d1c19;
+  --ink-2: #45433d;
+  --muted: #67645c;
+  --subtle: #8a867d;
+  --line: #dddbd5;
+  --line-soft: #ebeae6;
+  --line-strong: #cfccc5;
+  --nav-selected: #e6e5e0;
+  --nav-hover: #ecebe7;
+  --accent: #c23d0e;
+  --accent-hover: #a8330b;
+  --accent-soft: #fbeee7;
+  --accent-line: #efd3c6;
+  --success: #1f7a4d;
+  --success-text: #1a6741;
   --warning: #c27c0e;
-  --warning-text: #8a4b08;
-  --danger: #d1453b;
-  --danger-text: #a12a21;
-  --neutral: #a3a6ac;
+  --warning-text: #8a5300;
+  --danger: #c8372d;
+  --danger-text: #a8261d;
+  --info: #2f6fae;
+  --info-text: #235f96;
+  --neutral: #a19d94;
 
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: Lora, Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --radius-control: 6px;
-  --radius-container: 8px;
+  --radius-control: 8px;
+  --radius-container: 12px;
+  --radius-overlay: 16px;
   --control-h: 36px;
-  --row-h: 52px;
+  --row-h: 48px;
   --topbar-h: 56px;
-  --sidebar-w: 220px;
+  --sidebar-w: 240px;
 
   color: var(--ink);
   background: var(--canvas);
@@ -42,9 +51,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Every figure in an operations tool is read in a column and compared with
-   the one above it. Proportional digits make that comparison harder than it
-   needs to be, so numerals align by default and opt out, rather than in. */
+/* Figures in an operations tool are read down a column, so numerals align by
+   default and opt out (`.figure`), rather than in. */
 body {
   font-variant-numeric: tabular-nums;
 }
@@ -64,70 +72,159 @@ body {
   background: var(--canvas);
 }
 
-@layer components {
-  .app-input {
-    @apply w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none transition placeholder:text-textSubtle focus:border-accent focus:ring-2 focus:ring-accent/20;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
+  /* Lining figures in titles. (Not tabular here: in Lora the tnum feature
+     also widens the word space.) */
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+
+  kbd {
+    font-family: var(--font-sans);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+}
+
+@layer components {
+  .app-input,
+  .app-select,
+  .app-textarea {
+    @apply w-full rounded-control border border-lineStrong bg-surface px-3 text-sm text-textStrong outline-none transition-colors placeholder:text-textSubtle hover:border-textSubtle focus:border-accent focus:ring-[3px] focus:ring-accent/15 disabled:bg-surfaceMuted disabled:text-textMuted;
+  }
+
+  .app-input,
   .app-select {
-    @apply w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20;
+    @apply h-9;
   }
 
   .app-textarea {
-    @apply w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none transition placeholder:text-textSubtle focus:border-accent focus:ring-2 focus:ring-accent/20;
+    @apply py-2;
+  }
+
+  .app-select {
+    @apply appearance-none bg-no-repeat pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2367645c' stroke-width='1.75'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+  }
+
+  select.app-select[multiple] {
+    @apply h-auto bg-none py-2 pr-3;
   }
 
   .app-card {
-    @apply rounded-2xl border border-line bg-surface shadow-card;
+    @apply rounded-card border border-line bg-surface;
   }
 
   .app-card-muted {
-    @apply rounded-2xl border border-line bg-surfaceMuted;
+    @apply rounded-card border border-line bg-surfaceMuted;
   }
 
   .app-card-soft {
-    @apply rounded-xl border border-line bg-surface;
-  }
-
-  .auth-showcase-grid {
-    background-image: radial-gradient(circle at 1px 1px, rgb(124 92 252 / 0.08) 1px, transparent 0);
-    background-size: 22px 22px;
-  }
-
-  .auth-showcase-grid-dark {
-    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.14) 1px, transparent 0);
-    background-size: 22px 22px;
+    @apply rounded-card border border-line bg-surface;
   }
 
   .auth-input-muted {
-    @apply bg-surfaceMuted/80 focus:bg-surface;
+    @apply h-11 bg-surface;
   }
 
   .admin-header-actions {
-    --admin-header-action-width: 11.25rem;
-    @apply grid w-full grid-cols-1 gap-2 rounded-card border border-line bg-surfaceMuted p-2;
-    @apply sm:inline-flex sm:w-max sm:max-w-full sm:flex-row sm:flex-nowrap sm:items-stretch sm:gap-2 sm:overflow-x-auto;
+    @apply flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap;
   }
 
   .admin-header-actions > button {
-    @apply min-h-10 w-full shrink-0 justify-center whitespace-nowrap px-3 text-[13px] font-medium;
-    @apply sm:w-[var(--admin-header-action-width)] sm:min-w-[var(--admin-header-action-width)] sm:max-w-[var(--admin-header-action-width)];
-  }
-
-  .admin-header-actions > button span {
-    @apply whitespace-nowrap;
+    @apply w-auto min-w-0 max-w-none whitespace-nowrap;
   }
 
   .table-action-bar {
-    @apply inline-flex max-w-full flex-row flex-nowrap items-stretch overflow-hidden rounded-control border border-line bg-surface;
+    @apply inline-flex items-center gap-0.5;
   }
 
   .table-action-bar__item {
-    @apply border-0 border-l border-line/70 bg-transparent first:border-l-0;
+    @apply rounded-control border-0 text-textMuted hover:bg-navHover hover:text-textStrong;
   }
 
-  .table-action-bar__item:focus-visible {
-    @apply relative z-[1];
+  .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  /* Key figures are set in Lora with lining, tabular numerals. */
+  /* KPI strip: one container split by hairlines. Cells wrap at a minimum
+     width and grow to fill their row, so a short last row never leaves an
+     empty grey cell. Each cell draws its own top/left hairline; the outer
+     ones are clipped by the container. */
+  .kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .kpi-strip-flush {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .kpi-strip > *,
+  .kpi-strip-flush > * {
+    flex: 1 1 10.5rem;
+    min-width: 0;
+    background: var(--surface);
+    box-shadow: -1px -1px 0 0 var(--line-soft);
+  }
+  .kpi-strip > * {
+    box-shadow: -1px -1px 0 0 var(--line);
+  }
+
+  /* Native file inputs: the picker button matches the secondary button. */
+  input[type="file"] {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 13.5px "IBM Plex Sans", system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: var(--surface-muted);
+  }
+
+  .figure {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .ref-id {
+    @apply font-mono text-[12.5px] text-ink2;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -148,14 +245,25 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f4f5f7;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: var(--line-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: var(--neutral);
+}
+
+/* Phone stacked rows: long references, emails and IDs wrap inside the row
+   instead of widening the page. Desktop tables are unaffected. */
+.stacked-rows {
+  overflow-wrap: anywhere;
+}
+.stacked-rows dd,
+.stacked-rows dd * {
+  white-space: normal;
+  min-width: 0;
 }

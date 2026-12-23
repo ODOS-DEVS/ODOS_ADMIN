@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
+import { resolvePageTitle } from "@/utils/pageTitles";
+import { ArrowLeft, PanelsTopLeft, RefreshCw } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -9,8 +10,21 @@ import { DetailField } from "@/components/ui/DetailList";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { SkeletonBlock, SkeletonGrid } from "@/components/ui/Skeleton";
 
-export const HEADER_ACTION_BUTTON_CLASS =
-  "min-h-10 w-full shrink-0 justify-center whitespace-nowrap px-3 text-[13px] font-medium sm:w-[var(--admin-header-action-width)] sm:min-w-[var(--admin-header-action-width)] sm:max-w-[var(--admin-header-action-width)]";
+export const HEADER_ACTION_BUTTON_CLASS = "whitespace-nowrap";
+
+/** H1 + description. The eyebrow prop is accepted by the headers but not rendered. */
+function PageTitle({ title, description }: { title: string; description?: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
+        {title}
+      </h1>
+      {description ? <div className="mt-1 max-w-[70ch] text-sm text-textMuted">{description}</div> : null}
+    </div>
+  );
+}
+
+const HEADER_ROW_CLASS = "flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between";
 
 export function AdminHeaderActions({ children }: { children: ReactNode }) {
   return <div className="admin-header-actions">{children}</div>;
@@ -53,12 +67,8 @@ export function AdminBriefHeader({
 }) {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-textMuted">{eyebrow}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">{title}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-textMuted">{description}</p>
-      </div>
+    <div className={HEADER_ROW_CLASS} data-section={eyebrow}>
+      <PageTitle title={title} description={description} />
       <AdminHeaderActions>
         {onRefresh ? (
           <HeaderActionButton
@@ -67,10 +77,10 @@ export function AdminBriefHeader({
             onClick={onRefresh}
             disabled={refreshing}
           >
-            Refresh
+            <span className="max-sm:sr-only">Refresh</span>
           </HeaderActionButton>
         ) : null}
-        <HeaderActionButton leftIcon={<ArrowRight className="size-4" />} onClick={() => navigate(fullRoute)}>
+        <HeaderActionButton leftIcon={<PanelsTopLeft className="size-4" />} onClick={() => navigate(fullRoute)}>
           {fullLabel}
         </HeaderActionButton>
       </AdminHeaderActions>
@@ -99,19 +109,15 @@ export function AdminFullHeader({
 }) {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-textMuted">{eyebrow}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">{title}</h1>
-        <p className="mt-1 max-w-3xl text-sm text-textMuted">{description}</p>
-      </div>
+    <div className={HEADER_ROW_CLASS} data-section={eyebrow}>
+      <PageTitle title={title} description={description} />
       <AdminHeaderActions>
         <HeaderActionButton
-          variant="secondary"
+          variant="ghost"
           leftIcon={<ArrowLeft className="size-4" />}
           onClick={() => navigate(backRoute)}
         >
-          {backLabel}
+          <span className="max-sm:sr-only">{backLabel}</span>
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -120,7 +126,7 @@ export function AdminFullHeader({
             onClick={onRefresh}
             disabled={refreshing}
           >
-            Refresh
+            <span className="max-sm:sr-only">Refresh</span>
           </HeaderActionButton>
         ) : null}
         {actions}
@@ -134,7 +140,7 @@ export function AdminDetailHeader({
   title,
   description,
   backRoute,
-  backLabel = "Directory",
+  backLabel,
   onRefresh,
   refreshing = false,
   actions,
@@ -149,21 +155,19 @@ export function AdminDetailHeader({
   actions?: ReactNode;
 }) {
   const navigate = useNavigate();
+  // The back link names the parent list ("Orders"), not a generic "Directory".
+  const parentLabel = backLabel ?? resolvePageTitle(backRoute);
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-textMuted">{eyebrow}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">{title}</h1>
-        {description ? <div className="mt-2 text-sm text-textMuted">{description}</div> : null}
-      </div>
+    <div className={HEADER_ROW_CLASS} data-section={eyebrow}>
+      <PageTitle title={title} description={description} />
       <AdminHeaderActions>
         <HeaderActionButton
-          variant="secondary"
+          variant="ghost"
           leftIcon={<ArrowLeft className="size-4" />}
           onClick={() => navigate(backRoute)}
-          title="Back to directory"
+          title={`Back to ${parentLabel.toLowerCase()}`}
         >
-          {backLabel}
+          <span className="max-sm:sr-only">{parentLabel}</span>
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -172,7 +176,7 @@ export function AdminDetailHeader({
             onClick={onRefresh}
             disabled={refreshing}
           >
-            Refresh
+            <span className="max-sm:sr-only">Refresh</span>
           </HeaderActionButton>
         ) : null}
         {actions}
@@ -191,18 +195,20 @@ export function AdminTabNav({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto pb-1">
-      <div className="flex min-w-max gap-1 rounded-xl border border-line bg-surfaceMuted p-1">
+    <div className="no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.line)]">
+      <div className="flex min-w-max gap-5" role="tablist">
         {sections.map((section) => (
           <button
             key={section.id}
             type="button"
+            role="tab"
+            aria-selected={activeId === section.id}
             onClick={() => onSelect(section.id)}
             className={clsx(
-              "rounded-lg px-3 py-2 text-xs font-medium transition",
+              "h-10 border-b-2 text-[13.5px] font-medium transition-colors max-sm:h-11",
               activeId === section.id
-                ? "bg-accent text-accentForeground"
-                : "text-textMuted hover:bg-surface hover:text-textStrong",
+                ? "border-ink text-ink"
+                : "border-transparent text-textMuted hover:text-ink",
             )}
           >
             {section.label}
@@ -224,7 +230,7 @@ export function AdminTabPanel({
 }) {
   if (activeSection !== sectionId) return null;
   return (
-    <div key={sectionId} className="animate-fade-up opacity-0" style={{ animationDelay: "0ms" }}>
+    <div key={sectionId}>
       {children}
     </div>
   );
@@ -237,12 +243,12 @@ export function AdminKpiGrid({
   items: Array<{ label: string; value: string; hint?: string }>;
   columns?: 2 | 3 | 4;
 }) {
-  const columnClass =
-    columns === 2 ? "md:grid-cols-2" : columns === 3 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2 xl:grid-cols-4";
+  // Wider minimum cells when the caller asked for fewer columns.
+  const basisClass = columns === 2 ? "[&>*]:basis-[16rem]" : columns === 3 ? "[&>*]:basis-[13rem]" : "";
   return (
-    <div className={clsx("grid grid-cols-2 gap-2", columnClass)}>
+    <div className={clsx("kpi-strip", basisClass)}>
       {items.map((item) => (
-        <div key={item.label} className="border-b border-line/60 pb-3">
+        <div key={item.label} className="bg-surface px-4 py-3">
           <InsightPill label={item.label} value={item.value} hint={item.hint} />
         </div>
       ))}
@@ -268,7 +274,7 @@ export function AdminCallout({
     <SectionCard compact title={title} description={description}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {meta ? <p className="text-sm text-textMuted">{meta}</p> : <span />}
-        <Button leftIcon={<ArrowRight className="size-4" />} onClick={() => navigate(fullRoute)}>
+        <Button variant="secondary" onClick={() => navigate(fullRoute)}>
           {ctaLabel}
         </Button>
       </div>
@@ -279,10 +285,10 @@ export function AdminCallout({
 export function AdminPageSkeleton({ blocks = 3 }: { blocks?: number }) {
   return (
     <div className="space-y-4">
-      <SkeletonBlock className="h-14 rounded-2xl" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 xl:grid-cols-4" tileClassName="h-24 rounded-2xl" />
+      <SkeletonBlock className="h-14 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-px overflow-hidden rounded-card xl:grid-cols-4" tileClassName="h-24 rounded-none" variant="muted" />
       {Array.from({ length: blocks }).map((_, index) => (
-        <SkeletonBlock key={`sk-block-${index}`} className="h-40 rounded-2xl" />
+        <SkeletonBlock key={`sk-block-${index}`} className="h-40 rounded-card" />
       ))}
     </div>
   );
@@ -292,3 +298,28 @@ export function AdminDetailTile({ label, value }: { label: string; value: ReactN
   return <DetailField label={label} value={value} />;
 }
 
+
+/**
+ * Sits at the top of a detail overview when the record is waiting on a
+ * decision, so the operator does not have to hunt for it in another tab.
+ * Callers pass the same buttons/handlers their actions tab already uses.
+ */
+export function DecisionBar({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 rounded-card border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="text-[13.5px] font-medium text-ink">{title}</p>
+        {description ? <p className="mt-0.5 text-[13px] text-textMuted">{description}</p> : null}
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
+    </div>
+  );
+}

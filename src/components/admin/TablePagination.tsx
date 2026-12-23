@@ -32,19 +32,17 @@ export function TablePagination({
   }
 
   return (
-    <div className="flex flex-col gap-4 border-t border-line bg-surfaceMuted/30 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5">
-      <p className="text-sm tabular-nums text-textMuted">{rangeLabel}</p>
+    <div className="flex min-h-12 flex-col gap-2 border-t border-lineSoft px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-[13px] tabular-nums text-textMuted">{rangeLabel}</p>
 
-      <nav className="flex items-center justify-end gap-1.5" aria-label="Pagination">
+      <nav className="flex items-center justify-end gap-1" aria-label="Pagination">
         <button
           type="button"
           disabled={!canGoPrev}
           onClick={() => onPageChange(page - 1)}
           className={clsx(
-            "inline-flex size-9 items-center justify-center rounded-lg border text-textMuted transition",
-            canGoPrev
-              ? "border-line bg-surface hover:border-accent/30 hover:text-textStrong"
-              : "cursor-not-allowed border-line/60 bg-surfaceMuted opacity-50",
+            "inline-flex size-8 items-center justify-center rounded-control border border-lineStrong bg-surface text-ink transition-colors max-sm:size-10",
+            canGoPrev ? "hover:bg-surfaceMuted" : "cursor-not-allowed opacity-50",
           )}
           aria-label="Previous page"
         >
@@ -55,7 +53,7 @@ export function TablePagination({
           slot === "ellipsis" ? (
             <span
               key={`ellipsis-${index}`}
-              className="inline-flex size-9 items-center justify-center text-sm text-textSubtle"
+              className="inline-flex size-8 items-center justify-center text-sm text-textSubtle"
             >
               …
             </span>
@@ -67,10 +65,8 @@ export function TablePagination({
               onClick={() => onPageChange(slot)}
               aria-current={slot === page ? "page" : undefined}
               className={clsx(
-                "inline-flex min-w-9 items-center justify-center rounded-lg border px-2.5 text-sm font-medium tabular-nums transition",
-                slot === page
-                  ? "border-accent bg-accent text-accentForeground"
-                  : "border-line bg-surface text-textMuted hover:border-accent/30 hover:text-textStrong",
+                "inline-flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-[13px] font-medium tabular-nums transition-colors max-sm:h-10 max-sm:min-w-10",
+                slot === page ? "bg-ink text-white" : "text-ink2 hover:bg-navHover hover:text-ink",
                 isLoading && "pointer-events-none opacity-60",
               )}
             >
@@ -84,10 +80,8 @@ export function TablePagination({
           disabled={!canGoNext}
           onClick={() => onPageChange(page + 1)}
           className={clsx(
-            "inline-flex size-9 items-center justify-center rounded-lg border text-textMuted transition",
-            canGoNext
-              ? "border-line bg-surface hover:border-accent/30 hover:text-textStrong"
-              : "cursor-not-allowed border-line/60 bg-surfaceMuted opacity-50",
+            "inline-flex size-8 items-center justify-center rounded-control border border-lineStrong bg-surface text-ink transition-colors max-sm:size-10",
+            canGoNext ? "hover:bg-surfaceMuted" : "cursor-not-allowed opacity-50",
           )}
           aria-label="Next page"
         >

@@ -134,7 +134,7 @@ function ArtworkField({
       <span className="text-sm text-textMuted">{label}</span>
 
       <div className="flex items-start gap-3">
-        <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-surfaceMuted">
+        <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-surfaceMuted">
           {preview ? (
             <img src={preview} alt="" className="size-full object-cover" />
           ) : (
@@ -143,7 +143,7 @@ function ArtworkField({
         </div>
 
         <div className="min-w-0 flex-1 space-y-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-[13px] font-medium hover:border-accent/40">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-card border border-line px-3 py-2 text-[13px] font-medium hover:border-lineStrong">
             <Upload className="size-4" aria-hidden />
             {file ? "Choose another" : "Upload image"}
             <input
@@ -164,7 +164,7 @@ function ArtworkField({
           )}
 
           <input
-            className="w-full rounded-xl border border-line bg-surfaceMuted px-3 py-2 text-[13px] text-textStrong outline-none"
+            className="app-input"
             placeholder="…or paste an image URL"
             value={currentUrl}
             onChange={(event) => onUrlChange(event.target.value)}
@@ -583,7 +583,7 @@ export function FullMerchandisingCampaignsPage() {
     <div className="space-y-6">
       <AdminFullHeader
         eyebrow="Merchandising campaigns"
-        title="Marketplace campaign studio"
+        title="Campaigns"
         description="Create seasonal and featured campaigns with product, category, and store targeting."
         backRoute="/merchandising-campaigns"
         onRefresh={() => void (view === "campaigns" ? refresh() : refreshOptIns())}
@@ -597,7 +597,7 @@ export function FullMerchandisingCampaignsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat label="Campaigns" value={campaigns.length.toLocaleString()} icon={Megaphone} caption="Loaded on this page" animationDelay={40} />
         <MetricStat label="Live" value={campaigns.filter((campaign) => campaign.status === "active").length.toLocaleString()} icon={Radio} tone="success" caption="Surfacing in the app" animationDelay={80} />
         <MetricStat label="Scheduled" value={campaigns.filter((campaign) => campaign.status === "scheduled").length.toLocaleString()} icon={CalendarClock} tone="info" caption="Queued to start" animationDelay={120} />
@@ -631,7 +631,6 @@ export function FullMerchandisingCampaignsPage() {
                 { label: "Rejected", value: "rejected" },
                 { label: "All", value: "all" },
               ]}
-              className="h-10"
             />
           }
           columns={[
@@ -732,7 +731,7 @@ export function FullMerchandisingCampaignsPage() {
             onPageChange: goToOptInsPage,
             hasMore: optInsHasMore,
             isLoadingPage: isLoadingOptInsPage,
-            loadedLabel: `per page · ${optIns.length} loaded`,
+            loadedLabel: `per page, ${optIns.length} loaded`,
           }}
         />
       ) : null}
@@ -748,7 +747,7 @@ export function FullMerchandisingCampaignsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search campaigns"
-              className="h-10 py-0 sm:w-64"
+              className="sm:w-64"
             />
             <FilterSelect
               value={statusFilter}
@@ -761,7 +760,6 @@ export function FullMerchandisingCampaignsPage() {
                 { label: "Ended", value: "ended" },
                 { label: "Archived", value: "archived" },
               ]}
-              className="h-10"
             />
           </div>
         }
@@ -783,7 +781,7 @@ export function FullMerchandisingCampaignsPage() {
               key: "window",
               header: "Schedule",
               render: (campaign) =>
-                `${campaign.startsAt ? formatDate(campaign.startsAt) : "Anytime"} → ${
+                `${campaign.startsAt ? formatDate(campaign.startsAt) : "Anytime"} – ${
                   campaign.endsAt ? formatDate(campaign.endsAt) : "Open"
                 }`,
             },
@@ -791,7 +789,7 @@ export function FullMerchandisingCampaignsPage() {
               key: "targets",
               header: "Targets",
               render: (campaign) =>
-                `${campaign.productCount} products · ${campaign.categorySlugs.length} cats · ${campaign.storeIds.length} stores`,
+                `${campaign.productCount} products, ${campaign.categorySlugs.length} cats, ${campaign.storeIds.length} stores`,
             },
             {
               key: "priority",
@@ -854,7 +852,7 @@ export function FullMerchandisingCampaignsPage() {
           onPageChange: goToPage,
           hasMore,
           isLoadingPage,
-          loadedLabel: `per page · ${campaigns.length} loaded`,
+          loadedLabel: `per page, ${campaigns.length} loaded`,
         }}
       />
       ) : null}
@@ -889,7 +887,7 @@ export function FullMerchandisingCampaignsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Title</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={form.title}
               onChange={(event) =>
                 setForm((current) => ({
@@ -904,7 +902,7 @@ export function FullMerchandisingCampaignsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Slug</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={form.slug}
               onChange={(event) =>
                 setForm((current) => ({ ...current, slug: slugify(event.target.value) }))
@@ -915,7 +913,7 @@ export function FullMerchandisingCampaignsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Subtitle</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={form.subtitle ?? ""}
               onChange={(event) =>
                 setForm((current) => ({ ...current, subtitle: event.target.value }))
@@ -926,7 +924,7 @@ export function FullMerchandisingCampaignsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Description</span>
             <textarea
-              className="min-h-24 w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-textarea min-h-24"
               value={form.description ?? ""}
               onChange={(event) =>
                 setForm((current) => ({ ...current, description: event.target.value }))
@@ -957,7 +955,7 @@ export function FullMerchandisingCampaignsPage() {
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Status</span>
               <select
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-select"
                 value={form.status}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, status: event.target.value }))
@@ -974,7 +972,7 @@ export function FullMerchandisingCampaignsPage() {
               <span className="text-sm text-textMuted">Priority</span>
               <input
                 type="number"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={form.displayPriority}
                 onChange={(event) =>
                   setForm((current) => ({
@@ -987,7 +985,7 @@ export function FullMerchandisingCampaignsPage() {
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Product sort</span>
               <select
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-select"
                 value={form.productSort}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, productSort: event.target.value }))
@@ -1008,7 +1006,7 @@ export function FullMerchandisingCampaignsPage() {
               <span className="text-sm text-textMuted">Starts at</span>
               <input
                 type="datetime-local"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={startsAtLocal}
                 onChange={(event) => setStartsAtLocal(event.target.value)}
               />
@@ -1017,7 +1015,7 @@ export function FullMerchandisingCampaignsPage() {
               <span className="text-sm text-textMuted">Ends at</span>
               <input
                 type="datetime-local"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={endsAtLocal}
                 onChange={(event) => setEndsAtLocal(event.target.value)}
               />
@@ -1051,7 +1049,7 @@ export function FullMerchandisingCampaignsPage() {
           {/* Vendor participation. Only meaningful once opt-in is on, so the whole block is
               hidden otherwise rather than offering settings that would do nothing. */}
           {form.allowVendorOptIn && (
-            <div className="space-y-3 rounded-2xl border border-line bg-surfaceMuted/50 p-4">
+            <div className="space-y-3 rounded-card border border-line p-4">
               <p className="text-sm font-semibold text-textStrong">Vendor participation</p>
               <div className="grid gap-3 md:grid-cols-2">
                 <label className="block space-y-2">
@@ -1061,7 +1059,7 @@ export function FullMerchandisingCampaignsPage() {
                   </span>
                   <input
                     type="datetime-local"
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     value={deadlineLocal}
                     onChange={(event) => setDeadlineLocal(event.target.value)}
                   />
@@ -1072,7 +1070,7 @@ export function FullMerchandisingCampaignsPage() {
                     type="number"
                     min={1}
                     max={99}
-                    className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                    className="app-input"
                     value={form.minDiscountPercent ?? ""}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -1108,7 +1106,7 @@ export function FullMerchandisingCampaignsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Category slugs (comma-separated)</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={categorySlugsText}
               onChange={(event) => setCategorySlugsText(event.target.value)}
               placeholder="electronics, fashion"
@@ -1118,7 +1116,7 @@ export function FullMerchandisingCampaignsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Store IDs (comma-separated)</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={storeIdsText}
               onChange={(event) => setStoreIdsText(event.target.value)}
             />
@@ -1134,7 +1132,7 @@ export function FullMerchandisingCampaignsPage() {
                 className="w-56"
               />
             </div>
-            <div className="max-h-56 space-y-2 overflow-y-auto rounded-2xl border border-line p-3">
+            <div className="max-h-56 space-y-2 overflow-y-auto rounded-card border border-line p-3">
               {filteredProducts.map((product) => {
                 const checked = form.productIds.includes(product.id);
                 const pinned = form.pinnedProductIds.includes(product.id);
@@ -1185,7 +1183,7 @@ export function FullMerchandisingCampaignsPage() {
       <Modal
         open={Boolean(participationCampaign)}
         onClose={() => setParticipationCampaign(null)}
-        title={`Participation — ${participationCampaign?.title ?? ""}`}
+        title={`Participation: ${participationCampaign?.title ?? ""}`}
       >
         {participationLoading && !participation ? (
           <p className="text-sm text-textMuted">Loading…</p>
@@ -1208,7 +1206,7 @@ export function FullMerchandisingCampaignsPage() {
                   ],
                 ] as const
               ).map(([label, value]) => (
-                <div key={label} className="rounded-2xl border border-line bg-surfaceMuted/50 p-3">
+                <div key={label} className="rounded-card border border-line p-3">
                   <p className="text-xs text-textMuted">{label}</p>
                   <p className="mt-1 text-xl font-semibold text-textStrong">{value}</p>
                 </div>

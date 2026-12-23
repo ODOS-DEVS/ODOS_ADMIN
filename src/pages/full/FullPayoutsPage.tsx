@@ -18,6 +18,7 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useToast } from "@/hooks/useToast";
 import type { AdminVendorWithdrawalRequest, VendorWithdrawalStatus } from "@/types";
+import { formatMoney } from "@/utils/money";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 
 type StatusFilter = "all" | VendorWithdrawalStatus;
@@ -241,8 +242,8 @@ export function FullPayoutsPage() {
         className: "min-w-[12rem] max-w-[16rem]",
         render: (request) => (
           <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{request.vendorName}</p>
-            <p className="truncate text-xs text-textMuted">{request.vendorEmail}</p>
+            <p className="truncate text-ink">{request.vendorName}</p>
+            <p className="truncate text-[12.5px] text-textMuted">{request.vendorEmail}</p>
           </div>
         ),
       },
@@ -260,10 +261,10 @@ export function FullPayoutsPage() {
         key: "amount",
         header: "Amount",
         sortable: true,
-        className: "w-[8rem] whitespace-nowrap",
+        className: "w-[8rem] whitespace-nowrap text-right",
         render: (request) => (
-          <p className="font-semibold tabular-nums text-textStrong">
-            {request.currency} {request.amount.toFixed(2)}
+          <p className="text-right tabular-nums text-ink">
+            {request.currency === "GHS" ? formatMoney(request.amount) : `${request.currency} ${request.amount.toFixed(2)}`}
           </p>
         ),
       },
@@ -284,7 +285,7 @@ export function FullPayoutsPage() {
       },
       {
         key: "actions",
-        header: "Action",
+        header: "Actions",
         className: "w-[19rem] text-right",
         render: (request) => (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -292,7 +293,7 @@ export function FullPayoutsPage() {
               <>
                 <Button
                   variant="primary"
-                  className="h-9 px-3 py-0 text-[13px]"
+                  className="h-8 px-3 text-[13px]"
                   isLoading={quickActionId === request.id}
                   onClick={() => void handleQuickUpdate(request, "approved")}
                 >
@@ -300,7 +301,7 @@ export function FullPayoutsPage() {
                 </Button>
                 <Button
                   variant="secondary"
-                  className="h-9 px-3 py-0 text-[13px]"
+                  className="h-8 px-3 text-[13px]"
                   isLoading={quickActionId === request.id}
                   onClick={() => void handleQuickUpdate(request, "rejected")}
                 >
@@ -312,7 +313,7 @@ export function FullPayoutsPage() {
               <>
                 <Button
                   variant="primary"
-                  className="h-9 px-3 py-0 text-[13px]"
+                  className="h-8 px-3 text-[13px]"
                   isLoading={quickActionId === request.id}
                   onClick={() => void handleQuickUpdate(request, "paid")}
                 >
@@ -320,7 +321,7 @@ export function FullPayoutsPage() {
                 </Button>
                 <Button
                   variant="secondary"
-                  className="h-9 px-3 py-0 text-[13px]"
+                  className="h-8 px-3 text-[13px]"
                   isLoading={quickActionId === request.id}
                   onClick={() =>
                     void handleQuickUpdate(request, "paid", { confirmManualPayout: true })
@@ -331,9 +332,10 @@ export function FullPayoutsPage() {
               </>
             ) : null}
             <Button
-              variant="secondary"
-              className="h-9 px-2.5 py-0"
+              variant="ghost"
+              className="size-8 px-0 text-textMuted"
               aria-label="Review request"
+              title="Review request"
               onClick={() => openRequest(request)}
             >
               <Eye className="size-4" />
@@ -348,7 +350,7 @@ export function FullPayoutsPage() {
   return (
     <DirectoryPage
       eyebrow="Payouts"
-      title="Vendor withdrawal queue"
+      title="Payouts"
       description="Review cash-out requests, approve or reject them, then confirm payout once the vendor has been paid."
       backRoute={isMainPayoutsRoute ? "/dashboard" : "/payouts"}
       onRefresh={() => void refresh()}
@@ -360,8 +362,8 @@ export function FullPayoutsPage() {
         { label: "Paid out", value: formatCurrency(summary.paidTotal), icon: Wallet, tone: "success", caption: "Settled to vendors" },
       ]}
       notice={
-        <div className="rounded-2xl border border-info/20 bg-info-soft px-4 py-3.5 text-sm">
-          <p className="font-medium text-info">How vendor payouts work</p>
+        <div className="rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px]">
+          <p className="font-medium text-ink">How vendor payouts work</p>
           <p className="mt-1.5 text-textMuted">
             Approve first, then pay the vendor. Use{" "}
             <span className="font-medium text-textStrong">Send via Paystack</span> only if your
@@ -377,7 +379,6 @@ export function FullPayoutsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Vendor, store, provider or account"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -385,7 +386,6 @@ export function FullPayoutsPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
           options={[{ label: "All statuses", value: "all" }, ...statusOptions]}
-          className="h-10"
         />
       }
       cardTitle="Withdrawal queue"
@@ -398,7 +398,7 @@ export function FullPayoutsPage() {
       onRetry={() => void refresh()}
       emptyTitle="No withdrawal requests"
       emptyDescription="Vendor cash-out requests appear here for review."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${requests.length} loaded` }}
+      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page, ${requests.length} loaded` }}
     >
       <Modal
         open={Boolean(selectedRequest)}
@@ -409,7 +409,7 @@ export function FullPayoutsPage() {
         }}
         title={
           selectedRequest
-            ? `Withdrawal · ${selectedRequest.vendorName}`
+            ? `Withdrawal, ${selectedRequest.vendorName}`
             : "Vendor withdrawal"
         }
         description="Review the payout details, current wallet balances, and the request note before updating the withdrawal status."
@@ -509,7 +509,7 @@ export function FullPayoutsPage() {
 
             <div className="grid gap-4 md:grid-cols-[220px,1fr]">
               <div>
-                <label className="mb-2 block text-xs tracking-[0.2em] text-textMuted">
+                <label className="mb-2 block text-xs text-textMuted">
                   Update status
                 </label>
                 <FilterSelect
@@ -526,7 +526,7 @@ export function FullPayoutsPage() {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs tracking-[0.2em] text-textMuted">
+                <label className="mb-2 block text-xs text-textMuted">
                   Admin note
                 </label>
                 <textarea

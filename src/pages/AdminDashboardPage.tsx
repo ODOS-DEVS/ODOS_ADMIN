@@ -1,7 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { requestJson } from "@/api/client";
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { TrendChart } from "@/components/charts/TrendChart";
+import { InfoTip } from "@/components/analytics/InsightKit";
+import { useInsightData } from "@/components/dashboard/useInsightData";
+import { compareSameTime } from "@/utils/analyticsInsights";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { formatCurrency, formatCurrencyExact } from "@/utils/format";
+
+type TrendPoint = Record<string, string | number>;
+
+/** Axis ticks: GH₵6k rather than GH₵6,000. */
+function compactGhs(value: number) {
+  if (Math.abs(value) >= 1000) return `GH₵${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k`;
+  return `GH₵${Math.round(value)}`;
+}
+
+/** "12 Aug", not an ISO timestamp. */
+function chartDay(value: string) {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(parsed);
+}
 
 interface SalesData {
   date: string;
@@ -60,6 +81,13 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [chartDays, setChartDays] = useState(7);
   const { token } = useAdminAuth();
+  // Paid-today comes from the same order rows and helper as the Dashboard's
+  // "N of them are paid (GH₵…)", so the two pages can never disagree.
+  const { data: insight, loading: insightLoading } = useInsightData(1);
+  // While the order rows load, hold the figure rather than flash the server's
+  // different (delivered-only) number first.
+  const paidTodayPending = insightLoading && !insight;
+  const paidToday = insight?.orders ? compareSameTime(insight.orders.rows, insight.loadedAt).today : null;
 
   useEffect(() => {
     fetchDashboardData();
@@ -92,219 +120,225 @@ export default function AdminDashboardPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-gray-500">Loading dashboard...</div>
-      </div>
-    );
+    return <LoadingState label="Loading dashboard…" />;
   }
 
   if (error) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-red-500">Error: {error}</div>
-      </div>
-    );
+    return <ErrorState description={error} />;
   }
 
+  // Flat is not good news: only a real change earns a colour.
+  const growthTone = (value: number) => (value > 0 ? "text-success-text" : value < 0 ? "text-danger-text" : "text-textMuted");
+  // The KPI endpoint returns exactly 0 growth when last month had nothing to
+  // compare with, so a 0 next to a non-zero month reads as "none last month".
+  const growthText = (percent: number, current: number) =>
+    percent === 0 && current > 0
+      ? "None last month to compare"
+      : `${percent > 0 ? "+" : ""}${percent.toFixed(1)}% vs last month`;
+  const cell = "min-w-0 bg-surface px-4 py-3.5";
+  const label = "flex items-center gap-1 text-[13px] font-medium text-textMuted";
+  const figure = "figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink";
+  const money = (value: number) => formatCurrencyExact(value);
+
   return (
-    <div className="bg-gray-50 min-h-screen p-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600 mt-2">Real-time marketplace metrics and insights</p>
-        </div>
-
-        {/* KPI Cards */}
-        {kpiMetrics && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            {/* Today's Revenue */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-600 text-sm font-medium">Today's Revenue</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2">₵{kpiMetrics.today.revenue.toFixed(2)}</p>
-                </div>
-                <div className="bg-blue-100 rounded-full p-3">
-                  <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            {/* Today's Orders */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-600 text-sm font-medium">Today's Orders</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2">{kpiMetrics.today.orders}</p>
-                </div>
-                <div className="bg-green-100 rounded-full p-3">
-                  <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            {/* Conversion Rate */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-600 text-sm font-medium">Conversion Rate</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2">{kpiMetrics.platform.conversion_rate.toFixed(2)}%</p>
-                </div>
-                <div className="bg-purple-100 rounded-full p-3">
-                  <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            {/* Active Vendors */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-gray-600 text-sm font-medium">Active Vendors</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2">{kpiMetrics.platform.active_vendors}</p>
-                </div>
-                <div className="bg-orange-100 rounded-full p-3">
-                  <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-          {/* Growth Metrics */}
-          {kpiMetrics && (
-            <div className="bg-white rounded-lg shadow p-6 lg:col-span-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-6">Month-over-Month Growth</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <p className="text-gray-600 text-sm">This Month Revenue</p>
-                  <p className="text-xl font-bold text-gray-900">₵{kpiMetrics.this_month.revenue.toFixed(2)}</p>
-                  <p className={`text-sm mt-2 ${kpiMetrics.this_month.growth_vs_last_month.revenue_percent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {kpiMetrics.this_month.growth_vs_last_month.revenue_percent >= 0 ? '+' : ''}{kpiMetrics.this_month.growth_vs_last_month.revenue_percent.toFixed(1)}% vs last month
-                  </p>
-                </div>
-                <div>
-                  <p className="text-gray-600 text-sm">This Month Orders</p>
-                  <p className="text-xl font-bold text-gray-900">{kpiMetrics.this_month.orders}</p>
-                  <p className={`text-sm mt-2 ${kpiMetrics.this_month.growth_vs_last_month.orders_percent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {kpiMetrics.this_month.growth_vs_last_month.orders_percent >= 0 ? '+' : ''}{kpiMetrics.this_month.growth_vs_last_month.orders_percent.toFixed(1)}% vs last month
-                  </p>
-                </div>
-                <div>
-                  <p className="text-gray-600 text-sm">AOV (Avg Order Value)</p>
-                  <p className="text-xl font-bold text-gray-900">₵{kpiMetrics.this_month.avg_order_value.toFixed(2)}</p>
-                </div>
-                <div>
-                  <p className="text-gray-600 text-sm">Total Users</p>
-                  <p className="text-xl font-bold text-gray-900">{kpiMetrics.platform.total_users.toLocaleString()}</p>
-                  <p className="text-sm text-gray-600 mt-2">{kpiMetrics.platform.unique_customers.toLocaleString()} active</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Sales Chart */}
-        {salesData && (
-          <div className="bg-white rounded-lg shadow p-6 mb-8">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-bold text-gray-900">Sales Trend</h2>
-              <select
-                value={chartDays}
-                onChange={(e) => setChartDays(parseInt(e.target.value))}
-                className="px-4 py-2 border border-gray-300 rounded-lg"
-              >
-                <option value={7}>Last 7 days</option>
-                <option value={30}>Last 30 days</option>
-                <option value={90}>Last 90 days</option>
-              </select>
-            </div>
-            <ResponsiveContainer width="100%" height={400}>
-              <LineChart data={salesData.data}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis yAxisId="left" />
-                <YAxis yAxisId="right" orientation="right" />
-                <Tooltip />
-                <Legend />
-                <Line yAxisId="left" type="monotone" dataKey="revenue" stroke="#3b82f6" name="Revenue (₵)" />
-                <Line yAxisId="right" type="monotone" dataKey="orders" stroke="#10b981" name="Orders" />
-              </LineChart>
-            </ResponsiveContainer>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-              <div>
-                <p className="text-gray-600 text-sm">Total Revenue</p>
-                <p className="text-lg font-bold text-gray-900">₵{salesData.summary.total_revenue.toFixed(2)}</p>
-              </div>
-              <div>
-                <p className="text-gray-600 text-sm">Total Orders</p>
-                <p className="text-lg font-bold text-gray-900">{salesData.summary.total_orders}</p>
-              </div>
-              <div>
-                <p className="text-gray-600 text-sm">Daily Average</p>
-                <p className="text-lg font-bold text-gray-900">₵{salesData.summary.avg_daily_revenue.toFixed(2)}</p>
-              </div>
-              <div>
-                <p className="text-gray-600 text-sm">Avg Order Value</p>
-                <p className="text-lg font-bold text-gray-900">₵{salesData.summary.avg_order_value.toFixed(2)}</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Top Vendors */}
-        {topVendors.length > 0 && (
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-6">Top Vendors (Last 30 Days)</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 font-semibold text-gray-900">Rank</th>
-                    <th className="text-left py-3 px-4 font-semibold text-gray-900">Store</th>
-                    <th className="text-right py-3 px-4 font-semibold text-gray-900">Orders</th>
-                    <th className="text-right py-3 px-4 font-semibold text-gray-900">GMV</th>
-                    <th className="text-right py-3 px-4 font-semibold text-gray-900">AOV</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {topVendors.map((vendor) => (
-                    <tr key={vendor.store_id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-4 px-4 text-gray-900 font-semibold">{vendor.rank}</td>
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-3">
-                          {vendor.store_image && (
-                            <img
-                              src={vendor.store_image}
-                              alt={vendor.store_name}
-                              className="w-10 h-10 rounded-lg object-cover"
-                            />
-                          )}
-                          <span className="text-gray-900">{vendor.store_name}</span>
-                        </div>
-                      </td>
-                      <td className="py-4 px-4 text-right text-gray-900">{vendor.orders}</td>
-                      <td className="py-4 px-4 text-right text-gray-900 font-semibold">₵{vendor.gmv.toFixed(2)}</td>
-                      <td className="py-4 px-4 text-right text-gray-900">₵{vendor.avg_order_value.toFixed(2)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">Analytics dashboard</h1>
+        <p className="mt-1 text-sm text-textMuted">Today, this month and the last 7 days at a glance.</p>
       </div>
+
+      {kpiMetrics && (
+        <div className="kpi-strip">
+          <div className={cell}>
+            <p className={label}>
+              {paidToday || paidTodayPending ? "Paid today" : "Delivered today"}
+              <InfoTip
+                text={
+                  paidToday
+                    ? "Value of orders placed today whose payment has gone through. The same figure as “N of them are paid” on the Dashboard."
+                    : "Value of orders placed today that have already been delivered, as reported by the server."
+                }
+              />
+            </p>
+            <p className={figure}>
+              {paidTodayPending ? <span className="text-textSubtle">…</span> : money(paidToday ? paidToday.paidValue : kpiMetrics.today.revenue)}
+            </p>
+            {paidToday ? (
+              <p className="mt-1 text-[13px] text-textMuted">
+                {paidToday.paid} of {paidToday.placed} order{paidToday.placed === 1 ? "" : "s"}
+              </p>
+            ) : null}
+          </div>
+          <div className={cell}>
+            <p className={label}>Orders placed today</p>
+            <p className={figure}>{kpiMetrics.today.orders}</p>
+          </div>
+          <div className={cell}>
+            <p className={label}>
+              Conversion rate
+              <InfoTip text="Share of all registered users who have placed at least one order, all time. It is not a visit-to-order rate." />
+            </p>
+            <p className={figure}>{Math.round(kpiMetrics.platform.conversion_rate)}%</p>
+          </div>
+          <div className={cell}>
+            <p className={label}>Active vendors</p>
+            <p className={figure}>{kpiMetrics.platform.active_vendors}</p>
+          </div>
+        </div>
+      )}
+
+      {kpiMetrics && (
+        <section className="rounded-card border border-line bg-surface">
+          <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
+            Month-over-month growth
+          </h2>
+          <div className="kpi-strip-flush">
+            <div className={cell}>
+              <p className={label}>
+                Paid this month
+                <InfoTip text="Value of orders placed this month that are paid or delivered." />
+              </p>
+              <p className="figure mt-1 text-xl font-semibold text-ink">{money(kpiMetrics.this_month.revenue)}</p>
+              <p className={`mt-1 text-[13px] tabular-nums ${growthTone(kpiMetrics.this_month.growth_vs_last_month.revenue_percent)}`}>
+                {growthText(kpiMetrics.this_month.growth_vs_last_month.revenue_percent, kpiMetrics.this_month.revenue)}
+              </p>
+            </div>
+            <div className={cell}>
+              <p className={label}>This month orders</p>
+              <p className="figure mt-1 text-xl font-semibold text-ink">{kpiMetrics.this_month.orders}</p>
+              <p className={`mt-1 text-[13px] tabular-nums ${growthTone(kpiMetrics.this_month.growth_vs_last_month.orders_percent)}`}>
+                {growthText(kpiMetrics.this_month.growth_vs_last_month.orders_percent, kpiMetrics.this_month.orders)}
+              </p>
+            </div>
+            <div className={cell}>
+              <p className={label}>
+                Average order value, this month
+                <InfoTip text="Paid value this month divided by every order placed this month." />
+              </p>
+              <p className="figure mt-1 text-xl font-semibold text-ink">{money(kpiMetrics.this_month.avg_order_value)}</p>
+            </div>
+            <div className={cell}>
+              <p className={label}>Total users</p>
+              <p className="figure mt-1 text-xl font-semibold text-ink">{kpiMetrics.platform.total_users.toLocaleString()}</p>
+              <p className="mt-1 text-[13px] text-textMuted">{kpiMetrics.platform.unique_customers.toLocaleString()} have ordered</p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {salesData && (
+        <section className="rounded-card border border-line bg-surface">
+          <div className="flex items-center justify-between gap-3 border-b border-lineSoft px-4 py-3">
+            <h2 className="font-display text-base font-semibold text-ink">Sales trend</h2>
+            <select
+              value={chartDays}
+              onChange={(e) => setChartDays(parseInt(e.target.value))}
+              className="app-select w-auto"
+              aria-label="Sales trend range"
+            >
+              <option value={7}>Last 7 days</option>
+              <option value={30}>Last 30 days</option>
+              <option value={90}>Last 90 days</option>
+            </select>
+          </div>
+          {/* Two charts rather than one dual-axis chart: revenue and orders
+              are different units, and two y-scales make any crossing meaningless. */}
+          <div className="grid gap-px bg-lineSoft lg:grid-cols-2">
+            <div className="bg-surface px-2 pb-2 pt-3">
+              <p className="px-2 pb-2 text-[13px] font-medium text-textMuted">Revenue</p>
+              <TrendChart
+                data={salesData.data as unknown as TrendPoint[]}
+                xKey="date"
+                series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
+                formatValue={(value) => formatCurrency(Math.round(value))}
+                formatTick={compactGhs}
+                formatX={chartDay}
+                fillDays={chartDays}
+                height={240}
+                emptyMessage="No revenue in this period."
+              />
+            </div>
+            <div className="bg-surface px-2 pb-2 pt-3">
+              <p className="px-2 pb-2 text-[13px] font-medium text-textMuted">Orders</p>
+              <TrendChart
+                data={salesData.data as unknown as TrendPoint[]}
+                xKey="date"
+                series={[{ key: "orders", label: "Orders", colorIndex: 0 }]}
+                formatValue={(value) => Math.round(value).toLocaleString()}
+                formatX={chartDay}
+                fillDays={chartDays}
+                integer
+                height={240}
+                emptyMessage="No orders in this period."
+              />
+            </div>
+          </div>
+          <div className="kpi-strip-flush mt-2 border-t border-lineSoft">
+            <div className={cell}>
+              <p className={label}>Total revenue</p>
+              <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.total_revenue)}</p>
+            </div>
+            <div className={cell}>
+              <p className={label}>Total orders</p>
+              <p className="mt-1 text-base font-semibold tabular-nums text-ink">{salesData.summary.total_orders}</p>
+            </div>
+            <div className={cell}>
+              <p className={label}>Daily average</p>
+              <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.avg_daily_revenue)}</p>
+            </div>
+            <div className={cell}>
+              <p className={label}>Average order value, last {chartDays} days</p>
+              <p className="mt-1 text-base font-semibold tabular-nums text-ink">{money(salesData.summary.avg_order_value)}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {topVendors.length > 0 && (
+        <section className="overflow-hidden rounded-card border border-line bg-surface">
+          <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
+            Top vendors, last 30 days
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[34rem] text-[13.5px]">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="h-9 px-4 text-left text-[12.5px] font-medium text-textMuted">Rank</th>
+                  <th className="h-9 px-4 text-left text-[12.5px] font-medium text-textMuted">Store</th>
+                  <th className="h-9 px-4 text-right text-[12.5px] font-medium text-textMuted">Orders</th>
+                  <th className="h-9 px-4 text-right text-[12.5px] font-medium text-textMuted">GMV</th>
+                  <th className="h-9 px-4 text-right text-[12.5px] font-medium text-textMuted">AOV</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-lineSoft">
+                {topVendors.map((vendor) => (
+                  <tr key={vendor.store_id} className="transition-colors hover:bg-surfaceMuted">
+                    <td className="h-12 px-4 tabular-nums text-textMuted">{vendor.rank}</td>
+                    <td className="px-4">
+                      <div className="flex items-center gap-3">
+                        {vendor.store_image && (
+                          <img
+                            src={vendor.store_image}
+                            alt={vendor.store_name}
+                            className="size-8 rounded-control border border-lineSoft object-cover"
+                          />
+                        )}
+                        <span className="text-ink">{vendor.store_name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 text-right tabular-nums text-ink">{vendor.orders}</td>
+                    <td className="px-4 text-right font-medium tabular-nums text-ink">{money(vendor.gmv)}</td>
+                    {/* GMV ÷ orders, computed here: the endpoint's avg_order_value averages
+                        whole baskets, so it can exceed the store's own GMV per order
+                        (backend follow-up). */}
+                    <td className="px-4 text-right tabular-nums text-ink">{money(vendor.orders > 0 ? vendor.gmv / vendor.orders : 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

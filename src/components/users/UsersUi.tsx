@@ -7,14 +7,14 @@ import { SkeletonBlock, SkeletonGrid } from "@/components/ui/Skeleton";
 export function UsersBriefSkeleton() {
   return (
     <div className="space-y-4">
-      <SkeletonBlock className="h-14 rounded-2xl" />
+      <SkeletonBlock className="h-14 rounded-card" />
       <SkeletonGrid
         count={4}
         className="grid grid-cols-2 gap-3 xl:grid-cols-4"
-        tileClassName="h-28 rounded-2xl"
+        tileClassName="h-28 rounded-card"
         variant="surface"
       />
-      <SkeletonBlock variant="surface" className="h-56 rounded-2xl" />
+      <SkeletonBlock variant="surface" className="h-56 rounded-card" />
     </div>
   );
 }
@@ -22,9 +22,9 @@ export function UsersBriefSkeleton() {
 export function UserDirectorySkeleton() {
   return (
     <div className="space-y-4">
-      <SkeletonBlock className="h-20 rounded-2xl" />
-      <SkeletonBlock className="h-10 rounded-xl" />
-      <SkeletonBlock variant="surface" className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-20 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
+      <SkeletonBlock variant="surface" className="h-96 rounded-card" />
     </div>
   );
 }
@@ -32,10 +32,10 @@ export function UserDirectorySkeleton() {
 export function UserProfileSkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-56 rounded-panel" />
-      <SkeletonBlock className="h-10 rounded-xl" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 xl:grid-cols-4" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-72 rounded-2xl" />
+      <SkeletonBlock className="h-56 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 xl:grid-cols-4" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-72 rounded-card" />
     </div>
   );
 }
@@ -65,16 +65,16 @@ export function UserSectionNav({
 }) {
   return (
     <div className="overflow-x-auto pb-1">
-      <div className="flex min-w-max gap-1 rounded-2xl border border-line/80 bg-surfaceMuted/80 p-1.5">
+      <div className="flex min-w-max gap-1 rounded-card border border-line/80 bg-surfaceMuted/80 p-1.5">
         {sections.map((section) => (
           <button
             key={section.id}
             type="button"
             onClick={() => onSelect(section.id)}
             className={clsx(
-              "shrink-0 rounded-xl px-3.5 py-2 text-xs font-medium transition",
+              "shrink-0 rounded-card px-3.5 py-2 text-xs font-medium transition",
               activeId === section.id
-                ? "bg-accent text-accentForeground"
+                ? "bg-navSelected text-ink"
                 : "text-textMuted hover:bg-surface hover:text-textStrong",
             )}
           >

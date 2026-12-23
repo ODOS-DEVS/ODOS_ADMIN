@@ -5,6 +5,7 @@ import { getAdminBootstrapStatus } from "@/api/adminAuthApi";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useToast } from "@/hooks/useToast";
@@ -71,7 +72,7 @@ export function BootstrapAdminPage() {
         submitError instanceof Error ? submitError.message : "Unable to create the admin account.";
       setError(message);
       showToast({
-        title: "Bootstrap signup failed",
+        title: "Couldn't create the super admin",
         description: message,
         tone: "error",
       });
@@ -81,7 +82,7 @@ export function BootstrapAdminPage() {
   if (isChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-        <LoadingState label="Checking bootstrap availability..." />
+        <LoadingState label="Checking whether setup is open…" />
       </div>
     );
   }
@@ -91,29 +92,29 @@ export function BootstrapAdminPage() {
       <AuthShell
         brandLinkTo="/login"
         showcase={{
-          tagline: "Secure workspace",
-          title: "Your ODOS admin team is already live",
+          tagline: "",
+          title: "",
           description:
-            "Bootstrap is a one-time flow. Sign in with your staff credentials, or ask a super admin to invite you from Settings.",
+            "",
         }}
         footer={
-          <Link to="/login" className="font-semibold text-accent hover:underline">
+          <Link to="/login" className="font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline">
             Back to sign in
           </Link>
         }
       >
-        <div className="mb-9">
-          <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-textStrong">Setup closed</h1>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-textMuted">
-            {error
-              ? `We could not reach the backend: ${error}`
-              : "An admin account already exists on this environment."}
-          </p>
+        <div>
+          <h1 className="font-display text-[30px] font-semibold leading-9 text-ink">Setup is closed</h1>
+          {error ? (
+            <InlineAlert tone="danger" className="mt-4">
+              Couldn't reach the backend to check: {error}
+            </InlineAlert>
+          ) : (
+            <p className="mt-2 text-[15px] leading-relaxed text-textMuted">
+              A super admin already exists. Ask them to invite you from Administration, Administrators.
+            </p>
+          )}
         </div>
-        <p className="text-sm leading-relaxed text-textMuted">
-          Platform owners should use their saved credentials. New teammates need an invite from a
-          super admin under Settings → Admin team.
-        </p>
       </AuthShell>
     );
   }
@@ -122,30 +123,30 @@ export function BootstrapAdminPage() {
     <AuthShell
       brandLinkTo="/login"
       showcase={{
-        tagline: "One-time setup",
-        title: "Stand up the ODOS super admin",
+        tagline: "",
+        title: "",
         description:
-          "Full access to every desk plus staff invites and permission bands. This path closes once the first account exists.",
+          "One-time setup. The first account becomes the super admin and can invite everyone else.",
       }}
       footer={
         <p>
           Already have access?{" "}
-          <Link to="/login" className="font-semibold text-accent hover:underline">
+          <Link to="/login" className="font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline">
             Sign in
           </Link>
         </p>
       }
     >
-      <div className="mb-9">
-        <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-textStrong">Super admin setup</h1>
-        <p className="mt-2.5 text-[15px] leading-relaxed text-textMuted">
-          Register the platform owner. You can add finance, support, and ops staff next.
+      <div className="mb-7">
+        <h1 className="font-display text-[30px] font-semibold leading-9 text-ink">Create the super admin</h1>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-textMuted">
+          This account can invite finance, support and operations staff afterwards.
         </p>
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="bootstrap-name" className="mb-2 block text-sm font-medium text-textStrong">
+          <label htmlFor="bootstrap-name" className="mb-1.5 block text-[13.5px] font-medium text-ink">
             Full name
           </label>
           <input
@@ -159,7 +160,7 @@ export function BootstrapAdminPage() {
           />
         </div>
         <div>
-          <label htmlFor="bootstrap-email" className="mb-2 block text-sm font-medium text-textStrong">
+          <label htmlFor="bootstrap-email" className="mb-1.5 block text-[13.5px] font-medium text-ink">
             Email
           </label>
           <input
@@ -174,8 +175,8 @@ export function BootstrapAdminPage() {
           />
         </div>
         <div>
-          <label htmlFor="bootstrap-phone" className="mb-2 block text-sm font-medium text-textStrong">
-            Phone <span className="text-textSubtle">(optional)</span>
+          <label htmlFor="bootstrap-phone" className="mb-1.5 block text-[13.5px] font-medium text-ink">
+            Phone <span className="font-normal text-textMuted">(optional)</span>
           </label>
           <input
             id="bootstrap-phone"
@@ -187,7 +188,7 @@ export function BootstrapAdminPage() {
           />
         </div>
         <div>
-          <label htmlFor="bootstrap-password" className="mb-2 block text-sm font-medium text-textStrong">
+          <label htmlFor="bootstrap-password" className="mb-1.5 block text-[13.5px] font-medium text-ink">
             Password
           </label>
           <AuthPasswordInput
@@ -203,7 +204,7 @@ export function BootstrapAdminPage() {
         <div>
           <label
             htmlFor="bootstrap-confirm"
-            className="mb-2 block text-sm font-medium text-textStrong"
+            className="mb-1.5 block text-[13.5px] font-medium text-ink"
           >
             Confirm password
           </label>
@@ -219,14 +220,12 @@ export function BootstrapAdminPage() {
         </div>
 
         {error ? (
-          <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
-            {error}
-          </div>
+          <InlineAlert tone="danger">{error}</InlineAlert>
         ) : null}
 
         <Button
           type="submit"
-          className="w-full py-3 text-[15px]"
+          className="mt-2 !h-11 w-full text-[15px]"
           isLoading={isSigningUp}
           disabled={
             !fullName.trim() ||

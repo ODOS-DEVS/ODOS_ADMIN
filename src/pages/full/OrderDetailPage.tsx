@@ -1,3 +1,4 @@
+import { labelForStatus } from "@/components/directory/statusTone";
 import { useEffect, useState } from "react";
 import { Ticket, UserRound } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -12,7 +13,8 @@ import {
   HeaderActionButton,
 } from "@/components/admin/AdminShell";
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
-import { getOrder, updateOrderStatus } from "@/api/ordersApi";
+import { ApiError } from "@/api/client";
+import { forceDeliverOrder, getOrder, updateOrderStatus } from "@/api/ordersApi";
 import { DataTable } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -22,6 +24,12 @@ import { FormField } from "@/components/ui/FormField";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
+import {
+  orderStatusOptionsFor,
+  statusUpdateErrorToast,
+  statusUpdateSuccessDescription,
+} from "@/utils/orderStatusUpdate";
 import { useRecordDetail } from "@/hooks/useRecordDetail";
 import { useTabSection } from "@/hooks/useTabSection";
 import { useToast } from "@/hooks/useToast";
@@ -63,6 +71,9 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  const { deniedReason } = useAdminPermissions();
+  const updateDenied = deniedReason("ordersUpdateStatus");
+  const cancelDenied = deniedReason("ordersCancel");
   const { orderId = "" } = useParams();
   const { record: order, isLoading, isRefreshing, error, reload, setRecord } = useRecordDetail({
     id: orderId,
@@ -72,6 +83,33 @@ export function OrderDetailPage() {
   const [pendingStatus, setPendingStatus] = useState<OrderStatus>("pending");
   const [overrideNote, setOverrideNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  // D17: the API's reason for refusing "delivered" on an order nobody
+  // dispatched. While set, roles with orders.cancel get "Force deliver".
+  const [notDispatched, setNotDispatched] = useState<string | null>(null);
+  const [forceReason, setForceReason] = useState("");
+  const [forcing, setForcing] = useState(false);
+  const forceReasonOk = forceReason.trim().length >= 5;
+
+  async function handleForceDeliver() {
+    if (!token || !order || !forceReasonOk) return;
+    setForcing(true);
+    try {
+      await forceDeliverOrder(token, order.id, forceReason.trim());
+      setRecord(await getOrder(token, order.id));
+      setNotDispatched(null);
+      setForceReason("");
+      setOverrideNote("");
+      showToast({
+        title: "Order marked delivered",
+        description: `${order.orderNumber} was force-delivered. The reason is in the audit log.`,
+        tone: "success",
+      });
+    } catch (forceError) {
+      showToast({ ...statusUpdateErrorToast(forceError, "delivered"), tone: "error" });
+    } finally {
+      setForcing(false);
+    }
+  }
 
   useEffect(() => {
     if (order) setPendingStatus(order.status);
@@ -92,15 +130,15 @@ export function OrderDetailPage() {
       setOverrideNote("");
       showToast({
         title: "Order status updated",
-        description: `${refreshed.orderNumber} is now ${refreshed.status}.`,
+        description: statusUpdateSuccessDescription(order, pendingStatus),
         tone: "success",
       });
     } catch (updateError) {
-      showToast({
-        title: "Unable to update order",
-        description: updateError instanceof Error ? updateError.message : "Please try again.",
-        tone: "error",
-      });
+      if (updateError instanceof ApiError && updateError.code === "ORDER_NOT_DISPATCHED") {
+        setNotDispatched(updateError.message);
+        return;
+      }
+      showToast({ ...statusUpdateErrorToast(updateError, pendingStatus), tone: "error" });
     } finally {
       setActionLoading(false);
     }
@@ -116,7 +154,7 @@ export function OrderDetailPage() {
       <AdminDetailHeader
         eyebrow="Order dossier"
         title={order.orderNumber}
-        description={`${order.storeName} · ${formatDateTime(order.placedAt)}`}
+        description={`${order.storeName}, ${formatDateTime(order.placedAt)}`}
         backRoute="/orders/full"
         onRefresh={() => void reload(true)}
         refreshing={isRefreshing}
@@ -147,46 +185,49 @@ export function OrderDetailPage() {
         onSelect={(id) => setActiveSection(id as (typeof TABS)[number]["id"])}
       />
       <AdminTabPanel activeSection={activeSection} sectionId="overview">
-        <SectionCard compact title="Order snapshot">
-          <DetailStack className="gap-6">
+        <div className="space-y-4">
           <AdminKpiGrid
             items={[
               { label: "Total", value: formatCurrency(order.totalAmount) },
               { label: "Subtotal", value: formatCurrency(order.subtotalAmount) },
               { label: "Shipping", value: formatCurrency(order.shippingAmount) },
               { label: "Discount", value: formatCurrency(order.discountAmount) },
-              { label: "Status", value: order.status },
-              { label: "Payment", value: order.paymentStatus },
               { label: "Items", value: String(order.items.length) },
               { label: "Returns", value: String(order.returnRequests.length) },
             ]}
           />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <StatusBadge status={order.status} />
-            <StatusBadge status={order.paymentStatus} />
-            <StatusBadge status={String(order.vendorStatus)} />
-            <StatusBadge status={order.deliveryStatus} />
-            <StatusBadge status={order.settlementStatus} />
-          </div>
-          <DetailFields columns={2} className="mt-4">
-            <AdminDetailTile label="Source" value={order.source} />
-            <AdminDetailTile label="Internal status" value={order.internalStatus} />
-            <AdminDetailTile
-              label="Progress"
-              value={order.progress != null ? `${order.progress}%` : "—"}
-            />
-            <AdminDetailTile
-              label="Delivered"
-              value={order.deliveredAt ? formatDateTime(order.deliveredAt) : "—"}
-            />
-            <AdminDetailTile
-              label="Refunded"
-              value={order.refundedAt ? formatDateTime(order.refundedAt) : "—"}
-            />
-            <AdminDetailTile label="Cancellation reason" value={order.cancellationReason ?? "—"} />
-          </DetailFields>
-          </DetailStack>
-        </SectionCard>
+          <section className="rounded-card border border-line bg-surface">
+            <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
+              Where this order stands
+            </h2>
+            <dl className="grid gap-x-8 gap-y-3 px-4 py-4 text-[13.5px] sm:grid-cols-2">
+              {[
+                { label: "Order", value: <StatusBadge status={order.status} /> },
+                { label: "Payment", value: <StatusBadge status={order.paymentStatus} /> },
+                { label: "Vendor", value: <StatusBadge status={String(order.vendorStatus)} /> },
+                { label: "Delivery", value: <StatusBadge status={order.deliveryStatus} /> },
+                { label: "Vendor settlement", value: <StatusBadge status={order.settlementStatus} /> },
+                { label: "Source", value: labelForStatus(String(order.source ?? "")) || "—" },
+                { label: "Internal status", value: labelForStatus(String(order.internalStatus ?? "")) || "—" },
+                {
+                  label: "Progress",
+                  value:
+                    order.progress != null
+                      ? `${Math.round(order.progress <= 1 ? order.progress * 100 : order.progress)}%`
+                      : "—",
+                },
+                { label: "Delivered", value: order.deliveredAt ? formatDateTime(order.deliveredAt) : "—" },
+                { label: "Refunded", value: order.refundedAt ? formatDateTime(order.refundedAt) : "—" },
+                { label: "Cancellation reason", value: order.cancellationReason ?? "—" },
+              ].map((row) => (
+                <div key={row.label} className="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-3 border-b border-lineSoft pb-3 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                  <dt className="text-textMuted">{row.label}</dt>
+                  <dd className="min-w-0 text-ink">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
       </AdminTabPanel>
       <AdminTabPanel activeSection={activeSection} sectionId="customer">
         <SectionCard compact title="Customer & delivery">
@@ -230,8 +271,8 @@ export function OrderDetailPage() {
                       <p className="font-medium">{item.title}</p>
                       <p className="text-xs text-textMuted">
                         Qty {item.quantity}
-                        {item.selectedColor ? ` · ${item.selectedColor}` : ""}
-                        {item.selectedSize ? ` · ${item.selectedSize}` : ""}
+                        {item.selectedColor ? `, ${item.selectedColor}` : ""}
+                        {item.selectedSize ? `, ${item.selectedSize}` : ""}
                       </p>
                     </div>
                   </button>
@@ -267,7 +308,7 @@ export function OrderDetailPage() {
               label="Voucher"
               value={
                 order.voucherCode
-                  ? `${order.voucherCode}${order.voucherTitle ? ` · ${order.voucherTitle}` : ""}`
+                  ? `${order.voucherCode}${order.voucherTitle ? `, ${order.voucherTitle}` : ""}`
                   : "None"
               }
             />
@@ -319,8 +360,8 @@ export function OrderDetailPage() {
                       {formatDeliveryEventLabel(event.eventMetadata?.event_type, event.status)}
                     </p>
                     <p className="text-xs text-textMuted">
-                      {formatDateTime(event.occurredAt)} · {event.actorRole}
-                      {event.note ? ` · ${event.note}` : ""}
+                      {formatDateTime(event.occurredAt)}, {event.actorRole}
+                      {event.note ? `, ${event.note}` : ""}
                     </p>
                   </li>
                 ))}
@@ -339,7 +380,7 @@ export function OrderDetailPage() {
                 key={request.id}
                 type="button"
                 onClick={() => navigate(`/returns/full/${request.id}`)}
-                className="mb-2 w-full rounded-xl border border-line p-3 text-left transition hover:border-accent/30"
+                className="mb-2 w-full rounded-card border border-line p-3 text-left transition hover:border-lineStrong"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-medium">{request.productTitle}</p>
@@ -357,20 +398,16 @@ export function OrderDetailPage() {
           title="Administrative actions"
           description="Update fulfillment status without leaving this dossier"
         >
+          {updateDenied ? (
+            <p className="text-sm text-textMuted">{updateDenied}</p>
+          ) : (
+          <>
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-[220px] flex-1">
               <FilterSelect
                 value={pendingStatus}
                 onChange={(event) => setPendingStatus(event.target.value as OrderStatus)}
-                options={[
-                  { label: "Pending", value: "pending" },
-                  { label: "Confirmed", value: "confirmed" },
-                  { label: "Processing", value: "processing" },
-                  { label: "Ready", value: "ready" },
-                  { label: "Out for delivery", value: "out_for_delivery" },
-                  { label: "Delivered", value: "delivered" },
-                  { label: "Cancelled", value: "cancelled" },
-                ]}
+                options={orderStatusOptionsFor(order.status, cancelDenied === null)}
               />
             </div>
             <Button
@@ -385,7 +422,7 @@ export function OrderDetailPage() {
             <FormField
               label="Override reason"
               required
-              helper="The customer normally confirms delivery themselves (or it auto-releases after 48h) — explain why you're force-completing it here instead."
+              helper="Customers usually confirm delivery themselves, or it releases after 48 hours. Say why you're completing it."
               className="mt-3"
             >
               <textarea
@@ -397,6 +434,49 @@ export function OrderDetailPage() {
               />
             </FormField>
           ) : null}
+          {notDispatched ? (
+            <div role="alert" className="mt-3 rounded-xl border border-line bg-surfaceMuted p-4">
+              <p className="text-sm font-medium text-ink">{notDispatched}</p>
+              {cancelDenied ? (
+                <p className="mt-2 text-xs text-textMuted">Force deliver isn't offered here. {cancelDenied}</p>
+              ) : (
+                <>
+                  <FormField
+                    label="Why are you forcing delivery?"
+                    required
+                    helper="At least 5 characters. Saved to the audit log as “delivered (forced)”."
+                    className="mt-3"
+                  >
+                    <textarea
+                      className="app-textarea"
+                      rows={2}
+                      value={forceReason}
+                      onChange={(event) => setForceReason(event.target.value)}
+                      placeholder="e.g. Vendor delivered by hand; customer confirmed by phone"
+                    />
+                  </FormField>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      variant="danger"
+                      isLoading={forcing}
+                      disabled={!forceReasonOk}
+                      onClick={() => void handleForceDeliver()}
+                    >
+                      Force deliver
+                    </Button>
+                    <Button variant="secondary" onClick={() => setNotDispatched(null)} disabled={forcing}>
+                      Not now
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
+          {cancelDenied && order.status !== "cancelled" ? (
+            <p className="mt-3 text-xs text-textMuted">Cancelling isn't offered here. {cancelDenied}</p>
+          ) : null}
+          </>
+          )}
           <p className="mt-3 text-xs text-textMuted">Current status: {order.status}</p>
         </SectionCard>
       </AdminTabPanel>
@@ -428,7 +508,7 @@ export function OrderDetailPage() {
             })),
             ...order.returnRequests.map((request) => ({
               id: request.id,
-              label: `Return · ${request.productTitle}`,
+              label: `Return, ${request.productTitle}`,
               meta: request.status,
               href: `/returns/full/${request.id}`,
             })),

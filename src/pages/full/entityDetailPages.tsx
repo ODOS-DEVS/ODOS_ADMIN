@@ -5,7 +5,7 @@ import {
   PauseCircle,
   PlayCircle,
   ShoppingBag,
-  Sparkles,
+  PenSquare,
   Store,
   UserRound,
   XCircle,
@@ -19,8 +19,10 @@ import {
   AdminPageSkeleton,
   AdminTabNav,
   AdminTabPanel,
+  DecisionBar,
   HeaderActionButton,
 } from "@/components/admin/AdminShell";
+import { labelForStatus, labelForStoreStatus } from "@/components/directory/statusTone";
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
 import { getSupportChatMessages, getSupportChatThreads } from "@/api/chatApi";
 import { getReturnRequest, updateReturnRequest } from "@/api/ordersApi";
@@ -37,6 +39,7 @@ import {
 import { getVouchers, pauseVoucher, resumeVoucher } from "@/api/vouchersApi";
 import { VendorApplicationDetails } from "@/components/vendor/VendorApplicationDetails";
 import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DetailFields } from "@/components/ui/DetailList";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -123,6 +126,13 @@ const STANDARD_OPS_TABS = {
   relationships: { id: "relationships", label: "Relationships" },
 } as const;
 
+function businessTypeLabel(offerings: readonly string[]): string {
+  const products = offerings.includes("products");
+  const services = offerings.includes("services");
+  if (products && services) return "Products and services";
+  return services ? "Services" : "Products";
+}
+
 export function VendorApplicationDetailPage() {
   const navigate = useNavigate();
   const { applicationId = "" } = useParams();
@@ -142,7 +152,11 @@ export function VendorApplicationDetailPage() {
     setActionLoading(true);
     try {
       const updated = await approveVendorApplication(token, record.id);
-      setRecord(updated);
+      // UX-008: the approve response used to lack the applicant's name and
+      // email, so the header read "Unknown applicant". Identity doesn't change
+      // on a decision, so keep the loaded values and refetch in the background.
+      setRecord({ ...updated, fullName: record.fullName, email: record.email });
+      void reload(true);
       showToast({ title: "Application approved", description: updated.businessName, tone: "success" });
       setConfirmApprove(false);
     } catch (updateError) {
@@ -161,7 +175,8 @@ export function VendorApplicationDetailPage() {
     setActionLoading(true);
     try {
       const updated = await rejectVendorApplication(token, record.id, rejectionReason.trim() || "Rejected by admin");
-      setRecord(updated);
+      setRecord({ ...updated, fullName: record.fullName, email: record.email });
+      void reload(true);
       showToast({ title: "Application rejected", description: updated.businessName, tone: "success" });
       setConfirmReject(false);
       setRejectionReason("");
@@ -191,7 +206,7 @@ export function VendorApplicationDetailPage() {
           <DetailShell
             eyebrow="Application dossier"
             title={app.businessName}
-            description={`${app.fullName} · ${app.email}`}
+            description={`${app.fullName}, ${app.email}`}
             backRoute="/vendor-applications/full"
             tabs={[
               { id: "overview", label: "Overview" },
@@ -236,15 +251,21 @@ export function VendorApplicationDetailPage() {
                 <SectionCard compact title="Application snapshot">
                   <AdminKpiGrid
                     items={[
-                      { label: "Status", value: app.status },
-                      { label: "Category", value: app.businessCategory },
+                      { label: "Status", value: labelForStatus(String(app.status)) },
+                      // UX-008: a plumber read as "Category: Plumbers" with no sign
+                      // the application is for services.
+                      { label: "Business type", value: businessTypeLabel(app.offerings) },
+                      {
+                        label: "Category",
+                        value: app.offerings.includes("products") ? app.businessCategory : "Services only",
+                      },
                       { label: "City", value: app.city },
                       { label: "Submitted", value: formatDateTime(app.submittedAt) },
                     ]}
                   />
                   <p className="mt-4 text-sm leading-6 text-textMuted">{app.businessDescription}</p>
                   {app.rejectionReason ? (
-                    <p className="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+                    <p className="mt-3 rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                       Rejection reason: {app.rejectionReason}
                     </p>
                   ) : null}
@@ -324,7 +345,7 @@ export function StoreDetailPage() {
         <DetailShell
           eyebrow="Store dossier"
           title={store.name}
-          description={`@${store.slug} · ${store.status}`}
+          description={`@${store.slug}, ${store.status}`}
           backRoute="/stores/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -352,7 +373,10 @@ export function StoreDetailPage() {
             tab === "overview" ? (
               <SectionCard compact title="Store profile">
                 <DetailFields columns={3}>
-                  <AdminDetailTile label="Status" value={<StatusBadge status={store.status} />} />
+                  <AdminDetailTile
+                    label="Status"
+                    value={<StatusBadge status={store.status} label={labelForStoreStatus(store.status, store.suspensionCause)} />}
+                  />
                   <AdminDetailTile label="Category" value={store.category} />
                   <AdminDetailTile label="Vendor" value={store.vendorName ?? "—"} />
                   <AdminDetailTile label="Vendor email" value={store.vendorEmail ?? "—"} />
@@ -377,12 +401,12 @@ export function StoreDetailPage() {
                       key={product.id}
                       type="button"
                       onClick={() => navigate(`/products/full/${product.id}`)}
-                      className="mb-2 flex w-full items-center justify-between rounded-xl border border-line px-3 py-3 text-left transition hover:border-accent/30"
+                      className="mb-2 flex w-full items-center justify-between rounded-card border border-line px-3 py-3 text-left transition hover:border-lineStrong"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{product.name}</span>
                         <span className="text-xs text-textMuted">
-                          {formatCurrency(product.price)} · stock {product.stock}
+                          {formatCurrency(product.price)}, stock {product.stock}
                         </span>
                       </span>
                       <StatusBadge status={product.status} />
@@ -446,17 +470,26 @@ export function ProductDetailPage() {
   });
   const [pendingStatus, setPendingStatus] = useState<ProductStatus>("active");
   const [actionLoading, setActionLoading] = useState(false);
+  // Optional note for the vendor when a pending product is not approved (A5-R5).
+  const [rejectReason, setRejectReason] = useState("");
+  const isRejecting = record?.status === "pending" && pendingStatus !== "pending" && pendingStatus !== "active";
 
   useEffect(() => {
     if (record) setPendingStatus(record.status);
   }, [record]);
 
-  async function handleStatusUpdate() {
+  async function handleStatusUpdate(nextStatus: ProductStatus = pendingStatus) {
     if (!token || !record) return;
     setActionLoading(true);
     try {
-      const updated = await updateProductStatus(token, record.id, pendingStatus);
+      const updated = await updateProductStatus(
+        token,
+        record.id,
+        nextStatus,
+        isRejecting && nextStatus === pendingStatus ? rejectReason : undefined,
+      );
       setRecord(updated);
+      setRejectReason("");
       showToast({
         title: "Product updated",
         description: `${updated.name} is now ${updated.status}.`,
@@ -485,7 +518,7 @@ export function ProductDetailPage() {
         <DetailShell
           eyebrow="Product dossier"
           title={product.name}
-          description={`${product.storeName ?? "No store"} · ${product.status}`}
+          description={`${product.storeName ?? "No store"}, ${product.status === "pending" ? "pending review" : labelForStatus(product.status).toLowerCase()}`}
           backRoute="/products/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -501,7 +534,7 @@ export function ProductDetailPage() {
           actions={
             <HeaderActionButton
               variant="secondary"
-              leftIcon={<Sparkles className="size-4" />}
+              leftIcon={<PenSquare className="size-4" />}
               onClick={() => navigate(`/products/full/${product.id}/studio`)}
             >
               Studio
@@ -510,7 +543,24 @@ export function ProductDetailPage() {
         >
           {(tab) =>
             tab === "overview" ? (
-              <SectionCard compact title="Listing snapshot">
+              <div className="space-y-4">
+                {product.status === "pending" ? (
+                  <DecisionBar
+                    title="Waiting for review"
+                    description="Shoppers can't see this listing until it's approved."
+                  >
+                    <Button
+                      variant="secondary"
+                      disabled={actionLoading}
+                      onClick={() => void handleStatusUpdate("hidden")}
+                    >
+                      Keep hidden
+                    </Button>
+                    <Button isLoading={actionLoading} onClick={() => void handleStatusUpdate("active")}>
+                      Approve and publish
+                    </Button>
+                  </DecisionBar>
+                ) : null}
                 <AdminKpiGrid
                   items={[
                     { label: "Price", value: formatCurrency(product.price) },
@@ -519,13 +569,17 @@ export function ProductDetailPage() {
                       value: product.oldPrice != null ? formatCurrency(product.oldPrice) : "—",
                     },
                     { label: "Stock", value: String(product.stock) },
-                    { label: "Status", value: product.status },
                     { label: "Rating", value: product.rating != null ? String(product.rating) : "—" },
                     { label: "Discount", value: product.discount ?? "—" },
                   ]}
                 />
-                <p className="mt-4 text-sm leading-6 text-textMuted">{product.description}</p>
-              </SectionCard>
+                {product.description ? (
+                  <section className="rounded-card border border-line bg-surface px-4 py-3">
+                    <h2 className="font-display text-base font-semibold text-ink">Description</h2>
+                    <p className="mt-1.5 max-w-[72ch] text-[13.5px] leading-6 text-ink2">{product.description}</p>
+                  </section>
+                ) : null}
+              </div>
             ) : tab === "media" ? (
               <div className="space-y-4">
                 <SectionCard compact title="Images">
@@ -538,7 +592,7 @@ export function ProductDetailPage() {
                           key={`${image}-${index}`}
                           src={resolveAdminMediaUrl(image) ?? undefined}
                           alt=""
-                          className="aspect-square rounded-xl border border-line object-cover"
+                          className="aspect-square rounded-card border border-line object-cover"
                         />
                       ))}
                     </div>
@@ -556,7 +610,7 @@ export function ProductDetailPage() {
                     />
                     <AdminDetailTile
                       label="Specifications"
-                      value={product.specifications?.join(" · ") || "—"}
+                      value={product.specifications?.join(", ") || "—"}
                     />
                     <AdminDetailTile
                       label="Placement tags"
@@ -598,6 +652,22 @@ export function ProductDetailPage() {
                     Save status
                   </Button>
                 </div>
+                {isRejecting ? (
+                  <FormField
+                    label="Reason (optional)"
+                    helper="The vendor gets a “Product not approved” notification. Say what to fix so they can submit it again."
+                    className="mt-3"
+                  >
+                    <textarea
+                      className="app-textarea"
+                      rows={2}
+                      maxLength={500}
+                      value={rejectReason}
+                      onChange={(event) => setRejectReason(event.target.value)}
+                      placeholder="e.g. Photos show a different brand from the title"
+                    />
+                  </FormField>
+                ) : null}
               </SectionCard>
             ) : tab === "relationships" ? (
               <RelatedRecordsCard
@@ -660,7 +730,7 @@ export function PayoutDetailPage() {
         <DetailShell
           eyebrow="Payout dossier"
           title={payout.vendorName}
-          description={`${formatCurrency(payout.amount)} · ${payout.status}`}
+          description={`${formatCurrency(payout.amount)}, ${payout.status}`}
           backRoute="/payouts"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -687,7 +757,7 @@ export function PayoutDetailPage() {
               <SectionCard compact title="Withdrawal request">
                 <AdminKpiGrid
                   items={[
-                    { label: "Status", value: payout.status },
+                    { label: "Status", value: labelForStatus(String(payout.status)) },
                     { label: "Amount", value: formatCurrency(payout.amount) },
                     {
                       label: "Wallet available",
@@ -709,7 +779,7 @@ export function PayoutDetailPage() {
                   <p className="mt-2 text-sm text-textMuted">Admin note: {payout.adminNote}</p>
                 ) : null}
                 {payout.transferFailureReason ? (
-                  <p className="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+                  <p className="mt-3 rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                     Transfer failure: {payout.transferFailureReason}
                   </p>
                 ) : null}
@@ -829,7 +899,7 @@ export function ReturnDetailPage() {
         <DetailShell
           eyebrow="Return dossier"
           title={item.orderNumber}
-          description={`${item.productTitle} · ${item.status}`}
+          description={`${item.productTitle}, ${labelForStatus(String(item.status)).toLowerCase()}`}
           backRoute="/returns/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -858,12 +928,12 @@ export function ReturnDetailPage() {
                   items={[
                     { label: "Customer", value: item.customerName },
                     { label: "Type", value: item.requestType },
-                    { label: "Status", value: item.status },
+                    { label: "Status", value: labelForStatus(String(item.status)) },
                     { label: "Quantity", value: String(item.quantity) },
                     {
                       label: "Variant",
                       value:
-                        [item.selectedColor, item.selectedSize].filter(Boolean).join(" · ") || "—",
+                        [item.selectedColor, item.selectedSize].filter(Boolean).join(", ") || "—",
                     },
                     { label: "Store", value: item.storeName },
                     { label: "Created", value: formatDateTime(item.createdAt) },
@@ -883,7 +953,7 @@ export function ReturnDetailPage() {
                         key={`${url}-${index}`}
                         src={resolveAdminMediaUrl(url) ?? undefined}
                         alt=""
-                        className="aspect-square rounded-xl border border-line object-cover"
+                        className="aspect-square rounded-card border border-line object-cover"
                       />
                     ))}
                   </div>
@@ -908,11 +978,23 @@ export function ReturnDetailPage() {
                   />
                   <input
                     className="app-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    max={record?.refundAmount ?? undefined}
                     placeholder="Refund amount"
+                    aria-describedby="refund-cap-note"
                     value={draftRefund}
                     onChange={(event) => setDraftRefund(event.target.value)}
                   />
                 </div>
+                {/* BIZ-005: refunds are capped at what was paid for the units. */}
+                {record?.refundAmount != null ? (
+                  <p id="refund-cap-note" className="mt-2 text-xs text-textMuted">
+                    The request is for {formatCurrency(record.refundAmount ?? 0)}, which is what was paid for these units. ODOS
+                    won&apos;t refund more than was paid.
+                  </p>
+                ) : null}
                 <textarea
                   className="app-textarea mt-3 min-h-[96px]"
                   placeholder="Admin note"
@@ -1035,7 +1117,7 @@ export function ReviewDetailPage() {
         <DetailShell
           eyebrow="Review dossier"
           title={review.productName}
-          description={`${review.rating}/5 · ${review.userName}`}
+          description={`${review.rating}/5, ${review.userName}`}
           backRoute="/reviews/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -1187,7 +1269,7 @@ export function VoucherDetailPage() {
         <DetailShell
           eyebrow="Voucher dossier"
           title={voucher.code}
-          description={`${voucher.title} · ${voucher.status}`}
+          description={`${voucher.title}, ${labelForStatus(String(voucher.status)).toLowerCase()}`}
           backRoute="/vouchers/full"
           tabs={[
             { id: "overview", label: "Overview" },
@@ -1221,7 +1303,7 @@ export function VoucherDetailPage() {
               <SectionCard compact title="Campaign">
                 <AdminKpiGrid
                   items={[
-                    { label: "Status", value: voucher.status },
+                    { label: "Status", value: labelForStatus(String(voucher.status)) },
                     { label: "Discount", value: voucher.rewardText },
                     { label: "Scope", value: voucher.scope },
                     { label: "Approval", value: voucher.approvalStatus ?? "—" },
@@ -1372,10 +1454,10 @@ export function SupportThreadDetailPage() {
                     <p className="text-sm text-textMuted">No messages in this thread yet.</p>
                   ) : (
                     messages.map((message) => (
-                      <div key={message.id} className="rounded-xl border border-line p-3">
+                      <div key={message.id} className="rounded-card border border-line p-3">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-xs text-textMuted">{message.senderRole}</p>
-                          <p className="text-[11px] text-textMuted">
+                          <p className="text-xs text-textMuted">
                             {formatDateTime(message.time)}
                           </p>
                         </div>
