@@ -66,12 +66,24 @@ export class ApiError extends Error {
   status?: number;
   /** Machine-readable business error code, when the API sends one (e.g. ORDER_NOT_DISPATCHED). */
   code?: string;
+  /**
+   * Field-level problems from a 422, as FastAPI reports them
+   * (`[{loc: ["body", "title"], msg}]`). Lets a form put the message beside
+   * the field instead of in a toast.
+   */
+  fieldErrors?: Array<{ loc: Array<string | number>; msg: string }>;
 
-  constructor(message: string, status?: number, code?: string) {
+  constructor(
+    message: string,
+    status?: number,
+    code?: string,
+    fieldErrors?: Array<{ loc: Array<string | number>; msg: string }>,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.fieldErrors = fieldErrors;
   }
 }
 
@@ -230,16 +242,40 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
       if (!response.ok) {
         let message = `Request failed with status ${response.status}`;
         let code: string | undefined;
+        let fieldErrors: Array<{ loc: Array<string | number>; msg: string }> | undefined;
         try {
-          const payload = (await response.json()) as { detail?: string; code?: unknown };
+          const payload = (await response.json()) as { detail?: unknown; code?: unknown; errors?: unknown };
+          // This API flattens `detail` to a sentence and, for validation
+          // failures, carries the located errors alongside in `errors`.
+          const located = Array.isArray(payload.errors) ? payload.errors : Array.isArray(payload.detail) ? payload.detail : null;
+          if (located) {
+            fieldErrors = located
+              .filter((entry): entry is { loc: Array<string | number>; msg: string } =>
+                Boolean(entry) && typeof entry === "object" && typeof (entry as { msg?: unknown }).msg === "string",
+              )
+              .map((entry) => ({ loc: Array.isArray(entry.loc) ? entry.loc : [], msg: entry.msg }));
+          }
           if (typeof payload.detail === "string" && payload.detail.trim()) {
             message = payload.detail;
+          } else if (Array.isArray(payload.detail)) {
+            // FastAPI validation errors: keep them for the form, and say the
+            // first one in words rather than "status 422".
+            fieldErrors = payload.detail
+              .filter((entry): entry is { loc: Array<string | number>; msg: string } =>
+                Boolean(entry) && typeof entry === "object" && typeof (entry as { msg?: unknown }).msg === "string",
+              )
+              .map((entry) => ({ loc: Array.isArray(entry.loc) ? entry.loc : [], msg: entry.msg }));
+            const first = fieldErrors[0];
+            if (first) {
+              const field = first.loc.filter((part) => part !== "body").join(".");
+              message = field ? `${field}: ${first.msg}` : first.msg;
+            }
           }
           if (typeof payload.code === "string") code = payload.code;
         } catch {
           // ignore non-json error payloads
         }
-        const apiError = new ApiError(message, response.status, code);
+        const apiError = new ApiError(message, response.status, code, fieldErrors);
         if (response.status === 401) {
           unauthorizedHandler?.();
         }
@@ -248,6 +284,11 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
           continue;
         }
         throw apiError;
+      }
+
+      // 204 No Content (view/bookmark-style endpoints) has no body to parse.
+      if (response.status === 204) {
+        return undefined as T;
       }
 
       return (await response.json()) as T;

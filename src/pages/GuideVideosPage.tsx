@@ -1,5 +1,6 @@
-import { CircleAlert, Pencil, Plus, Trash2, Upload, Video } from "lucide-react";
+import { CircleAlert, Library, Pencil, Plus, Trash2, Upload, Video } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   buildGuideVideoDraft,
@@ -14,6 +15,8 @@ import {
   type GuideVideo,
   type GuideVideoDraft,
 } from "@/api/guideVideosApi";
+import { ApiError } from "@/api/client";
+import { createResourceFromGuideVideo, describeResourceError } from "@/api/resourcesApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -22,7 +25,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { FormField } from "@/components/ui/FormField";
 import { Modal } from "@/components/ui/Modal";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Toggle } from "@/components/ui/Toggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -54,12 +56,48 @@ function describeSlot(video: GuideVideo, guide: GuideCatalogEntry | undefined) {
   return step ? `Step ${video.stepIndex + 1}: ${step.title}` : `Step ${video.stepIndex + 1}`;
 }
 
+/**
+ * Guided videos — the tutorial videos the mobile app's guides play.
+ *
+ * Lives inside the Resources hub as its "Guided videos" tab: the same assets
+ * can be published to the website's Resources as video resources (one file,
+ * managed here), via "Publish to Resources" on each video.
+ */
 export function GuideVideosPage() {
   const { token } = useAdminAuth();
+  const navigate = useNavigate();
+  const permissions = useAdminPermissions();
   // Every write here needs guides.manage (SEC-001); guides.view only reads.
-  const manageDenied = useAdminPermissions().deniedReason("guidesManage");
+  const manageDenied = permissions.deniedReason("guidesManage");
   const canManage = manageDenied === null;
+  const canPublishToResources = permissions.deniedReason("resourcesManage") === null;
   const { showToast } = useToast();
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+
+  const publishToResources = async (video: GuideVideo) => {
+    if (!token) return;
+    setPublishingId(video.id);
+    try {
+      const resource = await createResourceFromGuideVideo(token, video.id);
+      showToast({
+        title: "Draft video resource created",
+        description: "Add a summary, category and audience, then publish it to the website.",
+        tone: "success",
+      });
+      navigate(`/resources/${resource.id}/edit`);
+    } catch (publishError) {
+      showToast({
+        title: "Couldn't create the resource",
+        description:
+          publishError instanceof ApiError && publishError.status === 404 && /status 404/.test(publishError.message)
+            ? "Resources isn't switched on for this server yet."
+            : describeResourceError(publishError, "Please try again."),
+        tone: "error",
+      });
+    } finally {
+      setPublishingId(null);
+    }
+  };
 
   const [catalog, setCatalog] = useState<GuideCatalog | null>(null);
   const [videos, setVideos] = useState<GuideVideo[]>([]);
@@ -277,18 +315,18 @@ export function GuideVideosPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Content"
-        title="Guide videos"
-        description="Attach tutorial videos to the step-by-step guides in the app's resource center. Guides without a video show no player."
-        actions={
-          canManage ? (
-            <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
-              Add video
-            </Button>
-          ) : undefined
-        }
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <p className="max-w-[70ch] text-sm text-textMuted">
+          Tutorial videos attached to the step-by-step guides in the mobile app's resource center. Guides without a
+          video show no player. Use <span className="font-medium text-ink">Publish to Resources</span> on a video to
+          also show it on the website's Resources hub — it reuses the same file, so there is one copy to manage.
+        </p>
+        {canManage ? (
+          <Button className="shrink-0" leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
+            Add video
+          </Button>
+        ) : null}
+      </div>
 
       {!canManage ? <InlineAlert>You can see which guides have videos. {manageDenied}</InlineAlert> : null}
 
@@ -406,8 +444,22 @@ export function GuideVideosPage() {
                       </p>
                     </div>
 
-                    {canManage && (
-                    <div className="flex items-center gap-2">
+                    {canPublishToResources || canManage ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canPublishToResources ? (
+                        <Button
+                          variant="secondary"
+                          leftIcon={<Library className="size-4" />}
+                          onClick={() => void publishToResources(video)}
+                          isLoading={publishingId === video.id}
+                          disabled={publishingId !== null}
+                          title="Create a draft video resource on the website that plays this same file"
+                        >
+                          Publish to Resources
+                        </Button>
+                      ) : null}
+                      {canManage ? (
+                      <>
                       <Button
                         variant="secondary"
                         leftIcon={<Pencil className="size-4" />}
@@ -422,8 +474,10 @@ export function GuideVideosPage() {
                       >
                         Delete
                       </Button>
+                      </>
+                      ) : null}
                     </div>
-                    )}
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -592,7 +646,7 @@ export function GuideVideosPage() {
         title="Remove this video?"
         description={
           pendingDelete
-            ? `"${pendingDelete.title}" will be removed from the app and deleted from Cloudinary. This cannot be undone.`
+            ? `"${pendingDelete.title}" will be removed from the app and deleted from Cloudinary. Any website resource that reuses it loses its video. This cannot be undone.`
             : ""
         }
         confirmLabel="Delete video"

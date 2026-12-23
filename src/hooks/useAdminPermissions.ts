@@ -30,6 +30,7 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "categories",
     "services",
     "guides",
+    "resources",
     "promotions",
     "reviews",
     "notifications",
@@ -42,6 +43,7 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "dashboard",
     "audit_log",
     "guides",
+    "resources",
     "users",
     "orders",
     "returns",
@@ -70,6 +72,7 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "analytics",
     "audit_log",
     "guides",
+    "resources",
     "promotions",
     "notifications",
     "products",
@@ -129,6 +132,11 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/orders": "orders",
   "/delivery-settings": "delivery",
   "/guide-videos": "guides",
+  // The Resources hub. Its Guided videos tab keeps the guides permission it
+  // always had (longest prefix wins), so a role with guides but not resources
+  // still reaches the mobile app's guide videos.
+  "/resources": "resources",
+  "/resources/guided-videos": "guides",
   "/support-chats": "support",
   "/notifications": "notifications",
   "/settings": "dashboard",
