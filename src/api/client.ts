@@ -64,11 +64,14 @@ type RequestOptions = RequestInit & {
 
 export class ApiError extends Error {
   status?: number;
+  /** Machine-readable business error code, when the API sends one (e.g. ORDER_NOT_DISPATCHED). */
+  code?: string;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -226,15 +229,17 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
 
       if (!response.ok) {
         let message = `Request failed with status ${response.status}`;
+        let code: string | undefined;
         try {
-          const payload = (await response.json()) as { detail?: string };
+          const payload = (await response.json()) as { detail?: string; code?: unknown };
           if (typeof payload.detail === "string" && payload.detail.trim()) {
             message = payload.detail;
           }
+          if (typeof payload.code === "string") code = payload.code;
         } catch {
           // ignore non-json error payloads
         }
-        const apiError = new ApiError(message, response.status);
+        const apiError = new ApiError(message, response.status, code);
         if (response.status === 401) {
           unauthorizedHandler?.();
         }

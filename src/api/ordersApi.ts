@@ -160,6 +160,29 @@ export async function updateOrderStatus(
   return mapOrder(order);
 }
 
+/**
+ * Mark delivered an order that never went through dispatch (D17). The plain
+ * status change refuses that with 409 ORDER_NOT_DISPATCHED. Needs orders.cancel;
+ * the reason (5–500 characters) is audited as "delivered (forced)".
+ */
+export async function forceDeliverOrder(token: string, orderId: string, reason: string) {
+  const order = await requestJson<{
+    id: string;
+    order_number: string;
+    customer_name: string;
+    store_name: string;
+    total_amount: number;
+    status: OrderStatus;
+    payment_status: Order["paymentStatus"];
+    created_at: string;
+  }>(`/admin/orders/${orderId}/force-deliver`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ reason }),
+  });
+  return mapOrder(order);
+}
+
 type BackendReturnRequest = {
   id: string;
   order_id: string;

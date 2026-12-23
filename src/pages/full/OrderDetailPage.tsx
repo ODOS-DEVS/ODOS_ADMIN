@@ -13,7 +13,8 @@ import {
   HeaderActionButton,
 } from "@/components/admin/AdminShell";
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
-import { getOrder, updateOrderStatus } from "@/api/ordersApi";
+import { ApiError } from "@/api/client";
+import { forceDeliverOrder, getOrder, updateOrderStatus } from "@/api/ordersApi";
 import { DataTable } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -82,6 +83,33 @@ export function OrderDetailPage() {
   const [pendingStatus, setPendingStatus] = useState<OrderStatus>("pending");
   const [overrideNote, setOverrideNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  // D17: the API's reason for refusing "delivered" on an order nobody
+  // dispatched. While set, roles with orders.cancel get "Force deliver".
+  const [notDispatched, setNotDispatched] = useState<string | null>(null);
+  const [forceReason, setForceReason] = useState("");
+  const [forcing, setForcing] = useState(false);
+  const forceReasonOk = forceReason.trim().length >= 5;
+
+  async function handleForceDeliver() {
+    if (!token || !order || !forceReasonOk) return;
+    setForcing(true);
+    try {
+      await forceDeliverOrder(token, order.id, forceReason.trim());
+      setRecord(await getOrder(token, order.id));
+      setNotDispatched(null);
+      setForceReason("");
+      setOverrideNote("");
+      showToast({
+        title: "Order marked delivered",
+        description: `${order.orderNumber} was force-delivered. The reason is in the audit log.`,
+        tone: "success",
+      });
+    } catch (forceError) {
+      showToast({ ...statusUpdateErrorToast(forceError, "delivered"), tone: "error" });
+    } finally {
+      setForcing(false);
+    }
+  }
 
   useEffect(() => {
     if (order) setPendingStatus(order.status);
@@ -106,6 +134,10 @@ export function OrderDetailPage() {
         tone: "success",
       });
     } catch (updateError) {
+      if (updateError instanceof ApiError && updateError.code === "ORDER_NOT_DISPATCHED") {
+        setNotDispatched(updateError.message);
+        return;
+      }
       showToast({ ...statusUpdateErrorToast(updateError, pendingStatus), tone: "error" });
     } finally {
       setActionLoading(false);
@@ -401,6 +433,44 @@ export function OrderDetailPage() {
                 placeholder="e.g. Customer called support and confirmed receipt over the phone"
               />
             </FormField>
+          ) : null}
+          {notDispatched ? (
+            <div role="alert" className="mt-3 rounded-xl border border-line bg-surfaceMuted p-4">
+              <p className="text-sm font-medium text-ink">{notDispatched}</p>
+              {cancelDenied ? (
+                <p className="mt-2 text-xs text-textMuted">Force deliver isn't offered here. {cancelDenied}</p>
+              ) : (
+                <>
+                  <FormField
+                    label="Why are you forcing delivery?"
+                    required
+                    helper="At least 5 characters. Saved to the audit log as “delivered (forced)”."
+                    className="mt-3"
+                  >
+                    <textarea
+                      className="app-textarea"
+                      rows={2}
+                      value={forceReason}
+                      onChange={(event) => setForceReason(event.target.value)}
+                      placeholder="e.g. Vendor delivered by hand; customer confirmed by phone"
+                    />
+                  </FormField>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      variant="danger"
+                      isLoading={forcing}
+                      disabled={!forceReasonOk}
+                      onClick={() => void handleForceDeliver()}
+                    >
+                      Force deliver
+                    </Button>
+                    <Button variant="secondary" onClick={() => setNotDispatched(null)} disabled={forcing}>
+                      Not now
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
           ) : null}
           {cancelDenied && order.status !== "cancelled" ? (
             <p className="mt-3 text-xs text-textMuted">Cancelling isn't offered here. {cancelDenied}</p>
