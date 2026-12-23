@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import type React from "react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type DirectoryColumn<T> = {
   key: string;
@@ -32,6 +32,31 @@ type DirectoryTableProps<T> = {
 const ACTIONS_HEADER = /^actions?$/i;
 
 /** True when the click started on something that already does its own thing. */
+/**
+ * Whether the table fits its card. When it does, the wrapper stays
+ * `overflow: visible` so the header can stick under the topbar; when it
+ * doesn't (long product names, a narrow laptop), the wrapper scrolls sideways
+ * inside the card instead of pushing the whole page under the sidebar.
+ */
+function useTableFits() {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(true);
+
+  useEffect(() => {
+    const node = wrapper.current;
+    const table = node?.querySelector("table");
+    if (!node || !table) return;
+    const measure = () => setFits(table.scrollWidth <= node.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    observer.observe(table);
+    return () => observer.disconnect();
+  });
+
+  return { wrapper, fits };
+}
+
 function fromInteractive(event: React.MouseEvent) {
   const target = event.target as HTMLElement;
   return Boolean(target.closest("a,button,input,select,textarea,label,[role='menu']"));
@@ -63,6 +88,7 @@ export function DirectoryTable<T>({
   emptyState,
   onRowClick,
 }: DirectoryTableProps<T>) {
+  const { wrapper, fits } = useTableFits();
   const selectable = Boolean(selectedIds && onToggleRow);
   const rowIds = data.map(keyExtractor);
   const allSelected = selectable && rowIds.length > 0 && rowIds.every((id) => selectedIds!.has(id));
@@ -122,11 +148,12 @@ export function DirectoryTable<T>({
       })}
     </ul>
 
-    {/* Tablet and up: the table. It scrolls sideways if it must; the header
-        sticks under the topbar while the page scrolls (no nested scroll box). */}
-    <div className="hidden overflow-x-auto sm:block xl:overflow-x-visible">
+    {/* Tablet and up: the table. When it fits, the header sticks under the
+        topbar while the page scrolls; when it doesn't, it scrolls sideways
+        inside the card (a scroll box can't host a page-sticky header). */}
+    <div ref={wrapper} className={clsx("hidden overflow-x-auto sm:block", fits && "xl:overflow-x-visible")}>
       <table className="min-w-full text-[13.5px]">
-        <thead className="bg-surface shadow-[inset_0_-1px_0_theme(colors.line)] xl:sticky xl:top-14 xl:z-[2]">
+        <thead className={clsx("bg-surface shadow-[inset_0_-1px_0_theme(colors.line)]", fits && "xl:sticky xl:top-14 xl:z-[2]")}>
           <tr>
             {selectable ? (
               <th scope="col" className="w-11 py-2 pl-4 pr-0">
