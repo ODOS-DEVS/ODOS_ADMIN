@@ -274,7 +274,7 @@ export function orderFunnel(orders: Order[], from: Date, to: Date) {
       key: "dispatched",
       label: "Out for delivery",
       count: reached(["out_for_delivery", "delivered"]),
-      definition: "Handed to a rider or courier.",
+      definition: "Handed to the vendor's own rider.",
     },
     {
       key: "delivered",
