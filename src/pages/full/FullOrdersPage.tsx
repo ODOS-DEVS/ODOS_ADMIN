@@ -41,28 +41,28 @@ import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useQueueSearchParams } from "@/hooks/useQueueSearchParams";
 import { useToast } from "@/hooks/useToast";
 import type { AdminOrderDetail, Order, OrderStatus } from "@/types";
 import { formatMoney } from "@/utils/money";
+import {
+  orderStatusOptionsFor,
+  statusUpdateErrorToast,
+  statusUpdateSuccessDescription,
+} from "@/utils/orderStatusUpdate";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { exportCsv } from "@/utils/exportCsv";
 import { formatPaginationRange } from "@/utils/paginationUi";
 import { resolveAdminMediaUrl } from "@/utils/media";
 
-const orderStatusOptions: Array<{ label: string; value: OrderStatus }> = [
-  { label: "Pending", value: "pending" },
-  { label: "Confirmed", value: "confirmed" },
-  { label: "Processing", value: "processing" },
-  { label: "Ready", value: "ready" },
-  { label: "Out for delivery", value: "out_for_delivery" },
-  { label: "Delivered", value: "delivered" },
-  { label: "Cancelled", value: "cancelled" },
-];
 
 export function FullOrdersPage() {
   const { token } = useAdminAuth();
+  const { allows, deniedReason } = useAdminPermissions();
+  const canUpdateStatus = allows("ordersUpdateStatus");
+  const cancelDenied = deniedReason("ordersCancel");
   const navigate = useNavigate();
   const { showToast } = useToast();
   const {
@@ -263,17 +263,13 @@ export function FullOrdersPage() {
       replaceItem(updated);
       showToast({
         title: "Order updated",
-        description: `${editingOrder.orderNumber} is now ${pendingStatus}.`,
+        description: statusUpdateSuccessDescription(editingOrder, pendingStatus),
         tone: "success",
       });
       setEditingOrder(null);
       setOverrideNote("");
     } catch (updateError) {
-      showToast({
-        title: "Unable to update order",
-        description: updateError instanceof Error ? updateError.message : "Please try again.",
-        tone: "error",
-      });
+      showToast({ ...statusUpdateErrorToast(updateError, pendingStatus), tone: "error" });
     } finally {
       setActionLoading(false);
     }
@@ -339,15 +335,20 @@ export function FullOrdersPage() {
           <OrderTableActions
             onQuickView={() => void handleViewOrder(order)}
             onOpenDetail={() => navigate(`/orders/full/${order.id}`)}
-            onUpdateStatus={() => {
-              setEditingOrder(order);
-              setPendingStatus(order.status);
-            }}
+            // Without orders.update the API refuses every change, so the action isn't offered.
+            onUpdateStatus={
+              canUpdateStatus
+                ? () => {
+                    setEditingOrder(order);
+                    setPendingStatus(order.status);
+                  }
+                : undefined
+            }
           />
         ),
       },
     ],
-    [handleViewOrder, navigate],
+    [handleViewOrder, navigate, canUpdateStatus],
   );
 
   if (isLoading && orders.length === 0) {
@@ -799,12 +800,15 @@ export function FullOrdersPage() {
             value={pendingStatus}
             onChange={(event) => setPendingStatus(event.target.value as OrderStatus)}
           >
-            {orderStatusOptions.map((option) => (
+            {orderStatusOptionsFor(editingOrder?.status ?? pendingStatus, cancelDenied === null).map((option) => (
               <option key={option.value} value={option.value} className="bg-panel">
                 {option.label}
               </option>
             ))}
           </select>
+          {cancelDenied && editingOrder?.status !== "cancelled" ? (
+            <p className="text-xs text-textMuted">Cancelling isn't offered here. {cancelDenied}</p>
+          ) : null}
           {pendingStatus === "delivered" ? (
             <FormField
               label="Override reason"

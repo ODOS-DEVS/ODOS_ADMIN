@@ -25,7 +25,8 @@ export function OrderTableActions({
 }: {
   onQuickView: () => void;
   onOpenDetail: () => void;
-  onUpdateStatus: () => void;
+  /** Omitted when the administrator can't change order status. */
+  onUpdateStatus?: () => void;
 }) {
   return (
     <TableActionsCell>
@@ -36,9 +37,11 @@ export function OrderTableActions({
         <TableActionBarItem label="Full order" onClick={onOpenDetail}>
           <ArrowRight className="size-4 shrink-0" strokeWidth={2} />
         </TableActionBarItem>
-        <TableActionBarItem label="Change status" onClick={onUpdateStatus}>
-          <Edit3 className="size-4 shrink-0" strokeWidth={2} />
-        </TableActionBarItem>
+        {onUpdateStatus ? (
+          <TableActionBarItem label="Change status" onClick={onUpdateStatus}>
+            <Edit3 className="size-4 shrink-0" strokeWidth={2} />
+          </TableActionBarItem>
+        ) : null}
       </TableActionBar>
     </TableActionsCell>
   );

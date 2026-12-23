@@ -23,6 +23,12 @@ import { FormField } from "@/components/ui/FormField";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
+import {
+  orderStatusOptionsFor,
+  statusUpdateErrorToast,
+  statusUpdateSuccessDescription,
+} from "@/utils/orderStatusUpdate";
 import { useRecordDetail } from "@/hooks/useRecordDetail";
 import { useTabSection } from "@/hooks/useTabSection";
 import { useToast } from "@/hooks/useToast";
@@ -64,6 +70,9 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  const { deniedReason } = useAdminPermissions();
+  const updateDenied = deniedReason("ordersUpdateStatus");
+  const cancelDenied = deniedReason("ordersCancel");
   const { orderId = "" } = useParams();
   const { record: order, isLoading, isRefreshing, error, reload, setRecord } = useRecordDetail({
     id: orderId,
@@ -93,15 +102,11 @@ export function OrderDetailPage() {
       setOverrideNote("");
       showToast({
         title: "Order status updated",
-        description: `${refreshed.orderNumber} is now ${refreshed.status}.`,
+        description: statusUpdateSuccessDescription(order, pendingStatus),
         tone: "success",
       });
     } catch (updateError) {
-      showToast({
-        title: "Unable to update order",
-        description: updateError instanceof Error ? updateError.message : "Please try again.",
-        tone: "error",
-      });
+      showToast({ ...statusUpdateErrorToast(updateError, pendingStatus), tone: "error" });
     } finally {
       setActionLoading(false);
     }
@@ -361,20 +366,16 @@ export function OrderDetailPage() {
           title="Administrative actions"
           description="Update fulfillment status without leaving this dossier"
         >
+          {updateDenied ? (
+            <p className="text-sm text-textMuted">{updateDenied}</p>
+          ) : (
+          <>
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-[220px] flex-1">
               <FilterSelect
                 value={pendingStatus}
                 onChange={(event) => setPendingStatus(event.target.value as OrderStatus)}
-                options={[
-                  { label: "Pending", value: "pending" },
-                  { label: "Confirmed", value: "confirmed" },
-                  { label: "Processing", value: "processing" },
-                  { label: "Ready", value: "ready" },
-                  { label: "Out for delivery", value: "out_for_delivery" },
-                  { label: "Delivered", value: "delivered" },
-                  { label: "Cancelled", value: "cancelled" },
-                ]}
+                options={orderStatusOptionsFor(order.status, cancelDenied === null)}
               />
             </div>
             <Button
@@ -401,6 +402,11 @@ export function OrderDetailPage() {
               />
             </FormField>
           ) : null}
+          {cancelDenied && order.status !== "cancelled" ? (
+            <p className="mt-3 text-xs text-textMuted">Cancelling isn't offered here. {cancelDenied}</p>
+          ) : null}
+          </>
+          )}
           <p className="mt-3 text-xs text-textMuted">Current status: {order.status}</p>
         </SectionCard>
       </AdminTabPanel>
