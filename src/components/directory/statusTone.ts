@@ -21,6 +21,7 @@ const TONES: Record<string, StateTone> = {
   failed: "danger",
   refunded: "neutral", // money went back: closed, not failed
   partially_refunded: "neutral", // money already went back (part of it): closed like "refunded", not waiting
+  non_refundable: "neutral", // D25: cancelled booking whose terms kept the whole payment; closed, nothing owed
   // refund lifecycle. "successful" is the only one that means the money is
   // actually back; "approved" is still in progress, so it is blue, not green.
   approved: "info",
@@ -43,6 +44,7 @@ const LABELS: Record<string, string> = {
   out_for_delivery: "Out for delivery",
   pending_payment: "Awaiting payment",
   partially_refunded: "Part refunded",
+  non_refundable: "Non-refundable (terms)",
   not_applicable: "No refund due",
   successful: "Paid back",
   payment_failed: "Payment failed",
@@ -75,6 +77,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   failed: "Payment failed",
   refunded: "Refunded",
   partially_refunded: "Part refunded",
+  non_refundable: "Non-refundable (terms)",
 };
 
 /** Payment state as a short phrase that reads on its own under an order status. */
