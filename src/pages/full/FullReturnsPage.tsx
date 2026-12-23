@@ -503,12 +503,18 @@ export function FullReturnsPage() {
                       type="number"
                       min="0"
                       step="0.01"
+                      max={selectedRequest.refundAmount ?? undefined}
                       value={draftRefundAmount}
                       onChange={(event) => setDraftRefundAmount(event.target.value)}
                       placeholder="0.00"
                     />
                     <p className="text-xs leading-relaxed text-textMuted">
                       Set this when the case is being refunded. Leave it blank for exchange-only handling.
+                      {/* BIZ-005: the API caps a refund at what was paid for the
+                          units (less their discount share), and refuses more with 400. */}
+                      {selectedRequest.refundAmount != null
+                        ? ` The request is for ${formatCurrency(selectedRequest.refundAmount)}, which is what was paid for these units. ODOS won't refund more than was paid.`
+                        : ""}
                     </p>
                   </div>
                 </div>

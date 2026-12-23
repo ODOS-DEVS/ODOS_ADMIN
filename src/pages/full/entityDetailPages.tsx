@@ -949,11 +949,23 @@ export function ReturnDetailPage() {
                   />
                   <input
                     className="app-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    max={record?.refundAmount ?? undefined}
                     placeholder="Refund amount"
+                    aria-describedby="refund-cap-note"
                     value={draftRefund}
                     onChange={(event) => setDraftRefund(event.target.value)}
                   />
                 </div>
+                {/* BIZ-005: refunds are capped at what was paid for the units. */}
+                {record?.refundAmount != null ? (
+                  <p id="refund-cap-note" className="mt-2 text-xs text-textMuted">
+                    The request is for {formatCurrency(record.refundAmount ?? 0)}, which is what was paid for these units. ODOS
+                    won&apos;t refund more than was paid.
+                  </p>
+                ) : null}
                 <textarea
                   className="app-textarea mt-3 min-h-[96px]"
                   placeholder="Admin note"
