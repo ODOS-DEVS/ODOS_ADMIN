@@ -38,7 +38,10 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  if (canAccessRoute(location.pathname)) {
+  // "/" renders nothing but a redirect to the landing page this person can
+  // open. It has no feature of its own, so checking it denied every admin who
+  // signed in and showed "You don't have access to Dashboard" (STG-3).
+  if (location.pathname === "/" || canAccessRoute(location.pathname)) {
     return <>{children}</>;
   }
 
