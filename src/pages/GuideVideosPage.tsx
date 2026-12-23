@@ -271,6 +271,9 @@ export function GuideVideosPage() {
   }
 
   const orphaned = catalog?.unknownSlugs ?? [];
+  // The alert said "below", but videos were only listed under guides the app
+  // still has, so these could never be found to re-point or delete.
+  const orphanedVideos = videos.filter((video) => orphaned.includes(video.guideSlug));
 
   return (
     <div className="space-y-6">
@@ -314,8 +317,30 @@ export function GuideVideosPage() {
               </p>
               <p className="mt-1 text-sm text-textMuted">
                 These were probably attached before a guide was renamed, and nothing in the app will
-                play them: {orphaned.join(", ")}. Re-point or delete them below.
+                play them: {orphaned.join(", ")}. Edit one to pick the guide it belongs to, or delete it.
               </p>
+              {orphanedVideos.length > 0 ? (
+                <ul className="mt-3 space-y-2">
+                  {orphanedVideos.map((video) => (
+                    <li key={video.id} className="flex flex-wrap items-center gap-3 rounded-card border border-line p-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-textStrong">{video.title}</p>
+                        <p className="text-sm text-textMuted">Attached to “{video.guideSlug}”</p>
+                      </div>
+                      {canManage && (
+                        <div className="flex items-center gap-2">
+                          <Button variant="secondary" leftIcon={<Pencil className="size-4" />} onClick={() => openEditor(video)}>
+                            Edit
+                          </Button>
+                          <Button variant="danger" leftIcon={<Trash2 className="size-4" />} onClick={() => setPendingDelete(video)}>
+                            Delete
+                          </Button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </div>
         </SectionCard>
