@@ -209,7 +209,12 @@ export function VendorDetailPage() {
                     )
                   }
                 >
-                  <p className="text-sm text-textStrong">{vendor.openOrderNumbers.join(", ")}</p>
+                  <p className="text-sm text-textStrong">
+                    {vendor.openOrderNumbers.length > 0
+                      ? vendor.openOrderNumbers.join(", ")
+                      : // The API leaves the numbers out for roles without order access.
+                        `${vendor.openOrders} open order${vendor.openOrders === 1 ? "" : "s"} (order numbers need order access)`}
+                  </p>
                   {cancelDenied ? <InlineAlert className="mt-3">{cancelDenied}</InlineAlert> : null}
                 </SectionCard>
               ) : null}
@@ -261,7 +266,7 @@ export function VendorDetailPage() {
         title="Cancel and refund open orders"
         description={`Cancel ${vendor.businessName}'s part of ${vendor.openOrders ?? 0} open order${
           vendor.openOrders === 1 ? "" : "s"
-        } (${vendor.openOrderNumbers.join(", ")}). Each shopper gets a full refund for those items and the stock is returned. Packages already on the way are left alone and listed for follow-up.`}
+        }${vendor.openOrderNumbers.length > 0 ? ` (${vendor.openOrderNumbers.join(", ")})` : ""}. Each shopper gets a full refund for those items and the stock is returned. Packages already on the way are left alone and listed for follow-up.`}
         confirmLabel="Cancel and refund"
         confirmVariant="danger"
         isLoading={cancelling}
