@@ -6,8 +6,28 @@ function normalizeApiBaseUrl(value: string) {
   }
 
   const normalized = value.replace(/\/$/, "");
+
+  // A PATH like "/api" resolves against the origin this page was served from; only an
+  // absolute URL names its own host.
+  //
+  // This matters more than it looks. `.env.development` used to hardcode
+  // http://localhost:5173/api, which is correct only while Vite actually holds 5173. Vite
+  // falls back to 5174 whenever 5173 is taken — another dev server, a forgotten tab — and the
+  // app then sent every request, including the login credentials, to whatever was on 5173.
+  // Observed exactly that: the page was served from :5174 while `host: localhost:5173` went to
+  // a server proxying STAGING, and the login failed with "Invalid email or password" because
+  // the local account does not exist there. A port collision silently became a
+  // cross-environment leak.
+  //
+  // Resolving against `location.origin` removes the assumption: the API is wherever this page
+  // came from, whichever port that turned out to be.
+  const relativeBase =
+    normalized.startsWith("/") && typeof window !== "undefined"
+      ? window.location.origin
+      : undefined;
+
   try {
-    return new URL(normalized).toString().replace(/\/$/, "");
+    return new URL(normalized, relativeBase).toString().replace(/\/$/, "");
   } catch {
     return "";
   }

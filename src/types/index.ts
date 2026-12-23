@@ -656,6 +656,16 @@ export type AdminVendorWithdrawalRequest = {
   transferInitiatedAt?: string | null;
   walletAvailableBalance: number;
   walletPendingWithdrawalBalance: number;
+  walletLifetimeEarnings: number;
+  walletTotalWithdrawn: number;
+  /**
+   * How much of this payout the vendor has not earned, net of refunds -- and so
+   * the amount the backend will refuse to pay. 0 when the payout is covered.
+   *
+   * Computed server-side by the same function that enforces it, so this cannot
+   * drift from what pressing "Mark paid" will actually do.
+   */
+  payoutShortfall: number;
   reviewedByUserId?: string | null;
   reviewedByName?: string | null;
   reviewedAt?: string | null;

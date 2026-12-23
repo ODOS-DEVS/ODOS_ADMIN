@@ -519,6 +519,9 @@ type BackendAdminVendorWithdrawalRequest = {
   transfer_initiated_at?: string | null;
   wallet_available_balance: number;
   wallet_pending_withdrawal_balance: number;
+  wallet_lifetime_earnings?: number;
+  wallet_total_withdrawn?: number;
+  payout_shortfall?: number;
   reviewed_by_user_id?: string | null;
   reviewed_by_name?: string | null;
   reviewed_at?: string | null;
@@ -1197,6 +1200,9 @@ export function mapAdminVendorWithdrawalRequest(
     transferFailureReason: request.transfer_failure_reason ?? null,
     transferInitiatedAt: request.transfer_initiated_at ?? null,
     walletAvailableBalance: request.wallet_available_balance,
+    walletLifetimeEarnings: request.wallet_lifetime_earnings ?? 0,
+    walletTotalWithdrawn: request.wallet_total_withdrawn ?? 0,
+    payoutShortfall: request.payout_shortfall ?? 0,
     walletPendingWithdrawalBalance: request.wallet_pending_withdrawal_balance,
     reviewedByUserId: request.reviewed_by_user_id ?? null,
     reviewedByName: request.reviewed_by_name ?? null,
