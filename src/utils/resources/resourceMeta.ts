@@ -154,7 +154,12 @@ export const STATUS_TONES: Record<ResourceDisplayStatus, StateTone> = {
   archived: "warning",
 };
 
-/** Published with a date still ahead counts as scheduled. */
+/**
+ * Published with a date still ahead counts as scheduled. A minute of grace:
+ * "Publish now" stamps the server's clock, and a computer a few seconds behind
+ * it would otherwise call a live resource scheduled.
+ */
+const CLOCK_GRACE_MS = 60_000;
 export function displayStatus(
   status: ResourceStatus,
   publishedAt: string | null,
@@ -162,7 +167,7 @@ export function displayStatus(
 ): ResourceDisplayStatus {
   if (status === "published" && publishedAt) {
     const at = Date.parse(publishedAt);
-    if (Number.isFinite(at) && at > now) return "scheduled";
+    if (Number.isFinite(at) && at > now + CLOCK_GRACE_MS) return "scheduled";
   }
   return status;
 }
