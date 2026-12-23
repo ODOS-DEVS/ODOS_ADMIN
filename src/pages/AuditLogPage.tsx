@@ -2,6 +2,7 @@ import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { getEventLogStats, listEventLogs, type EventLogStats, type SystemEventLog } from "@/api/auditApi";
+import { InfiniteScrollSentinel } from "@/components/admin/InfiniteScrollSentinel";
 import { LiveEventFeed } from "@/components/audit/LiveEventFeed";
 import { DataTable } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/Button";
@@ -10,53 +11,76 @@ import { SectionCard } from "@/components/ui/SectionCard";
 import { StatCard } from "@/components/ui/StatCard";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
+import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
+import type { AdminListParams } from "@/types/pagination";
 import { humanizeActorId, humanizeActorLabel, humanizeAuditAction } from "@/utils/auditEvents";
 import { formatDateTime } from "@/utils/format";
 
 export function AuditLogPage() {
   const { token } = useAdminAuth();
   const { canAccess } = useAdminPermissions();
-  const [events, setEvents] = useState<SystemEventLog[]>([]);
   const [stats, setStats] = useState<EventLogStats | null>(null);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [actorType, setActorType] = useState("");
   const [eventType, setEventType] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [hasMore, setHasMore] = useState(false);
+  const allowed = canAccess("audit_log");
 
-  const loadData = useCallback(async () => {
-    if (!token || !canAccess("audit_log")) {
-      setIsLoading(false);
-      return;
-    }
+  // Typing should not fire a request per keystroke.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
-    setIsLoading(true);
-    setError(null);
+  const loadPage = useCallback(
+    async (authToken: string, params: AdminListParams) => {
+      const logs = await listEventLogs(authToken, {
+        search: debouncedSearch || undefined,
+        actorType: actorType || undefined,
+        eventType: eventType || undefined,
+        limit: params.limit,
+        offset: params.offset,
+      });
+      return { items: logs.items, has_more: logs.hasMore };
+    },
+    [actorType, debouncedSearch, eventType],
+  );
 
+  // Changing a filter starts again from the newest events; older ones load
+  // automatically as the table scrolls.
+  const {
+    items: events,
+    isLoading,
+    isLoadingPage,
+    hasMore,
+    error,
+    loadMore,
+    refresh,
+  } = usePaginatedAdminList<SystemEventLog>({
+    loadPage,
+    getId: (row) => row.id,
+    pageSize: 50,
+    enabled: Boolean(token) && allowed,
+    resetKey: JSON.stringify([debouncedSearch, actorType, eventType]),
+  });
+
+  const loadStats = useCallback(async () => {
+    if (!token || !allowed) return;
     try {
-      const [logs, nextStats] = await Promise.all([
-        listEventLogs(token, {
-          search: search.trim() || undefined,
-          actorType: actorType || undefined,
-          eventType: eventType || undefined,
-          limit: 50,
-        }),
-        getEventLogStats(token),
-      ]);
-      setEvents(logs.items);
-      setHasMore(logs.hasMore);
-      setStats(nextStats);
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load audit logs.");
-    } finally {
-      setIsLoading(false);
+      setStats(await getEventLogStats(token));
+    } catch {
+      // The counters are a summary; the explorer still works without them.
     }
-  }, [actorType, canAccess, eventType, search, token]);
+  }, [allowed, token]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    void loadStats();
+  }, [loadStats]);
+
+  const loadData = () => {
+    void refresh();
+    void loadStats();
+  };
 
   if (!canAccess("audit_log")) {
     return (
@@ -90,7 +114,7 @@ export function AuditLogPage() {
         title="Audit explorer"
         description="Filter by actor, event type, or free-text search"
         action={
-          <Button variant="ghost" onClick={() => void loadData()}>
+          <Button variant="ghost" onClick={() => loadData()}>
             Refresh
           </Button>
         }
@@ -129,7 +153,7 @@ export function AuditLogPage() {
         </div>
 
         {error ? (
-          <ErrorState description={error} onRetry={() => void loadData()} />
+          <ErrorState description={error} onRetry={() => loadData()} />
         ) : isLoading ? (
           <p className="text-sm text-textMuted">Loading audit events…</p>
         ) : (
@@ -172,8 +196,16 @@ export function AuditLogPage() {
               data={events}
               keyExtractor={(row) => row.id}
             />
-            {hasMore ? (
-              <p className="mt-3 text-xs text-textMuted">Showing latest 50 events. Refine filters to narrow results.</p>
+            {events.length > 0 ? (
+              <div className="-mx-4 -mb-4 mt-3">
+                <InfiniteScrollSentinel
+                  hasMore={hasMore}
+                  isLoadingMore={isLoadingPage}
+                  onLoadMore={loadMore}
+                  summary={`${events.length.toLocaleString()} event${events.length === 1 ? "" : "s"}, newest first`}
+                  endLabel="No older events"
+                />
+              </div>
             ) : null}
           </>
         )}

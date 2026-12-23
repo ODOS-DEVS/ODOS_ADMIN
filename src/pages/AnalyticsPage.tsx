@@ -8,7 +8,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -68,7 +68,7 @@ import {
 } from "@/api/marketplaceAnalyticsApi";
 import { BarChart } from "@/components/charts/BarChart";
 import { StatusBar } from "@/components/charts/StatusBar";
-import { ChartCard, ChartLegend, RangeControl } from "@/components/charts/ChartCard";
+import { ChartCard, ChartLegend, RangeControl, UpdatingRegion } from "@/components/charts/ChartCard";
 import { CATEGORICAL, OVERFLOW_COLOR, withOverflow } from "@/components/charts/chartPalette";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -117,6 +117,9 @@ type BriefAnalyticsState = {
   promo: PromoAnalyticsOverview | null;
 };
 
+type PeriodSlice = Pick<BriefAnalyticsState, "sales" | "topVendors" | "promo">;
+type BaseSlice = Omit<BriefAnalyticsState, keyof PeriodSlice>;
+
 const DEFINITIONS = {
   gross: "Money customers paid through checkout, all time, before refunds and fees.",
   sales: "Value of orders a store has accepted (confirmed, packing, ready, out for delivery or delivered). Unpaid, unaccepted and cancelled orders are not counted.",
@@ -157,12 +160,23 @@ export function AnalyticsPage() {
   const { canAccess } = useAdminPermissions();
   const navigate = useNavigate();
   const [compare, setCompare] = useState(true);
-  const [state, setState] = useState<BriefAnalyticsState | null>(null);
+  const [base, setBase] = useState<BaseSlice | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rangeDays, setRangeDays] = useState(30);
-  const { data: insight, reload: reloadInsight } = useInsightData(rangeDays, { history: true });
+  const {
+    data: insight,
+    reload: reloadInsight,
+    rangeLoading: insightRangeLoading,
+  } = useInsightData(rangeDays, { history: true });
+
+  // Period-dependent sources, kept apart from the all-time ones so switching
+  // the period refetches only these and never drops back to the page skeleton.
+  const [period, setPeriod] = useState<PeriodSlice | null>(null);
+  const [periodLoading, setPeriodLoading] = useState(true);
+  const periodTicket = useRef(0);
+  const periodBusy = periodLoading || insightRangeLoading;
 
   const loadAnalytics = useCallback(
     async (background = false) => {
@@ -179,22 +193,17 @@ export function AnalyticsPage() {
         // The dashboard payload is the only hard requirement — the rest degrade
         // to an empty chart rather than taking the whole page down with them.
         const dashboard = await getDashboardOverview(token);
-        const [finance, kpi, sales, topVendors, categories, products, customers, segments, churnRisk, promo] =
+        const [finance, kpi, categories, products, customers, segments, churnRisk] =
           await Promise.all([
             getFinanceOverview(token).catch(() => null),
             getKpiMetrics(token).catch(() => null),
-            getSalesChart(token, rangeDays).catch(() => null),
-            getTopVendors(token, { limit: 6, days: rangeDays }).catch(() => []),
             getCategoryRevenue(token, 8).catch(() => []),
             getProductMetrics(token).catch(() => null),
             getCustomerMetrics(token).catch(() => null),
             getCustomerSegments(token).catch(() => null),
             getChurnRiskCount(token).catch(() => null),
-            canAccess("promotions")
-              ? getPromoAnalyticsOverview(token, { days: rangeDays }).catch(() => null)
-              : Promise.resolve(null),
           ]);
-        setState({ dashboard, finance, kpi, sales, topVendors, categories, products, customers, segments, churnRisk, promo });
+        setBase({ dashboard, finance, kpi, categories, products, customers, segments, churnRisk });
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "Unable to load analytics.");
       } finally {
@@ -202,12 +211,37 @@ export function AnalyticsPage() {
         setIsRefreshing(false);
       }
     },
-    [canAccess, rangeDays, token],
+    [token],
   );
+
+  const loadPeriod = useCallback(async () => {
+    if (!token) return;
+    const ticket = ++periodTicket.current;
+    setPeriodLoading(true);
+    const [sales, topVendors, promo] = await Promise.all([
+      getSalesChart(token, rangeDays).catch(() => null),
+      getTopVendors(token, { limit: 6, days: rangeDays }).catch(() => [] as TopVendor[]),
+      canAccess("promotions")
+        ? getPromoAnalyticsOverview(token, { days: rangeDays }).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    if (ticket !== periodTicket.current) return;
+    setPeriod({ sales, topVendors, promo });
+    setPeriodLoading(false);
+  }, [canAccess, rangeDays, token]);
 
   useEffect(() => {
     void loadAnalytics();
   }, [loadAnalytics]);
+
+  useEffect(() => {
+    void loadPeriod();
+  }, [loadPeriod]);
+
+  const state = useMemo<BriefAnalyticsState | null>(
+    () => (base && period ? { ...base, ...period } : null),
+    [base, period],
+  );
 
   const snapshot = useMemo(
     () => (state ? buildAnalyticsSnapshot(state.dashboard, state.finance) : null),
@@ -253,7 +287,8 @@ export function AnalyticsPage() {
     [orderStatusMix, state],
   );
 
-  if (isLoading) {
+  // The skeleton is for the first visit only; a period switch keeps the page.
+  if (isLoading || (!state && !error && (periodLoading || !base))) {
     return <AnalyticsSkeleton />;
   }
 
@@ -423,6 +458,7 @@ export function AnalyticsPage() {
               leftIcon={<RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />}
               onClick={() => {
                 void loadAnalytics(true);
+                void loadPeriod();
                 void reloadInsight();
               }}
               disabled={isRefreshing}
@@ -491,6 +527,7 @@ export function AnalyticsPage() {
           options={RANGE_OPTIONS.map((option) => ({ ...option, label: `Last ${option.value} days` }))}
           value={rangeDays}
           onChange={setRangeDays}
+          pending={periodBusy}
         />
         <label className="inline-flex cursor-pointer items-center gap-2 text-[13.5px] text-ink2">
           <input
@@ -506,619 +543,622 @@ export function AnalyticsPage() {
         </span>
       </div>
 
-      {/* ---------------------------------------------------------------- */}
-      <FindingSection
-        id="revenue"
-        kicker="Revenue and orders"
-        finding={revenueFinding}
-        context={`Confirmed sales and orders placed, last ${rangeDays} days${showCompare ? `, against the ${rangeDays} days before` : ""}.`}
-      >
-        {current && previous ? (
-          <div className="kpi-strip">
-            <TrendStat
-              label="Confirmed sales"
-              info={DEFINITIONS.sales}
-              value={formatCurrency(Math.round(current.salesValue))}
-              spark={spark("sales")}
-              delta={showCompare ? <DeltaText percent={percentChange(current.salesValue, previous.salesValue)} label={periodLabel} emptyLabel={`None in the ${rangeDays} days before`} /> : undefined}
-            />
-            <TrendStat
-              label="Orders placed"
-              info={DEFINITIONS.placed}
-              value={String(current.placed)}
-              spark={spark("orders")}
-              delta={showCompare ? <DeltaText percent={percentChange(current.placed, previous.placed)} label={periodLabel} emptyLabel={`None in the ${rangeDays} days before`} /> : undefined}
-              footnote={`${current.paid} paid, ${current.cancelled} cancelled`}
-            />
-            <TrendStat
-              label="Average sale"
-              info={DEFINITIONS.average}
-              value={formatCurrency(Math.round(avgSale(current)))}
-              delta={showCompare ? <DeltaText percent={percentChange(avgSale(current), avgSale(previous))} label={periodLabel} upIsGood={null} emptyLabel={`No sales in the ${rangeDays} days before`} /> : undefined}
-            />
-            {customerSplit ? (
-              <TrendStat
-                label="Paying customers"
-                info={DEFINITIONS.customers}
-                value={String(customerSplit.current.customers)}
-                delta={showCompare ? <DeltaText percent={percentChange(customerSplit.current.customers, customerSplit.previous.customers)} label={periodLabel} emptyLabel={`None in the ${rangeDays} days before`} /> : undefined}
-              />
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="grid gap-4 xl:grid-cols-3">
-          <InsightCard
-            className="xl:col-span-2"
-            title={series ? `${formatCurrency(Math.round(seriesTotal("sales")))} in confirmed sales` : "Revenue"}
-            description={series ? `Per day${showCompare ? `; the grey line is the ${rangeDays} days before` : ""}.` : "Paid and delivered orders per day."}
-            info={DEFINITIONS.sales}
-            legend={
-              series && showCompare ? (
-                <ChartLegend
-                  items={[
-                    { label: `Last ${rangeDays} days`, color: CATEGORICAL[0], value: formatCurrency(Math.round(seriesTotal("sales"))) },
-                    { label: `${rangeDays} days before`, color: OVERFLOW_COLOR, shape: "line", value: formatCurrency(Math.round(seriesTotal("previousSales"))) },
-                  ]}
-                />
-              ) : undefined
-            }
-            table={series ? {
-              filename: `odos-daily-sales-${rangeDays}d.csv`,
-              rows: series,
-              columns: [
-                { header: "Date", value: (row) => row.date },
-                { header: "Confirmed sales (GHS)", value: (row) => row.sales.toFixed(2), numeric: true },
-                { header: "Orders placed", value: (row) => row.orders, numeric: true },
-                { header: "Date before", value: (row) => row.previousDate },
-                { header: "Sales before (GHS)", value: (row) => row.previousSales.toFixed(2), numeric: true },
-              ],
-            } : undefined}
-          >
-            {series ? (
-              <TrendChart
-                data={series}
-                xKey="date"
-                series={[{ key: "sales", label: "Confirmed sales", colorIndex: 0 }]}
-                ghost={showCompare ? { key: "previousSales", label: "Before", dateKey: "previousDate" } : undefined}
-                formatValue={(value) => formatCurrency(Math.round(value))}
-                formatTick={formatCompactGhs}
-                formatX={formatChartDay}
-                height={300}
-                emptyMessage="No confirmed sales in this period."
-              />
-            ) : (
-              <TrendChart
-                data={state.sales?.data ?? []}
-                xKey="date"
-                series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
-                formatValue={(value) => formatCurrency(Math.round(value))}
-                formatTick={formatCompactGhs}
-                formatX={formatChartDay}
-                fillDays={rangeDays}
-                height={300}
-                emptyMessage="No paid orders in this period yet."
-              />
-            )}
-          </InsightCard>
-
-          {/* Ranked single-hue bars, not a donut: statuses are words, not colours
-              (AMENDMENT 2), and few categories compare better along one baseline. */}
-          <InsightCard
-            title="Order pipeline"
-            description={
-              pipelineFromPeriod
-                ? `Where the ${pipelineTotal} orders placed in the last ${rangeDays} days sit now.`
-                : `Latest ${dashboard.recentOrders.length} orders, by current status.`
-            }
-            table={{
-              filename: "odos-order-pipeline.csv",
-              rows: pipeline,
-              columns: [
-                { header: "Status", value: (row) => row.label },
-                { header: "Orders", value: (row) => row.value, numeric: true },
-                { header: "Share", value: (row) => `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}%`, numeric: true },
-              ],
-            }}
-          >
-            <RankedBars
-              rows={pipeline.map((row) => ({
-                id: row.label,
-                label: row.label,
-                caption: `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}% of ${pipelineFromPeriod ? "these orders" : "recent orders"}`,
-                value: row.value,
-                valueLabel: String(row.value),
-              }))}
-              emptyMessage="No recent orders to break down."
-            />
-          </InsightCard>
-        </div>
-
-        <div className="grid gap-4 xl:grid-cols-3">
-          <InsightCard
-            className="xl:col-span-2"
-            title={series ? `${seriesTotal("orders")} orders placed` : "Orders per day"}
-            description={`Orders per day, same period as revenue${series && showCompare ? `; grey is the ${rangeDays} days before` : ""}.`}
-            info={DEFINITIONS.placed}
-          >
-            {series ? (
-              <TrendChart
-                data={series}
-                xKey="date"
-                series={[{ key: "orders", label: "Orders", colorIndex: 0 }]}
-                ghost={showCompare ? { key: "previousOrders", label: "Before", dateKey: "previousDate" } : undefined}
-                formatValue={(value) => `${new Intl.NumberFormat("en-GH").format(value)} ${value === 1 ? "order" : "orders"}`}
-                formatTick={(value) => String(value)}
-                formatX={formatChartDay}
-                integer
-                height={200}
-                emptyMessage="No orders in this period yet."
-              />
-            ) : (
-              <TrendChart
-                data={state.sales?.data ?? []}
-                xKey="date"
-                series={[{ key: "orders", label: "Orders", colorIndex: 0 }]}
-                formatValue={(value) => `${new Intl.NumberFormat("en-GH").format(value)} ${value === 1 ? "order" : "orders"}`}
-                formatTick={(value) => String(value)}
-                formatX={formatChartDay}
-                fillDays={rangeDays}
-                integer
-                height={200}
-                emptyMessage="No orders in this period yet."
-              />
-            )}
-          </InsightCard>
-
-          <ChartCard
-            title="Orders by weekday"
-            description={`Average confirmed orders by weekday.${busyGuard.note ? ` ${busyGuard.note}` : ""}`}
-          >
-            <BarChart
-              rows={weekdayRows}
-              orientation="vertical"
-              color={CATEGORICAL[0]}
-              formatValue={(value) => `${value} order${value === 1 ? "" : "s"} avg`}
-              formatTick={(value) => (Number.isInteger(value) ? String(value) : value.toFixed(1))}
-              height={220}
-              emptyMessage="Not enough history to show a weekday pattern."
-            />
-          </ChartCard>
-        </div>
-
-        {heat && busy ? (
-          <InsightCard
-            title={busyGuard.title}
-            description={`Orders placed by weekday and hour, last ${rangeDays} days, Ghana time. Darker means more.${busyGuard.note ? ` ${busyGuard.note}` : ""}`}
-            info="Use it to plan support and dispatch cover, and to time promotions and push notifications."
-            table={{
-              filename: `odos-orders-by-hour-${rangeDays}d.csv`,
-              rows: heat.grid.flatMap((row, day) => row.map((count, hour) => ({ day: WEEKDAYS_MON_FIRST[day], hour: hourLabel(hour), count }))).filter((row) => row.count > 0),
-              columns: [
-                { header: "Weekday", value: (row) => row.day },
-                { header: "Hour", value: (row) => row.hour },
-                { header: "Orders", value: (row) => row.count, numeric: true },
-              ],
-            }}
-          >
-            <HourHeatmap grid={heat.grid} />
-          </InsightCard>
-        ) : null}
-      </FindingSection>
-
-      {/* ---------------------------------------------------------------- */}
-      {funnel ? (
+      <UpdatingRegion busy={periodBusy} className="space-y-5">
+        {/* ---------------------------------------------------------------- */}
         <FindingSection
-          id="journey"
-          kicker="From checkout to doorstep"
-          finding={journeyFinding}
-          context="Where orders placed in the period stopped, and what is in fulfilment right now."
-          action={
-            <Button variant="secondary" onClick={() => navigate("/orders/delivery-ops")}>
-              Open delivery board
-            </Button>
-          }
+          id="revenue"
+          kicker="Revenue and orders"
+          finding={revenueFinding}
+          context={`Confirmed sales and orders placed, last ${rangeDays} days${showCompare ? `, against the ${rangeDays} days before` : ""}.`}
         >
-          <div className="grid gap-4 xl:grid-cols-2">
-            <InsightCard
-              title="Order journey"
-              description={`The ${funnel.stages[0].count} orders placed in the last ${rangeDays} days, by how far they got.`}
-              table={{
-                filename: `odos-order-journey-${rangeDays}d.csv`,
-                rows: funnel.stages,
-                columns: [
-                  { header: "Step", value: (row) => row.label },
-                  { header: "Orders", value: (row) => row.count, numeric: true },
-                  { header: "Share of placed", value: (row) => (funnel.stages[0].count ? `${Math.round((row.count / funnel.stages[0].count) * 100)}%` : "0%"), numeric: true },
-                ],
-              }}
-            >
-              <FunnelBars
-                stages={funnel.stages}
-                note={`Based on each order's current status.${funnel.cancelled > 0 ? ` ${funnel.cancelled} cancelled.` : ""}`}
+          {current && previous ? (
+            <div className="kpi-strip">
+              <TrendStat
+                label="Confirmed sales"
+                info={DEFINITIONS.sales}
+                value={formatCurrency(Math.round(current.salesValue))}
+                spark={spark("sales")}
+                delta={showCompare ? <DeltaText percent={percentChange(current.salesValue, previous.salesValue)} label={periodLabel} emptyLabel={`None in the ${rangeDays} days before`} /> : undefined}
               />
-            </InsightCard>
+              <TrendStat
+                label="Orders placed"
+                info={DEFINITIONS.placed}
+                value={String(current.placed)}
+                spark={spark("orders")}
+                delta={showCompare ? <DeltaText percent={percentChange(current.placed, previous.placed)} label={periodLabel} emptyLabel={`None in the ${rangeDays} days before`} /> : undefined}
+                footnote={`${current.paid} paid, ${current.cancelled} cancelled`}
+              />
+              <TrendStat
+                label="Average sale"
+                info={DEFINITIONS.average}
+                value={formatCurrency(Math.round(avgSale(current)))}
+                delta={showCompare ? <DeltaText percent={percentChange(avgSale(current), avgSale(previous))} label={periodLabel} upIsGood={null} emptyLabel={`No sales in the ${rangeDays} days before`} /> : undefined}
+              />
+              {customerSplit ? (
+                <TrendStat
+                  label="Paying customers"
+                  info={DEFINITIONS.customers}
+                  value={String(customerSplit.current.customers)}
+                  delta={showCompare ? <DeltaText percent={percentChange(customerSplit.current.customers, customerSplit.previous.customers)} label={periodLabel} emptyLabel={`None in the ${rangeDays} days before`} /> : undefined}
+                />
+              ) : null}
+            </div>
+          ) : null}
 
+          <div className="grid gap-4 xl:grid-cols-3">
             <InsightCard
-              title={
-                insight?.delivery
-                  ? insight.delivery.totalActive === 0
-                    ? "Nothing in fulfilment right now"
-                    : `${insight.delivery.totalActive} paid orders in fulfilment, ${insight.delivery.delayedCount} late`
-                  : "Fulfilment right now"
+              className="xl:col-span-2"
+              title={series ? `${formatCurrency(Math.round(seriesTotal("sales")))} in confirmed sales` : "Revenue"}
+              description={series ? `Per day${showCompare ? `; the grey line is the ${rangeDays} days before` : ""}.` : "Paid and delivered orders per day."}
+              info={DEFINITIONS.sales}
+              legend={
+                series && showCompare ? (
+                  <ChartLegend
+                    items={[
+                      { label: `Last ${rangeDays} days`, color: CATEGORICAL[0], value: formatCurrency(Math.round(seriesTotal("sales"))) },
+                      { label: `${rangeDays} days before`, color: OVERFLOW_COLOR, shape: "line", value: formatCurrency(Math.round(seriesTotal("previousSales"))) },
+                    ]}
+                  />
+                ) : undefined
               }
-              description="Live, not limited to the period: paid orders not yet delivered, by stage."
-              info="An order is late when it has stayed in its current stage longer than that stage should take."
-              table={insight?.delivery ? {
-                filename: "odos-fulfilment-now.csv",
-                rows: deliveryRows,
+              table={series ? {
+                filename: `odos-daily-sales-${rangeDays}d.csv`,
+                rows: series,
                 columns: [
-                  { header: "Stage", value: (row) => row.label },
-                  { header: "Orders", value: (row) => row.value, numeric: true },
+                  { header: "Date", value: (row) => row.date },
+                  { header: "Confirmed sales (GHS)", value: (row) => row.sales.toFixed(2), numeric: true },
+                  { header: "Orders placed", value: (row) => row.orders, numeric: true },
+                  { header: "Date before", value: (row) => row.previousDate },
+                  { header: "Sales before (GHS)", value: (row) => row.previousSales.toFixed(2), numeric: true },
                 ],
               } : undefined}
             >
-              {insight?.delivery ? (
-                <div className="space-y-4">
-                  <RankedBars
-                    rows={deliveryRows.map((row) => ({
-                      id: row.key,
-                      label: row.label,
-                      value: row.value,
-                      valueLabel: `${row.value}`,
-                    }))}
-                    emptyMessage="No paid order is waiting to be fulfilled."
-                  />
-                  <p className="px-2 text-[13px] text-ink2">
-                    {insight.delivery.delayedCount} late
-                    {insight.delivery.exceptionsCount > 0
-                      ? `, ${insight.delivery.exceptionsCount} with a problem reported by the customer`
-                      : ", no problems reported by customers"}
-                    .
-                  </p>
-                </div>
-              ) : (
-                <p className="px-2 py-8 text-center text-[13.5px] text-textMuted">The delivery board is unavailable for your role.</p>
-              )}
-            </InsightCard>
-          </div>
-        </FindingSection>
-      ) : null}
-
-      {/* ---------------------------------------------------------------- */}
-      <FindingSection
-        id="customers"
-        kicker="Customers"
-        finding={customerFinding}
-        context="Who is paying, whether they come back, and how the customer base splits."
-      >
-        <div className="grid gap-4 xl:grid-cols-3">
-          <section className="rounded-card border border-line bg-surface p-4">
-            <h3 className="flex items-center gap-1 font-display text-base font-semibold text-ink">
-              New and returning
-              <InfoTip text={DEFINITIONS.newCustomer} />
-            </h3>
-            <p className="mt-0.5 text-[13px] text-textMuted">Paying customers, last {rangeDays} days.</p>
-            <div className="mt-4">
-              {customerSplit ? (
-                <SplitBar
-                  parts={[
-                    { label: "New", value: customerSplit.current.fresh, emphasis: true },
-                    { label: "Returning", value: customerSplit.current.returning },
-                  ]}
+              {series ? (
+                <TrendChart
+                  data={series}
+                  xKey="date"
+                  series={[{ key: "sales", label: "Confirmed sales", colorIndex: 0 }]}
+                  ghost={showCompare ? { key: "previousSales", label: "Before", dateKey: "previousDate" } : undefined}
+                  formatValue={(value) => formatCurrency(Math.round(value))}
+                  formatTick={formatCompactGhs}
+                  formatX={formatChartDay}
+                  height={300}
+                  emptyMessage="No confirmed sales in this period."
                 />
               ) : (
-                <p className="text-[13.5px] text-textMuted">Needs access to payments.</p>
+                <TrendChart
+                  data={state.sales?.data ?? []}
+                  xKey="date"
+                  series={[{ key: "revenue", label: "Revenue", colorIndex: 0 }]}
+                  formatValue={(value) => formatCurrency(Math.round(value))}
+                  formatTick={formatCompactGhs}
+                  formatX={formatChartDay}
+                  fillDays={rangeDays}
+                  height={300}
+                  emptyMessage="No paid orders in this period yet."
+                />
               )}
-            </div>
-            {insight?.paymentHistory?.truncated ? (
-              <p className="mt-3 text-[12.5px] text-textMuted">Based on the newest 2,000 payments, so some returning customers may show as new.</p>
-            ) : null}
-          </section>
+            </InsightCard>
 
-          <div className="kpi-strip xl:col-span-2">
-            <TrendStat label="Customers" info="Accounts that can shop on ODOS." value={String(state.customers?.totalCustomers ?? "–")} />
-            <TrendStat label="New today" info="Customer accounts created today." value={String(state.customers?.newCustomersToday ?? "–")} />
-            <TrendStat label="Active" info="Customers who placed an order recently, as counted by the analytics service." value={String(state.customers?.activeCustomers ?? "–")} />
-            <TrendStat label="Average lifetime spend" info="Total a customer has spent on ODOS, averaged over customers who have bought." value={state.customers ? formatCurrency(Math.round(state.customers.averageLifetimeValue)) : "–"} />
-            <TrendStat
-              label="Likely to stop buying"
-              info="Customers the segmentation model scores at 70% or higher risk of not buying again."
-              value={state.churnRisk === null ? "–" : String(state.churnRisk)}
-            />
-          </div>
-        </div>
-
-        {state.segments ? (
-          <InsightCard
-            title={segmentFinding}
-            description={`${state.segments.totalUsers} users, grouped by how they buy.${segmentGuard.note ? ` ${segmentGuard.note}` : ""}`}
-            table={{
-              filename: "odos-customer-segments.csv",
-              rows: state.segments.segments,
-              columns: [
-                { header: "Segment", value: (row) => segmentLabel(row.segment) },
-                { header: "Users", value: (row) => row.userCount, numeric: true },
-                { header: "Avg lifetime spend", value: (row) => formatCurrency(row.avgLifetimeSpend), numeric: true },
-                { header: "Avg order value", value: (row) => formatCurrency(row.avgOrderValue), numeric: true },
-                { header: "Avg orders", value: (row) => row.avgOrders.toFixed(1), numeric: true },
-              ],
-            }}
-          >
-            <RankedBars
-              rows={state.segments.segments.map((segment) => ({
-                id: segment.segment,
-                label: segmentLabel(segment.segment),
-                caption: segment.userCount > 0 ? `${formatCurrency(segment.avgLifetimeSpend)} average lifetime spend` : undefined,
-                value: segment.userCount,
-                valueLabel: `${segment.userCount} user${segment.userCount === 1 ? "" : "s"}`,
-              }))}
-              emptyMessage="No segments yet."
-            />
-          </InsightCard>
-        ) : null}
-      </FindingSection>
-
-      {/* ---------------------------------------------------------------- */}
-      <FindingSection
-        id="catalog"
-        kicker="Stores and products"
-        finding={storeFinding}
-        context="Which stores, categories and products bring the money in."
-      >
-        <div className="grid gap-4 xl:grid-cols-3">
-          <InsightCard
-            title="Top stores"
-            description={`By gross merchandise value, last ${rangeDays} days.`}
-            info={DEFINITIONS.gmv}
-            table={{
-              filename: `odos-top-stores-${rangeDays}d.csv`,
-              rows: state.topVendors ?? [],
-              columns: [
-                { header: "Rank", value: (row) => row.rank, numeric: true },
-                { header: "Store", value: (row) => row.storeName },
-                { header: "Orders", value: (row) => row.orders, numeric: true },
-                { header: "GMV (GHS)", value: (row) => row.gmv.toFixed(2), numeric: true },
-                // Computed here: the backend's avg_order_value can exceed GMV ÷ orders
-                // (backend follow-up), and an average must agree with the figures beside it.
-                { header: "Avg order (GHS)", value: (row) => (row.orders > 0 ? row.gmv / row.orders : 0).toFixed(2), numeric: true },
-              ],
-            }}
-          >
-            <RankedBars
-              rows={(state.topVendors ?? []).map((vendor) => ({
-                id: vendor.storeId,
-                label: vendor.storeName,
-                caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}, ${formatCurrency(
-                  Math.round(vendor.orders > 0 ? vendor.gmv / vendor.orders : 0),
-                )} avg`,
-                value: vendor.gmv,
-                valueLabel: formatCurrency(Math.round(vendor.gmv)),
-              }))}
-              emptyMessage="No store has recorded a paid order in this period."
-            />
-          </InsightCard>
-
-          <InsightCard
-            className="xl:col-span-2"
-            title="Revenue by category"
-            description="Which parts of the catalog actually earn, all time."
-            table={{
-              filename: "odos-category-revenue.csv",
-              rows: state.categories ?? [],
-              columns: [
-                { header: "Category", value: (row) => row.category },
-                { header: "Orders", value: (row) => row.orders, numeric: true },
-                { header: "Revenue (GHS)", value: (row) => row.revenue.toFixed(2), numeric: true },
-                { header: "Avg rating", value: (row) => (row.avgRating > 0 ? row.avgRating.toFixed(1) : ""), numeric: true },
-              ],
-            }}
-          >
-            <BarChart
-              rows={(state.categories ?? []).map((row) => ({
-                label: row.category,
-                value: row.revenue,
-                caption: `${row.orders} order${row.orders === 1 ? "" : "s"}${
-                  row.avgRating > 0 ? `, rated ${row.avgRating.toFixed(1)}` : ""
-                }`,
-              }))}
-              orientation="horizontal"
-              formatValue={(value) => formatCurrency(Math.round(value))}
-              formatTick={formatCompactGhs}
-              emptyMessage="No category has recorded revenue yet."
-            />
-          </InsightCard>
-        </div>
-
-        <div className="grid gap-4 xl:grid-cols-3">
-          <ChartCard
-            title="Catalog health"
-            description="How much of the catalog is sellable right now."
-          >
-            {state.products ? (
-              <StatusBar
-                totalLabel="products listed"
-                segments={[
-                  {
-                    label: "In stock",
-                    value: Math.max(
-                      state.products.totalProducts -
-                        state.products.lowStockCount -
-                        state.products.outOfStockCount,
-                      0,
-                    ),
-                    tone: "good",
-                    icon: CheckCircle2,
-                  },
-                  {
-                    label: "Low stock",
-                    value: state.products.lowStockCount,
-                    tone: "warning",
-                    icon: AlertTriangle,
-                  },
-                  {
-                    label: "Out of stock",
-                    value: state.products.outOfStockCount,
-                    tone: "critical",
-                    icon: PackageX,
-                  },
-                ]}
+            {/* Ranked single-hue bars, not a donut: statuses are words, not colours
+                (AMENDMENT 2), and few categories compare better along one baseline. */}
+            <InsightCard
+              title="Order pipeline"
+              description={
+                pipelineFromPeriod
+                  ? `Where the ${pipelineTotal} orders placed in the last ${rangeDays} days sit now.`
+                  : `Latest ${dashboard.recentOrders.length} orders, by current status.`
+              }
+              table={{
+                filename: "odos-order-pipeline.csv",
+                rows: pipeline,
+                columns: [
+                  { header: "Status", value: (row) => row.label },
+                  { header: "Orders", value: (row) => row.value, numeric: true },
+                  { header: "Share", value: (row) => `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}%`, numeric: true },
+                ],
+              }}
+            >
+              <RankedBars
+                rows={pipeline.map((row) => ({
+                  id: row.label,
+                  label: row.label,
+                  caption: `${pipelineTotal ? Math.round((row.value / pipelineTotal) * 100) : 0}% of ${pipelineFromPeriod ? "these orders" : "recent orders"}`,
+                  value: row.value,
+                  valueLabel: String(row.value),
+                }))}
+                emptyMessage="No recent orders to break down."
               />
-            ) : (
-              <p className="px-2 py-6 text-center text-sm text-textMuted">
-                Catalog metrics are unavailable right now.
-              </p>
-            )}
-          </ChartCard>
+            </InsightCard>
+          </div>
 
-          <InsightCard
-            className="xl:col-span-2"
-            title="Best-selling products"
-            description="By revenue, all time."
-            table={{
-              filename: "odos-best-selling-products.csv",
-              rows: state.products?.topProducts ?? [],
-              columns: [
-                { header: "Product", value: (row) => row.title },
-                { header: "Units sold", value: (row) => row.sales, numeric: true },
-                { header: "Revenue (GHS)", value: (row) => row.revenue.toFixed(2), numeric: true },
-              ],
-            }}
-          >
-            <RankedBars
-              rows={(state.products?.topProducts ?? []).map((product) => ({
-                id: product.id,
-                label: product.title,
-                caption: `${product.sales} sold`,
-                value: product.revenue,
-                valueLabel: formatCurrency(Math.round(product.revenue)),
-              }))}
-              emptyMessage="No product has recorded a sale yet."
-            />
-          </InsightCard>
-        </div>
-      </FindingSection>
-
-      {/* ---------------------------------------------------------------- */}
-      {payments || finance ? (
-        <FindingSection
-          id="payments"
-          kicker="Payments and refunds"
-          finding={paymentFinding}
-          context="Payment attempts in the period, and where the money stands overall."
-          action={
-            <Button variant="secondary" onClick={() => navigate("/finance/full")}>
-              Open finance
-            </Button>
-          }
-        >
           <div className="grid gap-4 xl:grid-cols-3">
-            {payments ? (
+            <InsightCard
+              className="xl:col-span-2"
+              title={series ? `${seriesTotal("orders")} orders placed` : "Orders per day"}
+              description={`Orders per day, same period as revenue${series && showCompare ? `; grey is the ${rangeDays} days before` : ""}.`}
+              info={DEFINITIONS.placed}
+            >
+              {series ? (
+                <TrendChart
+                  data={series}
+                  xKey="date"
+                  series={[{ key: "orders", label: "Orders", colorIndex: 0 }]}
+                  ghost={showCompare ? { key: "previousOrders", label: "Before", dateKey: "previousDate" } : undefined}
+                  formatValue={(value) => `${new Intl.NumberFormat("en-GH").format(value)} ${value === 1 ? "order" : "orders"}`}
+                  formatTick={(value) => String(value)}
+                  formatX={formatChartDay}
+                  integer
+                  height={200}
+                  emptyMessage="No orders in this period yet."
+                />
+              ) : (
+                <TrendChart
+                  data={state.sales?.data ?? []}
+                  xKey="date"
+                  series={[{ key: "orders", label: "Orders", colorIndex: 0 }]}
+                  formatValue={(value) => `${new Intl.NumberFormat("en-GH").format(value)} ${value === 1 ? "order" : "orders"}`}
+                  formatTick={(value) => String(value)}
+                  formatX={formatChartDay}
+                  fillDays={rangeDays}
+                  integer
+                  height={200}
+                  emptyMessage="No orders in this period yet."
+                />
+              )}
+            </InsightCard>
+
+            <ChartCard
+              title="Orders by weekday"
+              description={`Average confirmed orders by weekday.${busyGuard.note ? ` ${busyGuard.note}` : ""}`}
+            >
+              <BarChart
+                rows={weekdayRows}
+                orientation="vertical"
+                color={CATEGORICAL[0]}
+                formatValue={(value) => `${value} order${value === 1 ? "" : "s"} avg`}
+                formatTick={(value) => (Number.isInteger(value) ? String(value) : value.toFixed(1))}
+                height={220}
+                emptyMessage="Not enough history to show a weekday pattern."
+              />
+            </ChartCard>
+          </div>
+
+          {heat && busy ? (
+            <InsightCard
+              title={busyGuard.title}
+              description={`Orders placed by weekday and hour, last ${rangeDays} days, Ghana time. Darker means more.${busyGuard.note ? ` ${busyGuard.note}` : ""}`}
+              info="Use it to plan support and dispatch cover, and to time promotions and push notifications."
+              table={{
+                filename: `odos-orders-by-hour-${rangeDays}d.csv`,
+                rows: heat.grid.flatMap((row, day) => row.map((count, hour) => ({ day: WEEKDAYS_MON_FIRST[day], hour: hourLabel(hour), count }))).filter((row) => row.count > 0),
+                columns: [
+                  { header: "Weekday", value: (row) => row.day },
+                  { header: "Hour", value: (row) => row.hour },
+                  { header: "Orders", value: (row) => row.count, numeric: true },
+                ],
+              }}
+            >
+              <HourHeatmap grid={heat.grid} />
+            </InsightCard>
+          ) : null}
+        </FindingSection>
+
+        {/* ---------------------------------------------------------------- */}
+        {funnel ? (
+          <FindingSection
+            id="journey"
+            kicker="From checkout to doorstep"
+            finding={journeyFinding}
+            context="Where orders placed in the period stopped, and what is in fulfilment right now."
+            action={
+              <Button variant="secondary" onClick={() => navigate("/orders/delivery-ops")}>
+                Open delivery board
+              </Button>
+            }
+          >
+            <div className="grid gap-4 xl:grid-cols-2">
               <InsightCard
-                title="Payment attempts"
-                description={`${payments.total} attempts in the last ${rangeDays} days, by outcome.`}
-                info={DEFINITIONS.failure}
+                title="Order journey"
+                description={`The ${funnel.stages[0].count} orders placed in the last ${rangeDays} days, by how far they got.`}
                 table={{
-                  filename: `odos-payment-outcomes-${rangeDays}d.csv`,
-                  rows: payments.byStatus,
+                  filename: `odos-order-journey-${rangeDays}d.csv`,
+                  rows: funnel.stages,
                   columns: [
-                    { header: "Outcome", value: (row) => labelForStatus(row.status) },
-                    { header: "Attempts", value: (row) => row.count, numeric: true },
-                    { header: "Amount (GHS)", value: (row) => row.amount.toFixed(2), numeric: true },
+                    { header: "Step", value: (row) => row.label },
+                    { header: "Orders", value: (row) => row.count, numeric: true },
+                    { header: "Share of placed", value: (row) => (funnel.stages[0].count ? `${Math.round((row.count / funnel.stages[0].count) * 100)}%` : "0%"), numeric: true },
                   ],
                 }}
               >
-                <RankedBars
-                  rows={payments.byStatus.map((row) => ({
-                    id: row.status,
-                    label: labelForStatus(row.status),
-                    caption: formatCurrency(Math.round(row.amount)),
-                    value: row.count,
-                    valueLabel: String(row.count),
-                  }))}
-                  emptyMessage="No payment attempts in this period."
+                <FunnelBars
+                  stages={funnel.stages}
+                  note={`Based on each order's current status.${funnel.cancelled > 0 ? ` ${funnel.cancelled} cancelled.` : ""}`}
                 />
               </InsightCard>
-            ) : null}
-            {finance ? (
-              <div className={payments ? "kpi-strip xl:col-span-2" : "kpi-strip xl:col-span-3"}>
-                <TrendStat label="Held for vendors" info="Money owed to vendors that has not been paid out yet." value={formatCurrency(Math.round(finance.vendorLiabilityBalance))} />
-                <TrendStat label="Refunded" info="All money sent back to customers, all time." value={formatCurrency(Math.round(finance.refundedTotal))} />
-                <TrendStat label="Paid out to vendors" info="Withdrawals transferred to vendors, all time." value={formatCurrency(Math.round(finance.totalPayoutsSent))} />
-                <TrendStat label="Payouts waiting" info="Withdrawal requests not yet transferred (pending plus approved)." value={formatCurrency(Math.round(finance.pendingWithdrawalTotal + finance.approvedWithdrawalTotal))} />
-                <TrendStat label="Processor fees" info="Fees the payment provider kept, all time." value={formatCurrency(Math.round(finance.processorFeeTotal))} />
-                <TrendStat label="Balance" info="Money ODOS currently holds across all accounts in the platform ledger." value={formatCurrency(Math.round(finance.currentBalance))} />
+
+              <InsightCard
+                title={
+                  insight?.delivery
+                    ? insight.delivery.totalActive === 0
+                      ? "Nothing in fulfilment right now"
+                      : `${insight.delivery.totalActive} paid orders in fulfilment, ${insight.delivery.delayedCount} late`
+                    : "Fulfilment right now"
+                }
+                description="Live, not limited to the period: paid orders not yet delivered, by stage."
+                info="An order is late when it has stayed in its current stage longer than that stage should take."
+                table={insight?.delivery ? {
+                  filename: "odos-fulfilment-now.csv",
+                  rows: deliveryRows,
+                  columns: [
+                    { header: "Stage", value: (row) => row.label },
+                    { header: "Orders", value: (row) => row.value, numeric: true },
+                  ],
+                } : undefined}
+              >
+                {insight?.delivery ? (
+                  <div className="space-y-4">
+                    <RankedBars
+                      rows={deliveryRows.map((row) => ({
+                        id: row.key,
+                        label: row.label,
+                        value: row.value,
+                        valueLabel: `${row.value}`,
+                      }))}
+                      emptyMessage="No paid order is waiting to be fulfilled."
+                    />
+                    <p className="px-2 text-[13px] text-ink2">
+                      {insight.delivery.delayedCount} late
+                      {insight.delivery.exceptionsCount > 0
+                        ? `, ${insight.delivery.exceptionsCount} with a problem reported by the customer`
+                        : ", no problems reported by customers"}
+                      .
+                    </p>
+                  </div>
+                ) : (
+                  <p className="px-2 py-8 text-center text-[13.5px] text-textMuted">The delivery board is unavailable for your role.</p>
+                )}
+              </InsightCard>
+            </div>
+          </FindingSection>
+        ) : null}
+
+        {/* ---------------------------------------------------------------- */}
+        <FindingSection
+          id="customers"
+          kicker="Customers"
+          finding={customerFinding}
+          context="Who is paying, whether they come back, and how the customer base splits."
+        >
+          <div className="grid gap-4 xl:grid-cols-3">
+            <section className="rounded-card border border-line bg-surface p-4">
+              <h3 className="flex items-center gap-1 font-display text-base font-semibold text-ink">
+                New and returning
+                <InfoTip text={DEFINITIONS.newCustomer} />
+              </h3>
+              <p className="mt-0.5 text-[13px] text-textMuted">Paying customers, last {rangeDays} days.</p>
+              <div className="mt-4">
+                {customerSplit ? (
+                  <SplitBar
+                    parts={[
+                      { label: "New", value: customerSplit.current.fresh, emphasis: true },
+                      { label: "Returning", value: customerSplit.current.returning },
+                    ]}
+                  />
+                ) : (
+                  <p className="text-[13.5px] text-textMuted">Needs access to payments.</p>
+                )}
               </div>
-            ) : null}
+              {insight?.paymentHistory?.truncated ? (
+                <p className="mt-3 text-[12.5px] text-textMuted">Based on the newest 2,000 payments, so some returning customers may show as new.</p>
+              ) : null}
+            </section>
+
+            <div className="kpi-strip xl:col-span-2">
+              <TrendStat label="Customers" info="Accounts that can shop on ODOS." value={String(state.customers?.totalCustomers ?? "–")} />
+              <TrendStat label="New today" info="Customer accounts created today." value={String(state.customers?.newCustomersToday ?? "–")} />
+              <TrendStat label="Active" info="Customers who placed an order recently, as counted by the analytics service." value={String(state.customers?.activeCustomers ?? "–")} />
+              <TrendStat label="Average lifetime spend" info="Total a customer has spent on ODOS, averaged over customers who have bought." value={state.customers ? formatCurrency(Math.round(state.customers.averageLifetimeValue)) : "–"} />
+              <TrendStat
+                label="Likely to stop buying"
+                info="Customers the segmentation model scores at 70% or higher risk of not buying again."
+                value={state.churnRisk === null ? "–" : String(state.churnRisk)}
+              />
+            </div>
+          </div>
+
+          {state.segments ? (
+            <InsightCard
+              title={segmentFinding}
+              description={`${state.segments.totalUsers} users, grouped by how they buy.${segmentGuard.note ? ` ${segmentGuard.note}` : ""}`}
+              table={{
+                filename: "odos-customer-segments.csv",
+                rows: state.segments.segments,
+                columns: [
+                  { header: "Segment", value: (row) => segmentLabel(row.segment) },
+                  { header: "Users", value: (row) => row.userCount, numeric: true },
+                  { header: "Avg lifetime spend", value: (row) => formatCurrency(row.avgLifetimeSpend), numeric: true },
+                  { header: "Avg order value", value: (row) => formatCurrency(row.avgOrderValue), numeric: true },
+                  { header: "Avg orders", value: (row) => row.avgOrders.toFixed(1), numeric: true },
+                ],
+              }}
+            >
+              <RankedBars
+                rows={state.segments.segments.map((segment) => ({
+                  id: segment.segment,
+                  label: segmentLabel(segment.segment),
+                  caption: segment.userCount > 0 ? `${formatCurrency(segment.avgLifetimeSpend)} average lifetime spend` : undefined,
+                  value: segment.userCount,
+                  valueLabel: `${segment.userCount} user${segment.userCount === 1 ? "" : "s"}`,
+                }))}
+                emptyMessage="No segments yet."
+              />
+            </InsightCard>
+          ) : null}
+        </FindingSection>
+
+        {/* ---------------------------------------------------------------- */}
+        <FindingSection
+          id="catalog"
+          kicker="Stores and products"
+          finding={storeFinding}
+          context="Which stores, categories and products bring the money in."
+        >
+          <div className="grid gap-4 xl:grid-cols-3">
+            <InsightCard
+              title="Top stores"
+              description={`By gross merchandise value, last ${rangeDays} days.`}
+              info={DEFINITIONS.gmv}
+              table={{
+                filename: `odos-top-stores-${rangeDays}d.csv`,
+                rows: state.topVendors ?? [],
+                columns: [
+                  { header: "Rank", value: (row) => row.rank, numeric: true },
+                  { header: "Store", value: (row) => row.storeName },
+                  { header: "Orders", value: (row) => row.orders, numeric: true },
+                  { header: "GMV (GHS)", value: (row) => row.gmv.toFixed(2), numeric: true },
+                  // Computed here: the backend's avg_order_value can exceed GMV ÷ orders
+                  // (backend follow-up), and an average must agree with the figures beside it.
+                  { header: "Avg order (GHS)", value: (row) => (row.orders > 0 ? row.gmv / row.orders : 0).toFixed(2), numeric: true },
+                ],
+              }}
+            >
+              <RankedBars
+                rows={(state.topVendors ?? []).map((vendor) => ({
+                  id: vendor.storeId,
+                  label: vendor.storeName,
+                  caption: `${vendor.orders} order${vendor.orders === 1 ? "" : "s"}, ${formatCurrency(
+                    Math.round(vendor.orders > 0 ? vendor.gmv / vendor.orders : 0),
+                  )} avg`,
+                  value: vendor.gmv,
+                  valueLabel: formatCurrency(Math.round(vendor.gmv)),
+                }))}
+                emptyMessage="No store has recorded a paid order in this period."
+              />
+            </InsightCard>
+
+            <InsightCard
+              className="xl:col-span-2"
+              title="Revenue by category"
+              description="Which parts of the catalog actually earn, all time."
+              table={{
+                filename: "odos-category-revenue.csv",
+                rows: state.categories ?? [],
+                columns: [
+                  { header: "Category", value: (row) => row.category },
+                  { header: "Orders", value: (row) => row.orders, numeric: true },
+                  { header: "Revenue (GHS)", value: (row) => row.revenue.toFixed(2), numeric: true },
+                  { header: "Avg rating", value: (row) => (row.avgRating > 0 ? row.avgRating.toFixed(1) : ""), numeric: true },
+                ],
+              }}
+            >
+              <BarChart
+                rows={(state.categories ?? []).map((row) => ({
+                  label: row.category,
+                  value: row.revenue,
+                  caption: `${row.orders} order${row.orders === 1 ? "" : "s"}${
+                    row.avgRating > 0 ? `, rated ${row.avgRating.toFixed(1)}` : ""
+                  }`,
+                }))}
+                orientation="horizontal"
+                formatValue={(value) => formatCurrency(Math.round(value))}
+                formatTick={formatCompactGhs}
+                emptyMessage="No category has recorded revenue yet."
+              />
+            </InsightCard>
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-3">
+            <ChartCard
+              title="Catalog health"
+              description="How much of the catalog is sellable right now."
+            >
+              {state.products ? (
+                <StatusBar
+                  totalLabel="products listed"
+                  segments={[
+                    {
+                      label: "In stock",
+                      value: Math.max(
+                        state.products.totalProducts -
+                          state.products.lowStockCount -
+                          state.products.outOfStockCount,
+                        0,
+                      ),
+                      tone: "good",
+                      icon: CheckCircle2,
+                    },
+                    {
+                      label: "Low stock",
+                      value: state.products.lowStockCount,
+                      tone: "warning",
+                      icon: AlertTriangle,
+                    },
+                    {
+                      label: "Out of stock",
+                      value: state.products.outOfStockCount,
+                      tone: "critical",
+                      icon: PackageX,
+                    },
+                  ]}
+                />
+              ) : (
+                <p className="px-2 py-6 text-center text-sm text-textMuted">
+                  Catalog metrics are unavailable right now.
+                </p>
+              )}
+            </ChartCard>
+
+            <InsightCard
+              className="xl:col-span-2"
+              title="Best-selling products"
+              description="By revenue, all time."
+              table={{
+                filename: "odos-best-selling-products.csv",
+                rows: state.products?.topProducts ?? [],
+                columns: [
+                  { header: "Product", value: (row) => row.title },
+                  { header: "Units sold", value: (row) => row.sales, numeric: true },
+                  { header: "Revenue (GHS)", value: (row) => row.revenue.toFixed(2), numeric: true },
+                ],
+              }}
+            >
+              <RankedBars
+                rows={(state.products?.topProducts ?? []).map((product) => ({
+                  id: product.id,
+                  label: product.title,
+                  caption: `${product.sales} sold`,
+                  value: product.revenue,
+                  valueLabel: formatCurrency(Math.round(product.revenue)),
+                }))}
+                emptyMessage="No product has recorded a sale yet."
+              />
+            </InsightCard>
           </div>
         </FindingSection>
-      ) : null}
 
-      {/* ---------------------------------------------------------------- */}
-      {state.promo ? (
-        <FindingSection
-          id="promotions"
-          kicker="Promotions"
-          finding={promoFinding}
-          context={`Vouchers, banners and campaigns, last ${state.promo.days} days.`}
-          action={
-            <Button variant="secondary" onClick={() => navigate("/promo-analytics/full")}>
-              Promo performance
-            </Button>
-          }
-        >
-          <InsightCard
-            title="By channel"
-            description="Views, taps and orders from each kind of promotion."
-            info="Views: times shoppers saw it. Taps: times they opened it. Orders: orders that used it. Rates are taps per view and orders per tap."
-            table={{
-              filename: `odos-promotions-${state.promo.days}d.csv`,
-              rows: state.promo.channels,
-              columns: [
-                { header: "Channel", value: (row) => channelLabel(row.entityType) },
-                { header: "Tracked", value: (row) => row.trackedEntities, numeric: true },
-                { header: "Views", value: (row) => row.impressions, numeric: true },
-                { header: "Taps", value: (row) => row.clicks, numeric: true },
-                { header: "Orders", value: (row) => row.conversions, numeric: true },
-              ],
-            }}
+        {/* ---------------------------------------------------------------- */}
+        {payments || finance ? (
+          <FindingSection
+            id="payments"
+            kicker="Payments and refunds"
+            finding={paymentFinding}
+            context="Payment attempts in the period, and where the money stands overall."
+            action={
+              <Button variant="secondary" onClick={() => navigate("/finance/full")}>
+                Open finance
+              </Button>
+            }
           >
-            <div className="overflow-x-auto px-2">
-              <table className="min-w-full text-[13.5px]">
-                <thead>
-                  <tr className="border-b border-line text-[12.5px] text-textMuted">
-                    <th scope="col" className="py-2 pr-4 text-left font-medium">Channel</th>
-                    <th scope="col" className="px-3 py-2 text-right font-medium">Tracked</th>
-                    <th scope="col" className="px-3 py-2 text-right font-medium">Views</th>
-                    <th scope="col" className="px-3 py-2 text-right font-medium">Taps</th>
-                    <th scope="col" className="px-3 py-2 text-right font-medium">Orders</th>
-                    <th scope="col" className="py-2 pl-3 text-right font-medium">Taps per view</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-lineSoft">
-                  {state.promo.channels.map((channel) => (
-                    <tr key={channel.entityType}>
-                      <td className="py-2 pr-4 text-ink">{channelLabel(channel.entityType)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{channel.trackedEntities}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{channel.impressions}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{channel.clicks}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{channel.conversions}</td>
-                      <td className="py-2 pl-3 text-right tabular-nums">
-                        {channel.impressions > 0 ? formatPercent(channel.clicks / channel.impressions, 1) : "–"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-3 text-[13px] text-ink2">
-                {state.promo.totalRedemptions} redemption{state.promo.totalRedemptions === 1 ? "" : "s"},{" "}
-                {formatCurrency(Math.round(state.promo.totalDiscountGiven))} given in discounts.
-                {topPromo ? ` Most seen: ${topPromo.entityLabel} (${topPromo.impressions} views).` : ""}
-              </p>
+            <div className="grid gap-4 xl:grid-cols-3">
+              {payments ? (
+                <InsightCard
+                  title="Payment attempts"
+                  description={`${payments.total} attempts in the last ${rangeDays} days, by outcome.`}
+                  info={DEFINITIONS.failure}
+                  table={{
+                    filename: `odos-payment-outcomes-${rangeDays}d.csv`,
+                    rows: payments.byStatus,
+                    columns: [
+                      { header: "Outcome", value: (row) => labelForStatus(row.status) },
+                      { header: "Attempts", value: (row) => row.count, numeric: true },
+                      { header: "Amount (GHS)", value: (row) => row.amount.toFixed(2), numeric: true },
+                    ],
+                  }}
+                >
+                  <RankedBars
+                    rows={payments.byStatus.map((row) => ({
+                      id: row.status,
+                      label: labelForStatus(row.status),
+                      caption: formatCurrency(Math.round(row.amount)),
+                      value: row.count,
+                      valueLabel: String(row.count),
+                    }))}
+                    emptyMessage="No payment attempts in this period."
+                  />
+                </InsightCard>
+              ) : null}
+              {finance ? (
+                <div className={payments ? "kpi-strip xl:col-span-2" : "kpi-strip xl:col-span-3"}>
+                  <TrendStat label="Held for vendors" info="Money owed to vendors that has not been paid out yet." value={formatCurrency(Math.round(finance.vendorLiabilityBalance))} />
+                  <TrendStat label="Refunded" info="All money sent back to customers, all time." value={formatCurrency(Math.round(finance.refundedTotal))} />
+                  <TrendStat label="Paid out to vendors" info="Withdrawals transferred to vendors, all time." value={formatCurrency(Math.round(finance.totalPayoutsSent))} />
+                  <TrendStat label="Payouts waiting" info="Withdrawal requests not yet transferred (pending plus approved)." value={formatCurrency(Math.round(finance.pendingWithdrawalTotal + finance.approvedWithdrawalTotal))} />
+                  <TrendStat label="Processor fees" info="Fees the payment provider kept, all time." value={formatCurrency(Math.round(finance.processorFeeTotal))} />
+                  <TrendStat label="Balance" info="Money ODOS currently holds across all accounts in the platform ledger." value={formatCurrency(Math.round(finance.currentBalance))} />
+                </div>
+              ) : null}
             </div>
-          </InsightCard>
-        </FindingSection>
-      ) : null}
+          </FindingSection>
+        ) : null}
+
+        {/* ---------------------------------------------------------------- */}
+        {state.promo ? (
+          <FindingSection
+            id="promotions"
+            kicker="Promotions"
+            finding={promoFinding}
+            context={`Vouchers, banners and campaigns, last ${state.promo.days} days.`}
+            action={
+              <Button variant="secondary" onClick={() => navigate("/promo-analytics/full")}>
+                Promo performance
+              </Button>
+            }
+          >
+            <InsightCard
+              title="By channel"
+              description="Views, taps and orders from each kind of promotion."
+              info="Views: times shoppers saw it. Taps: times they opened it. Orders: orders that used it. Rates are taps per view and orders per tap."
+              table={{
+                filename: `odos-promotions-${state.promo.days}d.csv`,
+                rows: state.promo.channels,
+                columns: [
+                  { header: "Channel", value: (row) => channelLabel(row.entityType) },
+                  { header: "Tracked", value: (row) => row.trackedEntities, numeric: true },
+                  { header: "Views", value: (row) => row.impressions, numeric: true },
+                  { header: "Taps", value: (row) => row.clicks, numeric: true },
+                  { header: "Orders", value: (row) => row.conversions, numeric: true },
+                ],
+              }}
+            >
+              <div className="overflow-x-auto px-2">
+                <table className="min-w-full text-[13.5px]">
+                  <thead>
+                    <tr className="border-b border-line text-[12.5px] text-textMuted">
+                      <th scope="col" className="py-2 pr-4 text-left font-medium">Channel</th>
+                      <th scope="col" className="px-3 py-2 text-right font-medium">Tracked</th>
+                      <th scope="col" className="px-3 py-2 text-right font-medium">Views</th>
+                      <th scope="col" className="px-3 py-2 text-right font-medium">Taps</th>
+                      <th scope="col" className="px-3 py-2 text-right font-medium">Orders</th>
+                      <th scope="col" className="py-2 pl-3 text-right font-medium">Taps per view</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-lineSoft">
+                    {state.promo.channels.map((channel) => (
+                      <tr key={channel.entityType}>
+                        <td className="py-2 pr-4 text-ink">{channelLabel(channel.entityType)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{channel.trackedEntities}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{channel.impressions}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{channel.clicks}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{channel.conversions}</td>
+                        <td className="py-2 pl-3 text-right tabular-nums">
+                          {channel.impressions > 0 ? formatPercent(channel.clicks / channel.impressions, 1) : "–"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-3 text-[13px] text-ink2">
+                  {state.promo.totalRedemptions} redemption{state.promo.totalRedemptions === 1 ? "" : "s"},{" "}
+                  {formatCurrency(Math.round(state.promo.totalDiscountGiven))} given in discounts.
+                  {topPromo ? ` Most seen: ${topPromo.entityLabel} (${topPromo.impressions} views).` : ""}
+                </p>
+              </div>
+            </InsightCard>
+          </FindingSection>
+        ) : null}
+
+      </UpdatingRegion>
 
       <SectionCard
         compact

@@ -56,6 +56,11 @@ export const ADMIN_ACTIONS = {
     anyOf: ["guides.manage"],
     reason: "Adding, editing or removing guide videos needs the Manage guides permission.",
   },
+  resourcesManage: {
+    anyOf: ["resources.manage"],
+    reason:
+      "Creating, editing, publishing or arranging Resources needs the Manage resources permission. You can still look around.",
+  },
   homepageEditDraft: {
     anyOf: ["promotions.update"],
     reason: "Editing the homepage draft needs the Update promotions permission.",

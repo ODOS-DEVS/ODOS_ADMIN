@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Landmark,
   LayoutDashboard,
+  Library,
   Mail,
   Megaphone,
   MessageSquareMore,
@@ -40,6 +41,8 @@ export type NavItem = {
   label: string;
   icon: LucideIcon;
   badgeKey?: keyof OpsQueueBadges;
+  /** Path prefixes under `to` that have their own entry; this one is not highlighted there. */
+  inactiveUnder?: string[];
 };
 
 export type NavGroup = {
@@ -143,7 +146,16 @@ export const navGroups: NavGroup[] = [
       { to: "/negotiations/full", label: "Negotiations", icon: Handshake },
       { to: "/flash-sale-events/full", label: "Flash sale events", icon: Zap },
       { to: "/promo-analytics/full", label: "Promo performance", icon: BarChart3 },
-      { to: "/guide-videos", label: "Guide videos", icon: Video },
+    ],
+  },
+  {
+    // Resources: the public Explore & Learn hub, and the guided videos it
+    // shares with the mobile app. Two entries so a role with only the guides
+    // permission still finds its videos.
+    label: "Resources",
+    items: [
+      { to: "/resources", label: "Resources", icon: Library, inactiveUnder: ["/resources/guided-videos"] },
+      { to: "/resources/guided-videos", label: "Guided videos", icon: Video },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LogOut, X } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -45,6 +45,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   useDrawerDismiss(isOpen, onClose);
   const { adminUser, logout } = useAdminAuth();
   const { canAccessRoute } = useAdminPermissions();
+  const { pathname } = useLocation();
   const { badges } = useOpsQueueBadges();
   const [navQuery, setNavQuery] = useState("");
   const environment = resolveEnvironment();
@@ -123,20 +124,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const badge = item.badgeKey ? badges[item.badgeKey] : 0;
+                  // A parent entry whose sub-path has its own entry (Resources /
+                  // Guided videos) stops highlighting there, so only one is lit.
+                  const yieldsHere = Boolean(item.inactiveUnder?.some((prefix) => pathname.startsWith(prefix)));
                   return (
                     <NavLink
                       key={item.to + item.label}
                       to={item.to}
                       onClick={onClose}
-                      className={({ isActive }) =>
-                        `group relative flex min-h-[34px] items-center gap-2.5 rounded-control px-2.5 py-1.5 text-sm transition-colors duration-100 max-lg:min-h-11 ${
+                      className={({ isActive: matched }) => {
+                        const isActive = matched && !yieldsHere;
+                        return `group relative flex min-h-[34px] items-center gap-2.5 rounded-control px-2.5 py-1.5 text-sm transition-colors duration-100 max-lg:min-h-11 ${
                           isActive
                             ? "bg-navSelected font-medium text-ink before:absolute before:left-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-accent"
                             : "text-ink2 hover:bg-navHover hover:text-ink"
-                        }`
-                      }
+                        }`;
+                      }}
                     >
-                      {({ isActive }) => (
+                      {({ isActive: matched }) => {
+                        const isActive = matched && !yieldsHere;
+                        return (
                         <>
                           <Icon
                             className={`size-4 shrink-0 ${isActive ? "text-ink" : "text-textMuted group-hover:text-ink2"}`}
@@ -154,7 +161,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                             </span>
                           ) : null}
                         </>
-                      )}
+                        );
+                      }}
                     </NavLink>
                   );
                 })}

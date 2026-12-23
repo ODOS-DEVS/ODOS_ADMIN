@@ -1,5 +1,5 @@
-import { BarChart3, MousePointerClick, Percent, Ticket } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { BarChart3, Loader2, MousePointerClick, Percent, Ticket } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   getPromoAnalyticsLeaderboard,
@@ -13,6 +13,7 @@ import {
 } from "@/api/promoAnalyticsApi";
 import { AdminPageIntro } from "@/components/admin/PageIntro";
 import { AnalyticsSkeleton } from "@/components/analytics/AnalyticsUi";
+import { UpdatingRegion } from "@/components/charts/ChartCard";
 import { MiniBarTrend } from "@/components/analytics/MarketplaceAnalyticsUi";
 import { DataTable } from "@/components/tables/DataTable";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -57,8 +58,13 @@ export function FullPromoAnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const ticket = useRef(0);
+
+  // Switching the period or channel keeps the current figures on screen,
+  // dimmed, until the new ones arrive; only the first visit shows a skeleton.
   const load = useCallback(async () => {
     if (!token) return;
+    const current = ++ticket.current;
     setIsLoading(true);
     setError(null);
     try {
@@ -67,11 +73,13 @@ export function FullPromoAnalyticsPage() {
         getPromoAnalyticsTimeseries(token, { entityType, days }),
         getPromoAnalyticsLeaderboard(token, { entityType, days, limit: 10 }),
       ]);
+      if (current !== ticket.current) return;
       setState({ overview, timeseries, leaderboard });
     } catch (err) {
+      if (current !== ticket.current) return;
       setError(err instanceof Error ? err.message : "Failed to load promo analytics");
     } finally {
-      setIsLoading(false);
+      if (current === ticket.current) setIsLoading(false);
     }
   }, [days, entityType, token]);
 
@@ -157,7 +165,10 @@ export function FullPromoAnalyticsPage() {
           </button>
         ))}
 
-        <span className="ml-auto text-sm text-muted">Last</span>
+        <span className="ml-auto inline-flex items-center gap-2 text-sm text-muted">
+          {isLoading && state ? <Loader2 className="size-3.5 animate-spin" aria-label="Updating" /> : null}
+          Last
+        </span>
         {RANGES.map((range) => (
           <button
             key={range}
@@ -176,10 +187,18 @@ export function FullPromoAnalyticsPage() {
 
       {isLoading && !state ? (
         <AnalyticsSkeleton />
-      ) : error ? (
+      ) : error && !state ? (
         <ErrorState description={error} onRetry={() => void load()} />
       ) : state ? (
-        <>
+        <UpdatingRegion busy={isLoading} className="flex flex-col gap-5">
+          {error ? (
+            <p role="alert" className="text-[13px] text-danger-text">
+              {error}.{" "}
+              <button type="button" onClick={() => void load()} className="underline underline-offset-4">
+                Try again
+              </button>
+            </p>
+          ) : null}
           <div className="kpi-strip">
             <StatCard
               label="Views"
@@ -243,7 +262,7 @@ export function FullPromoAnalyticsPage() {
               </p>
             )}
           </SectionCard>
-        </>
+        </UpdatingRegion>
       ) : null}
     </div>
   );

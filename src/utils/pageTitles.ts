@@ -30,6 +30,9 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/roles")) return "Roles & permissions";
   if (pathname.startsWith("/analytics-dashboard")) return "Analytics dashboard";
   if (pathname.startsWith("/delivery-ops")) return "Delivery operations";
+  if (pathname.startsWith("/resources/guided-videos")) return "Guided videos";
+  if (pathname.startsWith("/resources")) return "Resources";
+  if (pathname.startsWith("/guide-videos")) return "Guided videos";
   if (pathname.startsWith("/users")) return "Users";
   if (pathname.startsWith("/orders")) return "Orders";
 

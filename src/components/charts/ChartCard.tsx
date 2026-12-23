@@ -1,5 +1,36 @@
 import clsx from "clsx";
+import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+
+/**
+ * Wraps the part of a page that follows a period control. While a new period
+ * loads, the old figures stay in place, slightly dimmed, so switching never
+ * blanks the page or moves the scroll position.
+ */
+export function UpdatingRegion({
+  busy,
+  children,
+  className,
+  as: Tag = "div",
+}: {
+  busy: boolean;
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section";
+}) {
+  return (
+    <Tag
+      aria-busy={busy || undefined}
+      className={clsx(
+        "transition-opacity duration-200 motion-reduce:transition-none",
+        busy && "opacity-60",
+        className,
+      )}
+    >
+      {children}
+    </Tag>
+  );
+}
 
 /**
  * The frame every chart sits in: title, optional control, optional legend row,
@@ -83,35 +114,41 @@ export function RangeControl<T extends string | number>({
   value,
   onChange,
   ariaLabel,
+  pending = false,
 }: {
   options: Array<{ value: T; label: string }>;
   value: T;
   onChange: (value: T) => void;
   ariaLabel: string;
+  /** Shows a small spinner beside the control while the new period loads. */
+  pending?: boolean;
 }) {
   return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className="inline-flex h-7 items-center gap-0.5 rounded-control bg-navHover p-0.5"
-    >
-      {options.map((option) => (
-        <button
-          key={String(option.value)}
-          type="button"
-          onClick={() => onChange(option.value)}
-          aria-pressed={option.value === value}
-          className={clsx(
-            "h-6 rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
-            option.value === value
-              ? "bg-surface text-ink shadow-[0_0_0_1px_theme(colors.line)]"
-              : "text-textMuted hover:text-ink",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
+    <div className="inline-flex items-center gap-2">
+      {pending ? <Loader2 className="size-3.5 animate-spin text-textMuted" aria-label="Updating" /> : null}
+      <div
+        role="group"
+        aria-label={ariaLabel}
+        className="inline-flex h-7 items-center gap-0.5 rounded-control bg-navHover p-0.5"
+      >
+        {options.map((option) => (
+          <button
+            key={String(option.value)}
+            type="button"
+            onClick={() => onChange(option.value)}
+            aria-pressed={option.value === value}
+            className={clsx(
+              "h-6 rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
+              option.value === value
+                ? "bg-surface text-ink shadow-[0_0_0_1px_theme(colors.line)]"
+                : "text-textMuted hover:text-ink",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
