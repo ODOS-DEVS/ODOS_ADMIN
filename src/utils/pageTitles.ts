@@ -31,6 +31,7 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/delivery/riders")) return "Riders";
   if (pathname.startsWith("/delivery/vendors")) return "Vendor fleets";
   if (pathname.startsWith("/delivery/zones")) return "Zones & pricing";
+  if (pathname.startsWith("/delivery/payouts")) return "Rider payouts";
   if (pathname.startsWith("/delivery")) return "Delivery";
   if (pathname.startsWith("/orders/delivery-ops")) return "Order pipeline";
   if (pathname.startsWith("/services")) return "Service marketplace";

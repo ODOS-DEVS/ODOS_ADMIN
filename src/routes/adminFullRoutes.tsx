@@ -152,6 +152,9 @@ const VendorFleetsPage = lazy(() =>
 const ZonesPage = lazy(() =>
   import("@/pages/delivery/ZonesPage").then((module) => ({ default: module.ZonesPage })),
 );
+const RiderPayoutsPage = lazy(() =>
+  import("@/pages/delivery/RiderPayoutsPage").then((module) => ({ default: module.RiderPayoutsPage })),
+);
 
 export function AdminFullRoutes() {
   return (
@@ -169,6 +172,7 @@ export function AdminFullRoutes() {
         <Route path="riders/applications" element={<RiderApplicationsPage />} />
         <Route path="vendors" element={<VendorFleetsPage />} />
         <Route path="zones" element={<ZonesPage />} />
+        <Route path="payouts" element={<RiderPayoutsPage />} />
       </Route>
       <Route path="/delivery/deliveries/:deliveryId" element={<DeliveryDetailPage />} />
       <Route path="/delivery/riders/:courierId" element={<RiderDetailPage />} />

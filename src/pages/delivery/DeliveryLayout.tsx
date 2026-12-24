@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { NavLink, Navigate, Outlet, useOutletContext } from "react-router-dom";
+import { NavLink, Navigate, Outlet, useLocation, useOutletContext } from "react-router-dom";
 
-import { getDeliveryOverview } from "@/api/deliveryAdminApi";
+import { getDeliveryOverview, getPendingRiderPayoutCount } from "@/api/deliveryAdminApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
 import { DeliveryAccessNotice } from "@/components/delivery/DeliveryUi";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -23,6 +23,9 @@ export type DeliveryOutletContext = {
   overviewError: string | null;
   overviewLoading: boolean;
   refreshOverview: () => Promise<void>;
+  /** Rider payouts waiting for a decision; null until known or without payouts access. */
+  pendingPayouts: number | null;
+  refreshPendingPayouts: () => Promise<void>;
 };
 
 export function useDeliveryOutlet() {
@@ -33,8 +36,14 @@ const OVERVIEW_POLL_MS = 30_000;
 
 export function DeliveryLayout() {
   const { token } = useAdminAuth();
-  const { can, deniedReason } = useAdminPermissions();
+  const { pathname } = useLocation();
+  const { can, canAccessRoute, deniedReason } = useAdminPermissions();
   const canView = can("delivery.view");
+  // Rider payouts are money, so they follow the payouts permissions rather than
+  // the delivery ones: finance can reach this tab without seeing deliveries.
+  const canPayouts = canAccessRoute("/delivery/payouts");
+  const onPayouts = pathname.startsWith("/delivery/payouts");
+  const [pendingPayouts, setPendingPayouts] = useState<number | null>(null);
   const [overview, setOverview] = useState<DeliveryOverview | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
@@ -51,20 +60,37 @@ export function DeliveryLayout() {
     }
   }, [canView, token]);
 
+  const refreshPendingPayouts = useCallback(async () => {
+    if (!token || !canPayouts) return;
+    try {
+      setPendingPayouts(await getPendingRiderPayoutCount(token));
+    } catch {
+      // Only a badge; the payouts tab shows its own error.
+    }
+  }, [canPayouts, token]);
+
   useEffect(() => {
     void refreshOverview();
   }, [refreshOverview]);
 
+  useEffect(() => {
+    void refreshPendingPayouts();
+  }, [refreshPendingPayouts]);
+
   usePolling(() => void refreshOverview(), OVERVIEW_POLL_MS, canView);
+  usePolling(() => void refreshPendingPayouts(), OVERVIEW_POLL_MS, canPayouts);
 
   const pending = overview?.pendingApplications ?? 0;
-  const tabs = [
+  const deliveryTabs = [
     { to: "/delivery/overview", label: "Overview" },
     { to: "/delivery/deliveries", label: "Deliveries", count: overview?.awaitingRider || undefined, countLabel: "waiting for a rider" },
     { to: "/delivery/riders", label: "Riders", count: pending || undefined, countLabel: "applications waiting" },
     { to: "/delivery/vendors", label: "Vendor fleets" },
     { to: "/delivery/zones", label: "Zones & pricing" },
   ];
+  const payoutsTab = { to: "/delivery/payouts", label: "Rider payouts", count: pendingPayouts || undefined, countLabel: "payouts waiting" };
+  const tabs = [...(canView || !canPayouts ? deliveryTabs : []), ...(canPayouts ? [payoutsTab] : [])];
+  const canSeeThisTab = onPayouts ? canPayouts : canView;
 
   return (
     <div className="space-y-4">
@@ -109,21 +135,39 @@ export function DeliveryLayout() {
         </div>
       </nav>
 
-      {canView ? (
+      {canSeeThisTab ? (
         <Suspense fallback={<AdminPageSkeleton blocks={2} />}>
           <Outlet
-            context={{ overview, overviewError, overviewLoading, refreshOverview } satisfies DeliveryOutletContext}
+            context={
+              {
+                overview,
+                overviewError,
+                overviewLoading,
+                refreshOverview,
+                pendingPayouts,
+                refreshPendingPayouts,
+              } satisfies DeliveryOutletContext
+            }
           />
         </Suspense>
       ) : (
-        <DeliveryAccessNotice reason={deniedReason("deliveryView") ?? "You need the View deliveries permission."} />
+        <DeliveryAccessNotice
+          reason={
+            onPayouts
+              ? "Rider payouts need the View payouts permission."
+              : deniedReason("deliveryView") ?? "You need the View deliveries permission."
+          }
+        />
       )}
     </div>
   );
 }
 
 export function DeliveryIndexRedirect() {
-  return <Navigate to="/delivery/overview" replace />;
+  const { can, canAccessRoute } = useAdminPermissions();
+  // Someone who only handles money lands on the one tab they can use.
+  const payoutsOnly = !can("delivery.view") && canAccessRoute("/delivery/payouts");
+  return <Navigate to={payoutsOnly ? "/delivery/payouts" : "/delivery/overview"} replace />;
 }
 
 export default DeliveryLayout;
