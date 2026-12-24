@@ -129,10 +129,10 @@ export function FullDeliveryOpsPage() {
     <div className="space-y-5">
       <AdminFullHeader
         eyebrow="Delivery"
-        title="Delivery operations"
+        title="Order pipeline"
         description="Orders still in fulfilment, longest in their current stage first. Refreshes every 20 seconds."
-        backRoute="/orders/full"
-        backLabel="Orders list"
+        backRoute="/delivery/overview"
+        backLabel="Delivery overview"
         onRefresh={() => void load(true)}
         refreshing={isLoading}
       />

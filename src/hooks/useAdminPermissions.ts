@@ -131,6 +131,8 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/promo-analytics": "promotions",
   "/orders": "orders",
   "/delivery-settings": "delivery",
+  // The Delivery area (overview, deliveries, riders, fleets, zones).
+  "/delivery": "delivery",
   "/guide-videos": "guides",
   // The Resources hub. Its Guided videos tab keeps the guides permission it
   // always had (longest prefix wins), so a role with guides but not resources

@@ -115,6 +115,44 @@ const UserDetailPage = lazy(() =>
   import("@/pages/UserDetailPage").then((module) => ({ default: module.UserDetailPage })),
 );
 
+// The Delivery area: one shell (header + tabs) around the five list pages;
+// detail pages sit outside it with their own back-link header.
+const DeliveryLayout = lazy(() =>
+  import("@/pages/delivery/DeliveryLayout").then((module) => ({ default: module.DeliveryLayout })),
+);
+const DeliveryIndexRedirect = lazy(() =>
+  import("@/pages/delivery/DeliveryLayout").then((module) => ({ default: module.DeliveryIndexRedirect })),
+);
+const DeliveryOverviewPage = lazy(() =>
+  import("@/pages/delivery/DeliveryOverviewPage").then((module) => ({ default: module.DeliveryOverviewPage })),
+);
+const DeliveriesPage = lazy(() =>
+  import("@/pages/delivery/DeliveriesPage").then((module) => ({ default: module.DeliveriesPage })),
+);
+const DeliveryDetailPage = lazy(() =>
+  import("@/pages/delivery/DeliveryDetailPage").then((module) => ({ default: module.DeliveryDetailPage })),
+);
+const RidersPage = lazy(() =>
+  import("@/pages/delivery/RidersPage").then((module) => ({ default: module.RidersPage })),
+);
+const RiderApplicationsPage = lazy(() =>
+  import("@/pages/delivery/RidersPage").then((module) => ({ default: module.RiderApplicationsPage })),
+);
+const RiderDetailPage = lazy(() =>
+  import("@/pages/delivery/RiderDetailPage").then((module) => ({ default: module.RiderDetailPage })),
+);
+const RiderApplicationDetailPage = lazy(() =>
+  import("@/pages/delivery/RiderApplicationDetailPage").then((module) => ({
+    default: module.RiderApplicationDetailPage,
+  })),
+);
+const VendorFleetsPage = lazy(() =>
+  import("@/pages/delivery/VendorFleetsPage").then((module) => ({ default: module.VendorFleetsPage })),
+);
+const ZonesPage = lazy(() =>
+  import("@/pages/delivery/ZonesPage").then((module) => ({ default: module.ZonesPage })),
+);
+
 export function AdminFullRoutes() {
   return (
     <>
@@ -123,6 +161,18 @@ export function AdminFullRoutes() {
       <Route path="/users/full/:userId" element={<UserDetailPage />} />
       <Route path="/orders/full" element={<FullOrdersPage />} />
       <Route path="/orders/delivery-ops" element={<FullDeliveryOpsPage />} />
+      <Route path="/delivery" element={<DeliveryLayout />}>
+        <Route index element={<DeliveryIndexRedirect />} />
+        <Route path="overview" element={<DeliveryOverviewPage />} />
+        <Route path="deliveries" element={<DeliveriesPage />} />
+        <Route path="riders" element={<RidersPage />} />
+        <Route path="riders/applications" element={<RiderApplicationsPage />} />
+        <Route path="vendors" element={<VendorFleetsPage />} />
+        <Route path="zones" element={<ZonesPage />} />
+      </Route>
+      <Route path="/delivery/deliveries/:deliveryId" element={<DeliveryDetailPage />} />
+      <Route path="/delivery/riders/:courierId" element={<RiderDetailPage />} />
+      <Route path="/delivery/applications/:applicationId" element={<RiderApplicationDetailPage />} />
       <Route path="/orders/full/:orderId" element={<OrderDetailPage />} />
       <Route path="/vendors/full" element={<FullVendorsPage />} />
       <Route path="/vendors/full/:vendorId" element={<VendorDetailPage />} />

@@ -3,6 +3,11 @@ import {
   BanknoteArrowDown,
   BarChart3,
   Bell,
+  Bike,
+  Gauge,
+  MapPinned,
+  Receipt,
+  Route,
   Boxes,
   Handshake,
   FolderKanban,
@@ -99,7 +104,20 @@ export const navGroups: NavGroup[] = [
         icon: Wallet,
         badgeKey: "pendingWithdrawals",
       },
-      { to: "/delivery-settings", label: "Delivery", icon: Truck },
+    ],
+  },
+  {
+    // Delivery sits right under Commerce: it is the other place where work
+    // waits (deliveries with no rider, riders waiting for approval).
+    label: "Delivery",
+    items: [
+      { to: "/delivery/overview", label: "Delivery overview", icon: Gauge },
+      { to: "/delivery/deliveries", label: "Deliveries", icon: Truck },
+      { to: "/delivery/riders", label: "Riders", icon: Bike },
+      { to: "/delivery/vendors", label: "Vendor fleets", icon: Store },
+      { to: "/delivery/zones", label: "Zones & pricing", icon: MapPinned },
+      { to: "/orders/delivery-ops", label: "Order pipeline", icon: Route },
+      { to: "/delivery-settings", label: "Shopper delivery fees", icon: Receipt },
     ],
   },
   {

@@ -22,7 +22,17 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/returns/full")) return "Returns";
   if (pathname.startsWith("/reviews/full")) return "Reviews";
   if (pathname.startsWith("/notifications/full")) return "Notifications";
-  if (pathname.startsWith("/delivery-settings")) return "Delivery";
+  if (pathname.startsWith("/delivery-settings")) return "Shopper delivery fees";
+  if (pathname.startsWith("/delivery/deliveries/")) return "Delivery detail";
+  if (pathname.startsWith("/delivery/deliveries")) return "Deliveries";
+  if (pathname.startsWith("/delivery/riders/applications")) return "Rider applications";
+  if (pathname.startsWith("/delivery/applications/")) return "Rider application";
+  if (pathname.startsWith("/delivery/riders/")) return "Rider profile";
+  if (pathname.startsWith("/delivery/riders")) return "Riders";
+  if (pathname.startsWith("/delivery/vendors")) return "Vendor fleets";
+  if (pathname.startsWith("/delivery/zones")) return "Zones & pricing";
+  if (pathname.startsWith("/delivery")) return "Delivery";
+  if (pathname.startsWith("/orders/delivery-ops")) return "Order pipeline";
   if (pathname.startsWith("/services")) return "Service marketplace";
   if (pathname.startsWith("/merchandising-campaigns")) return "Campaigns";
   if (pathname.startsWith("/promo-analytics")) return "Promo performance";
