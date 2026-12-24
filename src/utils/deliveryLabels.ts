@@ -3,7 +3,9 @@ import type {
   DeliveryFleet,
   DeliveryStatus,
   DeliveryStatusGroup,
+  MomoNetwork,
   RiderApplicationStatus,
+  RiderPayoutStatus,
   VendorDeliveryMode,
 } from "@/types/delivery";
 
@@ -162,6 +164,21 @@ const EVENT_LABELS: Record<string, string> = {
   cancel: "Delivery cancelled",
   admin_cancel: "Cancelled by an admin",
   dispute: "Delivery disputed",
+  verify_pickup: "Store's code accepted, rider has the package",
+  pickup_verified: "Store's code accepted, rider has the package",
+  verify_dropoff: "Customer's code accepted, delivered",
+  dropoff_verified: "Customer's code accepted, delivered",
+  wrong_code: "Wrong code typed",
+  code_wrong: "Wrong code typed",
+  code_locked: "Code locked after too many wrong tries",
+  code_reset: "New code made by an admin",
+  reset_code: "New code made by an admin",
+  dropoff_photo: "Rider left a drop-off photo",
+  pay_missing: "No rider pay: no zone covered this delivery",
+  rider_credited: "Rider's wallet credited",
+  delivery_settlement: "Rider's wallet credited",
+  offer_declined: "A rider declined the offer",
+  decline_offer: "A rider declined the offer",
 };
 
 export function deliveryEventLabel(kind: string): string {
@@ -264,6 +281,42 @@ const VEHICLE_LABELS: Record<string, string> = {
 export function vehicleLabel(value: string | null | undefined): string {
   if (!value) return "Not given";
   return VEHICLE_LABELS[value.toLowerCase()] ?? humanize(value);
+}
+
+/* ---------- Handover codes and rider payouts ---------- */
+
+export const HANDOVER_CODE_LABELS = {
+  pickup: { title: "Pickup code", holder: "the store", short: "Pickup" },
+  dropoff: { title: "Drop-off code", holder: "the customer", short: "Drop-off" },
+} as const;
+
+export const PAYOUT_STATUS_META: Record<RiderPayoutStatus, { label: string; tone: StateTone }> = {
+  pending: { label: "Waiting for review", tone: "warning" },
+  approved: { label: "Approved, not paid yet", tone: "info" },
+  paid: { label: "Paid", tone: "success" },
+  rejected: { label: "Rejected", tone: "neutral" },
+};
+
+export const MOMO_NETWORK_LABELS: Record<MomoNetwork, string> = {
+  mtn: "MTN MoMo",
+  telecel: "Telecel Cash",
+  airteltigo: "AirtelTigo Money",
+};
+
+/** The network's name, or what the API sent if it isn't one we know. */
+export function momoNetworkLabel(network: MomoNetwork | null, raw?: string | null): string {
+  if (network) return MOMO_NETWORK_LABELS[network];
+  return raw ? humanize(raw) : "Network not given";
+}
+
+/** "024 555 6677" for a local 10-digit number; anything else as sent. */
+export function formatPhone(value: string | null | undefined): string {
+  if (!value) return "—";
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 10 && digits.startsWith("0")) {
+    return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+  }
+  return value;
 }
 
 /* ---------- Numbers ---------- */

@@ -52,6 +52,8 @@ export type DeliveryRiderRef = {
 
 export type DeliveryOverview = {
   awaitingRider: number;
+  /** Delivered deliveries whose rider got no pay because no zone covered them. */
+  payMissingCount: number;
   inProgress: number;
   deliveredToday: number;
   failedToday: number;
@@ -127,7 +129,7 @@ export type DeliveryDetail = DeliveryListItem & {
   events: DeliveryEventEntry[];
   offers: DeliveryOfferEntry[];
   allowedActions: DeliveryAction[];
-};
+} & DeliveryDetailStage2;
 
 export type RiderListItem = {
   courierId: string;
@@ -250,4 +252,68 @@ export type DeliveryQuote = {
   distanceKm: number | null;
   riderPayAmount: number | null;
   riderPayBreakdown: RiderPayBreakdown | null;
+};
+
+/* ---------- Stage 2: handover codes, settlement, rider payouts ---------- */
+
+/** Which of a delivery's two handover codes: the store's or the customer's. */
+export type HandoverCode = "pickup" | "dropoff";
+
+/** How one handover code has gone: wrong tries, whether it locked, when it was accepted. */
+export type HandoverCodeProof = {
+  /** When the rider typed the right code. Null until then. */
+  verifiedAt: string | null;
+  wrongAttempts: number;
+  /** Null when the API didn't say. */
+  attemptsLeft: number | null;
+  locked: boolean;
+};
+
+export type DeliveryProof = {
+  pickup: HandoverCodeProof;
+  dropoff: HandoverCodeProof;
+  /** Photo the rider took when the customer couldn't be reached. */
+  dropoffPhotoUrl: string | null;
+  dropoffPhotoAt: string | null;
+};
+
+export type DeliverySettlement = {
+  /** True once the rider's ODOS wallet has been credited for this delivery. */
+  riderCredited: boolean;
+  /** What was credited, when it was. */
+  amount: number | null;
+  creditedAt: string | null;
+};
+
+export type DeliveryDetailStage2 = {
+  proof: DeliveryProof;
+  settlement: DeliverySettlement;
+  /** No pay zone covered this delivery, so the rider got nothing for it. */
+  payMissing: boolean;
+};
+
+export type RiderPayoutStatus = "pending" | "approved" | "paid" | "rejected";
+
+export type MomoNetwork = "mtn" | "telecel" | "airteltigo";
+
+export type RiderPayout = {
+  id: string;
+  courierId: string | null;
+  riderName: string;
+  riderPhone: string | null;
+  amount: number;
+  momoNumber: string | null;
+  /** Null when the API sent a network this admin doesn't know. */
+  network: MomoNetwork | null;
+  networkRaw: string | null;
+  status: RiderPayoutStatus;
+  note: string | null;
+  rejectionReason: string | null;
+  paidReference: string | null;
+  requestedAt: string;
+  reviewedAt: string | null;
+  reviewedByName: string | null;
+  paidAt: string | null;
+  /** The rider's wallet when the list was loaded, if the API sends it. */
+  walletAvailableBalance: number | null;
 };

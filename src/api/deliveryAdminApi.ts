@@ -1,6 +1,7 @@
 import { requestJson } from "@/api/client";
 import type {
   DeliveryAction,
+  DeliveryDetailStage2,
   DeliveryDetail,
   DeliveryEventEntry,
   DeliveryFleet,
@@ -12,6 +13,9 @@ import type {
   DeliveryStatusGroup,
   DeliveryZone,
   DeliveryZoneInput,
+  HandoverCode,
+  HandoverCodeProof,
+  MomoNetwork,
   NamedRef,
   RiderApplicationDetail,
   RiderApplicationListItem,
@@ -19,6 +23,8 @@ import type {
   RiderDetail,
   RiderListItem,
   RiderPayBreakdown,
+  RiderPayout,
+  RiderPayoutStatus,
   RiderStatus,
   VendorDeliveryMode,
   VendorFleetItem,
@@ -62,6 +68,7 @@ type BackendOverview = {
   avg_minutes_to_pickup_today?: number | null;
   on_time_rate_7d?: number | null;
   late_now?: number | null;
+  pay_missing_count?: number | null;
 };
 
 type BackendDeliveryListItem = {
@@ -115,7 +122,52 @@ type BackendDeliveryOffer = {
   closed_reason?: string | null;
 };
 
-type BackendDeliveryDetail = BackendDeliveryListItem & {
+/** One handover code, when the API nests it (`proof.pickup`). */
+type BackendCodeProof = {
+  verified_at?: string | null;
+  wrong_attempts?: number | null;
+  attempts?: number | null;
+  attempts_left?: number | null;
+  locked?: boolean | null;
+  locked_at?: string | null;
+} | null;
+
+/**
+ * Stage-2 proof block. Read both nested (`proof.pickup.locked`) and flat
+ * (`proof.pickup_locked`, or the same keys on the delivery itself) so either
+ * serialisation works.
+ */
+type BackendProof = {
+  pickup?: BackendCodeProof;
+  dropoff?: BackendCodeProof;
+  pickup_verified_at?: string | null;
+  dropoff_verified_at?: string | null;
+  pickup_wrong_attempts?: number | null;
+  dropoff_wrong_attempts?: number | null;
+  pickup_attempts_left?: number | null;
+  dropoff_attempts_left?: number | null;
+  pickup_locked?: boolean | null;
+  dropoff_locked?: boolean | null;
+  dropoff_photo_url?: string | null;
+  dropoff_photo_at?: string | null;
+} | null;
+
+type BackendSettlement = {
+  rider_credited?: boolean | null;
+  amount?: Money;
+  rider_credited_amount?: Money;
+  credited_at?: string | null;
+  rider_credited_at?: string | null;
+} | null;
+
+type BackendDeliveryDetail = BackendDeliveryListItem & BackendProof & {
+  proof?: BackendProof;
+  code_attempts_left?: { pickup?: number | null; dropoff?: number | null } | null;
+  settlement?: BackendSettlement;
+  rider_credited?: boolean | null;
+  rider_credited_amount?: Money;
+  rider_credited_at?: string | null;
+  pay_missing?: boolean | null;
   pickup_name?: string | null;
   pickup_address?: string | null;
   pickup_latitude?: Money;
@@ -374,7 +426,73 @@ function mapOffer(offer: BackendDeliveryOffer): DeliveryOfferEntry {
   };
 }
 
+/** Wrong tries before a code locks (stage-2 contract). */
+export const MAX_CODE_ATTEMPTS = 5;
+
+function firstDefined<T>(...values: Array<T | null | undefined>): T | null {
+  for (const value of values) {
+    if (value !== null && value !== undefined) return value;
+  }
+  return null;
+}
+
+/** `pickup_<key>` / `dropoff_<key>` off a flat object, if it is there. */
+function prefixed(source: object | null | undefined, which: HandoverCode, key: string): unknown {
+  return source ? (source as Record<string, unknown>)[`${which}_${key}`] : undefined;
+}
+
+const asNumber = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+const asString = (value: unknown) => (typeof value === "string" && value ? value : null);
+const asBoolean = (value: unknown) => (typeof value === "boolean" ? value : null);
+
+function mapCodeProof(item: BackendDeliveryDetail, which: HandoverCode): HandoverCodeProof {
+  const proof = item.proof ?? null;
+  const nested = proof?.[which] ?? null;
+  const read = <T,>(convert: (value: unknown) => T | null, nestedKeys: string[], flatKey: string): T | null => {
+    for (const key of nestedKeys) {
+      const value = convert(nested ? (nested as Record<string, unknown>)[key] : undefined);
+      if (value !== null) return value;
+    }
+    return firstDefined(convert(prefixed(proof, which, flatKey)), convert(prefixed(item, which, flatKey)));
+  };
+  const attemptsLeft = firstDefined(
+    read(asNumber, ["attempts_left"], "attempts_left"),
+    asNumber(item.code_attempts_left?.[which]),
+  );
+  const wrongReported = read(asNumber, ["wrong_attempts", "attempts"], "wrong_attempts");
+  const locked = read(asBoolean, ["locked"], "locked");
+  return {
+    verifiedAt: read(asString, ["verified_at"], "verified_at"),
+    wrongAttempts: wrongReported ?? (attemptsLeft !== null ? Math.max(0, MAX_CODE_ATTEMPTS - attemptsLeft) : 0),
+    attemptsLeft,
+    locked: locked ?? (attemptsLeft !== null ? attemptsLeft <= 0 : Boolean(nested?.locked_at)),
+  };
+}
+
+function mapStage2(item: BackendDeliveryDetail, events: DeliveryEventEntry[]): DeliveryDetailStage2 {
+  const proof = item.proof ?? {};
+  const settlement = item.settlement ?? {};
+  const credited = firstDefined<boolean>(settlement?.rider_credited, item.rider_credited);
+  const creditedAmount = num(firstDefined<Money>(settlement?.amount, settlement?.rider_credited_amount, item.rider_credited_amount));
+  return {
+    proof: {
+      pickup: mapCodeProof(item, "pickup"),
+      dropoff: mapCodeProof(item, "dropoff"),
+      dropoffPhotoUrl: firstDefined<string>(proof?.dropoff_photo_url, item.dropoff_photo_url),
+      dropoffPhotoAt: firstDefined<string>(proof?.dropoff_photo_at, item.dropoff_photo_at),
+    },
+    settlement: {
+      riderCredited: Boolean(credited),
+      amount: creditedAmount,
+      creditedAt: firstDefined<string>(settlement?.credited_at, settlement?.rider_credited_at, item.rider_credited_at),
+    },
+    payMissing:
+      item.pay_missing ?? events.some((event) => event.kind === "pay_missing"),
+  };
+}
+
 function mapDeliveryDetail(item: BackendDeliveryDetail): DeliveryDetail {
+  const events = (item.events ?? []).map(mapEvent);
   return {
     ...mapDeliveryListItem(item),
     pickupName: item.pickup_name ?? null,
@@ -388,11 +506,12 @@ function mapDeliveryDetail(item: BackendDeliveryDetail): DeliveryDetail {
     failureReason: item.failure_reason ?? null,
     failureNote: item.failure_note ?? null,
     attemptCount: item.attempt_count ?? 0,
-    events: (item.events ?? []).map(mapEvent),
+    events,
     offers: (item.offers ?? []).map(mapOffer),
     allowedActions: (item.allowed_actions ?? []).filter((action): action is DeliveryAction =>
       ACTIONS.includes(action as DeliveryAction),
     ),
+    ...mapStage2(item, events),
   };
 }
 
@@ -526,6 +645,7 @@ export async function getDeliveryOverview(token: string): Promise<DeliveryOvervi
     avgMinutesToPickupToday: raw.avg_minutes_to_pickup_today ?? null,
     onTimeRate7d: raw.on_time_rate_7d ?? null,
     lateNow: raw.late_now ?? 0,
+    payMissingCount: raw.pay_missing_count ?? 0,
   };
 }
 
@@ -600,6 +720,15 @@ export async function cancelDelivery(token: string, deliveryId: string, reason: 
     method: "POST",
     token,
     body: JSON.stringify({ reason: reason.trim() }),
+  });
+}
+
+/** Makes a new handover code after it locked. The holder sees the new one; the rider types it. */
+export async function resetDeliveryCode(token: string, deliveryId: string, which: HandoverCode) {
+  await requestJson<unknown>(`/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/reset-code`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ which }),
   });
 }
 
@@ -817,4 +946,117 @@ export async function quoteDeliveryPay(
     riderPayAmount: num(raw.rider_pay_amount),
     riderPayBreakdown: mapBreakdown(raw.rider_pay_breakdown),
   };
+}
+
+/* ---------- Rider payouts ---------- */
+
+/**
+ * Riders cashing out their ODOS wallet to mobile money
+ * (`/admin/delivery/payouts`). Mirrors the vendor withdrawal queue: approve or
+ * reject, then send the money by hand and record the MoMo reference.
+ */
+
+type BackendRiderPayout = {
+  id: string;
+  courier_id?: string | null;
+  rider?: BackendRiderRef;
+  rider_name?: string | null;
+  full_name?: string | null;
+  rider_phone?: string | null;
+  phone_number?: string | null;
+  amount: Money;
+  momo_number?: string | null;
+  payout_account_number?: string | null;
+  network?: string | null;
+  payout_provider?: string | null;
+  status?: string | null;
+  note?: string | null;
+  rejection_reason?: string | null;
+  reason?: string | null;
+  admin_note?: string | null;
+  reference?: string | null;
+  paid_reference?: string | null;
+  requested_at?: string | null;
+  created_at?: string | null;
+  reviewed_at?: string | null;
+  reviewed_by_name?: string | null;
+  paid_at?: string | null;
+  wallet_available_balance?: Money;
+};
+
+const NETWORKS: MomoNetwork[] = ["mtn", "telecel", "airteltigo"];
+
+function asNetwork(value: string | null | undefined): MomoNetwork | null {
+  const key = (value ?? "").trim().toLowerCase().replace(/[\s_-]/g, "");
+  if (key === "vodafone") return "telecel";
+  if (key === "airtel" || key === "tigo") return "airteltigo";
+  return NETWORKS.includes(key as MomoNetwork) ? (key as MomoNetwork) : null;
+}
+
+function asPayoutStatus(value: string | null | undefined): RiderPayoutStatus {
+  return value === "approved" || value === "paid" || value === "rejected" ? value : "pending";
+}
+
+function mapRiderPayout(item: BackendRiderPayout): RiderPayout {
+  const status = asPayoutStatus(item.status);
+  const networkRaw = item.network ?? item.payout_provider ?? null;
+  return {
+    id: item.id,
+    courierId: item.rider?.courier_id ?? item.courier_id ?? null,
+    riderName: item.rider?.full_name?.trim() || item.rider_name?.trim() || item.full_name?.trim() || "Unnamed rider",
+    riderPhone: item.rider?.phone_number ?? item.rider_phone ?? item.phone_number ?? null,
+    amount: num(item.amount) ?? 0,
+    momoNumber: item.momo_number ?? item.payout_account_number ?? null,
+    network: asNetwork(networkRaw),
+    networkRaw,
+    status,
+    note: item.note ?? null,
+    rejectionReason:
+      item.rejection_reason ?? item.reason ?? (status === "rejected" ? item.admin_note ?? null : null),
+    paidReference: item.paid_reference ?? item.reference ?? (status === "paid" ? item.admin_note ?? null : null),
+    requestedAt: item.requested_at ?? item.created_at ?? "",
+    reviewedAt: item.reviewed_at ?? null,
+    reviewedByName: item.reviewed_by_name ?? null,
+    paidAt: item.paid_at ?? null,
+    walletAvailableBalance: num(item.wallet_available_balance),
+  };
+}
+
+export async function getRiderPayoutsPage(
+  token: string,
+  filters: { status: RiderPayoutStatus },
+  { limit, offset }: { limit: number; offset: number },
+): Promise<DeliveryPage<RiderPayout>> {
+  const raw = await requestJson<BackendList<BackendRiderPayout>>(
+    `/admin/delivery/payouts${buildQuery({ status: filters.status, ...paging(limit, offset) })}`,
+    { token },
+  );
+  const page = normalizeList(raw, offset, limit);
+  return { items: page.items.map(mapRiderPayout), has_more: page.hasMore, total: page.total };
+}
+
+/** How many payouts wait for a decision. Null when the API didn't send a total. */
+export async function getPendingRiderPayoutCount(token: string): Promise<number | null> {
+  const page = await getRiderPayoutsPage(token, { status: "pending" }, { limit: 1, offset: 0 });
+  return page.total ?? (page.items.length ? null : 0);
+}
+
+async function payoutAction(token: string, payoutId: string, action: string, body?: Record<string, unknown>) {
+  const raw = await requestJson<BackendRiderPayout | undefined>(
+    `/admin/delivery/payouts/${encodeURIComponent(payoutId)}/${action}`,
+    { method: "POST", token, ...(body ? { body: JSON.stringify(body) } : {}) },
+  );
+  return raw && typeof raw === "object" && "id" in raw ? mapRiderPayout(raw) : null;
+}
+
+export function approveRiderPayout(token: string, payoutId: string) {
+  return payoutAction(token, payoutId, "approve");
+}
+
+export function rejectRiderPayout(token: string, payoutId: string, reason: string) {
+  return payoutAction(token, payoutId, "reject", { reason: reason.trim() });
+}
+
+export function markRiderPayoutPaid(token: string, payoutId: string, reference: string) {
+  return payoutAction(token, payoutId, "mark-paid", { reference: reference.trim() });
 }
