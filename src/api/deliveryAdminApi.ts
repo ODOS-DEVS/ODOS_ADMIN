@@ -1,4 +1,4 @@
-import { requestJson } from "@/api/client";
+import { API_BASE_URL, requestJson } from "@/api/client";
 import type {
   DeliveryAction,
   DeliveryDetailStage2,
@@ -126,6 +126,7 @@ type BackendDeliveryOffer = {
 type BackendCodeProof = {
   verified_at?: string | null;
   wrong_attempts?: number | null;
+  failed_attempts?: number | null;
   attempts?: number | null;
   attempts_left?: number | null;
   locked?: boolean | null;
@@ -140,6 +141,10 @@ type BackendCodeProof = {
 type BackendProof = {
   pickup?: BackendCodeProof;
   dropoff?: BackendCodeProof;
+  /** What the backend actually sends: `proof.pickup_code` / `proof.dropoff_code`. */
+  pickup_code?: BackendCodeProof;
+  dropoff_code?: BackendCodeProof;
+  dropoff_photo_available?: boolean | null;
   pickup_verified_at?: string | null;
   dropoff_verified_at?: string | null;
   pickup_wrong_attempts?: number | null;
@@ -156,6 +161,9 @@ type BackendSettlement = {
   rider_credited?: boolean | null;
   amount?: Money;
   rider_credited_amount?: Money;
+  credited_amount?: Money;
+  paid_by?: "odos" | "vendor" | null;
+  pay_missing?: boolean | null;
   credited_at?: string | null;
   rider_credited_at?: string | null;
 } | null;
@@ -447,7 +455,7 @@ const asBoolean = (value: unknown) => (typeof value === "boolean" ? value : null
 
 function mapCodeProof(item: BackendDeliveryDetail, which: HandoverCode): HandoverCodeProof {
   const proof = item.proof ?? null;
-  const nested = proof?.[which] ?? null;
+  const nested = proof?.[`${which}_code`] ?? proof?.[which] ?? null;
   const read = <T,>(convert: (value: unknown) => T | null, nestedKeys: string[], flatKey: string): T | null => {
     for (const key of nestedKeys) {
       const value = convert(nested ? (nested as Record<string, unknown>)[key] : undefined);
@@ -459,7 +467,7 @@ function mapCodeProof(item: BackendDeliveryDetail, which: HandoverCode): Handove
     read(asNumber, ["attempts_left"], "attempts_left"),
     asNumber(item.code_attempts_left?.[which]),
   );
-  const wrongReported = read(asNumber, ["wrong_attempts", "attempts"], "wrong_attempts");
+  const wrongReported = read(asNumber, ["failed_attempts", "wrong_attempts", "attempts"], "wrong_attempts");
   const locked = read(asBoolean, ["locked"], "locked");
   return {
     verifiedAt: read(asString, ["verified_at"], "verified_at"),
@@ -473,12 +481,13 @@ function mapStage2(item: BackendDeliveryDetail, events: DeliveryEventEntry[]): D
   const proof = item.proof ?? {};
   const settlement = item.settlement ?? {};
   const credited = firstDefined<boolean>(settlement?.rider_credited, item.rider_credited);
-  const creditedAmount = num(firstDefined<Money>(settlement?.amount, settlement?.rider_credited_amount, item.rider_credited_amount));
+  const creditedAmount = num(firstDefined<Money>(settlement?.credited_amount, settlement?.amount, settlement?.rider_credited_amount, item.rider_credited_amount));
   return {
     proof: {
       pickup: mapCodeProof(item, "pickup"),
       dropoff: mapCodeProof(item, "dropoff"),
       dropoffPhotoUrl: firstDefined<string>(proof?.dropoff_photo_url, item.dropoff_photo_url),
+      dropoffPhotoAvailable: Boolean(proof?.dropoff_photo_available ?? firstDefined<string>(proof?.dropoff_photo_url, item.dropoff_photo_url)),
       dropoffPhotoAt: firstDefined<string>(proof?.dropoff_photo_at, item.dropoff_photo_at),
     },
     settlement: {
@@ -487,7 +496,7 @@ function mapStage2(item: BackendDeliveryDetail, events: DeliveryEventEntry[]): D
       creditedAt: firstDefined<string>(settlement?.credited_at, settlement?.rider_credited_at, item.rider_credited_at),
     },
     payMissing:
-      item.pay_missing ?? events.some((event) => event.kind === "pay_missing"),
+      item.pay_missing ?? settlement?.pay_missing ?? events.some((event) => event.kind === "pay_missing"),
   };
 }
 
@@ -721,6 +730,20 @@ export async function cancelDelivery(token: string, deliveryId: string, reason: 
     token,
     body: JSON.stringify({ reason: reason.trim() }),
   });
+}
+
+/**
+ * The drop-off photo is private: the API streams it only with an admin token,
+ * so it can't be an <img src>. Fetch it and hand back an object URL the caller
+ * revokes when done.
+ */
+export async function fetchDropoffPhoto(token: string, deliveryId: string): Promise<string> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/dropoff-photo`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (!response.ok) throw new Error("We couldn't load the drop-off photo.");
+  return URL.createObjectURL(await response.blob());
 }
 
 /** Makes a new handover code after it locked. The holder sees the new one; the rider types it. */
@@ -966,6 +989,7 @@ type BackendRiderPayout = {
   phone_number?: string | null;
   amount: Money;
   momo_number?: string | null;
+  momo_number_masked?: string | null;
   payout_account_number?: string | null;
   network?: string | null;
   payout_provider?: string | null;
@@ -1006,7 +1030,7 @@ function mapRiderPayout(item: BackendRiderPayout): RiderPayout {
     riderName: item.rider?.full_name?.trim() || item.rider_name?.trim() || item.full_name?.trim() || "Unnamed rider",
     riderPhone: item.rider?.phone_number ?? item.rider_phone ?? item.phone_number ?? null,
     amount: num(item.amount) ?? 0,
-    momoNumber: item.momo_number ?? item.payout_account_number ?? null,
+    momoNumber: item.momo_number ?? item.momo_number_masked ?? item.payout_account_number ?? null,
     network: asNetwork(networkRaw),
     networkRaw,
     status,

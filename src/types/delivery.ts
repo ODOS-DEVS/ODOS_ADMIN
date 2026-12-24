@@ -274,6 +274,7 @@ export type DeliveryProof = {
   dropoff: HandoverCodeProof;
   /** Photo the rider took when the customer couldn't be reached. */
   dropoffPhotoUrl: string | null;
+  dropoffPhotoAvailable: boolean;
   dropoffPhotoAt: string | null;
 };
 

@@ -169,6 +169,8 @@ const EVENT_LABELS: Record<string, string> = {
   verify_dropoff: "Customer's code accepted, delivered",
   dropoff_verified: "Customer's code accepted, delivered",
   wrong_code: "Wrong code typed",
+  code_mismatch: "Wrong code typed",
+  confirm_received: "Customer confirmed they got it",
   code_wrong: "Wrong code typed",
   code_locked: "Code locked after too many wrong tries",
   code_reset: "New code made by an admin",

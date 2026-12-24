@@ -1,8 +1,8 @@
 import { ExternalLink, KeyRound, Phone, UserMinus, UserPlus, XCircle } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { MAX_CODE_ATTEMPTS, cancelDelivery, getDelivery, resetDeliveryCode, unassignDelivery } from "@/api/deliveryAdminApi";
+import { MAX_CODE_ATTEMPTS, cancelDelivery, fetchDropoffPhoto, getDelivery, resetDeliveryCode, unassignDelivery } from "@/api/deliveryAdminApi";
 import { AdminDetailHeader, AdminPageSkeleton, HeaderActionButton } from "@/components/admin/AdminShell";
 import { AssignRiderDialog, type AssignTarget } from "@/components/delivery/AssignRiderDialog";
 import {
@@ -199,6 +199,31 @@ export function DeliveryDetailPage() {
     enabled: canView,
   });
 
+  // The drop-off photo is private and needs the admin token, so fetch it as a
+  // blob (only for staff allowed to see proof) and free the object URL after.
+  const canSeeProof = can("delivery.view_proof");
+  const photoAvailable = Boolean(delivery?.proof.dropoffPhotoAvailable);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!token || !photoAvailable || !canSeeProof) return;
+    let objectUrl: string | null = null;
+    let cancelled = false;
+    fetchDropoffPhoto(token, deliveryId)
+      .then((url) => {
+        if (cancelled) URL.revokeObjectURL(url);
+        else {
+          objectUrl = url;
+          setPhotoUrl(url);
+        }
+      })
+      .catch(() => setPhotoUrl(null));
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setPhotoUrl(null);
+    };
+  }, [token, deliveryId, photoAvailable, canSeeProof]);
+
   const [assignTarget, setAssignTarget] = useState<AssignTarget | null>(null);
   const [dialog, setDialog] = useState<"unassign" | "cancel" | null>(null);
   const [resetTarget, setResetTarget] = useState<HandoverCode | null>(null);
@@ -335,7 +360,7 @@ export function DeliveryDetailPage() {
   }
 
   const { proof, settlement } = delivery;
-  const hasPhoto = Boolean(proof.dropoffPhotoUrl);
+  const hasPhoto = proof.dropoffPhotoAvailable && Boolean(photoUrl);
   const isDelivered = delivery.status === "delivered";
 
   return (
@@ -503,13 +528,13 @@ export function DeliveryDetailPage() {
                     delivered until the customer confirms or an admin resolves it.
                   </p>
                   <a
-                    href={proof.dropoffPhotoUrl ?? undefined}
+                    href={photoUrl ?? undefined}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-2 block w-full max-w-[16rem] overflow-hidden rounded-control border border-line"
                   >
                     <img
-                      src={proof.dropoffPhotoUrl ?? undefined}
+                      src={photoUrl ?? undefined}
                       alt="Where the rider left the package"
                       className="aspect-[4/3] w-full object-cover"
                       loading="lazy"
