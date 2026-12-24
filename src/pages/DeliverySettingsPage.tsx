@@ -50,7 +50,7 @@ function MethodFields({
         </div>
         <Toggle checked={enabled} onChange={onEnabledChange} label={`${title} enabled`} />
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="mb-2 block text-sm font-medium text-textStrong">Display title</label>
           <input
@@ -182,7 +182,7 @@ export function DeliverySettingsPage() {
         description="Control shipping fees, free-delivery thresholds, same-day regions, and the labels shoppers see at checkout."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
           <SectionCard
             title="Pricing & free shipping"
@@ -198,7 +198,7 @@ export function DeliverySettingsPage() {
               </Button>
             }
           >
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-textStrong">Free shipping threshold</label>
                 <input

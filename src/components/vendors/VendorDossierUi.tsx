@@ -159,7 +159,7 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SectionCard compact title="Business profile" description="How this seller is classified on ODOS">
           <div className="space-y-1">
             <VendorDetailRow label="Category" value={vendor.businessCategory} />
@@ -194,7 +194,7 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
         title="360° navigation"
         description="Jump to related marketplace records without leaving the dossier mental model"
       >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {quickLinks.map((link) => (
             <QuickLinkTile key={link.id} {...link} />
           ))}
@@ -202,7 +202,7 @@ export function VendorDossier360Overview({ vendor }: { vendor: Vendor }) {
       </SectionCard>
 
       <SectionCard compact title="System identifiers" description="For support, audit, and API cross-reference">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <IdentifierRow label="Vendor ID" value={vendor.id} />
           <IdentifierRow label="User ID" value={vendor.userId} />
         </div>

@@ -559,7 +559,7 @@ export function FullOrdersPage() {
               </DetailFields>
             </DetailHero>
 
-            <div className="grid gap-8 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
               <DetailSection title="Customer">
                 <DetailFields columns={1}>
                   <DetailField label="Customer name" value={selectedOrder.customerName} />
@@ -621,7 +621,7 @@ export function FullOrdersPage() {
               </DetailFields>
             </DetailSection>
 
-            <div className="grid gap-8 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
               <DetailSection title="Payment">
                 <DetailFields columns={1}>
                   <DetailField label="Payment status" value={selectedOrder.paymentStatus} />

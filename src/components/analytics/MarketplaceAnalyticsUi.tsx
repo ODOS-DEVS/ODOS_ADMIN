@@ -266,7 +266,7 @@ export function TreasuryHighlightPanel({
           <button
             type="button"
             onClick={onOpenFinance}
-            className="rounded-lg px-2 py-1 text-xs font-medium text-accent hover:bg-accentSoft"
+            className="max-sm:min-h-10 rounded-lg px-2 py-1 text-xs font-medium text-accent hover:bg-accentSoft"
           >
             Open
           </button>

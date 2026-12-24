@@ -42,7 +42,7 @@ export function InfoTip({ text, label = "What this means" }: { text: string; lab
         type="button"
         aria-label={label}
         aria-describedby={id}
-        className="inline-flex size-5 items-center justify-center rounded-full text-textSubtle transition-colors hover:text-ink2 focus-visible:text-ink2"
+        className="relative inline-flex size-5 items-center justify-center rounded-full text-textSubtle transition-colors after:absolute after:-inset-3 after:content-[''] hover:text-ink2 focus-visible:text-ink2"
       >
         <Info className="size-3.5" aria-hidden />
       </button>
@@ -309,7 +309,7 @@ export function InsightCard<T>({
                 type="button"
                 onClick={() => setView(view === "chart" ? "table" : "chart")}
                 aria-pressed={view === "table"}
-                className="inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-navHover hover:text-ink"
+                className="max-sm:min-h-10 inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-navHover hover:text-ink"
               >
                 {view === "chart" ? <Table2 className="size-3.5" aria-hidden /> : <BarChart3 className="size-3.5" aria-hidden />}
                 {view === "chart" ? "Table" : "Chart"}
@@ -318,7 +318,7 @@ export function InsightCard<T>({
                 type="button"
                 disabled={!hasRows}
                 onClick={() => table && exportCsv(table.filename, table.rows, table.columns.map((column) => ({ header: column.header, value: column.value })))}
-                className="inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-navHover hover:text-ink disabled:opacity-40"
+                className="max-sm:min-h-10 inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-navHover hover:text-ink disabled:opacity-40"
               >
                 <Download className="size-3.5" aria-hidden />
                 CSV
@@ -340,7 +340,7 @@ function DataTableView<T>({ table }: { table: { rows: T[]; columns: TableColumn<
     return <p className="px-2 py-8 text-center text-[13.5px] text-textMuted">No rows in this period.</p>;
   }
   return (
-    <div className="max-h-[360px] overflow-auto px-2">
+    <div className="relative max-h-[360px] overflow-auto px-2">
       <table className="min-w-full text-[13px]">
         {table.caption ? <caption className="sr-only">{table.caption}</caption> : null}
         <thead className="sticky top-0 bg-surface">

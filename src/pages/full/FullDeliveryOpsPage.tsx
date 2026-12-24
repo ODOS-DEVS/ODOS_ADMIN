@@ -169,7 +169,7 @@ export function FullDeliveryOpsPage() {
         />
       </div>
 
-      <SectionCard compact title="Active pipeline" bodyClassName="overflow-x-auto p-0">
+      <SectionCard compact title="Active pipeline" bodyClassName="relative overflow-x-auto p-0">
         {snapshot && snapshot.orders.length > 0 ? (
           <table className="w-full text-left">
             <thead>

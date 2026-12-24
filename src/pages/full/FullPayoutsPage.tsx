@@ -507,7 +507,7 @@ export function FullPayoutsPage() {
               </DetailSection>
             ) : null}
 
-            <div className="grid gap-4 md:grid-cols-[220px,1fr]">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px,1fr]">
               <div>
                 <label className="mb-2 block text-xs text-textMuted">
                   Update status

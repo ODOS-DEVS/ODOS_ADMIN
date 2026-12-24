@@ -129,7 +129,7 @@ export function RangeControl<T extends string | number>({
       <div
         role="group"
         aria-label={ariaLabel}
-        className="inline-flex h-7 items-center gap-0.5 rounded-control bg-navHover p-0.5"
+        className="inline-flex h-7 items-center gap-0.5 rounded-control bg-navHover p-0.5 max-sm:h-11 max-sm:p-0.5"
       >
         {options.map((option) => (
           <button
@@ -138,7 +138,7 @@ export function RangeControl<T extends string | number>({
             onClick={() => onChange(option.value)}
             aria-pressed={option.value === value}
             className={clsx(
-              "h-6 rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
+              "h-6 rounded-md px-2.5 text-[12.5px] font-medium transition-colors max-sm:h-10 max-sm:min-w-11 max-sm:text-[13.5px]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30",
               option.value === value
                 ? "bg-surface text-ink shadow-[0_0_0_1px_theme(colors.line)]"

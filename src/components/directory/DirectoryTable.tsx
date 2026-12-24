@@ -29,7 +29,8 @@ type DirectoryTableProps<T> = {
   onRowClick?: (row: T) => void;
 };
 
-const ACTIONS_HEADER = /^actions?$/i;
+/** "Actions", or a blank header, marks the row-actions column. */
+const ACTIONS_HEADER = /^(actions?)?$/i;
 
 /** True when the click started on something that already does its own thing. */
 /**
@@ -40,18 +41,28 @@ const ACTIONS_HEADER = /^actions?$/i;
  */
 function useTableFits() {
   const wrapper = useRef<HTMLDivElement>(null);
-  const [fits, setFits] = useState(true);
+  // Starts false: until measured, scroll inside the card. A wrong "fits" lets
+  // the table widen the page; a wrong "doesn't fit" only loses the sticky header.
+  const [fits, setFits] = useState(false);
 
   useEffect(() => {
     const node = wrapper.current;
     const table = node?.querySelector("table");
     if (!node || !table) return;
-    const measure = () => setFits(table.scrollWidth <= node.clientWidth + 1);
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      // After layout settles (fonts, images, late cells), not mid-commit.
+      frame = requestAnimationFrame(() => setFits(table.scrollWidth <= node.clientWidth + 1));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     observer.observe(table);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   });
 
   return { wrapper, fits };
@@ -128,9 +139,11 @@ export function DirectoryTable<T>({
               />
             ) : null}
             <div className="min-w-0 flex-1">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1 text-[13.5px] text-ink">{primaryColumn?.render(row)}</div>
-                {actionsColumn ? <div className="-mr-2 -mt-1 shrink-0">{actionsColumn.render(row)}</div> : null}
+              {/* Wraps: an icon menu sits beside the title; a group of text buttons
+                that would not fit drops onto its own line instead of widening the row. */}
+              <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-2">
+                <div className="min-w-0 flex-1 basis-[12rem] text-[13.5px] text-ink">{primaryColumn?.render(row)}</div>
+                {actionsColumn ? <div className="-mr-2 -mt-1 min-w-0 max-w-full shrink-0">{actionsColumn.render(row)}</div> : null}
               </div>
               {restColumns.length > 0 ? (
                 <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
@@ -151,7 +164,7 @@ export function DirectoryTable<T>({
     {/* Tablet and up: the table. When it fits, the header sticks under the
         topbar while the page scrolls; when it doesn't, it scrolls sideways
         inside the card (a scroll box can't host a page-sticky header). */}
-    <div ref={wrapper} className={clsx("hidden overflow-x-auto sm:block", fits && "xl:overflow-x-visible")}>
+    <div ref={wrapper} className={clsx("relative hidden overflow-x-auto sm:block", fits && "xl:overflow-x-visible")}>
       <table className="min-w-full text-[13.5px]">
         <thead className={clsx("bg-surface shadow-[inset_0_-1px_0_theme(colors.line)]", fits && "xl:sticky xl:top-14 xl:z-[2]")}>
           <tr>
@@ -199,7 +212,7 @@ export function DirectoryTable<T>({
                       <SortIcon state={sortState} />
                     </button>
                   ) : ACTIONS_HEADER.test(column.header.trim()) ? (
-                    <span className="sr-only">{column.header}</span>
+                    <span className="sr-only">{column.header || "Actions"}</span>
                   ) : (
                     column.header
                   )}

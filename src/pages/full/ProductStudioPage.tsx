@@ -355,7 +355,7 @@ export function ProductStudioPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[360px,minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[360px,minmax(0,1fr)]">
         <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
           <ProductShopperPreview
             name={form.name}
@@ -406,7 +406,7 @@ export function ProductStudioPage() {
         </aside>
 
         <div className="space-y-4">
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {SECTIONS.map((section) => {
               const active = activeSection === section.id;
               return (
@@ -438,7 +438,7 @@ export function ProductStudioPage() {
                   <p className="text-sm text-textMuted">What shoppers see first on browse and search.</p>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormField label="Product name" error={formErrors.name} className="md:col-span-2">
                   <input
                     className="app-input"
@@ -616,7 +616,7 @@ export function ProductStudioPage() {
                   <p className="text-sm text-textMuted">Control where this product surfaces across ODOS.</p>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormField label="Audience">
                   <select
                     className="app-select"
@@ -666,7 +666,7 @@ export function ProductStudioPage() {
                   <p className="text-sm text-textMuted">Set commercial terms and shopper-facing options.</p>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormField label="Selling price (GHS)" error={formErrors.price}>
                   <input className="app-input" type="number" min="0" value={form.price} onChange={(e) => updateForm("price", e.target.value)} />
                 </FormField>
@@ -704,7 +704,7 @@ export function ProductStudioPage() {
                   <p className="text-sm text-textMuted">Confirm the listing is ready for the shopper app.</p>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="rounded-card border border-line bg-surfaceMuted p-4">
                   <p className="text-xs text-textSubtle">Summary</p>
                   <p className="mt-2 text-lg font-semibold text-textStrong">{form.name.trim() || "Untitled product"}</p>

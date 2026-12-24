@@ -440,7 +440,7 @@ export function FullReturnsPage() {
                 {selectedRequest.evidenceImageUrls?.length ? (
                   <div className={selectedRequest.productImageUrl ? "mt-6 space-y-2" : "space-y-2"}>
                     <p className="text-xs font-medium text-textMuted">Customer uploads</p>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                       {selectedRequest.evidenceImageUrls.map((imageUrl, index) => (
                         <a
                           key={`${selectedRequest.id}-${index}`}
@@ -469,7 +469,7 @@ export function FullReturnsPage() {
             </DetailSection>
 
             <DetailSection title="Admin update" description="Notes, status, and refund amount for this case.">
-              <div className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+              <div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.15fr_0.85fr]">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-textStrong">Admin note</label>
                   <textarea

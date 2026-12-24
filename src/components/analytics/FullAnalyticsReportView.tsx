@@ -127,7 +127,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           title="Executive summary"
           description={`Platform-wide owner report, generated ${formatDateTime(report.loadedAt)}`}
         >
-          <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
             <StatGrid
               columns={2}
               items={[
@@ -172,7 +172,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             </Button>
           }
         >
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <StatGrid
               columns={2}
               items={[
@@ -282,7 +282,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           }
         >
           {finance ? (
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,1fr)] xl:items-start">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,1fr)] xl:items-start">
               <StatGrid
                 columns={2}
                 items={[
@@ -354,7 +354,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
 
       {activeSection === "payments" ? (
         <SectionCard compact title="Payment transactions" description="Gateway activity and provider mix">
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <StatGrid
               columns={2}
               items={[
@@ -407,7 +407,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
 
       {activeSection === "ledger" ? (
         <SectionCard compact title="Platform ledger" description="Treasury movements by entry kind">
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <DistributionList
               items={breakdowns.ledgerKinds}
               emptyLabel="No ledger entries."
@@ -481,7 +481,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           title="Marketplace catalog"
           description="Users, stores, products, markets, and categories"
         >
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <StatGrid
               columns={2}
               items={[
@@ -517,7 +517,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             </Button>
           }
         >
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <StatGrid
               columns={2}
               items={[
@@ -549,7 +549,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             </div>
           </div>
 
-          <div className="mt-5 grid gap-4 xl:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
             <DataTable<VendorApplication>
               compact
               columns={[
@@ -617,7 +617,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             </Button>
           }
         >
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[
               { label: "Return requests", value: String(report.returns.length) },
               { label: "Reviews", value: String(report.reviews.length) },
@@ -641,7 +641,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             ))}
           </div>
 
-          <div className="mt-5 grid gap-4 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="rounded-card border border-line p-4">
               <DistributionBlock title="Return status" items={breakdowns.returnStatus} tone="accent" />
             </div>
@@ -657,7 +657,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             </div>
           </div>
 
-          <div className="mt-5 grid gap-4 xl:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
             <DataTable<AdminReturnRequest>
               compact
               columns={[
@@ -742,7 +742,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
             ]}
           />
 
-          <div className="mt-5 grid gap-5 xl:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
             <DistributionBlock
               title="Voucher approval status"
               items={breakdowns.voucherApproval}
@@ -838,7 +838,7 @@ export function FullAnalyticsReportView({ report }: FullAnalyticsReportViewProps
           title="Recent activity feeds"
           description="Latest orders, applications, and admin notifications from dashboard"
         >
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <DataTable<Order>
               compact
               columns={[

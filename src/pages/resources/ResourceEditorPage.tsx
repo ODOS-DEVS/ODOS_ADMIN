@@ -467,7 +467,7 @@ export function ResourceEditorPage() {
       ) : null}
       {formError ? <InlineAlert tone="danger">{formError}</InlineAlert> : null}
 
-      <div role="tablist" aria-label="Editor view" className="inline-flex h-8 items-center gap-0.5 rounded-control bg-navHover p-0.5">
+      <div role="tablist" aria-label="Editor view" className="inline-flex h-8 items-center gap-0.5 rounded-control bg-navHover p-0.5 max-sm:h-11 max-sm:p-1">
         {(
           [
             { value: "edit", label: "Edit", icon: <PencilLine className="size-3.5" aria-hidden /> },
@@ -481,7 +481,7 @@ export function ResourceEditorPage() {
             aria-selected={view === option.value}
             onClick={() => setView(option.value)}
             className={clsx(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors",
+              "inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors max-sm:h-9 max-sm:text-[13.5px]",
               view === option.value ? "bg-surface text-ink shadow-[0_0_0_1px_theme(colors.line)]" : "text-textMuted hover:text-ink",
             )}
           >
@@ -501,7 +501,7 @@ export function ResourceEditorPage() {
           </div>
         </section>
       ) : (
-        <fieldset disabled={readOnly || status === "archived"} className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <fieldset disabled={readOnly || status === "archived"} className="grid grid-cols-1 min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
           {/* ---------------- main column ---------------- */}
           <div className="min-w-0 space-y-4">
             <Panel title="Basics">
@@ -613,7 +613,7 @@ export function ResourceEditorPage() {
                 <Toggle checked={draft.ctaEnabled} onChange={(ctaEnabled) => update({ ctaEnabled })} label="Show a button" disabled={readOnly} />
               </div>
               {draft.ctaEnabled ? (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField label="Button label" required>
                     <input
                       className="app-input"
@@ -741,7 +741,7 @@ export function ResourceEditorPage() {
                         update({ audiences: next });
                       }}
                       className={clsx(
-                        "inline-flex h-8 items-center rounded-full border px-3 text-[13px] font-medium transition-colors",
+                        "inline-flex h-8 items-center rounded-full border px-3 text-[13px] font-medium transition-colors max-sm:h-10 max-sm:px-3.5",
                         checked ? "border-ink bg-ink text-white" : "border-lineStrong bg-surface text-ink hover:bg-surfaceMuted",
                       )}
                     >

@@ -301,7 +301,7 @@ export function PromoBannerStudioPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[280px_minmax(0,1fr)_360px]">
         <aside className="space-y-2 rounded-3xl border border-line bg-surfaceMuted p-3">
           {SECTIONS.map((section) => (
             <button
@@ -350,7 +350,7 @@ export function PromoBannerStudioPage() {
                 />
               </label>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Button label</span>
                   <input
@@ -423,7 +423,7 @@ export function PromoBannerStudioPage() {
                 ))}
               </div>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">Carousel order</span>
                   <input
@@ -465,7 +465,7 @@ export function PromoBannerStudioPage() {
                 </p>
               </div>
 
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {PROMO_DESTINATION_OPTIONS.filter((option) => option.value !== "screen").map((option) => (
                   <button
                     key={option.value}

@@ -38,10 +38,12 @@ export function SectionCard({
       {title || description || action ? (
         <div
           className={clsx(
-            "flex flex-col gap-2 border-b border-lineSoft px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+            // Wraps rather than stacks: a short action ("View all") stays beside the
+            // title on a phone, a long one drops underneath.
+            "flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-b border-lineSoft px-4 py-3 sm:items-center",
           )}
         >
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 basis-[12rem]">
             {title ? (
               <h2 className="font-display text-base font-semibold leading-6 text-ink">
                 {title}
@@ -56,7 +58,9 @@ export function SectionCard({
           {action ? <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
-      <div className={clsx("p-4", bodyClassName)}>{children}</div>
+      {/* A caller's own `p-*` replaces the default padding (Tailwind orders p-0
+          before p-4, so passing both would silently keep p-4). */}
+      <div className={clsx(!/(^|\s)p-/.test(bodyClassName ?? "") && "p-4", bodyClassName)}>{children}</div>
     </section>
   );
 }

@@ -33,7 +33,7 @@ function IconAction({
       aria-label={label}
       title={label}
       className={clsx(
-        "inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-30 max-sm:size-9",
+        "inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-30 max-sm:size-10",
         tone === "danger" ? "text-textMuted hover:bg-danger-soft hover:text-danger-text" : "text-textMuted hover:bg-navHover hover:text-ink",
       )}
     >
@@ -135,7 +135,7 @@ function RowList<T>({
         <button
           type="button"
           onClick={() => onChange([...items, create()])}
-          className="inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-[13px] font-medium text-ink2 hover:bg-navHover hover:text-ink"
+          className="max-sm:min-h-10 inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-[13px] font-medium text-ink2 hover:bg-navHover hover:text-ink"
         >
           <Plus className="size-3.5" aria-hidden />
           {addLabel}

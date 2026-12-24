@@ -1,6 +1,8 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { useOverlayLock } from "@/hooks/useOverlayLock";
+
 type ModalProps = {
   open: boolean;
   title: string;
@@ -30,6 +32,8 @@ export function Modal({
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // Page scroll locked, Tab kept inside the dialog.
+  useOverlayLock(panelRef, open);
 
   // Escape closes; focus moves into the dialog and returns where it came from.
   useEffect(() => {
@@ -68,9 +72,9 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`flex max-h-[calc(100dvh-2rem)] w-full ${sizeClasses[size]} animate-sheet-in flex-col rounded-t-panel outline-none bg-surface shadow-overlay sm:rounded-panel`}
+        className={`flex max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] w-full ${sizeClasses[size]} animate-sheet-in flex-col rounded-t-panel outline-none bg-surface shadow-overlay sm:rounded-panel`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-lineSoft px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-lineSoft px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <h2 id={titleId} className="font-display text-lg font-semibold leading-6 text-ink">{title}</h2>
             {description ? <p className="mt-1 text-[13.5px] text-textMuted">{description}</p> : null}
@@ -85,8 +89,10 @@ export function Modal({
             <X className="size-4" aria-hidden />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer ? <div className="border-t border-lineSoft px-5 py-3">{footer}</div> : null}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
+        {footer ? (
+          <div className="border-t border-lineSoft px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-3">{footer}</div>
+        ) : null}
       </div>
     </div>
   );

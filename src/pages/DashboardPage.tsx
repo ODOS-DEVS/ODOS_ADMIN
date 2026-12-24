@@ -531,7 +531,7 @@ export function DashboardPage() {
       />
 
       {/* Working lists come before analysis: these are what an admin acts on. */}
-      <div className="grid items-start gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
         <SectionCard
           compact
           className="xl:col-span-7"
@@ -665,7 +665,7 @@ export function DashboardPage() {
             description="Reviews and marketplace signals"
             bodyClassName="p-0"
           >
-            <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_theme(colors.lineSoft)]" role="tablist">
+            <div className="relative no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_theme(colors.lineSoft)]" role="tablist">
               {(
                 [
                   {
@@ -916,7 +916,7 @@ export function DashboardPage() {
             ))}
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <ChartCard
               className="xl:col-span-2"
               title={

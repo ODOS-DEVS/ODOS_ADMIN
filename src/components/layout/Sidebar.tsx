@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LogOut, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
@@ -9,6 +9,24 @@ import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useOpsQueueBadges } from "@/hooks/useOpsQueueBadges";
 import { navGroups } from "@/components/layout/navGroups";
 import { resolveEnvironment } from "@/utils/environment";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
+
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeDesktop(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** True from `lg` up, where the sidebar is permanent rather than a drawer. */
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => true,
+  );
+}
 
 type SidebarProps = {
   isOpen: boolean;
@@ -30,22 +48,43 @@ function useDrawerDismiss(isOpen: boolean, onClose: () => void) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen, onClose]);
 }
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   useDrawerDismiss(isOpen, onClose);
+  const isDesktop = useIsDesktop();
+  const asideRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isDrawerOpen = isOpen && !isDesktop;
+  // The page behind stops scrolling and Tab stays inside while the drawer is open.
+  useOverlayLock(asideRef, isDrawerOpen);
+
+  // Focus moves into the drawer when it opens and back to the menu button after.
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => {
+      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus();
+    };
+  }, [isDrawerOpen]);
   const { adminUser, logout } = useAdminAuth();
   const { canAccessRoute } = useAdminPermissions();
   const { pathname } = useLocation();
+
+  // Any navigation closes the drawer, including ones that don't come from a
+  // nav link (search, a notification, the back button).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current();
+  }, [pathname]);
   const { badges } = useOpsQueueBadges();
   const [navQuery, setNavQuery] = useState("");
   const environment = resolveEnvironment();
@@ -77,8 +116,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         aria-hidden
       />
       <aside
+        ref={asideRef}
         aria-label="Main navigation"
-        className={`fixed left-0 top-0 z-40 flex h-screen w-[15rem] max-w-[85vw] flex-col border-r border-line bg-canvas transition-transform duration-200 lg:max-w-none lg:translate-x-0 ${
+        // Off-screen on phones: keep it out of the tab order and away from screen readers.
+        inert={!isDesktop && !isOpen}
+        {...(isDrawerOpen ? { role: "dialog", "aria-modal": true } : {})}
+        className={`fixed left-0 top-0 z-40 flex h-screen h-dvh w-[15rem] max-w-[85vw] flex-col border-r border-line bg-canvas transition-transform duration-200 lg:max-w-none lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -94,6 +137,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             </p>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
@@ -113,7 +157,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           />
         </div>
 
-        <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]" aria-label="Admin navigation">
+        <nav className="mt-4 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]" aria-label="Admin navigation">
           {visibleNavGroups.length === 0 ? (
             <p className="px-2.5 text-[13px] text-textMuted">No pages match “{navQuery.trim()}”.</p>
           ) : null}

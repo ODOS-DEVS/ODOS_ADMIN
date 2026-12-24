@@ -200,7 +200,7 @@ export function OrderDetailPage() {
             <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
               Where this order stands
             </h2>
-            <dl className="grid gap-x-8 gap-y-3 px-4 py-4 text-[13.5px] sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-3 px-4 py-4 text-[13.5px] sm:grid-cols-2">
               {[
                 { label: "Order", value: <StatusBadge status={order.status} /> },
                 { label: "Payment", value: <StatusBadge status={order.paymentStatus} /> },

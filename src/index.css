@@ -141,7 +141,9 @@ body {
     @apply flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap;
   }
 
-  .admin-header-actions > button {
+  /* :where() keeps this at element specificity so a button's own size
+     utilities (an icon trigger's size-10) still win. */
+  :where(.admin-header-actions) > button {
     @apply w-auto min-w-0 max-w-none whitespace-nowrap;
   }
 
@@ -266,4 +268,32 @@ body {
 .stacked-rows dd * {
   white-space: normal;
   min-width: 0;
+}
+
+/* Screen-reader-only text is absolutely positioned, so it lands at its static
+   position — inside a wide table that can be past the right edge of the page,
+   and when no ancestor is positioned it widens the document. Pin it to the
+   left of its containing block; it is still clipped to 1px. */
+.sr-only {
+  left: 0;
+}
+
+/* Phones: fields are 44px tall and set in 16px so iOS Safari does not zoom
+   the page when one takes focus. */
+@media (max-width: 639px) {
+  .app-input,
+  .app-select {
+    height: 2.75rem;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Two figures per row instead of one tall column. */
+  .kpi-strip > *,
+  .kpi-strip-flush > * {
+    flex-basis: 8.5rem;
+  }
 }

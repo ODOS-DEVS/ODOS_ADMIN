@@ -149,7 +149,7 @@ export function AnalyticsSkeleton() {
     <div className="space-y-5">
       <SkeletonBlock className="h-48 rounded-card" />
       <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <SkeletonBlock className="h-72 rounded-card xl:col-span-8" />
         <SkeletonBlock className="h-72 rounded-card xl:col-span-4" />
       </div>
@@ -206,7 +206,7 @@ export function ReportSectionNav({
   // rule, never an orange pill (orange is reserved for "act here").
   return (
     <nav aria-label="Report sections" className="sticky top-14 z-20 rounded-card border border-line bg-surface">
-      <div className="no-scrollbar overflow-x-auto px-4">
+      <div className="relative no-scrollbar overflow-x-auto px-4">
         <div className="flex min-w-max items-center gap-5" role="tablist">
           {groups.map((group, groupIndex) => (
             <div key={group.label} className="flex items-center gap-5" role="presentation">

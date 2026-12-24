@@ -54,7 +54,7 @@ export function ResourcesLayout() {
         ) : null}
       </div>
 
-      <nav aria-label="Resources sections" className="no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.line)]">
+      <nav aria-label="Resources sections" className="relative no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.line)]">
         <div className="flex min-w-max gap-5">
           {tabs.map((tab) => (
             <NavLink

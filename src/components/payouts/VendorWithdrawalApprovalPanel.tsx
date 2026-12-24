@@ -170,7 +170,7 @@ export function VendorWithdrawalApprovalPanel({
         ) : null}
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-[220px,1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[220px,1fr]">
         <div>
           <label className="mb-2 block text-xs text-textMuted">
             Status

@@ -300,7 +300,7 @@ function VoucherDateTimeField({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="rounded-control border border-lineStrong bg-surface px-2.5 py-1 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-surfaceMuted hover:text-ink"
+            className="max-sm:min-h-10 rounded-control border border-lineStrong bg-surface px-2.5 py-1 text-[12.5px] font-medium text-ink2 transition-colors hover:bg-surfaceMuted hover:text-ink"
           >
             Clear date
           </button>
@@ -1034,13 +1034,13 @@ export function FullVouchersPage() {
             </p>
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-[1.45fr_0.95fr]">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.45fr_0.95fr]">
             <div className="space-y-5">
               <VoucherEditorSection
                 title="Offer basics"
                 description="This is the shopper-facing identity of the promotion."
               >
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <VoucherEditorField
                     label="Voucher code"
                     helper="Short code shoppers can enter at checkout, like WELCOME10."
@@ -1101,7 +1101,7 @@ export function FullVouchersPage() {
                 title="Who can use it"
                 description="Choose whether the promotion belongs to ODOS or one store, and how shoppers receive it."
               >
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <VoucherEditorField
                     label="Scope"
                     helper="ODOS promos can work across qualifying checkout items. Store promos only discount items from one store."
@@ -1375,7 +1375,7 @@ export function FullVouchersPage() {
                     </select>
                   </VoucherEditorField>
 
-                  <div className="grid gap-5 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <VoucherEditorField
                       label="Priority"
                       helper="Higher priority promotions win conflicts when stacking is disabled."
@@ -1418,7 +1418,7 @@ export function FullVouchersPage() {
                   </VoucherEditorField>
 
                   {voucherForm.promotionType === "bogo" ? (
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                       <VoucherEditorField
                         label="Buy quantity"
                         helper="How many qualifying items the shopper must purchase."
@@ -1596,7 +1596,7 @@ export function FullVouchersPage() {
             Set up a template in Create voucher, or edit the form below, then generate.
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <VoucherEditorField
               label="Code prefix"
               helper="Letters and numbers only. Each code appends a 4-digit sequence."

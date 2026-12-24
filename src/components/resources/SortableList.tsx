@@ -83,7 +83,7 @@ export function SortableList<T>({
               <div className="flex shrink-0 items-center gap-0.5">
                 <button
                   type="button"
-                  className="inline-flex size-7 items-center justify-center rounded-md text-textMuted hover:bg-navHover hover:text-ink disabled:opacity-30 max-sm:size-9"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-textMuted hover:bg-navHover hover:text-ink disabled:opacity-30 max-sm:size-10"
                   onClick={() => onChange(moveItem(items, index, index - 1))}
                   disabled={index === 0}
                   aria-label={`Move ${label} up`}
@@ -93,7 +93,7 @@ export function SortableList<T>({
                 </button>
                 <button
                   type="button"
-                  className="inline-flex size-7 items-center justify-center rounded-md text-textMuted hover:bg-navHover hover:text-ink disabled:opacity-30 max-sm:size-9"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-textMuted hover:bg-navHover hover:text-ink disabled:opacity-30 max-sm:size-10"
                   onClick={() => onChange(moveItem(items, index, index + 1))}
                   disabled={index === items.length - 1}
                   aria-label={`Move ${label} down`}

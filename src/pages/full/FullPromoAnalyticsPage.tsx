@@ -149,40 +149,47 @@ export function FullPromoAnalyticsPage() {
         meta={state ? `Last ${state.overview.days} days` : undefined}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        {ENTITY_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            onClick={() => setEntityType(tab.value)}
-            className={
-              entityType === tab.value
-                ? "rounded-control bg-navSelected px-4 py-1.5 text-sm font-medium text-ink"
-                : "rounded-control border border-line px-4 py-1.5 text-sm text-textMuted hover:text-ink"
-            }
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div role="group" aria-label="Promotion type" className="flex flex-wrap gap-2">
+          {ENTITY_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={entityType === tab.value}
+              onClick={() => setEntityType(tab.value)}
+              className={`inline-flex h-9 items-center rounded-control border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 max-sm:h-11 ${
+                entityType === tab.value
+                  ? "border-navSelected bg-navSelected font-medium text-ink"
+                  : "border-line text-textMuted hover:text-ink"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-        <span className="ml-auto inline-flex items-center gap-2 text-sm text-muted">
-          {isLoading && state ? <Loader2 className="size-3.5 animate-spin" aria-label="Updating" /> : null}
-          Last
-        </span>
-        {RANGES.map((range) => (
-          <button
-            key={range}
-            type="button"
-            onClick={() => setDays(range)}
-            className={
-              days === range
-                ? "rounded-full bg-surfaceMuted px-3 py-1.5 text-sm font-medium text-body"
-                : "rounded-full border border-line px-3 py-1.5 text-sm text-muted hover:text-body"
-            }
-          >
-            {range}d
-          </button>
-        ))}
+        <div role="group" aria-label="Date range" className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 text-sm text-textMuted">
+            {isLoading && state ? <Loader2 className="size-3.5 animate-spin" aria-label="Updating" /> : null}
+            Last
+          </span>
+          {RANGES.map((range) => (
+            <button
+              key={range}
+              type="button"
+              aria-pressed={days === range}
+              aria-label={`${range} days`}
+              onClick={() => setDays(range)}
+              className={`inline-flex h-9 min-w-11 items-center justify-center rounded-full border px-3 text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 max-sm:h-11 ${
+                days === range
+                  ? "border-navSelected bg-navSelected font-medium text-ink"
+                  : "border-line text-textMuted hover:text-ink"
+              }`}
+            >
+              {range}d
+            </button>
+          ))}
+        </div>
       </div>
 
       {isLoading && !state ? (

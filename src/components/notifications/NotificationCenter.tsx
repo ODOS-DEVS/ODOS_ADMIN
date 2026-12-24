@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { audienceForNotification, groupByDay, routeForNotification, formatRelativeShort } from "@/components/notifications/alertModel";
 import { NotificationRow, TaskRow } from "@/components/notifications/NotificationRows";
 import { useAlertCenter, type PanelTab } from "@/hooks/alertCenterContext";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
 import type { NotificationItem } from "@/types";
 
 const TABS: Array<{ id: PanelTab; label: string }> = [
@@ -93,7 +94,7 @@ function AlertSettings({ onDone }: { onDone: () => void }) {
         <button
           type="button"
           onClick={onDone}
-          className="h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25"
+          className="max-sm:min-h-10 h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25"
         >
           Done
         </button>
@@ -142,6 +143,8 @@ export function NotificationCenter() {
   const panelRef = useRef<HTMLDivElement>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
+  // On phones the panel is a full-screen sheet: lock the page and keep Tab inside.
+  useOverlayLock(panelRef, panelOpen, "(max-width: 639px)");
 
   // Escape and outside click close; focus goes into the panel and back to the
   // bell afterwards.
@@ -245,7 +248,7 @@ export function NotificationCenter() {
         <button
           type="button"
           onClick={() => void refresh()}
-          className="mt-3 h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink hover:bg-surfaceMuted"
+          className="max-sm:min-h-10 mt-3 h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink hover:bg-surfaceMuted"
         >
           Try again
         </button>

@@ -243,6 +243,9 @@ export function FullSupportChatsPage() {
   const { showToast } = useToast();
   const [threads, setThreads] = useState<SupportChatThread[]>([]);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  // Below `lg` the inbox and the open thread take turns filling the card.
+  const [phonePane, setPhonePane] = useState<"list" | "thread">("list");
+  const threadPaneRef = useRef<HTMLElement>(null);
   const [messagesByThread, setMessagesByThread] = useState<Record<string, SupportChatMessage[]>>(
     {},
   );
@@ -593,6 +596,14 @@ export function FullSupportChatsPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate("/support-chats")}
+            className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-ink2 hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 sm:hidden"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            Brief overview
+          </button>
           <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
             Support chats
           </h1>
@@ -608,7 +619,7 @@ export function FullSupportChatsPage() {
               pulse={connectionState !== "disconnected"}
             />
           </div>
-          <Button variant="ghost" leftIcon={<ArrowLeft className="size-4" />} onClick={() => navigate("/support-chats")}>
+          <Button variant="ghost" className="max-sm:hidden" leftIcon={<ArrowLeft className="size-4" />} onClick={() => navigate("/support-chats")}>
             Brief overview
           </Button>
           <Button
@@ -636,8 +647,11 @@ export function FullSupportChatsPage() {
       </div>
 
       {/* Console: thread rail + conversation */}
-      <div className="grid overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[360px,minmax(0,1fr)]">
-        <section className="flex min-h-[420px] min-w-0 flex-col border-b border-line lg:min-h-[640px] lg:border-b-0 lg:border-r">
+      <div className="grid grid-cols-1 overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-[360px,minmax(0,1fr)]">
+        <section
+          aria-label="Conversations"
+          className={`flex min-h-[420px] min-w-0 flex-col lg:min-h-[640px] lg:border-r lg:border-line ${phonePane === "thread" ? "max-lg:hidden" : ""}`}
+        >
           <div className="px-4 pt-3">
             <SearchInput
               value={search}
@@ -691,6 +705,10 @@ export function FullSupportChatsPage() {
                       onClick={() => {
                         setSelectedThreadId(thread.id);
                         void loadMessages(thread.id);
+                        setPhonePane("thread");
+                        if (window.matchMedia("(max-width: 1023px)").matches) {
+                          requestAnimationFrame(() => threadPaneRef.current?.scrollIntoView({ block: "start" }));
+                        }
                       }}
                       className={`relative block w-full pl-4 text-left transition-colors ${
                         isSelected ? "bg-navSelected" : "hover:bg-surfaceMuted"
@@ -739,7 +757,13 @@ export function FullSupportChatsPage() {
           </div>
         </section>
 
-        <section className="flex min-h-[520px] min-w-0 flex-col lg:min-h-[640px]">
+        {/* Phones: the thread fills the screen under the top bar so the
+            composer stays at the bottom and the messages scroll on their own. */}
+        <section
+          ref={threadPaneRef}
+          aria-label="Conversation"
+          className={`flex min-w-0 scroll-mt-[calc(var(--topbar-h)+0.5rem)] flex-col max-lg:h-[calc(100dvh-var(--topbar-h)-1rem)] lg:min-h-[640px] ${phonePane === "list" ? "max-lg:hidden" : ""}`}
+        >
           {!selectedThread ? (
             <div className="flex flex-1 items-center justify-center p-6">
               <EmptyState
@@ -749,7 +773,15 @@ export function FullSupportChatsPage() {
             </div>
           ) : (
             <>
-              <div className="border-b border-lineSoft px-5 py-4">
+              <div className="border-b border-lineSoft px-4 py-3 sm:px-5 sm:py-4">
+                <button
+                  type="button"
+                  onClick={() => setPhonePane("list")}
+                  className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-ink2 hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 lg:hidden"
+                >
+                  <ArrowLeft className="size-4" aria-hidden />
+                  All conversations
+                </button>
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <p className="text-[12.5px] text-textMuted">
@@ -763,7 +795,7 @@ export function FullSupportChatsPage() {
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {selectedStatusMeta ? (
                       <span className={`inline-flex items-center gap-2 text-[13px] ${statusPillClass[selectedStatusMeta.tone]}`}>
                         <span className={`size-[7px] rounded-full ${statusRailClass[selectedStatusMeta.tone]}`} aria-hidden />
@@ -779,7 +811,7 @@ export function FullSupportChatsPage() {
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-textMuted">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-textMuted max-sm:text-[13px]">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock3 className="size-[13px]" />
                     {formatDateTime(selectedThread.lastMessageAt ?? selectedThread.updatedAt)}
@@ -814,7 +846,10 @@ export function FullSupportChatsPage() {
 
               <div
                 ref={messageScrollerRef}
-                className="flex-1 space-y-2.5 overflow-y-auto bg-surfaceMuted px-4 py-4"
+                role="log"
+                aria-label="Messages"
+                aria-live="polite"
+                className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain bg-surfaceMuted px-3 py-4 sm:px-4"
               >
                 {isLoadingMessages && selectedMessages.length === 0 ? (
                   <LoadingState label="Loading messages..." />
@@ -843,7 +878,7 @@ export function FullSupportChatsPage() {
                         ) : null}
                         <div className={`flex ${isAdmin ? "justify-end" : "justify-start"}`}>
                           <div
-                            className={`max-w-[72ch] rounded-card px-3.5 py-2.5 sm:max-w-[72%] ${
+                            className={`max-w-[85%] rounded-card px-3.5 py-2.5 [overflow-wrap:anywhere] sm:max-w-[72%] ${
                               isAdmin
                                 ? "rounded-br-md bg-navSelected text-ink"
                                 : "rounded-bl-md border border-line bg-surface text-ink"
@@ -862,13 +897,14 @@ export function FullSupportChatsPage() {
                 )}
               </div>
 
-              <div className="border-t border-lineSoft bg-surface px-4 py-3">
+              <div className="border-t border-lineSoft bg-surface px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
                 <div className="flex items-end gap-2 rounded-card border border-lineStrong bg-surface p-1.5 pl-3 transition-colors focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15">
                   <textarea
                     value={composer}
                     onChange={(event) => setComposer(event.target.value)}
                     onKeyDown={handleComposerKeyDown}
                     placeholder="Write a reply…"
+                    aria-label="Reply"
                     rows={1}
                     className="min-h-[40px] max-h-32 flex-1 resize-none bg-transparent py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle"
                   />
@@ -882,7 +918,7 @@ export function FullSupportChatsPage() {
                     Send
                   </Button>
                 </div>
-                <p className="mt-1.5 px-1 text-xs text-textMuted">
+                <p className="mt-1.5 px-1 text-xs text-textMuted max-lg:hidden">
                   Enter to send, Shift+Enter for a new line
                 </p>
               </div>

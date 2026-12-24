@@ -67,7 +67,7 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
               key={key}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25"
+              className="max-sm:min-h-10 h-8 rounded-control border border-lineStrong bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25"
               title={preset.description}
             >
               {preset.label}
@@ -77,7 +77,7 @@ export const EligibilityRulesEditor: React.FC<EligibilityRulesEditorProps> = ({
             <button
               type="button"
               onClick={clearRules}
-              className="h-8 rounded-control border border-dangerLine bg-surface px-3 text-[13px] font-medium text-danger-text transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-danger/25"
+              className="max-sm:min-h-10 h-8 rounded-control border border-dangerLine bg-surface px-3 text-[13px] font-medium text-danger-text transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-danger/25"
             >
               Clear rules
             </button>

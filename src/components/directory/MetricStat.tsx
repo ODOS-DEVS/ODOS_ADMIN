@@ -36,7 +36,7 @@ export function MetricStat({ label, value, delta, caption }: MetricStatProps) {
     <div className="min-w-0 bg-surface px-4 py-3.5">
       <p className="text-[13px] font-medium leading-[18px] text-textMuted">{label}</p>
 
-      <p className="figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink">
+      <p className="figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink [overflow-wrap:anywhere] max-sm:text-[21px] max-sm:leading-[26px]">
         <FigureValue value={value} />
       </p>
 

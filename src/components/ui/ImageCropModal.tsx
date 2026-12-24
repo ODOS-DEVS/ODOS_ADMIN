@@ -1,6 +1,7 @@
 import Cropper from "react-easy-crop";
 import { X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
 
 import { Button } from "@/components/ui/Button";
 import { cropImageFile, type CroppedAreaPixels } from "@/utils/cropImage";
@@ -61,6 +62,7 @@ export function ImageCropModal({
   const savingRef = useRef(isSaving);
   savingRef.current = isSaving;
   const isVisible = Boolean(open && file && imageUrl);
+  useOverlayLock(panelRef, isVisible);
 
   // Escape closes (unless a crop is being saved); focus moves in and is restored after.
   useEffect(() => {
@@ -123,7 +125,7 @@ export function ImageCropModal({
           </button>
         </div>
 
-        <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="relative h-[360px] overflow-hidden rounded-card bg-ink sm:h-[520px]">
             <Cropper
               image={imageUrl}

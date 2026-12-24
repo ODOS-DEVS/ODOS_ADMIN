@@ -24,7 +24,7 @@ export function KindPicker({
   onPick: (kind: ResourceKind) => void;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label="Resource type">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label="Resource type">
       {KIND_ORDER.map((kind) => {
         const config = KIND_CONFIG[kind];
         const Icon = KIND_ICONS[kind];

@@ -689,7 +689,7 @@ export function FullFlashSaleEventsPage() {
             </select>
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Flash price (GHS)</span>
               <input
@@ -794,7 +794,7 @@ export function FullFlashSaleEventsPage() {
             />
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Starts at</span>
               <input
@@ -819,7 +819,7 @@ export function FullFlashSaleEventsPage() {
             </label>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Sort order</span>
               <input
