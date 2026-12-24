@@ -1,8 +1,8 @@
-import { ExternalLink, Phone, UserMinus, UserPlus, XCircle } from "lucide-react";
+import { ExternalLink, KeyRound, Phone, UserMinus, UserPlus, XCircle } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { cancelDelivery, getDelivery, unassignDelivery } from "@/api/deliveryAdminApi";
+import { MAX_CODE_ATTEMPTS, cancelDelivery, getDelivery, resetDeliveryCode, unassignDelivery } from "@/api/deliveryAdminApi";
 import { AdminDetailHeader, AdminPageSkeleton, HeaderActionButton } from "@/components/admin/AdminShell";
 import { AssignRiderDialog, type AssignTarget } from "@/components/delivery/AssignRiderDialog";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/components/delivery/DeliveryUi";
 import { DirectoryTable, type DirectoryColumn } from "@/components/directory/DirectoryTable";
 import { StatePill } from "@/components/directory/StatePill";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DetailField, DetailFields } from "@/components/ui/DetailList";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -25,9 +26,10 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { usePolling } from "@/hooks/usePolling";
 import { useRecordDetail } from "@/hooks/useRecordDetail";
 import { useToast } from "@/hooks/useToast";
-import type { DeliveryDetail, DeliveryOfferEntry } from "@/types/delivery";
+import type { DeliveryDetail, DeliveryOfferEntry, HandoverCode, HandoverCodeProof } from "@/types/delivery";
 import {
   FLEET_LABELS,
+  HANDOVER_CODE_LABELS,
   actorLabel,
   deliveryEventLabel,
   deliveryStatusHint,
@@ -97,6 +99,90 @@ function PayRow({ label, value, strong = false }: { label: ReactNode; value: Rea
   );
 }
 
+/** Statuses where a code is in play: the rider is on the way to, or at, its holder. */
+const CODE_LIVE: Record<HandoverCode, ReadonlySet<string>> = {
+  pickup: new Set(["accepted", "en_route_to_pickup", "arrived_at_pickup", "pickup_verification"]),
+  dropoff: new Set(["picked_up", "en_route_to_customer", "arrived_at_customer", "delivery_verification"]),
+};
+
+function codeState(code: HandoverCodeProof, which: HandoverCode, status: string) {
+  if (code.verifiedAt) return { label: "Accepted", tone: "success" as const };
+  if (code.locked) return { label: "Locked", tone: "danger" as const };
+  if (CODE_LIVE[which].has(status)) return { label: "Waiting for the rider", tone: "warning" as const };
+  return { label: "Not used", tone: "neutral" as const };
+}
+
+function HandoverRow({
+  which,
+  code,
+  status,
+  canReset,
+  resetDeniedReason,
+  onReset,
+}: {
+  which: HandoverCode;
+  code: HandoverCodeProof;
+  status: string;
+  canReset: boolean;
+  resetDeniedReason: string | null;
+  onReset: () => void;
+}) {
+  const meta = HANDOVER_CODE_LABELS[which];
+  const state = codeState(code, which, status);
+  const tries =
+    code.wrongAttempts > 0
+      ? `${code.wrongAttempts} wrong ${code.wrongAttempts === 1 ? "try" : "tries"}`
+      : code.verifiedAt
+        ? "Right first time"
+        : "No wrong tries";
+  const left =
+    !code.verifiedAt && !code.locked && code.attemptsLeft !== null && code.attemptsLeft < MAX_CODE_ATTEMPTS
+      ? `, ${code.attemptsLeft} left before it locks`
+      : "";
+  return (
+    <div className="min-w-0 py-3 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <div className="min-w-0">
+          <p className="font-medium text-ink">{meta.title}</p>
+          <p className="text-[12.5px] text-textMuted">Held by {meta.holder}. The rider types it to confirm the handover.</p>
+        </div>
+        <StatePill label={state.label} tone={state.tone} />
+      </div>
+      <p className="mt-1.5 text-[13.5px] text-ink">
+        {code.verifiedAt ? (
+          <>
+            Accepted <time dateTime={code.verifiedAt}>{formatDateTime(code.verifiedAt)}</time>.{" "}
+          </>
+        ) : null}
+        <span className={code.wrongAttempts > 0 ? "text-ink" : "text-textMuted"}>
+          {tries}
+          {left}.
+        </span>
+      </p>
+      {code.locked && !code.verifiedAt ? (
+        <div className="mt-2 space-y-2">
+          <InlineAlert tone="danger">
+            Locked after {MAX_CODE_ATTEMPTS} wrong tries. The rider can&apos;t finish this step until someone makes a new
+            code.
+          </InlineAlert>
+          {canReset ? (
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-lineStrong px-3 text-[13.5px] font-medium text-ink hover:bg-surfaceMuted max-sm:min-h-11"
+            >
+              <KeyRound className="size-3.5" aria-hidden />
+              Reset code
+            </button>
+          ) : resetDeniedReason ? (
+            <p className="text-[12.5px] text-textMuted">{resetDeniedReason}</p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function DeliveryDetailPage() {
   const { deliveryId = "" } = useParams();
   const navigate = useNavigate();
@@ -115,6 +201,7 @@ export function DeliveryDetailPage() {
 
   const [assignTarget, setAssignTarget] = useState<AssignTarget | null>(null);
   const [dialog, setDialog] = useState<"unassign" | "cancel" | null>(null);
+  const [resetTarget, setResetTarget] = useState<HandoverCode | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -224,6 +311,33 @@ export function DeliveryDetailPage() {
     }
   }
 
+  async function runReset(which: HandoverCode) {
+    if (!token || !delivery) return;
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await resetDeliveryCode(token, delivery.id, which);
+      showToast({
+        title: "New code made",
+        description:
+          which === "pickup"
+            ? "The store sees the new code on its order page. The rider asks them for it."
+            : "The customer sees the new code on their order page and gets a notification.",
+        tone: "success",
+      });
+      setResetTarget(null);
+      await reload(true);
+    } catch (resetFailure) {
+      setActionError(resetFailure instanceof Error ? resetFailure.message : "That didn't work. Try again.");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  const { proof, settlement } = delivery;
+  const hasPhoto = Boolean(proof.dropoffPhotoUrl);
+  const isDelivered = delivery.status === "delivered";
+
   return (
     <div className="space-y-4">
       <AdminDetailHeader
@@ -303,6 +417,23 @@ export function DeliveryDetailPage() {
               : "Nobody has claimed it. Assign a rider or check the store has marked it ready."}
           </InlineAlert>
         ) : null}
+        {delivery.payMissing ? (
+          <InlineAlert tone="warning" className="mt-4">
+            No rider pay. No zone covered this pickup and there is no default zone, so{" "}
+            {delivery.rider ? delivery.rider.fullName : "the rider"} gets nothing for it in the app. Add a zone in Zones
+            &amp; pricing, and settle what they are owed outside the app.
+          </InlineAlert>
+        ) : null}
+        {proof.pickup.locked && !proof.pickup.verifiedAt ? (
+          <InlineAlert tone="danger" className="mt-4">
+            The pickup code is locked. See Handover below.
+          </InlineAlert>
+        ) : null}
+        {proof.dropoff.locked && !proof.dropoff.verifiedAt ? (
+          <InlineAlert tone="danger" className="mt-4">
+            The drop-off code is locked. See Handover below.
+          </InlineAlert>
+        ) : null}
         {delivery.failureReason || delivery.failureNote ? (
           <InlineAlert tone="danger" className="mt-4">
             <span className="font-medium">{delivery.failureReason ?? "Delivery problem"}</span>
@@ -341,6 +472,52 @@ export function DeliveryDetailPage() {
                   <MapLink latitude={delivery.dropoffLatitude} longitude={delivery.dropoffLongitude} label="Open drop-off in Maps" />
                 ) : null}
               </Stop>
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title="Handover"
+            description="Proof the package changed hands: the store gives the rider a code at pickup, the customer gives one at the door."
+          >
+            <div className="divide-y divide-lineSoft">
+              {(["pickup", "dropoff"] as const).map((which) => (
+                <HandoverRow
+                  key={which}
+                  which={which}
+                  code={proof[which]}
+                  status={delivery.status}
+                  canReset={canAssign}
+                  resetDeniedReason={deniedReason("deliveryAssign")}
+                  onReset={() => {
+                    setActionError(null);
+                    setResetTarget(which);
+                  }}
+                />
+              ))}
+              {hasPhoto ? (
+                <div className="min-w-0 py-3 last:pb-0">
+                  <p className="font-medium text-ink">Drop-off photo</p>
+                  <p className="text-[12.5px] text-textMuted">
+                    The rider couldn&apos;t reach the customer and took this instead of a code
+                    {proof.dropoffPhotoAt ? `, ${formatDateTime(proof.dropoffPhotoAt)}` : ""}. It doesn&apos;t count as
+                    delivered until the customer confirms or an admin resolves it.
+                  </p>
+                  <a
+                    href={proof.dropoffPhotoUrl ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 block w-full max-w-[16rem] overflow-hidden rounded-control border border-line"
+                  >
+                    <img
+                      src={proof.dropoffPhotoUrl ?? undefined}
+                      alt="Where the rider left the package"
+                      className="aspect-[4/3] w-full object-cover"
+                      loading="lazy"
+                    />
+                    <span className="sr-only"> (opens the full photo in a new tab)</span>
+                  </a>
+                </div>
+              ) : null}
             </div>
           </SectionCard>
 
@@ -466,6 +643,34 @@ export function DeliveryDetailPage() {
             )}
           </SectionCard>
 
+          <SectionCard title="Settlement" description="What the rider's ODOS wallet got for this delivery.">
+            {delivery.fleet === "vendor" ? (
+              <p className="text-[13.5px] text-ink">
+                The store pays its own rider for this one. Nothing goes to an ODOS wallet, and the delivery fee stays with
+                the store.
+              </p>
+            ) : settlement.riderCredited ? (
+              <dl className="text-[13.5px]">
+                <PayRow label="Rider credited" value="Yes" />
+                <PayRow label="Amount" value={<MoneyValue value={settlement.amount ?? delivery.riderPayAmount} />} />
+                {settlement.creditedAt ? <PayRow label="Credited" value={formatDateTime(settlement.creditedAt)} /> : null}
+              </dl>
+            ) : isDelivered && delivery.payMissing ? (
+              <InlineAlert tone="warning">Not credited. There was no rider pay to credit.</InlineAlert>
+            ) : isDelivered ? (
+              <InlineAlert tone="warning">
+                Delivered but not credited yet. If this doesn&apos;t change within a few minutes, check the timeline.
+              </InlineAlert>
+            ) : (
+              <dl className="text-[13.5px]">
+                <PayRow label="Rider credited" value="Not yet" />
+                <p className="pt-1 text-[12.5px] text-textMuted">
+                  ODOS credits the rider&apos;s wallet when the customer&apos;s code is accepted.
+                </p>
+              </dl>
+            )}
+          </SectionCard>
+
           <SectionCard title="Details">
             <DetailFields className="-my-2.5">
               <DetailField label="Carried by" value={FLEET_LABELS[delivery.fleet]} />
@@ -491,6 +696,31 @@ export function DeliveryDetailPage() {
           </SectionCard>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={resetTarget !== null}
+        title={resetTarget === "pickup" ? "Make a new pickup code?" : "Make a new drop-off code?"}
+        description={
+          resetTarget === "pickup"
+            ? "The old code stops working. The store sees the new one on its order page, and the rider gets 5 fresh tries."
+            : "The old code stops working. The customer sees the new one on their order page and gets a notification. The rider gets 5 fresh tries."
+        }
+        confirmLabel="Make a new code"
+        isLoading={actionLoading}
+        onClose={() => {
+          if (!actionLoading) setResetTarget(null);
+        }}
+        onConfirm={() => resetTarget && void runReset(resetTarget)}
+        extraContent={
+          <div className="space-y-3">
+            <p className="text-[13.5px] text-ink">
+              Call {resetTarget === "pickup" ? "the store" : "the customer"} first if you can. Too many wrong tries can mean
+              the rider is at the wrong place.
+            </p>
+            {actionError ? <InlineAlert tone="danger">{actionError}</InlineAlert> : null}
+          </div>
+        }
+      />
 
       <AssignRiderDialog
         target={assignTarget}

@@ -1,4 +1,4 @@
-import { AlertTriangle, Bike, CheckCircle2, Clock, PackageX, Truck } from "lucide-react";
+import { AlertTriangle, Bike, CheckCircle2, Clock, PackageX, Truck, WalletMinimal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -221,6 +221,31 @@ export function DeliveryOverviewPage() {
             }
           />
         </div>
+      ) : null}
+
+      {overview && overview.payMissingCount > 0 ? (
+        <section
+          aria-labelledby="pay-missing-title"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-warning/40 bg-surface px-4 py-3.5"
+        >
+          <div className="flex min-w-0 flex-1 basis-[16rem] items-start gap-3">
+            <WalletMinimal className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden />
+            <div className="min-w-0">
+              <h2 id="pay-missing-title" className="text-[13.5px] font-medium text-ink">
+                Deliveries with no rider pay:{" "}
+                <span className="tabular-nums">{overview.payMissingCount.toLocaleString()}</span>
+              </h2>
+              <p className="mt-0.5 text-[13px] text-textMuted">
+                These were delivered from a pickup no active zone covers, and there is no default zone, so the rider
+                was paid nothing. Add or widen a zone so it doesn&apos;t happen again, and sort out what these riders
+                are owed.
+              </p>
+            </div>
+          </div>
+          <Button variant="secondary" onClick={() => navigate("/delivery/zones")} className="shrink-0">
+            Open zones &amp; pricing
+          </Button>
+        </section>
       ) : null}
 
       {attentionError ? (
