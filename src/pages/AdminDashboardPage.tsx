@@ -9,6 +9,7 @@ import { compareSameTime } from "@/utils/analyticsInsights";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { formatCurrency, formatCurrencyExact } from "@/utils/format";
+import { formatGrowth } from "@/utils/formatGrowth";
 
 type TrendPoint = Record<string, string | number>;
 
@@ -160,7 +161,7 @@ export default function AdminDashboardPage() {
   const growthText = (percent: number, current: number) =>
     percent === 0 && current > 0
       ? "None last month to compare"
-      : `${percent > 0 ? "+" : ""}${percent.toFixed(1)}% vs last month`;
+      : `${formatGrowth(percent)} vs last month`;
   const cell = "min-w-0 bg-surface px-4 py-3.5";
   const label = "flex items-center gap-1 text-[13px] font-medium text-textMuted";
   const figure = "figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink";
