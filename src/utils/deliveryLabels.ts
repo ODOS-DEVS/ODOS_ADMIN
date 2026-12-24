@@ -268,12 +268,17 @@ export function vehicleLabel(value: string | null | undefined): string {
 
 /* ---------- Numbers ---------- */
 
-/** "12 min", "1 h 05 min". */
+/** "12 min", "1 h 05 min", "1 day 3 h", "37 days". */
 export function formatMinutes(minutes: number | null | undefined): string {
   if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "—";
   const rounded = Math.round(minutes);
   if (rounded < 60) return `${rounded} min`;
   const hours = Math.floor(rounded / 60);
+  if (hours >= 48) {
+    const days = Math.floor(hours / 24);
+    return `${days.toLocaleString()} days`;
+  }
+  if (hours >= 24) return `1 day ${hours - 24} h`;
   const rest = rounded % 60;
   return rest ? `${hours} h ${String(rest).padStart(2, "0")} min` : `${hours} h`;
 }

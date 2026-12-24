@@ -128,7 +128,9 @@ export function DeliveryOverviewPage() {
         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
       setAttention({
         waiting: [...waiting.items].sort(oldestFirst),
-        late: active.items.filter((row) => row.isLate).sort(oldestFirst),
+        // Same rule as the overview's "late right now": a delivery still waiting for a rider
+        // counts as late too, so the tile and this list never disagree.
+        late: [...waiting.items, ...active.items].filter((row) => row.isLate).sort(oldestFirst),
         problems: problems.items,
         waitingTotal: waiting.total ?? waiting.items.length,
         problemsTotal: problems.total ?? problems.items.length,

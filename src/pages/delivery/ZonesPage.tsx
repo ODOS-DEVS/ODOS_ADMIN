@@ -271,7 +271,7 @@ export function ZonesPage() {
         </InlineAlert>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-4 min-[1600px]:grid-cols-[minmax(0,1fr)_22rem]">
         <DirectorySection
           cardTitle="Zones"
           count={visible.length}

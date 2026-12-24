@@ -313,7 +313,7 @@ export function DeliveryDetailPage() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-4">
-          <SectionCard title="Route" description={`${formatKm(distanceKm)} by road, estimated`}>
+          <SectionCard title="Route" description={distanceKm === null || distanceKm === undefined ? "Distance unknown: the drop-off has no map pin" : `${formatKm(distanceKm)} by road, estimated`}>
             <div className="relative space-y-5 before:absolute before:bottom-6 before:left-[4px] before:top-4 before:w-px before:bg-line">
               <Stop
                 title="Pick up from"
