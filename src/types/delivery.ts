@@ -1,0 +1,253 @@
+/**
+ * The admin's view of ODOS delivery: deliveries, riders, rider applications,
+ * vendor fleets and pay zones.
+ *
+ * These are the camelCase domain shapes the pages use. The wire shapes (snake
+ * case, money as decimal strings) live in `@/api/deliveryAdminApi`, which is
+ * the one place to reconcile with the backend if a field name moves.
+ */
+
+export type DeliveryStatus =
+  | "pending_assignment"
+  | "offered"
+  | "accepted"
+  | "en_route_to_pickup"
+  | "arrived_at_pickup"
+  | "pickup_verification"
+  | "picked_up"
+  | "en_route_to_customer"
+  | "arrived_at_customer"
+  | "delivery_verification"
+  | "delivered"
+  | "customer_unavailable"
+  | "delivery_failed"
+  | "return_required"
+  | "returning_to_vendor"
+  | "returned"
+  | "cancelled"
+  | "disputed";
+
+/** The status groups the deliveries list filters by (server-side). */
+export type DeliveryStatusGroup = "awaiting" | "active" | "delivered" | "problem" | "cancelled";
+
+/** Who is meant to carry a delivery: ODOS's own riders or the store's. */
+export type DeliveryFleet = "odos" | "vendor";
+
+/** How a store gets its orders delivered. */
+export type VendorDeliveryMode = "own" | "odos" | "hybrid";
+
+export type RiderStatus = "active" | "suspended";
+
+export type RiderApplicationStatus = "pending" | "approved" | "rejected";
+
+export type DeliveryAction = "assign" | "unassign" | "cancel";
+
+export type NamedRef = { id: string; name: string };
+
+export type DeliveryRiderRef = {
+  courierId: string;
+  fullName: string;
+  phoneNumber: string | null;
+};
+
+export type DeliveryOverview = {
+  awaitingRider: number;
+  inProgress: number;
+  deliveredToday: number;
+  failedToday: number;
+  ridersOnline: { odos: number; vendor: number };
+  pendingApplications: number;
+  avgMinutesToPickupToday: number | null;
+  /** 0–1 or 0–100 depending on the backend; read it through `formatRate`. */
+  onTimeRate7d: number | null;
+  lateNow: number;
+};
+
+export type DeliveryListItem = {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  status: DeliveryStatus;
+  fleet: DeliveryFleet;
+  store: NamedRef | null;
+  rider: DeliveryRiderRef | null;
+  zone: NamedRef | null;
+  dropoffArea: string | null;
+  distanceKm: number | null;
+  riderPayAmount: number | null;
+  createdAt: string;
+  acceptedAt: string | null;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+  isLate: boolean;
+};
+
+export type RiderPayBreakdown = {
+  base: number | null;
+  distance: number | null;
+  bonus: number | null;
+  zone: string | null;
+  distanceKm: number | null;
+};
+
+export type DeliveryEventEntry = {
+  id: string;
+  kind: string;
+  status: string | null;
+  actorRole: string | null;
+  actorName: string | null;
+  note: string | null;
+  createdAt: string;
+};
+
+export type DeliveryOfferEntry = {
+  id: string;
+  status: string;
+  /** Set when the offer was scoped to one store's riders; null is the ODOS pool. */
+  vendorId: string | null;
+  createdAt: string;
+  slaDeadline: string | null;
+  claimedAt: string | null;
+  closedReason: string | null;
+};
+
+export type DeliveryDetail = DeliveryListItem & {
+  pickupName: string | null;
+  pickupAddress: string | null;
+  pickupLatitude: number | null;
+  pickupLongitude: number | null;
+  /** Null when the API withheld it for lack of the customer-details permission. */
+  dropoffAddress: string | null;
+  dropoffLatitude: number | null;
+  dropoffLongitude: number | null;
+  riderPayBreakdown: RiderPayBreakdown | null;
+  failureReason: string | null;
+  failureNote: string | null;
+  attemptCount: number;
+  events: DeliveryEventEntry[];
+  offers: DeliveryOfferEntry[];
+  allowedActions: DeliveryAction[];
+};
+
+export type RiderListItem = {
+  courierId: string;
+  userId: string | null;
+  fullName: string;
+  phoneNumber: string | null;
+  fleet: DeliveryFleet;
+  vendor: NamedRef | null;
+  vehicleType: string | null;
+  plateNumber: string | null;
+  status: RiderStatus;
+  isOnline: boolean;
+  locationUpdatedAt: string | null;
+  totalDeliveries: number;
+  rating: number | null;
+  activeDeliveryId: string | null;
+  joinedAt: string | null;
+};
+
+export type RiderStats30d = {
+  delivered: number;
+  failed: number;
+  cancelled: number;
+  onTimeRate: number | null;
+  avgMinutesToPickup: number | null;
+  earnings: number | null;
+};
+
+export type RiderDetail = RiderListItem & {
+  stats30d: RiderStats30d;
+  currentLatitude: number | null;
+  currentLongitude: number | null;
+  suspendedReason: string | null;
+  suspendedAt: string | null;
+  licenceExpiresAt: string | null;
+  applicationId: string | null;
+  recentDeliveries: DeliveryListItem[];
+};
+
+export type RiderApplicationListItem = {
+  id: string;
+  userId: string | null;
+  fullName: string;
+  phoneNumber: string | null;
+  vehicleType: string | null;
+  region: string | null;
+  city: string | null;
+  status: RiderApplicationStatus;
+  submittedAt: string | null;
+  /** Set when a store invited this rider; they join that store's fleet. */
+  vendor: NamedRef | null;
+};
+
+export type RiderApplicationDetail = RiderApplicationListItem & {
+  plateNumber: string | null;
+  ghanaCardNumber: string | null;
+  licenceNumber: string | null;
+  licenceExpiresAt: string | null;
+  /** Document links are only sent to admins who can manage riders. */
+  idDocumentUrl: string | null;
+  licenceDocumentUrl: string | null;
+  vehiclePhotoUrl: string | null;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  reviewedByName: string | null;
+  courierId: string | null;
+};
+
+export type VendorFleetItem = {
+  storeId: string;
+  storeName: string;
+  deliveryMode: VendorDeliveryMode;
+  hybridFallbackMinutes: number;
+  odosDeliverySince: string | null;
+  riderCount: number;
+  ridersOnline: number;
+  deliveries30d: number;
+  city: string | null;
+};
+
+export type DeliveryZone = {
+  id: string;
+  name: string;
+  region: string | null;
+  city: string | null;
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusKm: number;
+  isActive: boolean;
+  isDefault: boolean;
+  riderBasePay: number;
+  riderPerKm: number;
+  riderMinPay: number;
+  busyBonus: number;
+  busyActive: boolean;
+  activeRiderCount: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+/** What the zone form sends. Money is kept as the typed string so nothing is lost to floats. */
+export type DeliveryZoneInput = {
+  name: string;
+  region: string;
+  city: string;
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusKm: string;
+  isActive: boolean;
+  isDefault: boolean;
+  riderBasePay: string;
+  riderPerKm: string;
+  riderMinPay: string;
+  busyBonus: string;
+  busyActive: boolean;
+};
+
+export type DeliveryQuote = {
+  zone: NamedRef | null;
+  distanceKm: number | null;
+  riderPayAmount: number | null;
+  riderPayBreakdown: RiderPayBreakdown | null;
+};

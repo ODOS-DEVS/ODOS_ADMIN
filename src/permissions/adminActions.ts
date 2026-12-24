@@ -69,6 +69,26 @@ export const ADMIN_ACTIONS = {
     anyOf: ["promotions.publish"],
     reason: "Publishing or restoring the homepage needs the Publish promotions permission.",
   },
+  deliveryView: {
+    anyOf: ["delivery.view"],
+    reason: "Seeing deliveries, riders and zones needs the View deliveries permission.",
+  },
+  deliveryAssign: {
+    anyOf: ["delivery.assign"],
+    reason: "Assigning, taking off or cancelling a rider's delivery needs the Assign deliveries permission.",
+  },
+  deliveryManagePersonnel: {
+    anyOf: ["delivery.manage_personnel"],
+    reason: "Approving rider applications and suspending riders needs the Manage delivery personnel permission.",
+  },
+  deliveryManageSettings: {
+    anyOf: ["delivery.manage_settings"],
+    reason: "Changing zones, rider pay or a store's delivery mode needs the Manage delivery settings permission.",
+  },
+  deliveryViewCustomer: {
+    anyOf: ["delivery.view_proof", "orders.view_customer_details"],
+    reason: "The customer's full address needs the View delivery proof or View customer details permission.",
+  },
 } as const satisfies Record<string, { anyOf: readonly string[]; reason: string }>;
 
 export type AdminAction = keyof typeof ADMIN_ACTIONS;
