@@ -956,7 +956,7 @@ export function FullProductsPage() {
           </select>
           {statusProduct?.status === "pending" ? (
             <p className="text-xs text-textMuted">
-              `Active` approves the product and makes it available to ODOS shoppers. `Hidden` keeps the listing out of the app without removing the submission.
+              Active approves the product and makes it available to ODOS shoppers. Hidden keeps the listing out of the app without removing the submission.
             </p>
           ) : null}
           {isRejecting ? (

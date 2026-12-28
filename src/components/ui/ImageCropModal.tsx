@@ -98,7 +98,7 @@ export function ImageCropModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-ink/60 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 !m-0 flex animate-fade-in items-end justify-center bg-ink/60 sm:items-center sm:p-4">
       <div
         ref={panelRef}
         tabIndex={-1}
