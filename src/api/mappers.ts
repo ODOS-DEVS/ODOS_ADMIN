@@ -648,6 +648,9 @@ type BackendSupportChatMessage = {
   recipient_user_id: string;
   sender_role: "customer" | "vendor" | "admin";
   body: string;
+  attachment_url?: string | null;
+  attachment_type?: string | null;
+  attachment_name?: string | null;
   is_read: boolean;
   read_at?: string | null;
   created_at: string;
@@ -1418,6 +1421,9 @@ export function mapSupportChatMessage(message: BackendSupportChatMessage): Suppo
     recipientUserId: message.recipient_user_id,
     senderRole: message.sender_role,
     text: message.body,
+    attachmentUrl: message.attachment_url ?? null,
+    attachmentType: message.attachment_type ?? null,
+    attachmentName: message.attachment_name ?? null,
     isRead: message.is_read,
     readAt: message.read_at ?? null,
     time: message.created_at,

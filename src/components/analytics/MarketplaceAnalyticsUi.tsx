@@ -35,6 +35,8 @@ export function MiniBarTrend({
   tone?: "accent" | "emerald" | "sky";
 }) {
   const max = Math.max(...bars.map((bar) => bar.value), 1);
+  // Room for about seven dates; a month of them ran together into one line.
+  const labelEvery = Math.ceil(bars.length / 7);
   const barClass =
     tone === "emerald"
       ? "bg-success"
@@ -48,11 +50,11 @@ export function MiniBarTrend({
         <p className="text-sm font-semibold text-textStrong">{title}</p>
         {subtitle ? <p className="mt-0.5 text-xs text-textMuted">{subtitle}</p> : null}
       </div>
-      <div className="flex h-36 items-end justify-between gap-2">
-        {bars.map((bar) => {
+      <div className="flex h-36 items-end justify-between gap-0.5 sm:gap-1">
+        {bars.map((bar, index) => {
           const height = Math.max((bar.value / max) * 100, bar.value > 0 ? 8 : 4);
           return (
-            <div key={bar.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+            <div key={bar.label} className="flex h-full min-w-0 flex-1 flex-col items-center gap-2">
               <div className="flex w-full flex-1 items-end justify-center">
                 <div
                   className={clsx("w-full max-w-[2.25rem] rounded-t-lg transition-[height] duration-700", barClass)}
@@ -60,7 +62,9 @@ export function MiniBarTrend({
                   title={`${bar.label}: ${bar.value}`}
                 />
               </div>
-              <span className="truncate text-xs font-medium text-textSubtle">{bar.label}</span>
+              <span className="h-4 whitespace-nowrap text-xs font-medium text-textSubtle">
+                {index % labelEvery === 0 ? bar.label : null}
+              </span>
             </div>
           );
         })}

@@ -34,7 +34,9 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LiveIndicator } from "@/components/ui/LiveIndicator";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { MessageAttachment } from "@/components/support/MessageAttachment";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import {
   useAdminRealtime,
   type AdminRealtimeEventEnvelope,
@@ -241,6 +243,9 @@ export function FullSupportChatsPage() {
   const { adminUser, token } = useAdminAuth();
   const { connectionState, subscribe } = useAdminRealtime();
   const { showToast } = useToast();
+  const { can } = useAdminPermissions();
+  const canReply = can("support.respond");
+  const canManage = can("support.manage");
   const [threads, setThreads] = useState<SupportChatThread[]>([]);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   // Below `lg` the inbox and the open thread take turns filling the card.
@@ -289,12 +294,12 @@ export function FullSupportChatsPage() {
     });
   }, []);
 
-  const loadThreads = useCallback(async () => {
+  const loadThreads = useCallback(async (quietly = false) => {
     if (!token) {
       return;
     }
 
-    setIsLoadingThreads(true);
+    if (!quietly) setIsLoadingThreads(true);
     setError(null);
     try {
       const result = await getSupportChatThreads(token);
@@ -302,6 +307,7 @@ export function FullSupportChatsPage() {
       setThreads(sorted);
       setSelectedThreadId((current) => current ?? sorted[0]?.id ?? null);
     } catch (loadError) {
+      if (quietly) return;
       setError(loadError instanceof Error ? loadError.message : "Unable to load support chats.");
     } finally {
       setIsLoadingThreads(false);
@@ -320,7 +326,7 @@ export function FullSupportChatsPage() {
         setMessagesByThread((current) => ({ ...current, [threadId]: result }));
         setThreads((current) =>
           current.map((thread) =>
-            thread.id === threadId ? { ...thread, unreadCount: 0 } : thread,
+            thread.id === threadId && canReply ? { ...thread, unreadCount: 0 } : thread,
           ),
         );
       } catch (loadError) {
@@ -334,12 +340,25 @@ export function FullSupportChatsPage() {
         setIsLoadingMessages(false);
       }
     },
-    [showToast, token],
+    [canReply, showToast, token],
   );
 
   useEffect(() => {
     void loadThreads();
   }, [loadThreads]);
+
+  // Whatever was said while the connection was down was never announced here.
+  const wasConnectedRef = useRef(true);
+  useEffect(() => {
+    if (connectionState !== "connected") {
+      wasConnectedRef.current = false;
+      return;
+    }
+    if (wasConnectedRef.current) return;
+    wasConnectedRef.current = true;
+    void loadThreads(true);
+    if (selectedThreadIdRef.current) void loadMessages(selectedThreadIdRef.current);
+  }, [connectionState, loadMessages, loadThreads]);
 
   useEffect(() => {
     if (!selectedThreadId) {
@@ -438,16 +457,6 @@ export function FullSupportChatsPage() {
     };
   }, [adminUser?.id, loadMessages, scrollMessagesToBottom, subscribe]);
 
-  useEffect(() => {
-    if (!selectedThreadId) {
-      return;
-    }
-
-    window.requestAnimationFrame(() => {
-      scrollMessagesToBottom("auto");
-    });
-  }, [scrollMessagesToBottom, selectedThreadId]);
-
   const filteredThreads = useMemo(() => {
     const term = search.trim().toLowerCase();
     return threads.filter((thread) => {
@@ -512,6 +521,16 @@ export function FullSupportChatsPage() {
     threads.find((thread) => thread.id === selectedThreadId) ??
     null;
   const selectedMessages = selectedThreadId ? messagesByThread[selectedThreadId] ?? [] : [];
+  const newestMessageId = selectedMessages.at(-1)?.id;
+
+  // On opening a chat, once its messages are in, and whenever one is added. On a
+  // phone the conversation is hidden behind the list until it is tapped, and a
+  // hidden pane can't scroll, so showing it counts as opening it.
+  useEffect(() => {
+    if (!newestMessageId) return;
+    window.requestAnimationFrame(() => scrollMessagesToBottom("auto"));
+  }, [newestMessageId, phonePane, scrollMessagesToBottom, selectedThreadId]);
+
   const connectionMeta = getConnectionMeta(connectionState);
   const selectedStatusMeta = selectedThread
     ? getSupportStatusMeta(selectedThread.supportStatus, selectedThread.counterpart.role)
@@ -538,6 +557,8 @@ export function FullSupportChatsPage() {
                 ...thread,
                 lastMessageText: nextMessage.text,
                 lastMessageAt: nextMessage.time,
+                supportStatus: "waiting_on_customer" as const,
+                unreadCount: 0,
               }
             : thread,
         ),
@@ -643,7 +664,7 @@ export function FullSupportChatsPage() {
 
       <div className="kpi-strip">
         {[
-          { label: "Open threads", value: threadCounts.all },
+          { label: "Open threads", value: threadCounts.all - threadCounts.resolved },
           { label: "Waiting on admin", value: threadCounts.waiting_on_admin },
           { label: "Waiting on user", value: threadCounts.waiting_on_customer },
           { label: "Unread", value: unreadTotal },
@@ -694,8 +715,12 @@ export function FullSupportChatsPage() {
           <div className="flex-1 overflow-y-auto border-t border-lineSoft">
             {filteredThreads.length === 0 ? (
               <EmptyState
-                title="No support chats yet"
-                description="When a shopper or vendor reaches ODOS support from the mobile app, the conversation will appear here."
+                title={threads.length === 0 ? "No support chats yet" : "Nothing matches"}
+                description={
+                  threads.length === 0
+                    ? "When a shopper or vendor writes to ODOS support, the conversation appears here for everyone on the support team."
+                    : "Try another filter or search."
+                }
               />
             ) : (
               <div className="divide-y divide-lineSoft">
@@ -831,7 +856,7 @@ export function FullSupportChatsPage() {
                       {selectedThread.assignedAdminName}
                     </span>
                   ) : null}
-                  {selectedThread.supportStatus === "resolved" ? (
+                  {!canManage ? null : selectedThread.supportStatus === "resolved" ? (
                     <button
                       type="button"
                       onClick={() => void handleStatusChange("waiting_on_admin")}
@@ -893,7 +918,12 @@ export function FullSupportChatsPage() {
                                 : "rounded-bl-md border border-line bg-surface text-ink"
                             }`}
                           >
-                            <p className="whitespace-pre-wrap text-[13.5px] leading-5">{message.text}</p>
+                            <MessageAttachment message={message} />
+                            {message.text ? (
+                              <p className={`whitespace-pre-wrap text-[13.5px] leading-5 ${message.attachmentUrl ? "mt-2" : ""}`}>
+                                {message.text}
+                              </p>
+                            ) : null}
                             <p className="mt-1 text-xs text-textMuted">
                               {formatDateTime(message.time)}
                               {isAdmin && message.isRead ? ", Seen" : ""}
@@ -907,29 +937,35 @@ export function FullSupportChatsPage() {
               </div>
 
               <div className="border-t border-lineSoft bg-surface px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
-                <div className="flex items-end gap-2 rounded-card border border-lineStrong bg-surface p-1.5 pl-3 transition-colors focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15">
-                  <textarea
-                    value={composer}
-                    onChange={(event) => setComposer(event.target.value)}
-                    onKeyDown={handleComposerKeyDown}
-                    placeholder="Write a reply…"
-                    aria-label="Reply"
-                    rows={1}
-                    className="min-h-[40px] max-h-32 flex-1 resize-none bg-transparent py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle"
-                  />
-                  <Button
-                    className="shrink-0"
-                    onClick={() => void handleSend()}
-                    isLoading={isSending}
-                    disabled={!composer.trim()}
-                    leftIcon={<Send className="size-4" />}
-                  >
-                    Send
-                  </Button>
-                </div>
-                <p className="mt-1.5 px-1 text-xs text-textMuted max-lg:hidden">
-                  Enter to send, Shift+Enter for a new line
-                </p>
+                {canReply ? (
+                  <>
+                    <div className="flex items-end gap-2 rounded-card border border-lineStrong bg-surface p-1.5 pl-3 transition-colors focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15">
+                      <textarea
+                        value={composer}
+                        onChange={(event) => setComposer(event.target.value)}
+                        onKeyDown={handleComposerKeyDown}
+                        placeholder="Write a reply…"
+                        aria-label="Reply"
+                        rows={1}
+                        className="min-h-[40px] max-h-32 flex-1 resize-none bg-transparent py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle"
+                      />
+                      <Button
+                        className="shrink-0"
+                        onClick={() => void handleSend()}
+                        isLoading={isSending}
+                        disabled={!composer.trim()}
+                        leftIcon={<Send className="size-4" />}
+                      >
+                        Send
+                      </Button>
+                    </div>
+                    <p className="mt-1.5 px-1 text-xs text-textMuted max-lg:hidden">
+                      Enter to send, Shift+Enter for a new line
+                    </p>
+                  </>
+                ) : (
+                  <p className="py-2 text-sm text-textMuted">Your role can read support chats but not answer them.</p>
+                )}
               </div>
             </>
           )}

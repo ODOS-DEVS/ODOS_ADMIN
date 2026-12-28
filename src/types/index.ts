@@ -847,6 +847,9 @@ export type SupportChatMessage = {
   recipientUserId: string;
   senderRole: SupportChatRole;
   text: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+  attachmentName?: string | null;
   isRead: boolean;
   readAt?: string | null;
   time: string;

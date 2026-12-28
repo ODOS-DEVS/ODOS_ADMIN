@@ -217,7 +217,8 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
         wrap("orders", () =>
           scanQueue((offset, limit) => getOrdersPage(token, { offset, limit }), {
             expected: nextStats.pendingOrders,
-            isOpen: (o) => ["pending", "confirmed", "processing", "ready"].includes(o.status),
+            isOpen: (o) =>
+              o.paymentStatus === "paid" && ["pending", "confirmed", "processing", "ready"].includes(o.status),
             isSubset: (o) => o.status === "pending",
             dateOf: (o) => o.createdAt,
           }),

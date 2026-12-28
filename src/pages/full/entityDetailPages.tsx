@@ -24,6 +24,7 @@ import {
 } from "@/components/admin/AdminShell";
 import { labelForStatus, labelForStoreStatus } from "@/components/directory/statusTone";
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
+import { MessageAttachment } from "@/components/support/MessageAttachment";
 import { getSupportChatMessages, getSupportChatThreads } from "@/api/chatApi";
 import { getReturnRequest, updateReturnRequest } from "@/api/ordersApi";
 import { getVendorWithdrawalRequests } from "@/api/payoutsApi";
@@ -1461,7 +1462,10 @@ export function SupportThreadDetailPage() {
                             {formatDateTime(message.time)}
                           </p>
                         </div>
-                        <p className="mt-1 text-sm">{message.text}</p>
+                        <div className="mt-1">
+                          <MessageAttachment message={message} />
+                          {message.text ? <p className="whitespace-pre-wrap text-sm">{message.text}</p> : null}
+                        </div>
                       </div>
                     ))
                   )}
