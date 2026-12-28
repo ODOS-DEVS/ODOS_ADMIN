@@ -60,7 +60,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-ink/45 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 !m-0 flex animate-fade-in items-end justify-center bg-ink/45 sm:items-center sm:p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
