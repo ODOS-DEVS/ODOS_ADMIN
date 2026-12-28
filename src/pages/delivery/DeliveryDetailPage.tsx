@@ -1,8 +1,18 @@
-import { ExternalLink, KeyRound, Phone, UserMinus, UserPlus, XCircle } from "lucide-react";
+import { ExternalLink, KeyRound, PackageCheck, PackageX, Phone, UserMinus, UserPlus, XCircle } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { MAX_CODE_ATTEMPTS, cancelDelivery, fetchDropoffPhoto, getDelivery, resetDeliveryCode, unassignDelivery } from "@/api/deliveryAdminApi";
+import {
+  MAX_CODE_ATTEMPTS,
+  cancelDelivery,
+  confirmReturn,
+  decideTripPay,
+  fetchDropoffPhoto,
+  getDelivery,
+  reportLost,
+  resetDeliveryCode,
+  unassignDelivery,
+} from "@/api/deliveryAdminApi";
 import { AdminDetailHeader, AdminPageSkeleton, HeaderActionButton } from "@/components/admin/AdminShell";
 import { AssignRiderDialog, type AssignTarget } from "@/components/delivery/AssignRiderDialog";
 import {
@@ -16,6 +26,7 @@ import {
 } from "@/components/delivery/DeliveryUi";
 import { DirectoryTable, type DirectoryColumn } from "@/components/directory/DirectoryTable";
 import { StatePill } from "@/components/directory/StatePill";
+import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DetailField, DetailFields } from "@/components/ui/DetailList";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -55,6 +66,14 @@ const CANCEL_REASONS = [
   "Customer will collect it",
   "Duplicate delivery",
 ];
+
+const LOST_REASONS = [
+  "Rider can't be reached",
+  "Rider says it was stolen",
+  "The store never got it back",
+];
+
+type ReasonAction = "unassign" | "cancel" | "return" | "lost";
 
 function mapsUrl(latitude: number | null, longitude: number | null) {
   if (latitude === null || longitude === null) return null;
@@ -183,6 +202,49 @@ function HandoverRow({
   );
 }
 
+/** The customer missed the rider, and the phone wasn't seen at the address: someone decides whether it's paid. */
+function TripPay({
+  settlement,
+  canDecide,
+  busy,
+  onDecide,
+}: {
+  settlement: DeliveryDetail["settlement"];
+  canDecide: boolean;
+  busy: boolean;
+  onDecide: (pay: boolean) => void;
+}) {
+  const away = settlement.arrivalDistanceM;
+  return (
+    <div className="space-y-3 text-[13.5px]">
+      <p className="text-ink">
+        {settlement.failedTripReview === "refused"
+          ? "The customer was missed. An admin decided not to pay for this trip."
+          : settlement.failedTripReview === "paid"
+            ? "The customer was missed. The trip was paid."
+            : "The rider says the customer couldn't be reached. Check before paying for the trip."}
+      </p>
+      <dl>
+        <PayRow label="Pay for the trip" value={<MoneyValue value={settlement.failedTripAmount} />} />
+        <PayRow
+          label="Phone when they said they'd arrived"
+          value={away === null ? "Position unknown" : away < 1000 ? `${away} m from the pin` : `${formatKm(away / 1000)} from the pin`}
+        />
+      </dl>
+      {canDecide ? (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => onDecide(true)} disabled={busy}>
+            Pay the rider
+          </Button>
+          <Button variant="secondary" onClick={() => onDecide(false)} disabled={busy}>
+            Don&apos;t pay
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function DeliveryDetailPage() {
   const { deliveryId = "" } = useParams();
   const navigate = useNavigate();
@@ -225,7 +287,9 @@ export function DeliveryDetailPage() {
   }, [token, deliveryId, photoAvailable, canSeeProof]);
 
   const [assignTarget, setAssignTarget] = useState<AssignTarget | null>(null);
-  const [dialog, setDialog] = useState<"unassign" | "cancel" | null>(null);
+  const [dialog, setDialog] = useState<ReasonAction | null>(null);
+  const [suspendRider, setSuspendRider] = useState(true);
+  const [payShop, setPayShop] = useState(true);
   const [resetTarget, setResetTarget] = useState<HandoverCode | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -248,7 +312,13 @@ export function DeliveryDetailPage() {
         header: "Offered to",
         render: (offer) => (
           <span className="text-ink">
-            {offer.vendorId ? `${delivery?.store?.name ?? "The store"}'s riders` : "ODOS riders"}
+            {offer.askedByShop
+              ? "One rider the store asked for"
+              : offer.vendorId
+                ? `${delivery?.store?.name ?? "The store"}'s riders`
+                : offer.asked !== null
+                  ? `${offer.asked} nearest ODOS ${offer.asked === 1 ? "rider" : "riders"}`
+                  : "All ODOS riders"}
           </span>
         ),
       },
@@ -296,7 +366,8 @@ export function DeliveryDetailPage() {
     return <ErrorState description={error ?? "This delivery couldn't be found."} onRetry={() => void reload()} />;
   }
 
-  const allows = (action: "assign" | "unassign" | "cancel") => canAssign && delivery.allowedActions.includes(action);
+  const canManageRiders = can("delivery.manage_personnel");
+  const allows = (action: "assign" | "unassign" | "cancel" | "confirm_return") => canAssign && delivery.allowedActions.includes(action);
   const awaiting = delivery.status === "pending_assignment" || delivery.status === "offered";
   const anyAction = delivery.allowedActions.length > 0;
   const breakdown = delivery.riderPayBreakdown;
@@ -311,7 +382,7 @@ export function DeliveryDetailPage() {
       currentRiderId: delivery.rider?.courierId ?? null,
     });
 
-  async function runReasonAction(kind: "unassign" | "cancel", reason: string) {
+  async function runReasonAction(kind: ReasonAction, reason: string) {
     if (!token || !delivery) return;
     setActionLoading(true);
     setActionError(null);
@@ -323,6 +394,12 @@ export function DeliveryDetailPage() {
           description: "The delivery is back on offer to riders.",
           tone: "success",
         });
+      } else if (kind === "return") {
+        await confirmReturn(token, delivery.id, reason);
+        showToast({ title: "Return confirmed", description: "The store has the package. The delivery is closed.", tone: "success" });
+      } else if (kind === "lost") {
+        await reportLost(token, delivery.id, { reason, suspendRider, payShop });
+        showToast({ title: "Reported lost", description: "The customer is being refunded and the store has been told.", tone: "success" });
       } else {
         await cancelDelivery(token, delivery.id, reason);
         showToast({ title: "Delivery cancelled", description: `Order ${delivery.orderNumber} won't be delivered by a rider.`, tone: "success" });
@@ -331,6 +408,20 @@ export function DeliveryDetailPage() {
       await reload(true);
     } catch (actionFailure) {
       setActionError(actionFailure instanceof Error ? actionFailure.message : "That didn't work. Try again.");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function runTripPay(pay: boolean) {
+    if (!token || !delivery) return;
+    setActionLoading(true);
+    try {
+      await decideTripPay(token, delivery.id, pay);
+      showToast({ title: pay ? "Rider paid for the trip" : "Trip not paid", tone: "success" });
+      await reload(true);
+    } catch (failure) {
+      showToast({ title: failure instanceof Error ? failure.message : "That didn't work. Try again.", tone: "error" });
     } finally {
       setActionLoading(false);
     }
@@ -392,6 +483,31 @@ export function DeliveryDetailPage() {
                 }}
               >
                 Take rider off
+              </HeaderActionButton>
+            ) : null}
+            {allows("confirm_return") ? (
+              <HeaderActionButton
+                variant="secondary"
+                leftIcon={<PackageCheck className="size-4" />}
+                onClick={() => {
+                  setActionError(null);
+                  setDialog("return");
+                }}
+              >
+                Confirm it&apos;s back
+              </HeaderActionButton>
+            ) : null}
+            {canManageRiders && delivery.allowedActions.includes("report_lost") ? (
+              <HeaderActionButton
+                variant="danger"
+                leftIcon={<PackageX className="size-4" />}
+                onClick={() => {
+                  setActionError(null);
+                  setSuspendRider(true);
+                  setDialog("lost");
+                }}
+              >
+                Report lost
               </HeaderActionButton>
             ) : null}
             {allows("cancel") ? (
@@ -633,40 +749,42 @@ export function DeliveryDetailPage() {
             )}
           </SectionCard>
 
-          <SectionCard
-            title="Rider pay"
-            description="Worked out when the delivery was created. Later zone changes don't alter it."
-          >
-            {delivery.riderPayAmount === null ? (
-              <InlineAlert tone="warning">
-                No pay was set. The pickup isn't inside any active zone and there is no default zone. Add one in Zones
-                &amp; pricing.
-              </InlineAlert>
-            ) : (
-              <dl className="text-[13.5px]">
-                {breakdown ? (
-                  <>
-                    <PayRow label="Base pay" value={<MoneyValue value={breakdown.base} />} />
-                    <PayRow
-                      label={`Distance${breakdown.distanceKm !== null ? `, ${formatKm(breakdown.distanceKm)}` : ""}`}
-                      value={<MoneyValue value={breakdown.distance} />}
-                    />
-                    {minimumTopUp(breakdown, delivery.riderPayAmount) ? (
+          {delivery.fleet === "vendor" ? null : (
+            <SectionCard
+              title="Rider pay"
+              description="Worked out when the delivery was created. Later zone changes don't alter it."
+            >
+              {delivery.riderPayAmount === null ? (
+                <InlineAlert tone="warning">
+                  No pay was set. The pickup isn't inside any active zone and there is no default zone. Add one in Zones
+                  &amp; pricing.
+                </InlineAlert>
+              ) : (
+                <dl className="text-[13.5px]">
+                  {breakdown ? (
+                    <>
+                      <PayRow label="Base pay" value={<MoneyValue value={breakdown.base} />} />
                       <PayRow
-                        label="Topped up to the zone minimum"
-                        value={formatMoney(minimumTopUp(breakdown, delivery.riderPayAmount) ?? 0)}
+                        label={`Distance${breakdown.distanceKm !== null ? `, ${formatKm(breakdown.distanceKm)}` : ""}`}
+                        value={<MoneyValue value={breakdown.distance} />}
                       />
-                    ) : null}
-                    {breakdown.bonus ? <PayRow label="Busy-time bonus" value={formatMoney(breakdown.bonus)} /> : null}
-                  </>
-                ) : null}
-                <PayRow label="Rider gets" value={<MoneyValue value={delivery.riderPayAmount} />} strong />
-                {breakdown?.zone ?? delivery.zone ? (
-                  <p className="pt-1 text-[12.5px] text-textMuted">Zone: {breakdown?.zone ?? delivery.zone?.name}</p>
-                ) : null}
-              </dl>
-            )}
-          </SectionCard>
+                      {minimumTopUp(breakdown, delivery.riderPayAmount) ? (
+                        <PayRow
+                          label="Topped up to the zone minimum"
+                          value={formatMoney(minimumTopUp(breakdown, delivery.riderPayAmount) ?? 0)}
+                        />
+                      ) : null}
+                      {breakdown.bonus ? <PayRow label="Busy-time bonus" value={formatMoney(breakdown.bonus)} /> : null}
+                    </>
+                  ) : null}
+                  <PayRow label="Rider gets" value={<MoneyValue value={delivery.riderPayAmount} />} strong />
+                  {breakdown?.zone ?? delivery.zone ? (
+                    <p className="pt-1 text-[12.5px] text-textMuted">Zone: {breakdown?.zone ?? delivery.zone?.name}</p>
+                  ) : null}
+                </dl>
+              )}
+            </SectionCard>
+          )}
 
           <SectionCard title="Settlement" description="What the rider's ODOS wallet got for this delivery.">
             {delivery.fleet === "vendor" ? (
@@ -680,6 +798,13 @@ export function DeliveryDetailPage() {
                 <PayRow label="Amount" value={<MoneyValue value={settlement.amount ?? delivery.riderPayAmount} />} />
                 {settlement.creditedAt ? <PayRow label="Credited" value={formatDateTime(settlement.creditedAt)} /> : null}
               </dl>
+            ) : settlement.failedTripReview ? (
+              <TripPay
+                settlement={settlement}
+                canDecide={canManageRiders && delivery.allowedActions.includes("review_trip_pay")}
+                busy={actionLoading}
+                onDecide={(pay) => void runTripPay(pay)}
+              />
             ) : isDelivered && delivery.payMissing ? (
               <InlineAlert tone="warning">Not credited. There was no rider pay to credit.</InlineAlert>
             ) : isDelivered ? (
@@ -770,6 +895,62 @@ export function DeliveryDetailPage() {
         onClose={() => setDialog(null)}
         onConfirm={(reason) => void runReasonAction("unassign", reason)}
       />
+
+      <ReasonDialog
+        open={dialog === "return"}
+        title="Is the package back at the store?"
+        description="Call the store and hear it from them. Confirming closes the delivery, can pay the rider for the trip and lets the customer be refunded."
+        fieldLabel="Who at the store told you?"
+        placeholder="e.g. Ama at the counter, by phone at 3:20"
+        helper="Saved to the audit log."
+        confirmLabel="Confirm it's back"
+        isLoading={actionLoading}
+        error={actionError}
+        onClose={() => setDialog(null)}
+        onConfirm={(reason) => void runReasonAction("return", reason)}
+      />
+
+      <ReasonDialog
+        open={dialog === "lost"}
+        title="Report this package lost?"
+        description={`The customer is refunded in full for order ${delivery.orderNumber}, and the rider isn't paid. This can't be undone.`}
+        fieldLabel="What happened?"
+        placeholder="e.g. Rider's phone has been off for two days"
+        helper="Saved to the audit log."
+        quickReasons={LOST_REASONS}
+        confirmLabel="Report lost and refund"
+        danger
+        isLoading={actionLoading}
+        error={actionError}
+        onClose={() => setDialog(null)}
+        onConfirm={(reason) => void runReasonAction("lost", reason)}
+      >
+        <label className="flex min-h-11 items-center gap-2.5 text-[13.5px] text-ink">
+          <input
+            type="checkbox"
+            checked={suspendRider}
+            onChange={(event) => setSuspendRider(event.target.checked)}
+            className="size-4 accent-accent"
+          />
+          Suspend {delivery.rider?.fullName ?? "the rider"} while you look into it
+        </label>
+        {delivery.fleet === "odos" ? (
+          <>
+            <label className="flex min-h-11 items-center gap-2.5 text-[13.5px] text-ink">
+              <input
+                type="checkbox"
+                checked={payShop}
+                onChange={(event) => setPayShop(event.target.checked)}
+                className="size-4 accent-accent"
+              />
+              Repay the store what the sale would have earned it
+            </label>
+            <p className="text-[12.5px] text-textMuted">
+              ODOS was carrying it, so ODOS covers the loss. Untick this only if the loss looks arranged.
+            </p>
+          </>
+        ) : null}
+      </ReasonDialog>
 
       <ReasonDialog
         open={dialog === "cancel"}

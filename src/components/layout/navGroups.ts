@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   Bike,
+  Flag,
   Gauge,
   HandCoins,
   MapPinned,
@@ -155,7 +156,14 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: "Services",
-    items: [{ to: "/services/full", label: "Service marketplace", icon: Wrench }],
+    items: [
+      {
+        to: "/services/full",
+        label: "Services & approvals",
+        icon: Wrench,
+        badgeKey: "pendingServiceApprovals",
+      },
+    ],
   },
   {
     label: "Marketing",
@@ -164,7 +172,12 @@ export const navGroups: NavGroup[] = [
       { to: "/promo-banners/full", label: "Promo banners", icon: Megaphone },
       { to: "/merchandising-campaigns/full", label: "Campaigns", icon: Tags },
       { to: "/negotiations/full", label: "Negotiations", icon: Handshake },
-      { to: "/flash-sale-events/full", label: "Flash sale events", icon: Zap },
+      {
+        to: "/flash-sale-events/full",
+        label: "Flash sales & approvals",
+        icon: Zap,
+        badgeKey: "pendingFlashSaleNominations",
+      },
       { to: "/promo-analytics/full", label: "Promo performance", icon: BarChart3 },
     ],
   },
@@ -189,6 +202,7 @@ export const navGroups: NavGroup[] = [
     label: "Community",
     items: [
       { to: "/reviews/full", label: "Reviews", icon: Star },
+      { to: "/reports/full", label: "Reports", icon: Flag, badgeKey: "openReports" },
       {
         to: "/support-chats/full",
         label: "Support chats",

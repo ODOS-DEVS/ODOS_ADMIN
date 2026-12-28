@@ -1,6 +1,6 @@
 import type { AdminSession, AdminUser } from "@/types";
 import { mapAdminUser } from "@/api/mappers";
-import { requestJson } from "@/api/client";
+import { API_BASE_URL, requestJson } from "@/api/client";
 
 type LoginPayload = {
   email: string;
@@ -64,6 +64,27 @@ export async function loginAdmin(payload: LoginPayload): Promise<AdminSession> {
     token: response.access_token,
     user: mapAdminMePayload(response.user),
   };
+}
+
+/**
+ * Ends this sign-in on the server, so its key stops working at once. Tried a few
+ * times: a key that outlives the sign-out is what this is here to prevent.
+ * `keepalive` lets it finish when the tab is closed straight after.
+ */
+export async function logoutAdmin(token: string): Promise<void> {
+  for (const wait of [0, 3_000, 15_000]) {
+    await new Promise((resolve) => window.setTimeout(resolve, wait));
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+      });
+      if (response.ok) return;
+    } catch {
+      // No connection. Try again shortly.
+    }
+  }
 }
 
 export async function getAdminBootstrapStatus(): Promise<BootstrapStatus> {

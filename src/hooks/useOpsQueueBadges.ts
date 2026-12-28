@@ -14,6 +14,9 @@ export type OpsQueueBadges = {
   supportWaitingOnAdmin: number;
   pendingWithdrawals: number;
   pendingRiderPayouts: number;
+  openReports: number;
+  pendingFlashSaleNominations: number;
+  pendingServiceApprovals: number;
 };
 
 const EMPTY: OpsQueueBadges = {
@@ -24,6 +27,9 @@ const EMPTY: OpsQueueBadges = {
   supportWaitingOnAdmin: 0,
   pendingWithdrawals: 0,
   pendingRiderPayouts: 0,
+  openReports: 0,
+  pendingFlashSaleNominations: 0,
+  pendingServiceApprovals: 0,
 };
 
 function fromStats(stats: DashboardStats): OpsQueueBadges {
@@ -35,6 +41,9 @@ function fromStats(stats: DashboardStats): OpsQueueBadges {
     supportWaitingOnAdmin: stats.supportWaitingOnAdmin,
     pendingWithdrawals: stats.pendingWithdrawals,
     pendingRiderPayouts: 0,
+    openReports: 0,
+    pendingFlashSaleNominations: stats.pendingFlashSaleNominations,
+    pendingServiceApprovals: stats.pendingServiceListings + stats.pendingServiceProviders,
   };
 }
 
@@ -51,6 +60,15 @@ async function loadPendingRiderPayouts(token: string): Promise<number> {
   }
 }
 
+async function loadOpenReports(token: string): Promise<number> {
+  try {
+    const { getOpenReportCount } = await import("@/api/reportsApi");
+    return await getOpenReportCount(token);
+  } catch {
+    return 0;
+  }
+}
+
 /** Lightweight queue counts for sidebar badges / topbar alerts. */
 export function useOpsQueueBadges() {
   const { token } = useAdminAuth();
@@ -58,6 +76,7 @@ export function useOpsQueueBadges() {
   // Only ask for rider payouts when this admin may see them, so nobody else
   // collects a 403 every minute.
   const canRiderPayouts = canAccessRoute("/delivery/payouts");
+  const canReports = canAccessRoute("/reports/full");
   const [badges, setBadges] = useState<OpsQueueBadges>(EMPTY);
 
   const refresh = useCallback(async () => {
@@ -66,13 +85,15 @@ export function useOpsQueueBadges() {
       return;
     }
     try {
-      const [payload, riderPayouts] = await Promise.all([
+      const [payload, riderPayouts, openReports] = await Promise.all([
         getDashboardOverview(token),
         canRiderPayouts ? loadPendingRiderPayouts(token) : Promise.resolve(0),
+        canReports ? loadOpenReports(token) : Promise.resolve(0),
       ]);
       const prefs = getStoredAdminPreferences();
       const next = fromStats(payload.stats);
       next.pendingRiderPayouts = riderPayouts;
+      next.openReports = openReports;
       if (!prefs.orderAlerts) {
         next.pendingOrders = 0;
       }
@@ -85,7 +106,7 @@ export function useOpsQueueBadges() {
     } catch {
       // Non-fatal — badges stay at last known / empty.
     }
-  }, [canRiderPayouts, token]);
+  }, [canReports, canRiderPayouts, token]);
 
   useEffect(() => {
     void refresh();

@@ -189,7 +189,9 @@ export function buildFormStateFromProduct(product: Product, categories: Category
     colorOptions: product.colorOptions?.join(", ") ?? "",
     sizeOptions: product.sizeOptions?.join(", ") ?? "",
     specifications: product.specifications?.join("\n") ?? "",
-    status: product.status,
+    // A sold-out product is live in every other way; saving it with stock puts it
+    // back on sale. "out_of_stock" is the server's own mark and it refuses it here.
+    status: (product.status as string) === "out_of_stock" ? "active" : product.status,
     imageFiles: [],
   };
 }

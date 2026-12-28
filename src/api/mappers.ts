@@ -670,6 +670,9 @@ type BackendDashboardPayload = {
     open_return_requests?: number;
     support_waiting_on_admin?: number;
     pending_withdrawals?: number;
+    pending_flash_sale_nominations?: number;
+    pending_service_listings?: number;
+    pending_service_providers?: number;
   };
   recent_orders: BackendOrder[];
   recent_vendor_applications: BackendVendorApplication[];
@@ -1439,6 +1442,9 @@ export function mapDashboard(payload: BackendDashboardPayload): DashboardPayload
       openReturnRequests: payload.stats.open_return_requests ?? 0,
       supportWaitingOnAdmin: payload.stats.support_waiting_on_admin ?? 0,
       pendingWithdrawals: payload.stats.pending_withdrawals ?? 0,
+      pendingFlashSaleNominations: payload.stats.pending_flash_sale_nominations ?? 0,
+      pendingServiceListings: payload.stats.pending_service_listings ?? 0,
+      pendingServiceProviders: payload.stats.pending_service_providers ?? 0,
     },
     recentOrders: payload.recent_orders.map(mapOrder),
     recentVendorApplications: payload.recent_vendor_applications.map(mapVendorApplication),

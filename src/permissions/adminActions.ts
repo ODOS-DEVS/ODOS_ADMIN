@@ -52,6 +52,14 @@ export const ADMIN_ACTIONS = {
     reason:
       "Settling a dispute moves held money, so it needs the Resolve service disputes or Approve refunds permission.",
   },
+  reviewsModerate: {
+    anyOf: ["reviews.moderate"],
+    reason: "Acting on a report needs the Moderate content permission. You can still read it.",
+  },
+  productsHide: {
+    anyOf: ["products.unpublish", "products.reject"],
+    reason: "Hiding a product needs the Unpublish products permission.",
+  },
   guidesManage: {
     anyOf: ["guides.manage"],
     reason: "Adding, editing or removing guide videos needs the Manage guides permission.",

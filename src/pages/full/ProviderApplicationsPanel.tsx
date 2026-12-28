@@ -50,7 +50,7 @@ const LOCATION_LABEL: Record<string, string> = {
  * on their services page. Without one the only possible next move is to apply
  * again, identically.
  */
-export function ProviderApplicationsPanel() {
+export function ProviderApplicationsPanel({ onDecided }: { onDecided?: () => void }) {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
   // Reading an application is open to the services desk; deciding needs
@@ -135,6 +135,7 @@ export function ProviderApplicationsPanel() {
       });
       setReviewing(null);
       setReason("");
+      onDecided?.();
       await load();
     } catch (caught) {
       showToast({

@@ -40,7 +40,7 @@ export type RiderStatus = "active" | "suspended";
 
 export type RiderApplicationStatus = "pending" | "approved" | "rejected";
 
-export type DeliveryAction = "assign" | "unassign" | "cancel";
+export type DeliveryAction = "assign" | "unassign" | "cancel" | "confirm_return" | "report_lost" | "review_trip_pay";
 
 export type NamedRef = { id: string; name: string };
 
@@ -111,6 +111,22 @@ export type DeliveryOfferEntry = {
   slaDeadline: string | null;
   claimedAt: string | null;
   closedReason: string | null;
+  /** How many riders were asked; null when it was open to all of them. */
+  asked: number | null;
+  /** The shop asked for one particular rider. */
+  askedByShop: boolean;
+};
+
+/** A free rider for one delivery, as the matching ranks them. */
+export type RiderCandidate = {
+  courierId: string;
+  distanceKm: number | null;
+  minutesAway: number | null;
+  /** Their vehicle suits a trip this long. */
+  suited: boolean;
+  /** Turned this delivery down, or handed it back. */
+  declined: boolean;
+  recommended: boolean;
 };
 
 export type DeliveryDetail = DeliveryListItem & {
@@ -196,6 +212,17 @@ export type RiderApplicationDetail = RiderApplicationListItem & {
   reviewedAt: string | null;
   reviewedByName: string | null;
   courierId: string | null;
+  /** Kinds of private document on file, fetched one by one with the admin's sign-in. */
+  documents: string[];
+  matches: ApplicationMatch[];
+};
+
+/** Another rider account with one of the same details. */
+export type ApplicationMatch = {
+  applicationId: string;
+  fullName: string;
+  status: string;
+  same: string[];
 };
 
 export type VendorFleetItem = {
@@ -284,6 +311,11 @@ export type DeliverySettlement = {
   /** What was credited, when it was. */
   amount: number | null;
   creditedAt: string | null;
+  /** Pay for a trip the customer missed: waiting for a decision, or decided. */
+  failedTripReview: "pending" | "paid" | "refused" | null;
+  failedTripAmount: number | null;
+  /** How far the rider's phone was from the customer's pin when they said they'd arrived. */
+  arrivalDistanceM: number | null;
 };
 
 export type DeliveryDetailStage2 = {
@@ -302,6 +334,8 @@ export type RiderPayout = {
   courierId: string | null;
   riderName: string;
   riderPhone: string | null;
+  /** Set when the rider is suspended. */
+  riderSuspendedReason: string | null;
   amount: number;
   momoNumber: string | null;
   /** Null when the API sent a network this admin doesn't know. */

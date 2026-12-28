@@ -28,22 +28,29 @@ const REJECT_REASONS = [
 /** Who, how much and where to, shown at the top of every payout dialog. */
 function PayoutSummary({ payout }: { payout: RiderPayout }) {
   return (
-    <DetailFields columns={2}>
-      <DetailField label="Rider" value={payout.riderName} />
-      <DetailField label="Amount" value={<span className="tabular-nums">{formatMoney(payout.amount)}</span>} />
-      <DetailField
-        label="Mobile money number"
-        value={<span className="tabular-nums">{formatPhone(payout.momoNumber)}</span>}
-      />
-      <DetailField label="Network" value={momoNetworkLabel(payout.network, payout.networkRaw)} />
-      <DetailField label="Requested" value={payout.requestedAt ? formatDateTime(payout.requestedAt) : "—"} />
-      {payout.walletAvailableBalance !== null ? (
-        <DetailField
-          label="Left in their wallet"
-          value={<span className="tabular-nums">{formatMoney(payout.walletAvailableBalance)}</span>}
-        />
+    <div className="space-y-3">
+      {payout.riderSuspendedReason ? (
+        <InlineAlert tone="warning">
+          This rider is suspended: {payout.riderSuspendedReason}. Look into it before sending money.
+        </InlineAlert>
       ) : null}
-    </DetailFields>
+      <DetailFields columns={2}>
+        <DetailField label="Rider" value={payout.riderName} />
+        <DetailField label="Amount" value={<span className="tabular-nums">{formatMoney(payout.amount)}</span>} />
+        <DetailField
+          label="Mobile money number"
+          value={<span className="tabular-nums">{formatPhone(payout.momoNumber)}</span>}
+        />
+        <DetailField label="Network" value={momoNetworkLabel(payout.network, payout.networkRaw)} />
+        <DetailField label="Requested" value={payout.requestedAt ? formatDateTime(payout.requestedAt) : "—"} />
+        {payout.walletAvailableBalance !== null ? (
+          <DetailField
+            label="Left in their wallet"
+            value={<span className="tabular-nums">{formatMoney(payout.walletAvailableBalance)}</span>}
+          />
+        ) : null}
+      </DetailFields>
+    </div>
   );
 }
 
@@ -64,8 +71,10 @@ export function RiderPayoutDialogs({
   const { token } = useAdminAuth();
   const { showToast } = useToast();
   const referenceId = useId();
+  const noteId = useId();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState("");
   const [reference, setReference] = useState("");
   const [referenceTouched, setReferenceTouched] = useState(false);
 
@@ -75,6 +84,7 @@ export function RiderPayoutDialogs({
   useEffect(() => {
     setError(null);
     setReference("");
+    setNote("");
     setReferenceTouched(false);
   }, [target]);
 
@@ -90,7 +100,7 @@ export function RiderPayoutDialogs({
     try {
       let updated: RiderPayout | null;
       if (kind === "approve") {
-        updated = await approveRiderPayout(token, payout.id);
+        updated = await approveRiderPayout(token, payout.id, input);
         showToast({
           title: "Payout approved",
           description: `Send ${formatMoney(payout.amount)} to ${payout.riderName}, then mark it paid.`,
@@ -141,7 +151,11 @@ export function RiderPayoutDialogs({
             <Button variant="secondary" onClick={close} disabled={isLoading}>
               Go back
             </Button>
-            <Button onClick={() => void run("approve")} isLoading={isLoading}>
+            <Button
+              onClick={() => void run("approve", note)}
+              isLoading={isLoading}
+              disabled={Boolean(payout?.riderSuspendedReason) && !note.trim()}
+            >
               Approve payout
             </Button>
           </div>
@@ -150,6 +164,23 @@ export function RiderPayoutDialogs({
         {payout ? (
           <div className="space-y-4">
             <PayoutSummary payout={payout} />
+            {payout.riderSuspendedReason ? (
+              <FormField
+                label="Why can this go out?"
+                htmlFor={noteId}
+                required
+                helper="What a rider earned stays theirs, so it's held, not taken. This is saved to the audit log."
+              >
+                <textarea
+                  id={noteId}
+                  className="app-textarea"
+                  rows={3}
+                  maxLength={500}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </FormField>
+            ) : null}
             {error ? <InlineAlert tone="danger">{error}</InlineAlert> : null}
           </div>
         ) : null}

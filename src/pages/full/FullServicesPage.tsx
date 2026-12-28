@@ -1,5 +1,6 @@
 import { BadgeCheck, CheckCircle2, Clock, Inbox, Layers, Plus, ShieldAlert, Trash2, Wrench, XCircle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import {
   PROVIDER_VERIFICATIONS,
@@ -43,7 +44,8 @@ import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDate } from "@/utils/format";
 
-type PageView = "listings" | "providers" | "categories" | "bookings" | "disputes";
+const PAGE_VIEWS = ["listings", "providers", "categories", "bookings", "disputes"] as const;
+type PageView = (typeof PAGE_VIEWS)[number];
 
 const EMPTY_CATEGORY = {
   slug: "",
@@ -71,9 +73,17 @@ export function FullServicesPage() {
   const canSeeBookings = allows("servicesViewBookings");
   const canSettle = allows("servicesSettleDisputes");
 
-  const [view, setView] = useState<PageView>("listings");
+  const [searchParams, setSearchParams] = useSearchParams();
+  // In the address, so the dashboard can link straight to what needs approving.
+  const requestedView = searchParams.get("view") as PageView | null;
+  const view: PageView = requestedView && PAGE_VIEWS.includes(requestedView) ? requestedView : "listings";
+  const statusFilter = searchParams.get("status") ?? "all";
+  const showView = useCallback(
+    (next: PageView, status = "all") =>
+      setSearchParams(status === "all" ? { view: next } : { view: next, status }, { replace: true }),
+    [setSearchParams],
+  );
   const [overview, setOverview] = useState<ServicesOverview | null>(null);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
 
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
@@ -95,9 +105,10 @@ export function FullServicesPage() {
   const [moderationStatus, setModerationStatus] = useState<ServiceListingStatus>("active");
   const [moderationReason, setModerationReason] = useState("");
   const [savingModeration, setSavingModeration] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   const listings = usePaginatedAdminList<ServiceListing>({
-    loadPage: getServiceListingsPage,
+    loadPage: (authToken, params) => getServiceListingsPage(authToken, { ...params, status: statusFilter }),
     getId: (row) => row.id,
     enabled: view === "listings",
     // Refetches from the server when the status filter changes, rather than filtering a page
@@ -154,6 +165,24 @@ export function FullServicesPage() {
       return row.title.toLowerCase().includes(needle) || row.slug.toLowerCase().includes(needle);
     });
   }, [listings.items, statusFilter, search]);
+
+  async function handleApprove(listing: ServiceListing) {
+    if (!token) return;
+    setApprovingId(listing.id);
+    try {
+      listings.replaceItem(await setServiceListingStatus(token, listing.id, "active", ""));
+      showToast({ title: `${listing.title} is approved`, description: "Shoppers can book it now.", tone: "success" });
+      void loadOverview();
+    } catch (error) {
+      showToast({
+        title: "Couldn't approve the service",
+        description: error instanceof Error ? error.message : undefined,
+        tone: "error",
+      });
+    } finally {
+      setApprovingId(null);
+    }
+  }
 
   async function handleModerate() {
     if (!token || !moderating) return;
@@ -348,10 +377,10 @@ export function FullServicesPage() {
         <SegmentedTabs
           ariaLabel="Services view"
           value={view}
-          onChange={setView}
+          onChange={(next) => showView(next)}
           tabs={[
-            { value: "listings", label: "Listings" },
-            { value: "providers", label: "Providers" },
+            { value: "listings", label: "Listings", count: overview?.listingsPendingReview || undefined },
+            { value: "providers", label: "Providers", count: overview?.providersAwaitingVerification || undefined },
             { value: "categories", label: "Categories" },
             // Money desks: offered only to the dispute desk and finance.
             ...(canSeeBookings
@@ -363,7 +392,7 @@ export function FullServicesPage() {
           ]}
         />
 
-        {view === "providers" && <ProviderApplicationsPanel />}
+        {view === "providers" && <ProviderApplicationsPanel onDecided={() => void loadOverview()} />}
 
         {view === "disputes" && <DisputeDeskPanel />}
 
@@ -377,7 +406,7 @@ export function FullServicesPage() {
             />
             <FilterSelect
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(event) => showView("listings", event.target.value)}
               aria-label="Filter listings by status"
               options={[
                 { value: "all", label: "All statuses" },
@@ -400,6 +429,19 @@ export function FullServicesPage() {
           </Button>
         )}
       </div>
+
+      {view === "listings" && statusFilter !== "pending_review" && overview && overview.listingsPendingReview > 0 && (
+        <InlineAlert>
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            {overview.listingsPendingReview === 1
+              ? "1 service is waiting for your approval."
+              : `${overview.listingsPendingReview} services are waiting for your approval.`}
+            <Button variant="secondary" onClick={() => showView("listings", "pending_review")}>
+              Review services
+            </Button>
+          </span>
+        </InlineAlert>
+      )}
 
       {view === "listings" && (!canModerate || !canVerify) && (
         <InlineAlert>
@@ -476,13 +518,29 @@ export function FullServicesPage() {
               className: "text-right",
               render: (row) => (
                 <div className="flex justify-end gap-1.5">
-                  {canModerate && (
+                  {canModerate && row.status === "pending_review" && (
+                    <>
+                      <Button isLoading={approvingId === row.id} onClick={() => void handleApprove(row)}>
+                        Approve
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setModerating(row);
+                          setModerationStatus("rejected");
+                          setModerationReason("");
+                        }}
+                      >
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                  {canModerate && row.status !== "pending_review" && (
                   <Button
                     variant="ghost"
                     onClick={() => {
                       setModerating(row);
-                      // Default to the useful action: approve what is waiting, otherwise leave as-is.
-                      setModerationStatus(row.status === "pending_review" ? "active" : (row.status as ServiceListingStatus));
+                      setModerationStatus(row.status as ServiceListingStatus);
                       setModerationReason("");
                     }}
                   >

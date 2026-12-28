@@ -868,6 +868,9 @@ export type DashboardStats = {
   openReturnRequests: number;
   supportWaitingOnAdmin: number;
   pendingWithdrawals: number;
+  pendingFlashSaleNominations: number;
+  pendingServiceListings: number;
+  pendingServiceProviders: number;
 };
 
 export type DashboardPayload = {

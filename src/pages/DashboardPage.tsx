@@ -12,6 +12,8 @@ import {
   UserCheck,
   Users,
   WalletCards,
+  Wrench,
+  Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -310,6 +312,33 @@ export function DashboardPage() {
         route: "/support-chats/full?status=waiting_on_admin",
         icon: MessageSquareMore,
         feature: "support" as const,
+      },
+      {
+        key: "flashSales",
+        label: "Flash sale requests",
+        caption: "Vendor prices to approve",
+        count: s.pendingFlashSaleNominations,
+        route: "/flash-sale-events/full?view=nominations",
+        icon: Zap,
+        feature: "promotions" as const,
+      },
+      {
+        key: "serviceListings",
+        label: "Services to review",
+        caption: "Hidden from shoppers until approved",
+        count: s.pendingServiceListings,
+        route: "/services/full?view=listings&status=pending_review",
+        icon: Wrench,
+        feature: "services" as const,
+      },
+      {
+        key: "serviceProviders",
+        label: "Service providers",
+        caption: "Applied to offer services",
+        count: s.pendingServiceProviders,
+        route: "/services/full?view=providers",
+        icon: Wrench,
+        feature: "services" as const,
       },
       {
         key: "stock",

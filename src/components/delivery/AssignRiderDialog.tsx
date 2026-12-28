@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Star } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 
-import { assignDelivery, getRidersPage } from "@/api/deliveryAdminApi";
+import { assignDelivery, getRiderCandidates, getRidersPage } from "@/api/deliveryAdminApi";
 import { OnlineState } from "@/components/delivery/DeliveryUi";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
@@ -10,8 +10,8 @@ import { InlineAlert } from "@/components/ui/InlineAlert";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import type { DeliveryFleet, NamedRef, RiderListItem } from "@/types/delivery";
-import { formatAgo, vehicleLabel } from "@/utils/deliveryLabels";
+import type { DeliveryFleet, NamedRef, RiderCandidate, RiderListItem } from "@/types/delivery";
+import { formatAgo, formatKm, vehicleLabel } from "@/utils/deliveryLabels";
 
 export type AssignTarget = {
   deliveryId: string;
@@ -22,14 +22,38 @@ export type AssignTarget = {
 };
 
 /**
- * Best first: online and free, then online but already carrying something,
- * then offline. Within each, most experienced first, so the operator's eye
- * lands on the rider most likely to take it now.
+ * Best first: free riders in the order the server ranks them (how soon they'd
+ * reach the store, whether their vehicle suits, whether they've already said
+ * no), then those carrying something, then those offline.
  */
-function rankRiders(riders: RiderListItem[]) {
+function rankRiders(riders: RiderListItem[], candidates: RiderCandidate[]) {
+  const place = new Map(candidates.map((candidate, index) => [candidate.courierId, index]));
   const rank = (rider: RiderListItem) => (rider.isOnline ? (rider.activeDeliveryId ? 1 : 0) : 2);
+  const order = (rider: RiderListItem) => place.get(rider.courierId) ?? Number.MAX_SAFE_INTEGER;
   return [...riders].sort(
-    (a, b) => rank(a) - rank(b) || b.totalDeliveries - a.totalDeliveries || a.fullName.localeCompare(b.fullName),
+    (a, b) =>
+      rank(a) - rank(b) ||
+      order(a) - order(b) ||
+      b.totalDeliveries - a.totalDeliveries ||
+      a.fullName.localeCompare(b.fullName),
+  );
+}
+
+function RiderFit({ candidate }: { candidate: RiderCandidate | undefined }) {
+  if (!candidate) return null;
+  return (
+    <>
+      {candidate.minutesAway !== null ? (
+        <span className="tabular-nums text-ink2">
+          {candidate.minutesAway} min from the store
+          {candidate.distanceKm !== null ? `, ${formatKm(candidate.distanceKm)}` : ""}
+        </span>
+      ) : (
+        <span>Position unknown</span>
+      )}
+      {candidate.declined ? <span className="text-warning-text">Turned it down or was taken off</span> : null}
+      {!candidate.suited ? <span className="text-warning-text">Far for their vehicle</span> : null}
+    </>
   );
 }
 
@@ -59,6 +83,7 @@ export function AssignRiderDialog({
   const [debounced, setDebounced] = useState("");
   const [storeRiders, setStoreRiders] = useState<RiderListItem[]>([]);
   const [odosRiders, setOdosRiders] = useState<RiderListItem[]>([]);
+  const [candidates, setCandidates] = useState<RiderCandidate[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -113,6 +138,19 @@ export function AssignRiderDialog({
     };
   }, [open, token, storeId, debounced, reloadKey]);
 
+  // The list still works without the ranking, so a failure here only loses the order.
+  useEffect(() => {
+    if (!token || !target) return;
+    let cancelled = false;
+    setCandidates([]);
+    getRiderCandidates(token, target.deliveryId)
+      .then((items) => !cancelled && setCandidates(items))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [token, target, reloadKey]);
+
   const groups = useMemo<Group[]>(() => {
     const list: Group[] = [];
     if (storeId) {
@@ -120,18 +158,18 @@ export function AssignRiderDialog({
         key: "store",
         title: `${target?.store?.name ?? "This store"}'s riders`,
         description: "Riders this store signed up. They only carry this store's orders.",
-        riders: rankRiders(storeRiders),
+        riders: rankRiders(storeRiders, candidates),
       });
     }
     list.push({
       key: "odos",
       title: "ODOS riders",
       description: "Riders in the ODOS pool.",
-      riders: rankRiders(odosRiders),
+      riders: rankRiders(odosRiders, candidates),
     });
     // The fleet the delivery was meant for goes first.
     return target?.fleet === "odos" ? list.reverse() : list;
-  }, [odosRiders, storeId, storeRiders, target?.fleet, target?.store?.name]);
+  }, [candidates, odosRiders, storeId, storeRiders, target?.fleet, target?.store?.name]);
 
   const allRiders = useMemo(() => [...storeRiders, ...odosRiders], [odosRiders, storeRiders]);
   const selected = allRiders.find((rider) => rider.courierId === selectedId) ?? null;
@@ -235,6 +273,7 @@ export function AssignRiderDialog({
                   <ul className="divide-y divide-lineSoft overflow-hidden rounded-card border border-line">
                     {group.riders.map((rider) => {
                       const checked = rider.courierId === selectedId;
+                      const candidate = candidates.find((item) => item.courierId === rider.courierId);
                       const isCurrent = rider.courierId === target?.currentRiderId;
                       return (
                         <li key={rider.courierId}>
@@ -259,10 +298,16 @@ export function AssignRiderDialog({
                                 <span className="min-w-0 truncate text-[14px] font-medium text-ink">
                                   {rider.fullName}
                                   {isCurrent ? <span className="font-normal text-textMuted"> (has it now)</span> : null}
+                                  {candidate?.recommended ? (
+                                    <span className="ml-2 rounded-full bg-success-bg px-2 py-0.5 text-[12px] font-medium text-success-text">
+                                      Best choice
+                                    </span>
+                                  ) : null}
                                 </span>
                                 <OnlineState isOnline={rider.isOnline} />
                               </span>
                               <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-textMuted">
+                                <RiderFit candidate={candidate} />
                                 <span>
                                   {vehicleLabel(rider.vehicleType)}
                                   {rider.plateNumber ? `, ${rider.plateNumber}` : ""}
@@ -278,7 +323,7 @@ export function AssignRiderDialog({
                                 {rider.activeDeliveryId ? (
                                   <span className="text-warning-text">Already carrying a delivery</span>
                                 ) : null}
-                                {!rider.isOnline ? <span>Last seen {formatAgo(rider.locationUpdatedAt).toLowerCase()}</span> : null}
+                                {!rider.isOnline && rider.locationUpdatedAt ? <span>Last seen {formatAgo(rider.locationUpdatedAt).toLowerCase()}</span> : null}
                               </span>
                             </span>
                           </label>

@@ -17,6 +17,7 @@ import type {
   HandoverCodeProof,
   MomoNetwork,
   NamedRef,
+  RiderCandidate,
   RiderApplicationDetail,
   RiderApplicationListItem,
   RiderApplicationStatus,
@@ -120,6 +121,8 @@ type BackendDeliveryOffer = {
   sla_deadline?: string | null;
   claimed_at?: string | null;
   closed_reason?: string | null;
+  asked?: number | null;
+  requested_by?: string | null;
 };
 
 /** One handover code, when the API nests it (`proof.pickup`). */
@@ -166,6 +169,9 @@ type BackendSettlement = {
   pay_missing?: boolean | null;
   credited_at?: string | null;
   rider_credited_at?: string | null;
+  failed_trip_review?: string | null;
+  failed_trip_amount?: Money;
+  arrival_distance_m?: number | null;
 } | null;
 
 type BackendDeliveryDetail = BackendDeliveryListItem & BackendProof & {
@@ -254,6 +260,8 @@ type BackendApplicationDetail = BackendApplicationListItem & {
   reviewed_by_name?: string | null;
   reviewed_by?: string | { full_name?: string | null; name?: string | null } | null;
   courier_id?: string | null;
+  documents?: string[] | null;
+  matches?: Array<{ application_id: string; full_name: string; status: string; same: string[] }> | null;
 };
 
 type BackendVendorFleet = {
@@ -328,7 +336,7 @@ function asApplicationStatus(value: string | null | undefined): RiderApplication
   return value === "approved" || value === "rejected" ? value : "pending";
 }
 
-const ACTIONS: DeliveryAction[] = ["assign", "unassign", "cancel"];
+const ACTIONS: DeliveryAction[] = ["assign", "unassign", "cancel", "confirm_return", "report_lost", "review_trip_pay"];
 
 function normalizeList<T>(payload: BackendList<T> | null | undefined, offset: number, limit: number) {
   if (Array.isArray(payload)) {
@@ -431,6 +439,8 @@ function mapOffer(offer: BackendDeliveryOffer): DeliveryOfferEntry {
     slaDeadline: offer.sla_deadline ?? null,
     claimedAt: offer.claimed_at ?? null,
     closedReason: offer.closed_reason ?? null,
+    asked: offer.asked ?? null,
+    askedByShop: offer.requested_by === "shop",
   };
 }
 
@@ -477,6 +487,10 @@ function mapCodeProof(item: BackendDeliveryDetail, which: HandoverCode): Handove
   };
 }
 
+function asTripReview(value: string | null | undefined) {
+  return value === "pending" || value === "paid" || value === "refused" ? value : null;
+}
+
 function mapStage2(item: BackendDeliveryDetail, events: DeliveryEventEntry[]): DeliveryDetailStage2 {
   const proof = item.proof ?? {};
   const settlement = item.settlement ?? {};
@@ -494,6 +508,9 @@ function mapStage2(item: BackendDeliveryDetail, events: DeliveryEventEntry[]): D
       riderCredited: Boolean(credited),
       amount: creditedAmount,
       creditedAt: firstDefined<string>(settlement?.credited_at, settlement?.rider_credited_at, item.rider_credited_at),
+      failedTripReview: asTripReview(settlement?.failed_trip_review),
+      failedTripAmount: num(settlement?.failed_trip_amount),
+      arrivalDistanceM: settlement?.arrival_distance_m ?? null,
     },
     payMissing:
       item.pay_missing ?? settlement?.pay_missing ?? events.some((event) => event.kind === "pay_missing"),
@@ -598,6 +615,13 @@ function mapApplicationDetail(item: BackendApplicationDetail): RiderApplicationD
     licenceDocumentUrl: item.licence_document_url ?? null,
     vehiclePhotoUrl: item.vehicle_photo_url ?? null,
     rejectionReason: item.rejection_reason ?? null,
+    documents: item.documents ?? [],
+    matches: (item.matches ?? []).map((match) => ({
+      applicationId: match.application_id,
+      fullName: match.full_name,
+      status: match.status,
+      same: match.same,
+    })),
     reviewedAt: item.reviewed_at ?? null,
     reviewedByName: reviewer,
     courierId: item.courier_id ?? null,
@@ -716,6 +740,54 @@ export async function assignDelivery(
   });
 }
 
+/** Free riders for this delivery, the one who'd reach the store soonest first. */
+export async function getRiderCandidates(token: string, deliveryId: string): Promise<RiderCandidate[]> {
+  const raw = await requestJson<{
+    items: Array<{
+      courier_id: string;
+      distance_km: number | null;
+      minutes_away: number | null;
+      suited: boolean;
+      declined: boolean;
+      recommended: boolean;
+    }>;
+  }>(`/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/candidates`, { token });
+  return raw.items.map((item) => ({
+    courierId: item.courier_id,
+    distanceKm: item.distance_km,
+    minutesAway: item.minutes_away,
+    suited: item.suited,
+    declined: item.declined,
+    recommended: item.recommended,
+  }));
+}
+
+/** The store says it has an undelivered package back. `note` is who said so. */
+export async function confirmReturn(token: string, deliveryId: string, note: string) {
+  await requestJson<unknown>(`/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/confirm-return`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ note: note.trim() }),
+  });
+}
+
+/** The package isn't coming back: refunds the customer, pays the rider nothing, and by default repays the store. */
+export async function reportLost(token: string, deliveryId: string, input: { reason: string; suspendRider: boolean; payShop: boolean }) {
+  await requestJson<unknown>(`/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/report-lost`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ reason: input.reason.trim(), suspend_rider: input.suspendRider, pay_shop: input.payShop }),
+  });
+}
+
+export async function decideTripPay(token: string, deliveryId: string, pay: boolean) {
+  await requestJson<unknown>(`/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/trip-pay`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ pay }),
+  });
+}
+
 export async function unassignDelivery(token: string, deliveryId: string, reason: string) {
   await requestJson<unknown>(`/admin/delivery/deliveries/${encodeURIComponent(deliveryId)}/unassign`, {
     method: "POST",
@@ -744,6 +816,17 @@ export async function fetchDropoffPhoto(token: string, deliveryId: string): Prom
   );
   if (!response.ok) throw new Error("We couldn't load the drop-off photo.");
   return URL.createObjectURL(await response.blob());
+}
+
+/** One of an applicant's private documents, as an object URL the caller revokes. */
+export async function fetchApplicationDocument(token: string, applicationId: string, kind: string) {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/delivery/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(kind)}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (!response.ok) throw new Error("We couldn't load this document.");
+  const blob = await response.blob();
+  return { url: URL.createObjectURL(blob), isImage: blob.type.startsWith("image/") };
 }
 
 /** Makes a new handover code after it locked. The holder sees the new one; the rider types it. */
@@ -1006,6 +1089,7 @@ type BackendRiderPayout = {
   reviewed_by_name?: string | null;
   paid_at?: string | null;
   wallet_available_balance?: Money;
+  rider_suspended_reason?: string | null;
 };
 
 const NETWORKS: MomoNetwork[] = ["mtn", "telecel", "airteltigo"];
@@ -1029,6 +1113,7 @@ function mapRiderPayout(item: BackendRiderPayout): RiderPayout {
     courierId: item.rider?.courier_id ?? item.courier_id ?? null,
     riderName: item.rider?.full_name?.trim() || item.rider_name?.trim() || item.full_name?.trim() || "Unnamed rider",
     riderPhone: item.rider?.phone_number ?? item.rider_phone ?? item.phone_number ?? null,
+    riderSuspendedReason: item.rider_suspended_reason ?? null,
     amount: num(item.amount) ?? 0,
     momoNumber: item.momo_number ?? item.momo_number_masked ?? item.payout_account_number ?? null,
     network: asNetwork(networkRaw),
@@ -1073,8 +1158,9 @@ async function payoutAction(token: string, payoutId: string, action: string, bod
   return raw && typeof raw === "object" && "id" in raw ? mapRiderPayout(raw) : null;
 }
 
-export function approveRiderPayout(token: string, payoutId: string) {
-  return payoutAction(token, payoutId, "approve");
+/** `note` is required by the API while the rider is suspended. */
+export function approveRiderPayout(token: string, payoutId: string, note?: string) {
+  return payoutAction(token, payoutId, "approve", note?.trim() ? { note: note.trim() } : undefined);
 }
 
 export function rejectRiderPayout(token: string, payoutId: string, reason: string) {

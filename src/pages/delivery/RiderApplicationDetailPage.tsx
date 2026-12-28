@@ -1,8 +1,8 @@
 import { Check, ExternalLink, FileText, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { approveRiderApplication, getRiderApplication, rejectRiderApplication } from "@/api/deliveryAdminApi";
+import { approveRiderApplication, fetchApplicationDocument, getRiderApplication, rejectRiderApplication } from "@/api/deliveryAdminApi";
 import { AdminDetailHeader, AdminPageSkeleton, DecisionBar } from "@/components/admin/AdminShell";
 import { DeliveryAccessNotice, ReasonDialog } from "@/components/delivery/DeliveryUi";
 import { StatePill } from "@/components/directory/StatePill";
@@ -64,6 +64,76 @@ function DocumentTile({ label, url, hint }: { label: string; url: string | null;
   );
 }
 
+/** Documents the rider app uploads: private, so each is fetched with the admin's sign-in. */
+const PRIVATE_DOCUMENTS = [
+  { kind: "id_front", label: "Ghana Card, front" },
+  { kind: "id_back", label: "Ghana Card, back" },
+  { kind: "selfie", label: "Selfie" },
+  { kind: "licence", label: "Driving licence" },
+  { kind: "vehicle", label: "Vehicle" },
+];
+
+function PrivateDocumentTile({ applicationId, kind, label }: { applicationId: string; kind: string; label: string }) {
+  const { token } = useAdminAuth();
+  const [file, setFile] = useState<{ url: string; isImage: boolean } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    let url: string | null = null;
+    let cancelled = false;
+    setFailed(false);
+    fetchApplicationDocument(token, applicationId, kind)
+      .then((loaded) => {
+        if (cancelled) return URL.revokeObjectURL(loaded.url);
+        url = loaded.url;
+        setFile(loaded);
+      })
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [token, applicationId, kind]);
+
+  if (!file) {
+    return (
+      <div className="flex min-h-[7.5rem] flex-col justify-between rounded-card border border-line p-3" aria-busy={!failed}>
+        <p className="text-[13.5px] font-medium text-ink">{label}</p>
+        <p className="text-[13px] text-textMuted">{failed ? "Couldn't load it. Refresh to try again." : "Loading…"}</p>
+      </div>
+    );
+  }
+  return (
+    <a
+      href={file.url}
+      target="_blank"
+      rel="noreferrer"
+      className="group flex min-h-[7.5rem] flex-col overflow-hidden rounded-card border border-line transition-colors hover:border-lineStrong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/25"
+    >
+      {file.isImage ? (
+        <img src={file.url} alt="" className="h-36 w-full bg-surfaceMuted object-contain" />
+      ) : (
+        <span className="grid h-36 place-items-center bg-surfaceMuted text-textMuted">
+          <FileText className="size-6" aria-hidden />
+        </span>
+      )}
+      <span className="flex items-center justify-between gap-2 px-3 py-2 text-[13.5px] font-medium text-ink">
+        {label}
+        <ExternalLink className="size-3.5 shrink-0 text-textMuted group-hover:text-ink" aria-hidden />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </span>
+    </a>
+  );
+}
+
+const SAME_DETAIL: Record<string, string> = {
+  phone: "phone number",
+  ghana_card: "Ghana Card",
+  licence: "licence number",
+  plate: "number plate",
+};
+
 export function RiderApplicationDetailPage() {
   const { applicationId = "" } = useParams();
   const { token } = useAdminAuth();
@@ -91,7 +161,9 @@ export function RiderApplicationDetailPage() {
 
   const joining = application.vendor ? `${application.vendor.name}'s riders` : "ODOS riders";
   const meta = APPLICATION_STATUS_META[application.status];
-  const hasDocs = Boolean(application.idDocumentUrl || application.licenceDocumentUrl || application.vehiclePhotoUrl);
+  const privateDocs = PRIVATE_DOCUMENTS.filter((document) => application.documents.includes(document.kind));
+  const hasLegacyDocs = Boolean(application.idDocumentUrl || application.licenceDocumentUrl || application.vehiclePhotoUrl);
+  const hasDocs = hasLegacyDocs || privateDocs.length > 0;
   const licenceExpired =
     application.licenceExpiresAt !== null && new Date(application.licenceExpiresAt).getTime() < Date.now();
 
@@ -187,15 +259,43 @@ export function RiderApplicationDetailPage() {
         <InlineAlert tone="danger">Their licence expired on {formatDate(application.licenceExpiresAt!)}.</InlineAlert>
       ) : null}
 
+      {application.matches.length > 0 ? (
+        <InlineAlert tone="warning">
+          <p className="font-medium">Someone with the same details has applied before</p>
+          <ul className="mt-1 space-y-1">
+            {application.matches.map((match) => (
+              <li key={match.applicationId}>
+                <Link to={`/delivery/applications/${match.applicationId}`} className="font-medium underline">
+                  {match.fullName}
+                </Link>
+                , {match.status.replace(/_/g, " ")}: same {match.same.map((key) => SAME_DETAIL[key] ?? key).join(" and ")}
+              </li>
+            ))}
+          </ul>
+        </InlineAlert>
+      ) : null}
+
       <SectionCard
         title="Documents"
         description="Open each one in a new tab to check it properly."
       >
         {hasDocs ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <DocumentTile label="ID document" url={application.idDocumentUrl} hint="Not uploaded" />
-            <DocumentTile label="Driving licence" url={application.licenceDocumentUrl} hint="Not uploaded" />
-            <DocumentTile label="Vehicle photo" url={application.vehiclePhotoUrl} hint="Not uploaded" />
+            {privateDocs.map((document) => (
+              <PrivateDocumentTile
+                key={document.kind}
+                applicationId={application.id}
+                kind={document.kind}
+                label={document.label}
+              />
+            ))}
+            {hasLegacyDocs ? (
+              <>
+                <DocumentTile label="ID document" url={application.idDocumentUrl} hint="Not uploaded" />
+                <DocumentTile label="Driving licence" url={application.licenceDocumentUrl} hint="Not uploaded" />
+                <DocumentTile label="Vehicle photo" url={application.vehiclePhotoUrl} hint="Not uploaded" />
+              </>
+            ) : null}
           </div>
         ) : (
           <p className="text-[13.5px] text-textMuted">

@@ -215,8 +215,12 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
 
   let lastError: unknown;
 
-  for (let attempt = 0; attempt < REQUEST_RETRY_DELAYS_MS.length; attempt += 1) {
-    const retryDelay = REQUEST_RETRY_DELAYS_MS[attempt];
+  // Only reads are repeated. A lost answer doesn't mean the change wasn't saved, and
+  // sending it again could refund, pay or create something twice.
+  const retryDelays = (options.method ?? "GET").toUpperCase() === "GET" ? REQUEST_RETRY_DELAYS_MS : [0];
+
+  for (let attempt = 0; attempt < retryDelays.length; attempt += 1) {
+    const retryDelay = retryDelays[attempt];
     if (retryDelay > 0) {
       lastBackendReadyAt = 0;
       await delay(retryDelay);
@@ -279,7 +283,7 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
         if (response.status === 401) {
           unauthorizedHandler?.();
         }
-        if (shouldRetryRequest(apiError) && attempt < REQUEST_RETRY_DELAYS_MS.length - 1) {
+        if (shouldRetryRequest(apiError) && attempt < retryDelays.length - 1) {
           lastError = apiError;
           continue;
         }
@@ -319,7 +323,7 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
         );
       }
 
-      if (shouldRetryRequest(error) && attempt < REQUEST_RETRY_DELAYS_MS.length - 1) {
+      if (shouldRetryRequest(error) && attempt < retryDelays.length - 1) {
         lastError = error;
         continue;
       }

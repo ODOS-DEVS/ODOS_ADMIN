@@ -262,6 +262,9 @@ export function FullSupportChatsPage() {
     statusValues: ["waiting_on_admin", "waiting_on_customer", "resolved"],
   });
   const [composer, setComposer] = useState("");
+  // Answering a chat moves it out of "Waiting on admin". It stays listed until the
+  // filter changes, so the screen never swaps to another customer mid-conversation.
+  const [answered, setAnswered] = useState<{ threadId: string; filter: string } | null>(null);
   const messageScrollerRef = useRef<HTMLDivElement | null>(null);
   const selectedThreadIdRef = useRef<string | null>(null);
   const threadsRef = useRef<SupportChatThread[]>([]);
@@ -448,7 +451,12 @@ export function FullSupportChatsPage() {
   const filteredThreads = useMemo(() => {
     const term = search.trim().toLowerCase();
     return threads.filter((thread) => {
-      if (statusFilter !== "all" && (thread.supportStatus ?? "waiting_on_admin") !== statusFilter) {
+      const isJustAnswered = answered?.threadId === thread.id && answered.filter === statusFilter;
+      if (
+        statusFilter !== "all" &&
+        !isJustAnswered &&
+        (thread.supportStatus ?? "waiting_on_admin") !== statusFilter
+      ) {
         return false;
       }
 
@@ -466,7 +474,7 @@ export function FullSupportChatsPage() {
         .toLowerCase();
       return haystack.includes(term);
     });
-  }, [search, statusFilter, threads]);
+  }, [answered, search, statusFilter, threads]);
 
   const threadCounts = useMemo(() => {
     return {
@@ -515,6 +523,7 @@ export function FullSupportChatsPage() {
     }
 
     setIsSending(true);
+    setAnswered({ threadId: selectedThreadId, filter: statusFilter });
     try {
       const nextMessage = await sendSupportChatMessage(token, selectedThreadId, composer.trim());
       setComposer("");
@@ -860,7 +869,7 @@ export function FullSupportChatsPage() {
                   />
                 ) : (
                   selectedMessages.map((message, index) => {
-                    const isAdmin = message.senderUserId === adminUser?.id;
+                    const isAdmin = message.senderRole === "admin" || message.senderUserId === adminUser?.id;
                     const previous = selectedMessages[index - 1];
                     const showDay =
                       !previous || !isSameChatDay(previous.time, message.time);

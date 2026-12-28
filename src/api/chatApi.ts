@@ -65,13 +65,13 @@ export async function sendSupportChatMessage(
   threadId: string,
   body: string,
 ) {
+  // The endpoint takes a form because a message can carry a file. Sent as JSON
+  // the text never arrived and every reply was refused as empty.
+  const form = new FormData();
+  form.append("body", body);
   const message = await requestJson<BackendSupportChatMessage>(
     `/chat/threads/${threadId}/messages`,
-    {
-      method: "POST",
-      token,
-      body: JSON.stringify({ body }),
-    },
+    { method: "POST", token, body: form },
   );
   return mapSupportChatMessage(message);
 }

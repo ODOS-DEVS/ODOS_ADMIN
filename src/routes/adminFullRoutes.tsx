@@ -87,6 +87,9 @@ const FullReturnsPage = lazy(() =>
 const FullReviewsPage = lazy(() =>
   import("@/pages/full/FullReviewsPage").then((module) => ({ default: module.FullReviewsPage })),
 );
+const FullReportsPage = lazy(() =>
+  import("@/pages/full/FullReportsPage").then((module) => ({ default: module.FullReportsPage })),
+);
 const FullStoresPage = lazy(() =>
   import("@/pages/full/FullStoresPage").then((module) => ({ default: module.FullStoresPage })),
 );
@@ -195,6 +198,7 @@ export function AdminFullRoutes() {
       <Route path="/returns/full/:returnId" element={<ReturnDetailPage />} />
       <Route path="/reviews/full" element={<FullReviewsPage />} />
       <Route path="/reviews/full/:reviewId" element={<ReviewDetailPage />} />
+      <Route path="/reports/full" element={<FullReportsPage />} />
       <Route path="/vouchers/full" element={<FullVouchersPage />} />
       <Route path="/vouchers/full/:voucherId" element={<VoucherDetailPage />} />
       <Route path="/markets/full" element={<FullMarketsPage />} />
