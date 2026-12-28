@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { useState } from "react";
 
 type UserAvatarProps = {
   name: string;
@@ -39,12 +40,14 @@ function isDisplayableAvatar(url: string | null | undefined): url is string {
 
 export function UserAvatar({ name, imageUrl, size = "md", className }: UserAvatarProps) {
   const sizeClass = size === "sm" ? "size-9 text-xs" : "size-10 text-sm";
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  if (isDisplayableAvatar(imageUrl)) {
+  if (isDisplayableAvatar(imageUrl) && failedUrl !== imageUrl) {
     return (
       <img
         src={imageUrl}
         alt={name}
+        onError={() => setFailedUrl(imageUrl)}
         className={clsx("rounded-full object-cover", sizeClass, className)}
       />
     );
@@ -53,7 +56,7 @@ export function UserAvatar({ name, imageUrl, size = "md", className }: UserAvata
   return (
     <span
       className={clsx(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-accentSoft font-semibold text-accent",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-navSelected font-semibold text-ink2",
         sizeClass,
         className,
       )}

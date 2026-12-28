@@ -262,6 +262,9 @@ type BackendVendor = {
   total_orders: number;
   total_sales: number;
   joined_at: string;
+  /** BIZ-020: detail/status responses only (null in the list). */
+  open_orders?: number | null;
+  open_order_numbers?: string[] | null;
 };
 
 type BackendStore = {
@@ -288,6 +291,8 @@ type BackendStore = {
   deleted_at?: string | null;
   restore_deadline?: string | null;
   can_restore?: boolean | null;
+  /** Why a suspended store is suspended: "admin" | "vendor_suspension" | null. */
+  suspension_cause?: string | null;
 };
 
 type BackendStoreDetail = BackendStore & {
@@ -519,6 +524,9 @@ type BackendAdminVendorWithdrawalRequest = {
   transfer_initiated_at?: string | null;
   wallet_available_balance: number;
   wallet_pending_withdrawal_balance: number;
+  wallet_lifetime_earnings?: number;
+  wallet_total_withdrawn?: number;
+  payout_shortfall?: number;
   reviewed_by_user_id?: string | null;
   reviewed_by_name?: string | null;
   reviewed_at?: string | null;
@@ -662,6 +670,9 @@ type BackendDashboardPayload = {
     open_return_requests?: number;
     support_waiting_on_admin?: number;
     pending_withdrawals?: number;
+    pending_flash_sale_nominations?: number;
+    pending_service_listings?: number;
+    pending_service_providers?: number;
   };
   recent_orders: BackendOrder[];
   recent_vendor_applications: BackendVendorApplication[];
@@ -926,6 +937,8 @@ export function mapVendor(vendor: BackendVendor): Vendor {
     totalOrders: vendor.total_orders,
     totalSales: vendor.total_sales,
     joinedAt: vendor.joined_at,
+    openOrders: vendor.open_orders ?? null,
+    openOrderNumbers: vendor.open_order_numbers ?? [],
   };
 }
 
@@ -952,6 +965,7 @@ export function mapStore(store: BackendStore): Store {
     deletedAt: store.deleted_at ?? null,
     restoreDeadline: store.restore_deadline ?? null,
     canRestore: Boolean(store.can_restore),
+    suspensionCause: store.suspension_cause ?? null,
   };
 }
 
@@ -1197,6 +1211,9 @@ export function mapAdminVendorWithdrawalRequest(
     transferFailureReason: request.transfer_failure_reason ?? null,
     transferInitiatedAt: request.transfer_initiated_at ?? null,
     walletAvailableBalance: request.wallet_available_balance,
+    walletLifetimeEarnings: request.wallet_lifetime_earnings ?? 0,
+    walletTotalWithdrawn: request.wallet_total_withdrawn ?? 0,
+    payoutShortfall: request.payout_shortfall ?? 0,
     walletPendingWithdrawalBalance: request.wallet_pending_withdrawal_balance,
     reviewedByUserId: request.reviewed_by_user_id ?? null,
     reviewedByName: request.reviewed_by_name ?? null,
@@ -1425,6 +1442,9 @@ export function mapDashboard(payload: BackendDashboardPayload): DashboardPayload
       openReturnRequests: payload.stats.open_return_requests ?? 0,
       supportWaitingOnAdmin: payload.stats.support_waiting_on_admin ?? 0,
       pendingWithdrawals: payload.stats.pending_withdrawals ?? 0,
+      pendingFlashSaleNominations: payload.stats.pending_flash_sale_nominations ?? 0,
+      pendingServiceListings: payload.stats.pending_service_listings ?? 0,
+      pendingServiceProviders: payload.stats.pending_service_providers ?? 0,
     },
     recentOrders: payload.recent_orders.map(mapOrder),
     recentVendorApplications: payload.recent_vendor_applications.map(mapVendorApplication),

@@ -176,12 +176,12 @@ export function FullAdministratorsPage() {
       />
 
       {overview ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="kpi-strip">
           <MetricStat
             label="Administrators"
             value={overview.totalAdministrators.toLocaleString()}
             icon={Users}
-            caption={`${overview.activeAdministrators} active · ${overview.inactiveAdministrators} deactivated`}
+            caption={`${overview.activeAdministrators} active, ${overview.inactiveAdministrators} deactivated`}
             animationDelay={40}
           />
           <MetricStat
@@ -219,7 +219,7 @@ export function FullAdministratorsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search by name or email"
-          className="h-10 py-0 sm:w-72"
+          className="sm:w-72"
         />
         <FilterSelect
           value={statusFilter}
@@ -366,7 +366,7 @@ export function FullAdministratorsPage() {
               render: (row) => (
                 <span className="text-xs">
                   {formatDate(row.createdAt)}
-                  {row.sendCount > 1 ? ` · ${row.sendCount}×` : ""}
+                  {row.sendCount > 1 ? `, ${row.sendCount}×` : ""}
                 </span>
               ),
             },

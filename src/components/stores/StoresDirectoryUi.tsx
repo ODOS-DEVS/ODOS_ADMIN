@@ -44,13 +44,13 @@ export function StoreMark({ name, logoUrl }: { name: string; logoUrl?: string | 
       <img
         src={logoUrl}
         alt={name}
-        className="size-10 shrink-0 rounded-xl border border-line object-cover ring-1 ring-accent/10"
+        className="size-9 shrink-0 rounded-control border border-lineSoft object-cover"
       />
     );
   }
 
   return (
-    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-accentSoft text-sm font-semibold text-accent ring-1 ring-accent/10">
+    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-navSelected text-[13px] font-semibold text-ink2">
       {initialsFromName(name)}
     </span>
   );
@@ -66,7 +66,7 @@ export function StoreMark({ name, logoUrl }: { name: string; logoUrl?: string | 
 export function StoreVerificationCell({ store }: { store: Store }) {
   if (store.verificationStatus === "verified") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600">
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success-text">
         <BadgeCheck className="size-4 shrink-0" strokeWidth={2} />
         Verified
       </span>
@@ -75,7 +75,7 @@ export function StoreVerificationCell({ store }: { store: Store }) {
 
   if (store.verificationStatus === "pending") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-600">
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-warning-text">
         <FileText className="size-4 shrink-0" strokeWidth={2} />
         Awaiting review
       </span>
@@ -199,10 +199,10 @@ export function StoreMarketBadge({ name }: { name: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex max-w-full truncate rounded-lg border px-2.5 py-1 text-xs font-medium",
+        "inline-flex max-w-full truncate rounded-chip border px-2 py-0.5 text-[12.5px]",
         unassigned
-          ? "border-line bg-surfaceMuted text-textMuted"
-          : "border-accent/20 bg-accentSoft text-accent",
+          ? "border-transparent text-textSubtle"
+          : "border-line bg-surface text-ink2",
       )}
     >
       {name}
@@ -213,10 +213,10 @@ export function StoreMarketBadge({ name }: { name: string }) {
 export function StoresDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-10 rounded-xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={4} className="grid grid-cols-2 gap-3 lg:grid-cols-4" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }

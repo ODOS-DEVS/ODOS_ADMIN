@@ -1,3 +1,4 @@
+import { labelForStatus } from "@/components/directory/statusTone";
 import { useEffect, useState } from "react";
 import type { VendorApplication } from "@/types";
 import { DetailField, DetailFields, DetailSection } from "@/components/ui/DetailList";
@@ -21,7 +22,7 @@ const LOCATION_MODE_LABELS: Record<string, string> = {
 };
 
 function listOrNone(values: string[], fallback: string) {
-  return values.length > 0 ? values.join(" · ") : fallback;
+  return values.length > 0 ? values.join(", ") : fallback;
 }
 
 /**
@@ -61,7 +62,7 @@ function useTradeNames(slugs: string[]): string[] {
     const parent = category.parentId
       ? categories.find((row) => row.id === category.parentId)
       : undefined;
-    return parent ? `${parent.title} · ${category.title}` : category.title;
+    return parent ? `${parent.title}, ${category.title}` : category.title;
   });
 }
 
@@ -109,7 +110,7 @@ export function VendorApplicationDetails({ application }: { application: VendorA
           <DetailField label="Full name" value={application.fullName} />
           <DetailField label="Email" value={application.email} />
           <DetailField label="User ID" value={application.userId} />
-          <DetailField label="Application status" value={application.status} />
+          <DetailField label="Application status" value={labelForStatus(application.status)} />
         </DetailFields>
       </DetailSection>
 
@@ -155,8 +156,8 @@ export function VendorApplicationDetails({ application }: { application: VendorA
                 application.hasPhysicalPremises === undefined
                   ? "Not asked"
                   : application.hasPhysicalPremises
-                    ? "Yes — has premises"
-                    : "No — works on the move"
+                    ? "Yes, has premises"
+                    : "No, works on the move"
               }
             />
             <DetailField
@@ -214,7 +215,7 @@ export function VendorApplicationDetails({ application }: { application: VendorA
             value={
               application.marketId ??
               (offersServices && !application.offerings.includes("products")
-                ? "Not applicable — service business"
+                ? "Not applicable (service business)"
                 : "No market selected")
             }
           />

@@ -14,7 +14,7 @@ export function VouchersPage() {
         const s = buildVoucherSnapshot(vouchers);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="kpi-strip">
               <StatCard label="Campaigns" value={String(s.total)} icon={TicketPercent} animationDelay={60} />
               <StatCard label="Active" value={String(s.active)} icon={Zap} tone="success" animationDelay={110} />
               <StatCard label="Redemptions" value={String(s.redemptions)} icon={Hash} animationDelay={160} />

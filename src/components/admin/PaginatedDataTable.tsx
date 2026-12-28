@@ -20,7 +20,7 @@ type PaginatedDataTableProps<T> = {
   pageSize: number;
   hasMore: boolean;
   isLoadingPage: boolean;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number) => void | Promise<unknown>;
   listSummary?: string;
 };
 

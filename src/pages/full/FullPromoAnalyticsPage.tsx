@@ -1,5 +1,5 @@
-import { BarChart3, MousePointerClick, Percent, Ticket } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { BarChart3, Loader2, MousePointerClick, Percent, Ticket } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   getPromoAnalyticsLeaderboard,
@@ -13,6 +13,7 @@ import {
 } from "@/api/promoAnalyticsApi";
 import { AdminPageIntro } from "@/components/admin/PageIntro";
 import { AnalyticsSkeleton } from "@/components/analytics/AnalyticsUi";
+import { UpdatingRegion } from "@/components/charts/ChartCard";
 import { MiniBarTrend } from "@/components/analytics/MarketplaceAnalyticsUi";
 import { DataTable } from "@/components/tables/DataTable";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -57,8 +58,13 @@ export function FullPromoAnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const ticket = useRef(0);
+
+  // Switching the period or channel keeps the current figures on screen,
+  // dimmed, until the new ones arrive; only the first visit shows a skeleton.
   const load = useCallback(async () => {
     if (!token) return;
+    const current = ++ticket.current;
     setIsLoading(true);
     setError(null);
     try {
@@ -67,11 +73,13 @@ export function FullPromoAnalyticsPage() {
         getPromoAnalyticsTimeseries(token, { entityType, days }),
         getPromoAnalyticsLeaderboard(token, { entityType, days, limit: 10 }),
       ]);
+      if (current !== ticket.current) return;
       setState({ overview, timeseries, leaderboard });
     } catch (err) {
+      if (current !== ticket.current) return;
       setError(err instanceof Error ? err.message : "Failed to load promo analytics");
     } finally {
-      setIsLoading(false);
+      if (current === ticket.current) setIsLoading(false);
     }
   }, [days, entityType, token]);
 
@@ -136,51 +144,69 @@ export function FullPromoAnalyticsPage() {
     <div className="flex flex-col gap-5">
       <AdminPageIntro
         eyebrow="Promotions"
-        title="Promotion performance"
+        title="Promo performance"
         description="Views, clicks and redemptions across campaigns, vouchers and banners."
         meta={state ? `Last ${state.overview.days} days` : undefined}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        {ENTITY_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            onClick={() => setEntityType(tab.value)}
-            className={
-              entityType === tab.value
-                ? "rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white"
-                : "rounded-full border border-line px-4 py-1.5 text-sm text-muted hover:text-body"
-            }
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div role="group" aria-label="Promotion type" className="flex flex-wrap gap-2">
+          {ENTITY_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={entityType === tab.value}
+              onClick={() => setEntityType(tab.value)}
+              className={`inline-flex h-9 items-center rounded-control border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 max-sm:h-11 ${
+                entityType === tab.value
+                  ? "border-navSelected bg-navSelected font-medium text-ink"
+                  : "border-line text-textMuted hover:text-ink"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-        <span className="ml-auto text-sm text-muted">Last</span>
-        {RANGES.map((range) => (
-          <button
-            key={range}
-            type="button"
-            onClick={() => setDays(range)}
-            className={
-              days === range
-                ? "rounded-full bg-surfaceMuted px-3 py-1.5 text-sm font-medium text-body"
-                : "rounded-full border border-line px-3 py-1.5 text-sm text-muted hover:text-body"
-            }
-          >
-            {range}d
-          </button>
-        ))}
+        <div role="group" aria-label="Date range" className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 text-sm text-textMuted">
+            {isLoading && state ? <Loader2 className="size-3.5 animate-spin" aria-label="Updating" /> : null}
+            Last
+          </span>
+          {RANGES.map((range) => (
+            <button
+              key={range}
+              type="button"
+              aria-pressed={days === range}
+              aria-label={`${range} days`}
+              onClick={() => setDays(range)}
+              className={`inline-flex h-9 min-w-11 items-center justify-center rounded-full border px-3 text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 max-sm:h-11 ${
+                days === range
+                  ? "border-navSelected bg-navSelected font-medium text-ink"
+                  : "border-line text-textMuted hover:text-ink"
+              }`}
+            >
+              {range}d
+            </button>
+          ))}
+        </div>
       </div>
 
       {isLoading && !state ? (
         <AnalyticsSkeleton />
-      ) : error ? (
+      ) : error && !state ? (
         <ErrorState description={error} onRetry={() => void load()} />
       ) : state ? (
-        <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <UpdatingRegion busy={isLoading} className="flex flex-col gap-5">
+          {error ? (
+            <p role="alert" className="text-[13px] text-danger-text">
+              {error}.{" "}
+              <button type="button" onClick={() => void load()} className="underline underline-offset-4">
+                Try again
+              </button>
+            </p>
+          ) : null}
+          <div className="kpi-strip">
             <StatCard
               label="Views"
               value={(channel?.impressions ?? 0).toLocaleString()}
@@ -243,7 +269,7 @@ export function FullPromoAnalyticsPage() {
               </p>
             )}
           </SectionCard>
-        </>
+        </UpdatingRegion>
       ) : null}
     </div>
   );

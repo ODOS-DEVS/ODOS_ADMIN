@@ -1,5 +1,6 @@
 import { CheckCircle2, Edit3, Inbox, Package, Plus, Radio, Trash2, XCircle, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import {
   createFlashSaleEvent,
@@ -19,6 +20,7 @@ import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { StatePill } from "@/components/directory/StatePill";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
@@ -80,13 +82,19 @@ function slugify(value: string) {
 
 function eventWindowLabel(event: FlashSaleEvent) {
   const start = event.startsAt ? formatDate(event.startsAt) : "Live now";
-  return `${start} → ${formatDate(event.endsAt)}`;
+  return `${start} – ${formatDate(event.endsAt)}`;
 }
 
 export function FullFlashSaleEventsPage() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
-  const [view, setView] = useState<PageView>("events");
+  const [searchParams, setSearchParams] = useSearchParams();
+  // In the address, so the dashboard can link straight to what needs approving.
+  const view: PageView = searchParams.get("view") === "nominations" ? "nominations" : "events";
+  const setView = useCallback(
+    (next: PageView) => setSearchParams(next === "events" ? {} : { view: next }, { replace: true }),
+    [setSearchParams],
+  );
   const {
     items: events,
     isLoading,
@@ -102,9 +110,10 @@ export function FullFlashSaleEventsPage() {
     setItems,
   } = useInfiniteAdminList({
     loadPage: getFlashSaleEventsPage,
+    // Loaded on both tabs: approving a request means choosing one of these.
     getId: (event) => event.id,
-    enabled: view === "events",
   });
+  const [nominationStatusFilter, setNominationStatusFilter] = useState("pending");
   const {
     items: nominations,
     isLoading: isLoadingNominations,
@@ -117,11 +126,14 @@ export function FullFlashSaleEventsPage() {
     refresh: refreshNominations,
     replaceItem: replaceNomination,
   } = useInfiniteAdminList({
-    loadPage: getFlashSaleNominationsPage,
+    // Filtered by the server: filtering one loaded page hid older requests.
+    loadPage: (authToken, params) =>
+      getFlashSaleNominationsPage(authToken, { ...params, status: nominationStatusFilter }),
     getId: (nomination) => nomination.id,
     enabled: view === "nominations",
+    resetKey: nominationStatusFilter,
   });
-  const [nominationStatusFilter, setNominationStatusFilter] = useState("pending");
+  const [pendingNominationCount, setPendingNominationCount] = useState(0);
   const [approvingNomination, setApprovingNomination] = useState<FlashSaleNomination | null>(null);
   const [approveEventId, setApproveEventId] = useState("");
   const [approvePrice, setApprovePrice] = useState("");
@@ -168,10 +180,20 @@ export function FullFlashSaleEventsPage() {
     return nominations.filter((nomination) => nomination.status === nominationStatusFilter);
   }, [nominationStatusFilter, nominations]);
 
-  const pendingNominationCount = useMemo(
-    () => nominations.filter((nomination) => nomination.status === "pending").length,
-    [nominations],
-  );
+  // Its own request, so the number is right before the tab is ever opened.
+  const loadPendingNominationCount = useCallback(async () => {
+    if (!token) return;
+    try {
+      const pending = await getFlashSaleNominationsPage(token, { status: "pending", limit: 100 });
+      setPendingNominationCount(pending.items.length);
+    } catch {
+      // The list itself reports errors; a missing count is not worth a second one.
+    }
+  }, [token]);
+
+  useEffect(() => {
+    void loadPendingNominationCount();
+  }, [loadPendingNominationCount]);
 
   function openApproveModal(nomination: FlashSaleNomination) {
     setApprovingNomination(nomination);
@@ -212,8 +234,9 @@ export function FullFlashSaleEventsPage() {
         stockLimit: approveStockLimit.trim() ? Number(approveStockLimit) : null,
       });
       replaceNomination(updated);
+      void loadPendingNominationCount();
       showToast({
-        title: "Nomination approved",
+        title: "Flash sale approved",
         description: `${updated.productTitle ?? "Product"} is now live in the flash sale.`,
         tone: "success",
       });
@@ -244,6 +267,7 @@ export function FullFlashSaleEventsPage() {
         reviewNotes: entered.trim() || null,
       });
       replaceNomination(updated);
+      void loadPendingNominationCount();
       showToast({
         title: "Nomination rejected",
         description: `${nomination.productTitle ?? "The product"} was not selected for this flash sale.`,
@@ -401,10 +425,13 @@ export function FullFlashSaleEventsPage() {
     <div className="space-y-6">
       <AdminFullHeader
         eyebrow="Flash sale events"
-        title="Complete flash sale calendar"
+        title="Flash sale events"
         description="Every flash event, product roster, and schedule."
         backRoute="/flash-sale-events"
-        onRefresh={() => void (view === "events" ? refresh() : refreshNominations())}
+        onRefresh={() => {
+          void loadPendingNominationCount();
+          void (view === "events" ? refresh() : refreshNominations());
+        }}
         refreshing={view === "events" ? isLoading : isLoadingNominations}
         actions={
           view === "events" ? (
@@ -415,11 +442,11 @@ export function FullFlashSaleEventsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat label="Events" value={events.length.toLocaleString()} icon={Zap} caption="Loaded on this page" animationDelay={40} />
         <MetricStat label="Live now" value={events.filter((event) => event.status === "active").length.toLocaleString()} icon={Radio} tone="success" caption="Running in the app" animationDelay={80} />
         <MetricStat label="Featured products" value={events.reduce((total, event) => total + event.productIds.length, 0).toLocaleString()} icon={Package} tone="info" caption="Across every event" animationDelay={120} />
-        <MetricStat label="Nominations pending" value={pendingNominationCount.toLocaleString()} icon={Inbox} tone="warning" caption="Vendor prices to review" animationDelay={160} />
+        <MetricStat label="Waiting for approval" value={pendingNominationCount.toLocaleString()} icon={Inbox} tone="warning" caption="Vendor requests to approve" animationDelay={160} />
       </div>
 
       <div className="flex">
@@ -427,16 +454,29 @@ export function FullFlashSaleEventsPage() {
           ariaLabel="Switch between events and vendor nominations"
           tabs={[
             { value: "events", label: "Events", count: events.length },
-            { value: "nominations", label: "Vendor nominations", count: pendingNominationCount },
+            { value: "nominations", label: "Requests to approve", count: pendingNominationCount },
           ]}
           value={view}
           onChange={(value) => setView(value as PageView)}
         />
       </div>
 
+      {view === "events" && pendingNominationCount > 0 ? (
+        <InlineAlert>
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            {pendingNominationCount === 1
+              ? "1 vendor request is waiting for your approval."
+              : `${pendingNominationCount} vendor requests are waiting for your approval.`}
+            <Button variant="secondary" onClick={() => setView("nominations")}>
+              Review requests
+            </Button>
+          </span>
+        </InlineAlert>
+      ) : null}
+
       {view === "nominations" ? (
         <DirectorySection
-          cardTitle="Vendor flash sale nominations"
+          cardTitle="Vendor flash sale requests"
           count={filteredNominations.length}
           listSummary="Approve to publish the vendor's flash price into an event, or reject with a note."
           cardAction={<FilterSelect
@@ -539,7 +579,7 @@ export function FullFlashSaleEventsPage() {
           isLoading={isLoadingNominations}
           error={nominationsError}
           onRetry={() => void refreshNominations()}
-          emptyTitle="No nominations"
+          emptyTitle="Nothing here"
           emptyDescription="Vendor flash-price submissions appear here."
           pagination={{
             page: nominationsPage,
@@ -547,7 +587,7 @@ export function FullFlashSaleEventsPage() {
             onPageChange: goToNominationsPage,
             hasMore: nominationsHasMore,
             isLoadingPage: isLoadingNominationsPage,
-            loadedLabel: `per page · ${nominations.length} loaded`,
+            loadedLabel: `per page, ${nominations.length} loaded`,
           }}
         />
       ) : null}
@@ -644,7 +684,7 @@ export function FullFlashSaleEventsPage() {
           onPageChange: goToPage,
           hasMore,
           isLoadingPage,
-          loadedLabel: `per page · ${events.length} loaded`,
+          loadedLabel: `per page, ${events.length} loaded`,
         }}
       />
       ) : null}
@@ -676,7 +716,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Flash sale event</span>
             <select
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-select"
               value={approveEventId}
               onChange={(event) => setApproveEventId(event.target.value)}
             >
@@ -689,13 +729,13 @@ export function FullFlashSaleEventsPage() {
             </select>
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Flash price (GHS)</span>
               <input
                 type="number"
                 min={0}
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={approvePrice}
                 onChange={(event) => setApprovePrice(event.target.value)}
               />
@@ -705,7 +745,7 @@ export function FullFlashSaleEventsPage() {
               <input
                 type="number"
                 min={0}
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={approveOldPrice}
                 onChange={(event) => setApproveOldPrice(event.target.value)}
               />
@@ -718,7 +758,7 @@ export function FullFlashSaleEventsPage() {
               type="number"
               min={0}
               placeholder="Leave blank for unlimited"
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={approveStockLimit}
               onChange={(event) => setApproveStockLimit(event.target.value)}
             />
@@ -760,7 +800,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Title</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={eventForm.title}
               onChange={(event) =>
                 setEventForm((current) => ({
@@ -775,7 +815,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Slug</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={eventForm.slug}
               onChange={(event) =>
                 setEventForm((current) => ({ ...current, slug: slugify(event.target.value) }))
@@ -786,7 +826,7 @@ export function FullFlashSaleEventsPage() {
           <label className="block space-y-2">
             <span className="text-sm text-textMuted">Subtitle</span>
             <input
-              className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+              className="app-input"
               value={eventForm.subtitle}
               onChange={(event) =>
                 setEventForm((current) => ({ ...current, subtitle: event.target.value }))
@@ -794,12 +834,12 @@ export function FullFlashSaleEventsPage() {
             />
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Starts at</span>
               <input
                 type="datetime-local"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={eventForm.startsAt}
                 onChange={(event) =>
                   setEventForm((current) => ({ ...current, startsAt: event.target.value }))
@@ -810,7 +850,7 @@ export function FullFlashSaleEventsPage() {
               <span className="text-sm text-textMuted">Ends at</span>
               <input
                 type="datetime-local"
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={eventForm.endsAt}
                 onChange={(event) =>
                   setEventForm((current) => ({ ...current, endsAt: event.target.value }))
@@ -819,13 +859,13 @@ export function FullFlashSaleEventsPage() {
             </label>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Sort order</span>
               <input
                 type="number"
                 min={0}
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-input"
                 value={eventForm.sortOrder}
                 onChange={(event) =>
                   setEventForm((current) => ({
@@ -838,7 +878,7 @@ export function FullFlashSaleEventsPage() {
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Status</span>
               <select
-                className="w-full rounded-2xl border border-line bg-surfaceMuted px-4 py-3 text-textStrong outline-none"
+                className="app-select"
                 value={eventForm.status}
                 onChange={(event) =>
                   setEventForm((current) => ({
@@ -868,14 +908,14 @@ export function FullFlashSaleEventsPage() {
                 className="sm:w-72"
               />
             </div>
-            <div className="max-h-64 space-y-2 overflow-y-auto rounded-2xl border border-line p-3">
+            <div className="max-h-64 space-y-2 overflow-y-auto rounded-card border border-line p-3">
               {filteredProducts.length === 0 ? (
                 <p className="text-sm text-textMuted">No active products match this search.</p>
               ) : (
                 filteredProducts.map((product) => (
                   <label
                     key={product.id}
-                    className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-surfaceMuted"
+                    className="flex cursor-pointer items-start gap-3 rounded-control px-2 py-2 hover:bg-surfaceMuted"
                   >
                     <input
                       type="checkbox"
@@ -885,7 +925,7 @@ export function FullFlashSaleEventsPage() {
                     <span>
                       <span className="block font-medium text-textStrong">{product.name}</span>
                       <span className="block text-xs text-textMuted">
-                        {product.id} · {product.category}
+                        {product.id}, {product.category}
                       </span>
                     </span>
                   </label>

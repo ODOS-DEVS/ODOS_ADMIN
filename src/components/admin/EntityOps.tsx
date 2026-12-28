@@ -31,7 +31,7 @@ function summarizeState(state: Record<string, unknown> | null) {
   return Object.entries(state)
     .slice(0, 6)
     .map(([key, value]) => `${humanizeFieldName(key)}: ${String(value)}`)
-    .join(" · ");
+    .join(", ");
 }
 
 function TimelineEvent({ event }: { event: SystemEventLog }) {
@@ -47,8 +47,8 @@ function TimelineEvent({ event }: { event: SystemEventLog }) {
 
   return (
     <li className="relative pl-6">
-      <span className="absolute left-[5px] top-2 size-2.5 rounded-full bg-accent shadow-[0_0_0_3px_rgba(249,115,22,0.18)]" />
-      <div className="rounded-xl border border-line bg-surfaceMuted px-3.5 py-3">
+      <span className="absolute left-[5px] top-2 size-2.5 rounded-full bg-ink2 shadow-[0_0_0_3px_theme(colors.surface)]" />
+      <div className="rounded-card border border-line px-3.5 py-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-textStrong">
@@ -56,19 +56,19 @@ function TimelineEvent({ event }: { event: SystemEventLog }) {
             </p>
             <p className="mt-0.5 text-xs text-textMuted">
               {event.actorType ? humanizeActorLabel(event.actorType) : "Unknown actor"}
-              {actorId ? ` · ${actorId}` : ""}
+              {actorId ? `, ${actorId}` : ""}
             </p>
           </div>
-          <p className="shrink-0 text-[11px] tabular-nums text-textMuted">
+          <p className="shrink-0 text-xs tabular-nums text-textMuted">
             {formatDateTime(event.createdAt)}
           </p>
         </div>
         {reason ? <p className="mt-2 text-xs text-textMuted">Reason: {reason}</p> : null}
         {before ? (
-          <p className="mt-2 text-[11px] leading-5 text-textMuted">Before: {before}</p>
+          <p className="mt-2 text-xs leading-5 text-textMuted">Before: {before}</p>
         ) : null}
         {after ? (
-          <p className="mt-1 text-[11px] leading-5 text-textMuted">After: {after}</p>
+          <p className="mt-1 text-xs leading-5 text-textMuted">After: {after}</p>
         ) : null}
       </div>
     </li>
@@ -208,7 +208,7 @@ export function RelatedRecordsCard({
               key={record.id}
               type="button"
               onClick={() => navigate(record.href)}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-surfaceMuted px-4 py-3.5 text-left transition hover:border-accent/30 hover:bg-surface"
+              className="flex w-full items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-lineStrong hover:bg-surfaceMuted"
             >
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-textStrong">

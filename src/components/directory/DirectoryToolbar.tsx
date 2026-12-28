@@ -1,33 +1,34 @@
 import type { ReactNode } from "react";
 
 /**
- * The filter row above the table: search and narrowing controls on the left,
- * the status switcher on the right. One row on desktop, stacked on mobile.
+ * Tabs and the filter row. Sits INSIDE the table's container, between its
+ * header and the table, so the controls read as belonging to that list.
  */
 export function DirectoryToolbar({
   search,
   filters,
   trailing,
 }: {
-  search: ReactNode;
+  search?: ReactNode;
   filters?: ReactNode;
+  /** The status switcher (SegmentedTabs). Rendered as an underline tab row. */
   trailing?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card xl:flex-row xl:items-center xl:justify-between">
-      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <span className="hidden shrink-0 text-[13px] font-medium text-textMuted xl:inline">
-          Filter by
-        </span>
-        <div className="w-full sm:w-64">{search}</div>
-        {filters}
-      </div>
-      {/* min-w-0 is load-bearing: without it this flex child sizes to the full
-          width of the tab strip, which stretches the page past the viewport on
-          a phone and takes every other card with it. */}
-      {trailing ? (
-        <div className="min-w-0 max-w-full overflow-x-auto pb-0.5">{trailing}</div>
+    <>
+      {/* min-w-0 + overflow keeps a long tab strip scrolling inside the card
+          instead of stretching the page past the viewport on a phone. */}
+      {trailing ? <div className="min-w-0 max-w-full px-4">{trailing}</div> : null}
+      {search || filters ? (
+        <div
+          role="group"
+          aria-label="Filter by"
+          className="flex flex-wrap items-center gap-2 border-b border-lineSoft px-4 py-3"
+        >
+          {search ? <div className="w-full sm:w-72">{search}</div> : null}
+          {filters}
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }

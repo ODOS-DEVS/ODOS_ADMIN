@@ -14,15 +14,15 @@ export function SupportChatsPage() {
         const s = buildSupportSnapshot(threads);
         return (
           <>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div className="kpi-strip">
               <StatCard label="Threads" value={String(s.total)} icon={MessageSquareMore} animationDelay={60} />
               <StatCard label="Open" value={String(s.open)} icon={Inbox} tone="warning" animationDelay={110} />
               <StatCard label="Waiting admin" value={String(s.waitingAdmin)} icon={Clock} tone="warning" animationDelay={160} />
               <StatCard label="Unread" value={String(s.unread)} icon={Mail} animationDelay={210} />
             </div>
             <SectionCard compact title="Support workload">
-              <MetricBar label="Open threads" value={s.open} max={s.total || 1} displayValue={String(s.open)} tone="amber" />
-              <MetricBar label="Waiting on admin" value={s.waitingAdmin} max={s.total || 1} displayValue={String(s.waitingAdmin)} tone="accent" />
+              <MetricBar label="Open threads" value={s.open} max={s.total || 1} displayValue={String(s.open)} tone="sky" />
+              <MetricBar label="Waiting on admin" value={s.waitingAdmin} max={s.total || 1} displayValue={String(s.waitingAdmin)} tone="amber" />
             </SectionCard>
           </>
         );

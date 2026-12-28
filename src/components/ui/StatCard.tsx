@@ -1,34 +1,26 @@
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 
+import { FigureValue } from "@/components/ui/FigureValue";
+
 type StatCardProps = {
   label: string;
   value: string;
   hint?: string;
+  /** Kept for callers; not rendered. */
   icon: LucideIcon;
   variant?: "hero" | "compact";
   tone?: "default" | "warning" | "success" | "info";
+  /** Kept for callers; entrance motion is gone. */
   animationDelay?: number;
   onClick?: () => void;
 };
 
-const iconToneStyles = {
-  default: "bg-accentSoft text-accent",
-  warning: "bg-warning-soft text-warning",
-  success: "bg-success-soft text-success",
-  info: "bg-info-soft text-info",
-};
-
-export function StatCard({
-  label,
-  value,
-  hint,
-  icon: Icon,
-  variant = "hero",
-  tone = "default",
-  animationDelay = 0,
-  onClick,
-}: StatCardProps) {
+/**
+ * One cell of a KPI strip. Place cells inside a `KPI_STRIP_CLASS` wrapper so
+ * they read as one container split by hairlines.
+ */
+export function StatCard({ label, value, hint, variant = "hero", onClick }: StatCardProps) {
   const interactive = Boolean(onClick);
   const Wrapper = interactive ? "button" : "div";
 
@@ -37,20 +29,13 @@ export function StatCard({
       <Wrapper
         type={interactive ? "button" : undefined}
         onClick={onClick}
-        style={{ animationDelay: `${animationDelay}ms` }}
         className={clsx(
-          "animate-fade-up opacity-0",
-          "flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-left shadow-card transition",
-          interactive && "cursor-pointer hover:border-accent/25",
+          "inline-flex items-baseline gap-1.5 text-left text-[13.5px] text-ink2",
+          interactive && "underline-offset-4 transition-colors hover:text-accent hover:underline",
         )}
       >
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className={clsx("rounded-full p-1.5", iconToneStyles[tone])}>
-            <Icon className="size-3.5 shrink-0" />
-          </span>
-          <span className="truncate text-xs text-textMuted">{label}</span>
-        </div>
-        <span className="shrink-0 text-sm font-semibold tabular-nums text-textStrong">{value}</span>
+        <span className="font-semibold text-ink">{value}</span>
+        <span>{label.toLowerCase()}</span>
       </Wrapper>
     );
   }
@@ -59,23 +44,16 @@ export function StatCard({
     <Wrapper
       type={interactive ? "button" : undefined}
       onClick={onClick}
-      style={{ animationDelay: `${animationDelay}ms` }}
       className={clsx(
-        "animate-fade-up opacity-0",
-        "rounded-2xl border border-line bg-surface p-5 text-left shadow-card transition",
-        interactive && "cursor-pointer hover:border-accent/25 hover:shadow-soft",
+        "min-w-0 bg-surface px-4 py-3.5 text-left",
+        interactive && "cursor-pointer transition-colors hover:bg-surfaceMuted",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-textMuted">{label}</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-textStrong">{value}</p>
-          {hint ? <p className="mt-2 text-xs text-textMuted">{hint}</p> : null}
-        </div>
-        <div className={clsx("rounded-full p-3", iconToneStyles[tone])}>
-          <Icon className="size-5" />
-        </div>
-      </div>
+      <p className="text-[13px] font-medium leading-[18px] text-textMuted">{label}</p>
+      <p className="figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink">
+        <FigureValue value={value} />
+      </p>
+      {hint ? <p className="mt-1 text-[12.5px] text-textMuted">{hint}</p> : null}
     </Wrapper>
   );
 }

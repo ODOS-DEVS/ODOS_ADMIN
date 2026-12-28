@@ -169,13 +169,13 @@ export function AdministratorDrawer({
           ) : null}
           <span className="text-xs text-textMuted">
             Added {formatDate(administrator.createdAt)}
-            {administrator.lastLoginAt ? ` · last seen ${formatDate(administrator.lastLoginAt)}` : ""}
+            {administrator.lastLoginAt ? `, last seen ${formatDate(administrator.lastLoginAt)}` : ""}
           </span>
         </div>
 
         {administrator.isSuperAdmin ? (
-          <div className="flex gap-3 rounded-control border border-info/30 bg-info-soft p-3 text-sm">
-            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+          <div className="flex gap-3 rounded-control border border-line bg-surfaceMuted p-3 text-sm">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-textMuted" aria-hidden />
             <p className="text-textMuted">
               Super admin access comes from the account itself, not from a role, so roles and
               overrides do not change what this person can do. That is deliberate: it means no
@@ -189,8 +189,8 @@ export function AdministratorDrawer({
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden />
             <p className="text-textMuted">
               This account still runs on the old <strong>{administrator.legacyBand}</strong>{" "}
-              permission band. Assigning any role moves it onto the new system permanently — and
-              removing every role then genuinely revokes access, which the band cannot do.
+              permission band. Assigning a role moves it to roles for good. After that, removing every
+              role revokes access.
             </p>
           </div>
         ) : null}
@@ -268,7 +268,7 @@ export function AdministratorDrawer({
               if (!inModule.length) return null;
               return (
                 <div key={module.module}>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-textMuted">
+                  <p className="text-xs font-semibold text-textMuted">
                     {module.label}
                   </p>
                   <ul className="mt-1 space-y-1">
@@ -286,7 +286,7 @@ export function AdministratorDrawer({
                             >
                               {p.label}
                               {p.isSensitive ? (
-                                <span className="ml-1.5 text-[10px] font-semibold uppercase text-warning-text">
+                                <span className="ml-1.5 text-xs font-semibold text-warning-text">
                                   sensitive
                                 </span>
                               ) : null}

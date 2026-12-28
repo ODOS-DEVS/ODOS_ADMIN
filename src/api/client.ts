@@ -6,8 +6,28 @@ function normalizeApiBaseUrl(value: string) {
   }
 
   const normalized = value.replace(/\/$/, "");
+
+  // A PATH like "/api" resolves against the origin this page was served from; only an
+  // absolute URL names its own host.
+  //
+  // This matters more than it looks. `.env.development` used to hardcode
+  // http://localhost:5173/api, which is correct only while Vite actually holds 5173. Vite
+  // falls back to 5174 whenever 5173 is taken — another dev server, a forgotten tab — and the
+  // app then sent every request, including the login credentials, to whatever was on 5173.
+  // Observed exactly that: the page was served from :5174 while `host: localhost:5173` went to
+  // a server proxying STAGING, and the login failed with "Invalid email or password" because
+  // the local account does not exist there. A port collision silently became a
+  // cross-environment leak.
+  //
+  // Resolving against `location.origin` removes the assumption: the API is wherever this page
+  // came from, whichever port that turned out to be.
+  const relativeBase =
+    normalized.startsWith("/") && typeof window !== "undefined"
+      ? window.location.origin
+      : undefined;
+
   try {
-    return new URL(normalized).toString().replace(/\/$/, "");
+    return new URL(normalized, relativeBase).toString().replace(/\/$/, "");
   } catch {
     return "";
   }
@@ -44,11 +64,26 @@ type RequestOptions = RequestInit & {
 
 export class ApiError extends Error {
   status?: number;
+  /** Machine-readable business error code, when the API sends one (e.g. ORDER_NOT_DISPATCHED). */
+  code?: string;
+  /**
+   * Field-level problems from a 422, as FastAPI reports them
+   * (`[{loc: ["body", "title"], msg}]`). Lets a form put the message beside
+   * the field instead of in a toast.
+   */
+  fieldErrors?: Array<{ loc: Array<string | number>; msg: string }>;
 
-  constructor(message: string, status?: number) {
+  constructor(
+    message: string,
+    status?: number,
+    code?: string,
+    fieldErrors?: Array<{ loc: Array<string | number>; msg: string }>,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
+    this.fieldErrors = fieldErrors;
   }
 }
 
@@ -180,8 +215,12 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
 
   let lastError: unknown;
 
-  for (let attempt = 0; attempt < REQUEST_RETRY_DELAYS_MS.length; attempt += 1) {
-    const retryDelay = REQUEST_RETRY_DELAYS_MS[attempt];
+  // Only reads are repeated. A lost answer doesn't mean the change wasn't saved, and
+  // sending it again could refund, pay or create something twice.
+  const retryDelays = (options.method ?? "GET").toUpperCase() === "GET" ? REQUEST_RETRY_DELAYS_MS : [0];
+
+  for (let attempt = 0; attempt < retryDelays.length; attempt += 1) {
+    const retryDelay = retryDelays[attempt];
     if (retryDelay > 0) {
       lastBackendReadyAt = 0;
       await delay(retryDelay);
@@ -206,23 +245,54 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
 
       if (!response.ok) {
         let message = `Request failed with status ${response.status}`;
+        let code: string | undefined;
+        let fieldErrors: Array<{ loc: Array<string | number>; msg: string }> | undefined;
         try {
-          const payload = (await response.json()) as { detail?: string };
+          const payload = (await response.json()) as { detail?: unknown; code?: unknown; errors?: unknown };
+          // This API flattens `detail` to a sentence and, for validation
+          // failures, carries the located errors alongside in `errors`.
+          const located = Array.isArray(payload.errors) ? payload.errors : Array.isArray(payload.detail) ? payload.detail : null;
+          if (located) {
+            fieldErrors = located
+              .filter((entry): entry is { loc: Array<string | number>; msg: string } =>
+                Boolean(entry) && typeof entry === "object" && typeof (entry as { msg?: unknown }).msg === "string",
+              )
+              .map((entry) => ({ loc: Array.isArray(entry.loc) ? entry.loc : [], msg: entry.msg }));
+          }
           if (typeof payload.detail === "string" && payload.detail.trim()) {
             message = payload.detail;
+          } else if (Array.isArray(payload.detail)) {
+            // FastAPI validation errors: keep them for the form, and say the
+            // first one in words rather than "status 422".
+            fieldErrors = payload.detail
+              .filter((entry): entry is { loc: Array<string | number>; msg: string } =>
+                Boolean(entry) && typeof entry === "object" && typeof (entry as { msg?: unknown }).msg === "string",
+              )
+              .map((entry) => ({ loc: Array.isArray(entry.loc) ? entry.loc : [], msg: entry.msg }));
+            const first = fieldErrors[0];
+            if (first) {
+              const field = first.loc.filter((part) => part !== "body").join(".");
+              message = field ? `${field}: ${first.msg}` : first.msg;
+            }
           }
+          if (typeof payload.code === "string") code = payload.code;
         } catch {
           // ignore non-json error payloads
         }
-        const apiError = new ApiError(message, response.status);
+        const apiError = new ApiError(message, response.status, code, fieldErrors);
         if (response.status === 401) {
           unauthorizedHandler?.();
         }
-        if (shouldRetryRequest(apiError) && attempt < REQUEST_RETRY_DELAYS_MS.length - 1) {
+        if (shouldRetryRequest(apiError) && attempt < retryDelays.length - 1) {
           lastError = apiError;
           continue;
         }
         throw apiError;
+      }
+
+      // 204 No Content (view/bookmark-style endpoints) has no body to parse.
+      if (response.status === 204) {
+        return undefined as T;
       }
 
       return (await response.json()) as T;
@@ -253,7 +323,7 @@ export async function requestJson<T>(path: string, options: RequestOptions = {})
         );
       }
 
-      if (shouldRetryRequest(error) && attempt < REQUEST_RETRY_DELAYS_MS.length - 1) {
+      if (shouldRetryRequest(error) && attempt < retryDelays.length - 1) {
         lastError = error;
         continue;
       }

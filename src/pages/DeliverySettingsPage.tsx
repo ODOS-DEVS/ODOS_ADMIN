@@ -42,7 +42,7 @@ function MethodFields({
   onEnabledChange: (value: boolean) => void;
 }) {
   return (
-    <div className="rounded-panel border border-line bg-surfaceMuted p-5">
+    <div className="rounded-card border border-line bg-surfaceMuted p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-textStrong">{title}</p>
@@ -50,7 +50,7 @@ function MethodFields({
         </div>
         <Toggle checked={enabled} onChange={onEnabledChange} label={`${title} enabled`} />
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="mb-2 block text-sm font-medium text-textStrong">Display title</label>
           <input
@@ -178,11 +178,11 @@ export function DeliverySettingsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Operations"
-        title="Delivery settings"
+        title="Shopper delivery fees"
         description="Control shipping fees, free-delivery thresholds, same-day regions, and the labels shoppers see at checkout."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
           <SectionCard
             title="Pricing & free shipping"
@@ -198,7 +198,7 @@ export function DeliverySettingsPage() {
               </Button>
             }
           >
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-textStrong">Free shipping threshold</label>
                 <input
@@ -301,22 +301,22 @@ export function DeliverySettingsPage() {
               <p className="text-textMuted">
                 Last updated {formatDateTime(settings.updatedAt)}
               </p>
-              <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
+              <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Standard</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.economyTitle} · {formatCurrency(draft.economyFee)} · free over {formatCurrency(draft.freeShippingThreshold)}
+                  {draft.economyTitle}, {formatCurrency(draft.economyFee)}, free over {formatCurrency(draft.freeShippingThreshold)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
+              <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Express</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.expressTitle} · {formatCurrency(draft.expressFee)} · {draft.expressEta}
+                  {draft.expressTitle}, {formatCurrency(draft.expressFee)}, {draft.expressEta}
                 </p>
               </div>
-              <div className="rounded-2xl border border-line bg-surfaceMuted px-4 py-3">
+              <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Same-day</p>
                 <p className="mt-1 text-textMuted">
-                  {draft.sameDayTitle} · {formatCurrency(draft.sameDayFee)} · before {draft.sameDayCutoffHour}:00 in eligible regions
+                  {draft.sameDayTitle}, {formatCurrency(draft.sameDayFee)}, before {draft.sameDayCutoffHour}:00 in eligible regions
                 </p>
               </div>
             </div>

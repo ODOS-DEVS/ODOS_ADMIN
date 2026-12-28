@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useEffectivePermissions } from "@/hooks/useEffectivePermissions";
+import { actionDeniedReason, type AdminAction } from "@/permissions/adminActions";
 
 export type AdminPermissionLevel =
   | "super_admin"
@@ -27,7 +28,9 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "stores",
     "markets",
     "categories",
+    "services",
     "guides",
+    "resources",
     "promotions",
     "reviews",
     "notifications",
@@ -40,6 +43,7 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "dashboard",
     "audit_log",
     "guides",
+    "resources",
     "users",
     "orders",
     "returns",
@@ -68,6 +72,7 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
     "analytics",
     "audit_log",
     "guides",
+    "resources",
     "promotions",
     "notifications",
     "products",
@@ -87,13 +92,23 @@ const PERMISSION_FEATURES: Record<AdminPermissionLevel, Set<string> | "*"> = {
 export const ROUTE_FEATURES: Record<string, string> = {
   "/dashboard": "dashboard",
   "/analytics": "analytics",
+  // Its own path, not a child of /analytics, so the prefix match never reached it
+  // and every role, super admins included, was refused.
+  "/analytics-dashboard": "analytics",
   "/audit": "audit_log",
   "/users": "users",
+  // Staging only: codes belong to user accounts, so the users band reads them.
+  "/email-outbox": "users",
   "/vendors": "vendors",
   "/vendor-applications": "vendors",
   "/stores": "stores",
   "/markets": "markets",
   "/categories": "categories",
+  // Absent until now, which hid the services marketplace from everyone --
+  // including super admins. `canAccessRoute` returns false when a route has
+  // no feature at all, and the "*" band is only consulted *after* a feature
+  // has been found, so there was nothing for it to allow.
+  "/services": "services",
   "/products": "products",
   "/finance": "finance",
   // The page reads /admin/order-refunds (finance admin) and resolves held
@@ -107,6 +122,7 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/payouts": "payouts",
   "/returns": "returns",
   "/reviews": "reviews",
+  "/reports": "reviews",
   "/vouchers": "promotions",
   "/vouchers/full": "promotions",
   "/promo-banners": "promotions",
@@ -116,7 +132,16 @@ export const ROUTE_FEATURES: Record<string, string> = {
   "/promo-analytics": "promotions",
   "/orders": "orders",
   "/delivery-settings": "delivery",
+  // The Delivery area (overview, deliveries, riders, fleets, zones).
+  "/delivery": "delivery",
+  // Rider payouts move money, so the payouts band decides (longest prefix wins).
+  "/delivery/payouts": "payouts",
   "/guide-videos": "guides",
+  // The Resources hub. Its Guided videos tab keeps the guides permission it
+  // always had (longest prefix wins), so a role with guides but not resources
+  // still reaches the mobile app's guide videos.
+  "/resources": "resources",
+  "/resources/guided-videos": "guides",
   "/support-chats": "support",
   "/notifications": "notifications",
   "/settings": "dashboard",
@@ -187,6 +212,10 @@ export function useAdminPermissions() {
        *  cannot answer at this granularity, so it reports false while unknown. */
       can: (code: string) => (live.isUnknown ? false : live.has(code)),
       canAny: (...codes: string[]) => (live.isUnknown ? false : live.hasAny(...codes)),
+      /** Whether a named UI action (see `ADMIN_ACTIONS`) will be accepted by the API. */
+      allows: (action: AdminAction) => actionDeniedReason(action, live.hasAny, !live.isUnknown) === null,
+      /** Plain-language reason an action is unavailable, or null when allowed. */
+      deniedReason: (action: AdminAction) => actionDeniedReason(action, live.hasAny, !live.isUnknown),
       roles: live.data?.roles ?? [],
       isLoadingPermissions: live.isLoading && live.isUnknown,
     };

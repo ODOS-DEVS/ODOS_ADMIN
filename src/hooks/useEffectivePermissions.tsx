@@ -77,7 +77,11 @@ export function EffectivePermissionsProvider({ children }: { children: ReactNode
     const superAdmin = data?.isSuperAdmin ?? false;
     return {
       data,
-      isLoading,
+      // Signed in but not yet asked: the effect that starts the request runs
+      // after the first render, so `isLoading` is still false there. Treating
+      // that render as settled let the route guard deny from the fallback band
+      // and show "You don't have access to Dashboard" right after sign-in (STG-3).
+      isLoading: isLoading || (Boolean(token) && data === null && error === null),
       isUnknown: data === null,
       error,
       refresh,
@@ -85,7 +89,7 @@ export function EffectivePermissionsProvider({ children }: { children: ReactNode
       hasAny: (...wanted: string[]) => superAdmin || wanted.some((c) => codes.has(c)),
       hasModule: (module: string) => superAdmin || modules.has(module),
     };
-  }, [data, isLoading, error, refresh]);
+  }, [data, isLoading, error, refresh, token]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

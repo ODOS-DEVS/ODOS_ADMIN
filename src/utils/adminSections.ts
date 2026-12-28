@@ -65,10 +65,10 @@ export const ADMIN_BRIEF_SECTIONS = {
     title: "Treasury overview",
     description: "Platform balances, commission, and payment flow at a glance.",
     fullRoute: "/finance/full",
-    fullLabel: "Open treasury command center",
-    calloutTitle: "Full treasury intelligence",
+    fullLabel: "Open finance",
+    calloutTitle: "Finance in full",
     calloutDescription: "Balances, payment transactions, ledger entries, liabilities, and payout exposure in one place.",
-    calloutCta: "Open treasury command center",
+    calloutCta: "Open finance",
   },
   payouts: {
     eyebrow: "Payouts",

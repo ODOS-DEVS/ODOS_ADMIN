@@ -1,29 +1,37 @@
+import clsx from "clsx";
 import { Link } from "react-router-dom";
 
 type AuthBrandMarkProps = {
   to?: string;
+  /** "inverse" is white on the orange panel. */
+  tone?: "default" | "inverse";
+  size?: "md" | "lg";
 };
 
-export function AuthBrandMark({ to = "/login" }: AuthBrandMarkProps) {
+export function AuthBrandMark({ to = "/login", tone = "default", size = "md" }: AuthBrandMarkProps) {
+  const inverse = tone === "inverse";
   const content = (
-    <>
-      <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-sm font-bold text-accentForeground ring-4 ring-accent/10">
-        O
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-bold tracking-tight text-textStrong">ODOS Admin</p>
-        <p className="truncate text-xs text-textMuted">Marketplace operations</p>
-      </div>
-    </>
+    <span className="flex items-baseline gap-1.5" aria-label="ODOS admin">
+      <span
+        className={clsx(
+          "font-display font-bold",
+          size === "lg" ? "text-xl" : "text-[17px]",
+          inverse ? "text-white" : "text-ink",
+        )}
+      >
+        odos
+      </span>
+      <span className={clsx("text-sm", inverse ? "text-white/80" : "text-textMuted")}>admin</span>
+    </span>
   );
 
   if (to) {
     return (
-      <Link to={to} className="inline-flex items-center gap-3.5 transition opacity-100 hover:opacity-90">
+      <Link to={to} className="inline-flex rounded-control">
         {content}
       </Link>
     );
   }
 
-  return <div className="inline-flex items-center gap-3.5">{content}</div>;
+  return <div className="inline-flex">{content}</div>;
 }

@@ -95,7 +95,6 @@ export function UserDetailPage() {
             <span>{user.email}</span>
             <StatusBadge status={user.accountStatus} />
             {user.roles.includes("vendor") ? <StatusBadge status="vendor" /> : null}
-            <span className="text-textSubtle">·</span>
             <span>Refreshed {formatDateTime(report.loadedAt)}</span>
           </span>
         }

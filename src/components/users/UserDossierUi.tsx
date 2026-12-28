@@ -32,14 +32,14 @@ export function UserMark({
       <img
         src={avatarUrl}
         alt={name}
-        className={clsx("shrink-0 rounded-2xl border border-line object-cover ring-2 ring-accent/10", sizeClass)}
+        className={clsx("shrink-0 rounded-card border border-line object-cover ring-2 ring-accent/10", sizeClass)}
       />
     );
   }
   return (
     <span
       className={clsx(
-        "inline-flex shrink-0 items-center justify-center rounded-2xl bg-accentSoft font-bold text-accent ring-2 ring-accent/10",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-navSelected font-semibold text-ink2",
         sizeClass,
       )}
     >
@@ -50,13 +50,13 @@ export function UserMark({
 
 export function UserProfileHero({ user }: { user: AdminUserDetail }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
+    <div className="rounded-card border border-line bg-surface p-5">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 gap-4">
           <UserMark name={user.fullName} avatarUrl={user.avatarUrl} size="lg" />
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-textStrong">{user.fullName}</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">{user.fullName}</h2>
               {user.isVerified ? (
                 <span className="inline-flex items-center gap-1 text-xs text-success">
                   <BadgeCheck className="size-3.5" aria-hidden />
@@ -65,9 +65,9 @@ export function UserProfileHero({ user }: { user: AdminUserDetail }) {
               ) : null}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {user.roles.map((role) => (
-                <StatusBadge key={role} status={role === "admin" ? "confirmed" : role} />
-              ))}
+              {user.roles.length > 0 ? (
+                <span className="text-[13px] text-ink2">{user.roles.map((role) => role.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())).join(", ")}</span>
+              ) : null}
               <StatusBadge status={user.accountStatus} />
               {user.vendorStatus !== "none" ? <StatusBadge status={user.vendorStatus} /> : null}
             </div>
@@ -114,7 +114,7 @@ export function UserProfileHero({ user }: { user: AdminUserDetail }) {
 
 export function UserOverviewKpiRow({ user }: { user: AdminUserDetail }) {
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="kpi-strip">
       <StatCard
         label="Cart items"
         value={String(user.stats.totalCartItems)}
@@ -178,16 +178,13 @@ export function UserSnapshotMetric({ label, value }: { label: string; value: str
 
 export function PreferenceToggle({ label, enabled }: { label: string; enabled: boolean }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3">
-      <span className="text-sm text-textStrong">{label}</span>
-      <span
-        className={clsx(
-          "rounded-full px-3 py-1 text-xs font-semibold",
-          enabled
-            ? "border border-success/25 bg-success-soft text-success"
-            : "border border-line bg-surfaceMuted text-textMuted",
-        )}
-      >
+    <div className="flex items-center justify-between border-b border-lineSoft py-2.5 last:border-b-0">
+      <span className="text-[13.5px] text-ink">{label}</span>
+      <span className="inline-flex items-center gap-2 text-[13px] text-ink">
+        <span
+          aria-hidden
+          className={clsx("size-[7px] rounded-full", enabled ? "bg-success" : "bg-neutral")}
+        />
         {enabled ? "On" : "Off"}
       </span>
     </div>

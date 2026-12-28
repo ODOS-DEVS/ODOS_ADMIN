@@ -15,16 +15,17 @@ export function AdminPageIntro({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between" data-section={eyebrow}>
       <div className="min-w-0">
-        {eyebrow ? <p className="text-xs font-medium text-textMuted">{eyebrow}</p> : null}
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-textStrong">{title}</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
+          {title}
+        </h1>
         {description ? (
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-textMuted">{description}</p>
+          <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-textMuted">{description}</p>
         ) : null}
-        {meta ? <p className="mt-2 text-xs text-textSubtle">{meta}</p> : null}
+        {meta ? <p className="mt-1 text-[12.5px] text-textMuted">{meta}</p> : null}
       </div>
-      {actions ? <div className="shrink-0">{actions}</div> : null}
+      {actions ? <div className="admin-header-actions shrink-0">{actions}</div> : null}
     </div>
   );
 }

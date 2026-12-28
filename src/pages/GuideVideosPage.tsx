@@ -1,5 +1,6 @@
-import { CircleAlert, Pencil, Plus, Trash2, Upload, Video } from "lucide-react";
+import { CircleAlert, Library, Pencil, Plus, Trash2, Upload, Video } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   buildGuideVideoDraft,
@@ -14,17 +15,20 @@ import {
   type GuideVideo,
   type GuideVideoDraft,
 } from "@/api/guideVideosApi";
+import { ApiError } from "@/api/client";
+import { createResourceFromGuideVideo, describeResourceError } from "@/api/resourcesApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { FormField } from "@/components/ui/FormField";
 import { Modal } from "@/components/ui/Modal";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Toggle } from "@/components/ui/Toggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 
 /** Cloudinary's own hard limit on an unchunked upload. */
@@ -52,9 +56,48 @@ function describeSlot(video: GuideVideo, guide: GuideCatalogEntry | undefined) {
   return step ? `Step ${video.stepIndex + 1}: ${step.title}` : `Step ${video.stepIndex + 1}`;
 }
 
+/**
+ * Guided videos — the tutorial videos the mobile app's guides play.
+ *
+ * Lives inside the Resources hub as its "Guided videos" tab: the same assets
+ * can be published to the website's Resources as video resources (one file,
+ * managed here), via "Publish to Resources" on each video.
+ */
 export function GuideVideosPage() {
   const { token } = useAdminAuth();
+  const navigate = useNavigate();
+  const permissions = useAdminPermissions();
+  // Every write here needs guides.manage (SEC-001); guides.view only reads.
+  const manageDenied = permissions.deniedReason("guidesManage");
+  const canManage = manageDenied === null;
+  const canPublishToResources = permissions.deniedReason("resourcesManage") === null;
   const { showToast } = useToast();
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+
+  const publishToResources = async (video: GuideVideo) => {
+    if (!token) return;
+    setPublishingId(video.id);
+    try {
+      const resource = await createResourceFromGuideVideo(token, video.id);
+      showToast({
+        title: "Draft video resource created",
+        description: "Add a summary, category and audience, then publish it to the website.",
+        tone: "success",
+      });
+      navigate(`/resources/${resource.id}/edit`);
+    } catch (publishError) {
+      showToast({
+        title: "Couldn't create the resource",
+        description:
+          publishError instanceof ApiError && publishError.status === 404 && /status 404/.test(publishError.message)
+            ? "Resources isn't switched on for this server yet."
+            : describeResourceError(publishError, "Please try again."),
+        tone: "error",
+      });
+    } finally {
+      setPublishingId(null);
+    }
+  };
 
   const [catalog, setCatalog] = useState<GuideCatalog | null>(null);
   const [videos, setVideos] = useState<GuideVideo[]>([]);
@@ -218,7 +261,7 @@ export function GuideVideosPage() {
         title: editing ? "Video updated" : "Video attached",
         description: draft.isPublished
           ? "It is live in the app's resource center now."
-          : "Saved as unpublished — shoppers will not see it yet.",
+          : "Saved as unpublished. Shoppers won't see it yet.",
         tone: "success",
       });
       setEditorOpen(false);
@@ -266,27 +309,34 @@ export function GuideVideosPage() {
   }
 
   const orphaned = catalog?.unknownSlugs ?? [];
+  // The alert said "below", but videos were only listed under guides the app
+  // still has, so these could never be found to re-point or delete.
+  const orphanedVideos = videos.filter((video) => orphaned.includes(video.guideSlug));
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Content"
-        title="Guide videos"
-        description="Attach tutorial videos to the step-by-step guides in the app's resource center. A guide with no video simply shows no video section — shoppers never see an empty player."
-        actions={
-          <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <p className="max-w-[70ch] text-sm text-textMuted">
+          Tutorial videos attached to the step-by-step guides in the mobile app's resource center. Guides without a
+          video show no player. Use <span className="font-medium text-ink">Publish to Resources</span> on a video to
+          also show it on the website's Resources hub — it reuses the same file, so there is one copy to manage.
+        </p>
+        {canManage ? (
+          <Button className="shrink-0" leftIcon={<Plus className="size-4" />} onClick={() => openEditor(null)}>
             Add video
           </Button>
-        }
-      />
+        ) : null}
+      </div>
+
+      {!canManage ? <InlineAlert>You can see which guides have videos. {manageDenied}</InlineAlert> : null}
 
       <SectionCard
         title="Coverage"
         description={`${coverage.withVideo} of ${coverage.total} guides have a published video.`}
       >
-        <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-navSelected">
           <div
-            className="h-full rounded-full bg-accent transition-all"
+            className="h-full rounded-full bg-ink2"
             style={{
               width: `${coverage.total > 0 ? (coverage.withVideo / coverage.total) * 100 : 0}%`,
             }}
@@ -305,8 +355,30 @@ export function GuideVideosPage() {
               </p>
               <p className="mt-1 text-sm text-textMuted">
                 These were probably attached before a guide was renamed, and nothing in the app will
-                play them: {orphaned.join(", ")}. Re-point or delete them below.
+                play them: {orphaned.join(", ")}. Edit one to pick the guide it belongs to, or delete it.
               </p>
+              {orphanedVideos.length > 0 ? (
+                <ul className="mt-3 space-y-2">
+                  {orphanedVideos.map((video) => (
+                    <li key={video.id} className="flex flex-wrap items-center gap-3 rounded-card border border-line p-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-textStrong">{video.title}</p>
+                        <p className="text-sm text-textMuted">Attached to “{video.guideSlug}”</p>
+                      </div>
+                      {canManage && (
+                        <div className="flex items-center gap-2">
+                          <Button variant="secondary" leftIcon={<Pencil className="size-4" />} onClick={() => openEditor(video)}>
+                            Edit
+                          </Button>
+                          <Button variant="danger" leftIcon={<Trash2 className="size-4" />} onClick={() => setPendingDelete(video)}>
+                            Delete
+                          </Button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </div>
         </SectionCard>
@@ -326,30 +398,31 @@ export function GuideVideosPage() {
           <SectionCard
             key={guide.slug}
             title={guide.title}
-            description={`${guide.category} · ${guide.steps.length} steps${
-              guideVideos.length > 0 ? ` · ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
+            description={`${guide.category}, ${guide.steps.length} steps${
+              guideVideos.length > 0 ? `, ${guideVideos.length} video${guideVideos.length === 1 ? "" : "s"}` : ""
             }`}
             action={
-              <Button
-                variant="secondary"
-                leftIcon={<Plus className="size-4" />}
-                onClick={() => openEditor(null, guide.slug)}
-              >
-                Add
-              </Button>
+              canManage ? (
+                <Button
+                  variant="secondary"
+                  leftIcon={<Plus className="size-4" />}
+                  onClick={() => openEditor(null, guide.slug)}
+                >
+                  Add
+                </Button>
+              ) : undefined
             }
           >
             {guideVideos.length === 0 ? (
               <p className="text-sm text-textMuted">
-                No video yet. The guide reads perfectly well without one — add a walkthrough when you
-                have filmed it.
+                No video yet. The guide still works without one.
               </p>
             ) : (
               <ul className="space-y-3">
                 {guideVideos.map((video) => (
                   <li
                     key={video.id}
-                    className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surfaceMuted p-4"
+                    className="flex flex-wrap items-center gap-4 rounded-card border border-line p-4"
                   >
                     {video.thumbnailUrl ? (
                       <img
@@ -366,12 +439,27 @@ export function GuideVideosPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-textStrong">{video.title}</p>
                       <p className="mt-1 text-sm text-textMuted">
-                        {describeSlot(video, guide)} · {formatDuration(video.durationSeconds)} ·{" "}
+                        {describeSlot(video, guide)}, {formatDuration(video.durationSeconds)},{" "}
                         {video.isPublished ? "Published" : "Hidden"}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    {canPublishToResources || canManage ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canPublishToResources ? (
+                        <Button
+                          variant="secondary"
+                          leftIcon={<Library className="size-4" />}
+                          onClick={() => void publishToResources(video)}
+                          isLoading={publishingId === video.id}
+                          disabled={publishingId !== null}
+                          title="Create a draft video resource on the website that plays this same file"
+                        >
+                          Publish to Resources
+                        </Button>
+                      ) : null}
+                      {canManage ? (
+                      <>
                       <Button
                         variant="secondary"
                         leftIcon={<Pencil className="size-4" />}
@@ -386,7 +474,10 @@ export function GuideVideosPage() {
                       >
                         Delete
                       </Button>
+                      </>
+                      ) : null}
                     </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -481,9 +572,9 @@ export function GuideVideosPage() {
               </Button>
 
               {uploadPercent !== null ? (
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surfaceMuted">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-navSelected">
                   <div
-                    className="h-full rounded-full bg-accent transition-all"
+                    className="h-full rounded-full bg-ink2"
                     style={{ width: `${uploadPercent}%` }}
                   />
                 </div>
@@ -502,7 +593,7 @@ export function GuideVideosPage() {
           <FormField
             label="Video URL"
             required
-            helper="Filled in automatically after an upload. You can also paste a direct .mp4 or .m3u8 link — page links like YouTube cannot play in the app."
+            helper="Filled in automatically after an upload. You can also paste a direct .mp4 or .m3u8 link. YouTube page links won't play in the app."
           >
             <input
               className="app-input"
@@ -534,7 +625,7 @@ export function GuideVideosPage() {
             />
           </FormField>
 
-          <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surfaceMuted px-4 py-4">
+          <div className="flex items-start justify-between gap-4 rounded-card border border-line px-4 py-4">
             <div className="min-w-0">
               <p className="font-medium text-textStrong">Published</p>
               <p className="mt-1 text-sm text-textMuted">
@@ -555,7 +646,7 @@ export function GuideVideosPage() {
         title="Remove this video?"
         description={
           pendingDelete
-            ? `"${pendingDelete.title}" will be removed from the app and deleted from Cloudinary. This cannot be undone.`
+            ? `"${pendingDelete.title}" will be removed from the app and deleted from Cloudinary. Any website resource that reuses it loses its video. This cannot be undone.`
             : ""
         }
         confirmLabel="Delete video"

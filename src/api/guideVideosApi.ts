@@ -236,22 +236,38 @@ export async function deleteGuideVideo(token: string, videoId: string) {
 }
 
 /**
- * Upload a video file to Cloudinary directly from the browser.
+ * Send one file straight from this browser to Cloudinary, signed by the API.
  *
  * XMLHttpRequest rather than fetch purely for `upload.onprogress` — a video
  * upload takes long enough that a progress bar is the difference between
- * "working" and "frozen". Resolves with the fields the caller then saves
- * against the guide.
+ * "working" and "frozen".
+ *
+ * The signature covers only the folder and timestamp; the asset type is the
+ * last path segment of the upload URL. So the same signature uploads an image
+ * (a resource's cover, a step screenshot) by swapping `/video/upload` for
+ * `/image/upload`, and Resources needs no signing endpoint of its own.
  */
-export async function uploadGuideVideoToCloudinary(
+export type UploadSigner = "guides" | "resources";
+
+async function uploadToCloudinary(
   token: string,
   file: File,
+  assetType: "video" | "image",
   onProgress?: (percent: number) => void,
-): Promise<CloudinaryVideoUploadResult> {
-  const signature = await requestJson<BackendUploadSignature>(
-    "/admin/guides/videos/upload-signature",
-    { method: "POST", token },
-  );
+  signer: UploadSigner = "guides",
+): Promise<Record<string, unknown>> {
+  // Resources has its own signing route (resources.manage), so an editor
+  // without guides rights can still upload covers and videos.
+  const signaturePath =
+    signer === "resources"
+      ? `/admin/resources/upload-signature?kind=${assetType}`
+      : "/admin/guides/videos/upload-signature";
+  const signature = await requestJson<BackendUploadSignature>(signaturePath, { method: "POST", token });
+
+  const uploadUrl =
+    assetType === "image"
+      ? signature.upload_url.replace(/\/video\/upload\/?$/, "/image/upload")
+      : signature.upload_url;
 
   const form = new FormData();
   form.append("file", file);
@@ -260,9 +276,9 @@ export async function uploadGuideVideoToCloudinary(
   form.append("folder", signature.folder);
   form.append("signature", signature.signature);
 
-  const payload = await new Promise<Record<string, unknown>>((resolve, reject) => {
+  return new Promise<Record<string, unknown>>((resolve, reject) => {
     const request = new XMLHttpRequest();
-    request.open("POST", signature.upload_url);
+    request.open("POST", uploadUrl);
 
     request.upload.onprogress = (event) => {
       if (event.lengthComputable && onProgress) {
@@ -294,6 +310,19 @@ export async function uploadGuideVideoToCloudinary(
 
     request.send(form);
   });
+}
+
+/**
+ * Upload a video file to Cloudinary directly from the browser. Resolves with
+ * the fields the caller then saves against the guide (or resource).
+ */
+export async function uploadGuideVideoToCloudinary(
+  token: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+  signer: UploadSigner = "guides",
+): Promise<CloudinaryVideoUploadResult> {
+  const payload = await uploadToCloudinary(token, file, "video", onProgress, signer);
 
   const secureUrl = typeof payload.secure_url === "string" ? payload.secure_url : "";
   if (!secureUrl) {
@@ -314,5 +343,23 @@ export async function uploadGuideVideoToCloudinary(
     durationSeconds: duration,
     width,
     height,
+  };
+}
+
+/** Upload an image (cover, screenshot) through the same signed route. Resolves with its https URL. */
+export async function uploadImageToCloudinary(
+  token: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<{ url: string; width: number | null; height: number | null }> {
+  const payload = await uploadToCloudinary(token, file, "image", onProgress, "resources");
+  const secureUrl = typeof payload.secure_url === "string" ? payload.secure_url : "";
+  if (!secureUrl) {
+    throw new ApiError("Cloudinary did not return an image URL.");
+  }
+  return {
+    url: secureUrl,
+    width: typeof payload.width === "number" ? payload.width : null,
+    height: typeof payload.height === "number" ? payload.height : null,
   };
 }

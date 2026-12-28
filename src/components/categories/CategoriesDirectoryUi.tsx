@@ -14,13 +14,13 @@ export function CategoryMark({ name, imageUrl }: { name: string; imageUrl?: stri
       <img
         src={imageUrl}
         alt={name}
-        className="size-10 shrink-0 rounded-xl border border-line object-cover"
+        className="size-10 shrink-0 rounded-card border border-line object-cover"
       />
     );
   }
 
   return (
-    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surfaceMuted text-xs font-semibold text-textMuted">
+    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-line bg-surfaceMuted text-xs font-semibold text-textMuted">
       {name.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -34,7 +34,7 @@ export function CategoryNameCell({ category }: { category: Category }) {
       <div className="min-w-0 space-y-0.5">
         <p className="truncate font-semibold text-textStrong">{category.name}</p>
         <p className="truncate text-xs text-textMuted">@{category.slug}</p>
-        <p className="text-[11px] text-textSubtle">
+        <p className="text-xs text-textSubtle">
           {subCount} subcategor{subCount === 1 ? "y" : "ies"}
         </p>
       </div>
@@ -102,9 +102,9 @@ export function CategoryTableActions({
 export function CategoriesDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={3} className="grid grid-cols-2 gap-3 lg:grid-cols-3" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={3} className="grid grid-cols-2 gap-3 lg:grid-cols-3" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }

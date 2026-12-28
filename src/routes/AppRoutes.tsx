@@ -19,7 +19,7 @@ function RouteFallback() {
   return (
     <div className="flex min-h-64 items-center justify-center p-8">
       <span
-        className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent"
+        className="size-6 animate-spin rounded-full border-2 border-lineStrong border-t-ink2"
         role="status"
         aria-label="Loading page"
       />
@@ -27,6 +27,9 @@ function RouteFallback() {
   );
 }
 
+const EmailOutboxPage = lazy(() =>
+  import("@/pages/EmailOutboxPage").then((module) => ({ default: module.EmailOutboxPage })),
+);
 const AuditLogPage = lazy(() =>
   import("@/pages/AuditLogPage").then((module) => ({ default: module.AuditLogPage })),
 );
@@ -44,6 +47,33 @@ const DeliverySettingsPage = lazy(() =>
 );
 const GuideVideosPage = lazy(() =>
   import("@/pages/GuideVideosPage").then((module) => ({ default: module.GuideVideosPage })),
+);
+const ResourcesLayout = lazy(() =>
+  import("@/pages/resources/ResourcesLayout").then((module) => ({ default: module.ResourcesLayout })),
+);
+const ResourcesIndexRedirect = lazy(() =>
+  import("@/pages/resources/ResourcesLayout").then((module) => ({ default: module.ResourcesIndexRedirect })),
+);
+const ResourceLibraryTab = lazy(() =>
+  import("@/pages/resources/ResourceLibraryTab").then((module) => ({ default: module.ResourceLibraryTab })),
+);
+const ResourceSectionsTab = lazy(() =>
+  import("@/pages/resources/ResourceSectionsTab").then((module) => ({ default: module.ResourceSectionsTab })),
+);
+const ResourceCategoriesTab = lazy(() =>
+  import("@/pages/resources/ResourceCategoriesTab").then((module) => ({ default: module.ResourceCategoriesTab })),
+);
+const ResourceSuggestionsTab = lazy(() =>
+  import("@/pages/resources/ResourceSuggestionsTab").then((module) => ({ default: module.ResourceSuggestionsTab })),
+);
+const ResourceAnalyticsTab = lazy(() =>
+  import("@/pages/resources/ResourceAnalyticsTab").then((module) => ({ default: module.ResourceAnalyticsTab })),
+);
+const ResourceEditorPage = lazy(() =>
+  import("@/pages/resources/ResourceEditorPage").then((module) => ({ default: module.ResourceEditorPage })),
+);
+const ResourcePreviewPage = lazy(() =>
+  import("@/pages/resources/ResourcePreviewPage").then((module) => ({ default: module.ResourcePreviewPage })),
 );
 const FinancePage = lazy(() =>
   import("@/pages/FinancePage").then((module) => ({ default: module.FinancePage })),
@@ -137,6 +167,7 @@ export function AppRoutes() {
         />
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/audit" element={<AuditLogPage />} />
+        <Route path="/email-outbox" element={<EmailOutboxPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/vendors" element={<VendorsPage />} />
         <Route path="/vendor-applications" element={<VendorApplicationsPage />} />
@@ -155,7 +186,20 @@ export function AppRoutes() {
         <Route path="/flash-sale-events" element={<FlashSaleEventsPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/delivery-settings" element={<DeliverySettingsPage />} />
-        <Route path="/guide-videos" element={<GuideVideosPage />} />
+        {/* Guide videos now live in the Resources hub; old links land there. */}
+        <Route path="/guide-videos" element={<Navigate to="/resources/guided-videos" replace />} />
+        <Route path="/resources" element={<ResourcesLayout />}>
+          <Route index element={<ResourcesIndexRedirect />} />
+          <Route path="library" element={<ResourceLibraryTab />} />
+          <Route path="sections" element={<ResourceSectionsTab />} />
+          <Route path="categories" element={<ResourceCategoriesTab />} />
+          <Route path="suggestions" element={<ResourceSuggestionsTab />} />
+          <Route path="analytics" element={<ResourceAnalyticsTab />} />
+          <Route path="guided-videos" element={<GuideVideosPage />} />
+        </Route>
+        <Route path="/resources/new" element={<ResourceEditorPage />} />
+        <Route path="/resources/:resourceId/edit" element={<ResourceEditorPage />} />
+        <Route path="/resources/:resourceId/preview" element={<ResourcePreviewPage />} />
         <Route path="/support-chats" element={<SupportChatsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />

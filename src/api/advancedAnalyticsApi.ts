@@ -109,8 +109,9 @@ export async function getChurnRiskUsers(token: string, threshold: number = 0.7) 
   return requestJson<{
     users: Array<{
       user_id: string;
-      email: string;
-      name: string;
+      /** null unless the caller holds users.view_sensitive_information (SEC-001). */
+      email: string | null;
+      name: string | null;
       churn_risk_score: number;
     }>;
     count: number;

@@ -1,5 +1,5 @@
 import { CheckCircle2, ClipboardList, Clock3, XCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -56,7 +56,7 @@ const statusOptions = [
 ];
 
 const TOOLBAR_CONTROL_CLASS =
-  "h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm";
+  "h-10 w-full rounded-card border border-line bg-surface px-3 text-sm";
 
 /** The business type in a reviewer's words, from the API's own vocabulary. */
 function businessTypeLabel(offerings: string[]): string {
@@ -94,7 +94,14 @@ export function FullVendorApplicationsPage() {
   } = useQueueSearchParams({
     statusValues: ["pending", "under_review", "approved", "rejected"],
   });
-  const [activeTab, setActiveTab] = useState<ApplicationQueueTab>("all");
+  // The tabs and the status select filter the same field, so they move
+  // together: a ?status= link highlights its tab, and a tab sets the select.
+  const [activeTab, setActiveTab] = useState<ApplicationQueueTab>(
+    QUEUE_TABS.some((tab) => tab.id === statusFilter) ? (statusFilter as ApplicationQueueTab) : "all",
+  );
+  useEffect(() => {
+    if (QUEUE_TABS.some((tab) => tab.id === statusFilter)) setActiveTab(statusFilter as ApplicationQueueTab);
+  }, [statusFilter]);
   const [selectedApplication, setSelectedApplication] = useState<VendorApplication | null>(null);
   const [approveTarget, setApproveTarget] = useState<VendorApplication | null>(null);
   const [rejectTarget, setRejectTarget] = useState<VendorApplication | null>(null);
@@ -183,7 +190,7 @@ export function FullVendorApplicationsPage() {
   }
 
   const listSummary = `${formatPaginationRange({ page, pageSize, itemCount: filteredApplications.length })}${
-    hasMore ? " · more pages available" : ""
+    hasMore ? ", more pages available" : ""
   }`;
 
   const activeTabLabel = QUEUE_TABS.find((tab) => tab.id === activeTab)?.label ?? "All";
@@ -246,7 +253,7 @@ export function FullVendorApplicationsPage() {
         render: (application) => (
           <div>
             <p className="text-sm text-textStrong">{formatDate(application.submittedAt)}</p>
-            <p className="mt-0.5 text-[11px] text-textSubtle">
+            <p className="mt-0.5 text-xs text-textSubtle">
               Updated {formatDate(application.updatedAt)}
             </p>
           </div>
@@ -259,7 +266,7 @@ export function FullVendorApplicationsPage() {
         render: (application) => (
           <StatePill
             label={labelForStatus(application.status)}
-            tone={toneForStatus(application.status)}
+            tone={application.status === "approved" ? "success" : toneForStatus(application.status)}
           />
         ),
       },
@@ -283,8 +290,9 @@ export function FullVendorApplicationsPage() {
 
   return (
     <DirectoryPage
+      onRowClick={(application) => navigate(`/vendor-applications/full/${application.id}`)}
       eyebrow="Vendor applications"
-      title="Complete application queue"
+      title="Vendor applications"
       description="Approve or reject vendor sign-ups, with full KYC in each dossier."
       backRoute="/vendor-applications"
       onRefresh={() => void refresh()}
@@ -295,7 +303,7 @@ export function FullVendorApplicationsPage() {
           value: snapshot.needsReview.toLocaleString(),
           icon: Clock3,
           tone: "warning",
-          caption: `${snapshot.pending} pending · ${snapshot.underReview} under review`,
+          caption: `${snapshot.pending} pending, ${snapshot.underReview} under review`,
         },
         {
           label: "Under review",
@@ -323,7 +331,6 @@ export function FullVendorApplicationsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Applicant, business or store"
-          className="h-10 py-0"
         />
       }
       filters={
@@ -331,7 +338,6 @@ export function FullVendorApplicationsPage() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
           options={statusOptions}
-          className="h-10"
         />
       }
       tabs={
@@ -343,7 +349,10 @@ export function FullVendorApplicationsPage() {
             count: filterApplicationsByTab(applications, tab.id).length,
           }))}
           value={activeTab}
-          onChange={(value) => setActiveTab(value as ApplicationQueueTab)}
+          onChange={(value) => {
+            setActiveTab(value as ApplicationQueueTab);
+            setStatusFilter(value);
+          }}
         />
       }
       cardTitle={`${activeTabLabel} applications`}
@@ -363,7 +372,7 @@ export function FullVendorApplicationsPage() {
         onPageChange: goToPage,
         hasMore,
         isLoadingPage,
-        loadedLabel: `per page · ${applications.length} loaded`,
+        loadedLabel: `per page, ${applications.length} loaded`,
       }}
     >
       <Modal

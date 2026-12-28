@@ -68,6 +68,17 @@ const productsListApi = createPaginatedAdminApi<BackendProduct, Product>({
 export const getProductsPage = productsListApi.getPage;
 export const getProducts = productsListApi.getAll;
 
+/** Catalogue-wide counts. The list is paged, so counting loaded rows undercounts. */
+export type ProductsSummary = {
+  total: number;
+  by_status: Record<string, number>;
+  out_of_stock: number;
+};
+
+export async function getProductsSummary(token: string) {
+  return requestJson<ProductsSummary>("/admin/products/summary", { token });
+}
+
 export async function getProduct(token: string, productId: string) {
   const product = await requestJson<BackendProduct>(
     `/admin/products/${productId}`,
@@ -163,13 +174,16 @@ export async function updateProductStatus(
   token: string,
   productId: string,
   status: ProductStatus,
+  /** Sent to the vendor when a pending product is not approved (A5-R5). Max 500. */
+  reason?: string,
 ) {
+  const trimmed = reason?.trim().slice(0, 500);
   const product = await requestJson<BackendProduct>(
     `/admin/products/${productId}/status`,
     {
       method: "PATCH",
       token,
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(trimmed ? { status, reason: trimmed } : { status }),
     },
   );
   return mapProduct(product);

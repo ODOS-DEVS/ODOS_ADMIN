@@ -7,6 +7,7 @@ import {
   getRefundsPage,
   markRefundFailed,
   markRefundPaid,
+  payRefundToWallet,
   type AdminCancellationRequest,
   type AdminRefund,
 } from "@/api/refundsApi";
@@ -59,7 +60,7 @@ const reasonLabel = (code?: string | null) =>
 const money = (value?: number | null) => (value == null ? "—" : `GHS ${value.toLocaleString()}`);
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none focus:border-accent";
+  "w-full rounded-card border border-line bg-surface px-3 py-2 text-sm text-textStrong outline-none focus:border-accent";
 
 /**
  * The refund and cancellation desk.
@@ -82,6 +83,7 @@ export function FullRefundsPage() {
   const [statusFilter, setStatusFilter] = useState("pending");
   const [paying, setPaying] = useState<AdminRefund | null>(null);
   const [failing, setFailing] = useState<AdminRefund | null>(null);
+  const [walleting, setWalleting] = useState<AdminRefund | null>(null);
   const [deciding, setDeciding] = useState<AdminCancellationRequest | null>(null);
   const [providerReference, setProviderReference] = useState("");
   const [note, setNote] = useState("");
@@ -120,6 +122,7 @@ export function FullRefundsPage() {
   const closeDialogs = () => {
     setPaying(null);
     setFailing(null);
+    setWalleting(null);
     setDeciding(null);
     setProviderReference("");
     setNote("");
@@ -160,7 +163,7 @@ export function FullRefundsPage() {
         refreshing={refunds.isLoading}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="kpi-strip">
         <MetricStat
           label="Waiting to be paid"
           value={totals.open.toLocaleString()}
@@ -219,7 +222,7 @@ export function FullRefundsPage() {
               <div>
                 <p className="font-medium">{row.reference}</p>
                 <p className="mt-1 text-xs text-textMuted">
-                  {row.orderNumber} · raised {formatDate(row.createdAt)}
+                  {row.orderNumber}, raised {formatDate(row.createdAt)}
                 </p>
               </div>
             ),
@@ -245,7 +248,7 @@ export function FullRefundsPage() {
                   {row.deliveryAmount > 0 ? ` + delivery ${money(row.deliveryAmount)}` : ""}
                 </p>
                 <p className="mt-0.5 text-textMuted">
-                  order {money(row.orderTotal)} · already back {money(row.orderRefundedTotal)}
+                  order {money(row.orderTotal)}, already back {money(row.orderRefundedTotal)}
                 </p>
               </div>
             ),
@@ -288,7 +291,10 @@ export function FullRefundsPage() {
                 </span>
               ) : (
                 <div className="flex gap-2">
-                  <Button onClick={() => setPaying(row)}>Mark paid</Button>
+                  <Button onClick={() => setWalleting(row)}>Pay into wallet</Button>
+                  <Button variant="secondary" onClick={() => setPaying(row)}>
+                    Mark paid
+                  </Button>
                   <Button variant="ghost" onClick={() => setFailing(row)}>
                     Failed
                   </Button>
@@ -302,7 +308,7 @@ export function FullRefundsPage() {
           onPageChange: refunds.goToPage,
           hasMore: refunds.hasMore,
           isLoadingPage: refunds.isLoadingPage,
-          loadedLabel: `per page · ${refunds.items.length} loaded`,
+          loadedLabel: `per page, ${refunds.items.length} loaded`,
         }}
       />
 
@@ -324,7 +330,7 @@ export function FullRefundsPage() {
               <div>
                 <p className="font-medium">{row.orderNumber}</p>
                 <p className="mt-1 text-xs text-textMuted">
-                  {row.customerName} · {money(row.total)}
+                  {row.customerName}, {money(row.total)}
                 </p>
               </div>
             ),
@@ -377,7 +383,7 @@ export function FullRefundsPage() {
           onPageChange: cancellations.goToPage,
           hasMore: cancellations.hasMore,
           isLoadingPage: cancellations.isLoadingPage,
-          loadedLabel: `per page · ${cancellations.items.length} loaded`,
+          loadedLabel: `per page, ${cancellations.items.length} loaded`,
         }}
       />
 
@@ -442,6 +448,47 @@ export function FullRefundsPage() {
         </div>
       </Modal>
 
+      {/* Paying into the wallet: ODOS moves the money itself, so nothing is typed. */}
+      <Modal
+        open={Boolean(walleting)}
+        onClose={closeDialogs}
+        title={walleting ? `Pay ${walleting.reference} into the wallet` : ""}
+        description={
+          walleting
+            ? `Adds ${money(walleting.amount)} to ${walleting.customerName ?? "the customer"}'s ODOS wallet now. They can spend it at checkout straight away.`
+            : undefined
+        }
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button variant="ghost" onClick={closeDialogs} disabled={actionLoading}>
+              Cancel
+            </Button>
+            <Button
+              isLoading={actionLoading}
+              onClick={() =>
+                walleting &&
+                run(
+                  () => payRefundToWallet(token!, walleting.id, note.trim() || null),
+                  `${walleting.reference} paid into the wallet`,
+                )
+              }
+            >
+              Pay into wallet
+            </Button>
+          </div>
+        }
+      >
+        <FormField label="Note" optional htmlFor="refund-wallet-note">
+          <textarea
+            id="refund-wallet-note"
+            className={`${inputClass} h-20 resize-y`}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={500}
+          />
+        </FormField>
+      </Modal>
+
       <Modal
         open={Boolean(failing)}
         onClose={closeDialogs}
@@ -491,7 +538,7 @@ export function FullRefundsPage() {
         title={deciding ? `Cancellation on ${deciding.orderNumber}` : ""}
         description={
           deciding
-            ? `${deciding.customerName} asked to cancel — ${reasonLabel(deciding.reasonCode).toLowerCase()}. The vendor hasn't answered.`
+            ? `${deciding.customerName} asked to cancel: ${reasonLabel(deciding.reasonCode).toLowerCase()}. The vendor hasn't answered.`
             : undefined
         }
         footer={
@@ -531,7 +578,7 @@ export function FullRefundsPage() {
         }
       >
         <div className="space-y-4">
-          <p className="rounded-xl border border-line bg-surfaceMuted p-3 text-sm text-textMuted">
+          <p className="rounded-card border border-line p-3 text-sm text-textMuted">
             {deciding?.paymentStatus === "paid"
               ? `Approving stops the order and opens a refund for ${money(deciding?.total)}. It then appears in the refund list above, to be paid by transfer.`
               : "Approving stops the order. Nothing was paid, so there is nothing to refund."}

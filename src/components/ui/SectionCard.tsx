@@ -24,41 +24,43 @@ export function SectionCard({
 }: SectionCardProps) {
   return (
     <section
-      style={{ animationDelay: `${animationDelay}ms` }}
+      data-delay={animationDelay || undefined}
       className={clsx(
-        "animate-fade-up opacity-0",
         // min-w-0 because a SectionCard is almost always a grid or flex child,
         // and those default to min-width:auto — so a wide table inside would
         // push the whole column past the viewport instead of scrolling within
         // its own overflow-x-auto. This is the single most common cause of
         // horizontal page scroll on a phone.
-        "min-w-0 rounded-2xl border border-line bg-surface shadow-card",
+        "min-w-0 rounded-card border border-line bg-surface",
         className,
       )}
     >
       {title || description || action ? (
         <div
           className={clsx(
-            "flex flex-col gap-3 border-b border-line sm:flex-row sm:items-center sm:justify-between",
-            compact ? "px-4 py-3.5" : "px-5 py-4",
+            // Wraps rather than stacks: a short action ("View all") stays beside the
+            // title on a phone, a long one drops underneath.
+            "flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-b border-lineSoft px-4 py-3 sm:items-center",
           )}
         >
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 basis-[12rem]">
             {title ? (
-              <h2 className={clsx("font-semibold text-textStrong", compact ? "text-base" : "text-lg")}>
+              <h2 className="font-display text-base font-semibold leading-6 text-ink">
                 {title}
               </h2>
             ) : null}
             {description ? (
-              <p className={clsx("text-textMuted", compact ? "mt-0.5 text-xs" : "mt-1 text-sm")}>
+              <p className="mt-0.5 text-[13px] text-textMuted">
                 {description}
               </p>
             ) : null}
           </div>
-          {action ? <div className="flex w-full shrink-0 items-stretch gap-3 sm:w-auto">{action}</div> : null}
+          {action ? <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
-      <div className={clsx(compact ? "p-4" : "p-5", bodyClassName)}>{children}</div>
+      {/* A caller's own `p-*` replaces the default padding (Tailwind orders p-0
+          before p-4, so passing both would silently keep p-4). */}
+      <div className={clsx(!/(^|\s)p-/.test(bodyClassName ?? "") && "p-4", bodyClassName)}>{children}</div>
     </section>
   );
 }

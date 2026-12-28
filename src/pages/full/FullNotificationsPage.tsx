@@ -1,23 +1,24 @@
-import { Bell, BellRing, Eye, Filter } from "lucide-react";
+import { Bell, BellRing, Filter } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { getNotificationsPage, markNotificationRead } from "@/api/notificationsApi";
-import { Button } from "@/components/ui/Button";
-import { FilterSelect } from "@/components/ui/FilterSelect";
-import { DirectoryPage } from "@/components/directory/DirectoryPage";
-import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
-import { StatePill } from "@/components/directory/StatePill";
-import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
-import { TABLE_ACTIONS_COLUMN_CLASS } from "@/components/ui/IconButton";
+import { AdminFullHeader } from "@/components/admin/AdminShell";
+import { DirectoryFooter } from "@/components/directory/DirectoryFooter";
+import { MetricStat } from "@/components/directory/MetricStat";
+import { categorizeNotification, routeForNotification } from "@/components/notifications/alertModel";
+import { NotificationFeed, type FeedFilter } from "@/components/notifications/NotificationFeed";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useOptionalAlertCenter } from "@/hooks/alertCenterContext";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useToast } from "@/hooks/useToast";
 import type { NotificationItem } from "@/types";
-import { formatDateTime } from "@/utils/format";
 
 export function FullNotificationsPage() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
+  const alertCenter = useOptionalAlertCenter();
   const {
     items: notifications,
     isLoading,
@@ -33,30 +34,40 @@ export function FullNotificationsPage() {
     loadPage: getNotificationsPage,
     getId: (notification) => notification.id,
   });
-  const [typeFilter, setTypeFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState<FeedFilter>("all");
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [markingAll, setMarkingAll] = useState(false);
 
-  const filteredNotifications = useMemo(() => {
-    return notifications.filter((notification) =>
-      typeFilter === "all" ? true : notification.type === typeFilter,
-    );
-  }, [notifications, typeFilter]);
+  const matchingCount = useMemo(
+    () =>
+      notifications.filter((notification) =>
+        typeFilter === "all"
+          ? true
+          : typeFilter === "unread"
+            ? !notification.read
+            : categorizeNotification(notification) === typeFilter,
+      ).length,
+    [notifications, typeFilter],
+  );
 
-  async function handleMarkRead(notification: NotificationItem) {
+  async function handleMarkRead(notification: NotificationItem, quiet = false) {
     if (!token || notification.read) return;
     setActionLoadingId(notification.id);
     try {
       await markNotificationRead(token, notification.id);
       replaceItem({ ...notification, read: true });
-      showToast({
-        title: "Notification marked as read",
-        description: notification.title,
-        tone: "success",
-      });
+      alertCenter?.noteRead([notification.id]);
+      if (!quiet) {
+        showToast({
+          title: "Notification marked as read",
+          description: notification.title,
+          tone: "success",
+        });
+      }
     } catch (actionError) {
       showToast({
-        title: "Unable to update notification",
-        description: actionError instanceof Error ? actionError.message : "Please try again.",
+        title: "Could not mark that as read",
+        description: actionError instanceof Error ? actionError.message : "Check your connection and try again.",
         tone: "error",
       });
     } finally {
@@ -64,111 +75,88 @@ export function FullNotificationsPage() {
     }
   }
 
-  const columns = useMemo<Array<DirectoryColumn<NotificationItem>>>(
-    () => [
-      {
-        key: "title",
-        header: "Notification",
-        sortable: true,
-        className: "min-w-[18rem] max-w-[30rem]",
-        render: (notification) => (
-          <div className="min-w-0">
-            <p className="truncate font-medium text-textStrong">{notification.title}</p>
-            <p className="truncate text-xs text-textMuted">{notification.message}</p>
-          </div>
-        ),
-      },
-      {
-        key: "type",
-        header: "Type",
-        className: "w-[8rem]",
-        render: (notification) => (
-          <StatePill
-            label={labelForStatus(notification.type)}
-            tone={toneForStatus(notification.type)}
-          />
-        ),
-      },
-      {
-        key: "time",
-        header: "Created",
-        sortable: true,
-        className: "w-[9rem] whitespace-nowrap text-sm text-textMuted",
-        render: (notification) => formatDateTime(notification.createdAt),
-      },
-      {
-        key: "state",
-        header: "Read state",
-        className: "w-[7.5rem]",
-        render: (notification) => (
-          <StatePill
-            label={notification.read ? "Read" : "Unread"}
-            tone={notification.read ? "neutral" : "info"}
-          />
-        ),
-      },
-      {
-        key: "actions",
-        header: "Action",
-        className: TABLE_ACTIONS_COLUMN_CLASS,
-        render: (notification) => (
-          <div className="flex justify-end">
-            <Button
-              variant="secondary"
-              className="h-9 px-3 py-0 text-[13px]"
-              leftIcon={<Eye className="size-4" />}
-              onClick={() => void handleMarkRead(notification)}
-              isLoading={actionLoadingId === notification.id}
-              disabled={notification.read}
-            >
-              {notification.read ? "Read" : "Mark read"}
-            </Button>
-          </div>
-        ),
-      },
-    ],
-    [actionLoadingId],
-  );
+  async function handleMarkAll(unread: NotificationItem[]) {
+    if (!token || unread.length === 0) return;
+    setMarkingAll(true);
+    // No bulk endpoint: mark each one, four at a time, and show it at once.
+    unread.forEach((item) => replaceItem({ ...item, read: true }));
+    alertCenter?.noteRead(unread.map((item) => item.id));
+    const queue = [...unread];
+    const failed: NotificationItem[] = [];
+    await Promise.all(
+      Array.from({ length: Math.min(4, queue.length) }, async () => {
+        while (queue.length) {
+          const next = queue.shift()!;
+          try {
+            await markNotificationRead(token, next.id);
+          } catch {
+            failed.push(next);
+          }
+        }
+      }),
+    );
+    failed.forEach((item) => replaceItem({ ...item, read: false }));
+    setMarkingAll(false);
+    showToast(
+      failed.length
+        ? {
+            title: `${failed.length} could not be marked as read`,
+            description: "They are still unread. Try again in a moment.",
+            tone: "error",
+          }
+        : { title: `Marked ${unread.length} as read`, tone: "success" },
+    );
+  }
+
+  function handleOpen(notification: NotificationItem) {
+    void handleMarkRead(notification, true);
+    const route = routeForNotification(notification);
+    if (route) navigate(route);
+  }
+
+  const unread = notifications.filter((item) => !item.read).length;
 
   return (
-    <DirectoryPage
-      eyebrow="Notifications"
-      title="Complete notification feed"
-      description="Every admin signal raised across the platform, newest first."
-      backRoute="/notifications"
-      onRefresh={() => void refresh()}
-      refreshing={isLoading}
-      metrics={[
-        { label: "On this page", value: notifications.length.toLocaleString(), icon: Bell, caption: "Loaded signals" },
-        { label: "Unread", value: notifications.filter((item) => !item.read).length.toLocaleString(), icon: BellRing, tone: "info", caption: "Not yet acknowledged" },
-        { label: "Matching filter", value: filteredNotifications.length.toLocaleString(), icon: Filter, caption: "Shown below" },
-      ]}
-      filters={
-        <FilterSelect
-          value={typeFilter}
-          onChange={(event) => setTypeFilter(event.target.value)}
-          options={[
-            { label: "All activity", value: "all" },
-            { label: "Orders", value: "order" },
-            { label: "Vendors", value: "vendor" },
-            { label: "Users", value: "user" },
-            { label: "Stores", value: "store" },
-            { label: "System", value: "system" },
-          ]}
-          className="h-10"
-        />
-      }
-      cardTitle="Activity feed"
-      count={filteredNotifications.length}
-      columns={columns}
-      data={filteredNotifications}
-      keyExtractor={(notification) => notification.id}
-      isLoading={isLoading}
-      error={error}
-      onRetry={() => void refresh()}
-      emptyTitle="No notifications found"
-      emptyDescription="There are no activity items for the selected type right now."
-      pagination={{ page, pageSize, onPageChange: goToPage, hasMore, isLoadingPage, loadedLabel: `per page · ${notifications.length} loaded` }}
-    />
+    <div className="space-y-4">
+      <AdminFullHeader
+        eyebrow="Notifications"
+        title="Notifications"
+        description="Every event raised across the platform, newest first. Open one to go to what it is about."
+        backRoute="/notifications"
+        onRefresh={() => void refresh()}
+        refreshing={isLoading}
+      />
+
+      <div className="kpi-strip">
+        <MetricStat label="On this page" value={notifications.length.toLocaleString()} icon={Bell} caption="Loaded notifications" />
+        <MetricStat label="Unread" value={unread.toLocaleString()} icon={BellRing} tone="info" caption="Not yet opened by you" />
+        <MetricStat label="Matching filter" value={matchingCount.toLocaleString()} icon={Filter} caption="Shown below" />
+      </div>
+
+      <NotificationFeed
+        title="Activity feed"
+        items={notifications}
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => void refresh()}
+        onOpen={handleOpen}
+        onMarkRead={(item) => void handleMarkRead(item)}
+        onMarkAll={(items) => void handleMarkAll(items)}
+        markLoadingId={actionLoadingId}
+        markingAll={markingAll}
+        filter={typeFilter}
+        onFilterChange={setTypeFilter}
+        footer={
+          <DirectoryFooter
+            page={page}
+            pageSize={pageSize}
+            onPageChange={goToPage}
+            hasMore={hasMore}
+            isLoading={isLoadingPage}
+            loadedLabel={`per page, ${notifications.length} loaded`}
+          />
+        }
+      />
+    </div>
   );
 }

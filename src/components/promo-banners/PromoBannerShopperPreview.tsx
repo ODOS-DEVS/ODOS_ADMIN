@@ -33,7 +33,7 @@ export function PromoBannerShopperPreview({
 }: PromoBannerPreviewProps) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2 text-[11px] tracking-[0.18em] text-textMuted">
+      <div className="flex flex-wrap gap-2 text-xs text-textMuted">
         <span className="rounded-full border border-line px-3 py-1">{placementLabel}</span>
         <span className="rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-accent">
           Tap opens · {destinationLabel}
@@ -41,11 +41,11 @@ export function PromoBannerShopperPreview({
       </div>
 
       <div
-        className={`overflow-hidden rounded-panel border border-line bg-gradient-to-br ${gradientClass(accent)} p-5 shadow-[0_24px_80px_rgba(0,0,0,0.35)]`}
+        className={`overflow-hidden rounded-panel border border-line bg-gradient-to-br ${gradientClass(accent)} p-5 shadow-[0_24px_80px_rgb(29_28_25/0.35)]`}
       >
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold tracking-[0.22em] text-amber-200/90">
+            <p className="text-xs font-semibold text-amber-200/90">
               Today&apos;s deals
             </p>
             <h3 className="mt-2 text-2xl font-semibold tracking-tight text-white">
@@ -64,7 +64,7 @@ export function PromoBannerShopperPreview({
             {imageUrl ? (
               <img src={imageUrl} alt="" className="size-full object-cover" />
             ) : (
-              <span className="px-2 text-center text-[10px] tracking-[0.16em] text-white/50">
+              <span className="px-2 text-center text-xs text-white/50">
                 Artwork
               </span>
             )}

@@ -11,8 +11,8 @@ export function SkeletonBlock({ className, delayMs = 0, variant = "muted" }: Ske
   return (
     <div
       className={clsx(
-        "animate-pulse border border-line",
-        variant === "surface" ? "bg-surface shadow-card" : "bg-surfaceMuted",
+        "animate-pulse",
+        variant === "surface" ? "border border-line bg-surface" : "bg-navHover",
         className,
       )}
       style={delayMs ? { animationDelay: `${delayMs}ms` } : undefined}

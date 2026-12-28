@@ -2,95 +2,56 @@
  * Complete theme configuration for admin dashboard with full dark mode support
  */
 
+import { color, inkAlpha } from "@/theme/tokens";
+
+/**
+ * Legacy palette shape, now derived from src/theme/tokens.json so every
+ * consumer (MUI, inline styles, the old ThemeToggle CSS vars) gets the same
+ * stone/ink/orange system as Tailwind. The admin is a single light theme;
+ * `dark` intentionally points at the same values rather than inventing a
+ * second, unreviewed palette.
+ */
 const lightPalette = {
-  // Primary
-  primary: '#2563EB', // Blue
-  primaryLight: '#DBEAFE',
-  primaryDark: '#1E40AF',
+  // "Primary" is ink: orange is reserved for act-here moments.
+  primary: color.ink,
+  primaryLight: color.navSelected,
+  primaryDark: color.ink,
 
-  // Surface
-  background: '#FFFFFF',
-  surface: '#F9FAFB',
-  surfaceHover: '#F3F4F6',
+  background: color.surface,
+  surface: color.surfaceMuted,
+  surfaceHover: color.navHover,
 
-  // Text
-  text: '#111827',
-  textSecondary: '#4B5563',
-  textMuted: '#6B7280',
-  textInverse: '#FFFFFF',
+  text: color.ink,
+  textSecondary: color.ink2,
+  textMuted: color.textMuted,
+  textInverse: color.surface,
 
-  // Borders & Dividers
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  borderDark: '#D1D5DB',
+  border: color.line,
+  borderLight: color.lineSoft,
+  borderDark: color.lineStrong,
 
-  // Status Colors
-  success: '#10B981',
-  successLight: '#D1FAE5',
-  successDark: '#065F46',
+  success: color.success.DEFAULT,
+  successLight: color.success.soft,
+  successDark: color.success.text,
 
-  warning: '#F59E0B',
-  warningLight: '#FEF3C7',
-  warningDark: '#92400E',
+  warning: color.warning.DEFAULT,
+  warningLight: color.warning.soft,
+  warningDark: color.warning.text,
 
-  error: '#EF4444',
-  errorLight: '#FEE2E2',
-  errorDark: '#7F1D1D',
+  error: color.danger.DEFAULT,
+  errorLight: color.danger.soft,
+  errorDark: color.danger.text,
 
-  info: '#3B82F6',
-  infoLight: '#DBEAFE',
-  infoDark: '#1E40AF',
+  info: color.info.DEFAULT,
+  infoLight: color.info.soft,
+  infoDark: color.info.text,
 
-  // Special
-  disabled: '#9CA3AF',
-  placeholder: '#D1D5DB',
-  overlay: 'rgba(0, 0, 0, 0.5)',
+  disabled: color.textSubtle,
+  placeholder: color.lineStrong,
+  overlay: inkAlpha(0.5),
 };
 
-const darkPalette = {
-  // Primary (same across themes)
-  primary: '#60A5FA', // Lighter blue for dark mode
-  primaryLight: '#1E3A8A',
-  primaryDark: '#93C5FD',
-
-  // Surface
-  background: '#111827',
-  surface: '#1F2937',
-  surfaceHover: '#374151',
-
-  // Text
-  text: '#F3F4F6',
-  textSecondary: '#E5E7EB',
-  textMuted: '#9CA3AF',
-  textInverse: '#111827',
-
-  // Borders & Dividers
-  border: '#374151',
-  borderLight: '#1F2937',
-  borderDark: '#4B5563',
-
-  // Status Colors
-  success: '#10B981',
-  successLight: '#065F46',
-  successDark: '#D1FAE5',
-
-  warning: '#FBBF24',
-  warningLight: '#78350F',
-  warningDark: '#FEF3C7',
-
-  error: '#F87171',
-  errorLight: '#7F1D1D',
-  errorDark: '#FEE2E2',
-
-  info: '#60A5FA',
-  infoLight: '#1E3A8A',
-  infoDark: '#DBEAFE',
-
-  // Special
-  disabled: '#6B7280',
-  placeholder: '#4B5563',
-  overlay: 'rgba(0, 0, 0, 0.8)',
-};
+const darkPalette: typeof lightPalette = { ...lightPalette, overlay: inkAlpha(0.7) };
 
 export const theme = {
   light: lightPalette,

@@ -27,9 +27,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="flex min-h-screen items-center justify-center bg-canvas px-6">
           <div className="w-full max-w-lg">
             <ErrorState
-              title="Something went wrong"
-              description="This part of ODOS Admin hit an unexpected error. Reloading usually fixes it — if it keeps happening, let engineering know."
+              title="This page hit an error"
+              description="Reload the page. If it happens again, note what you clicked and tell the engineering team."
               onRetry={() => window.location.reload()}
+              retryLabel="Reload page"
             />
           </div>
         </div>

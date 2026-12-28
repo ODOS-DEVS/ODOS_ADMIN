@@ -86,19 +86,19 @@ export function PermissionEditor({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search permissions"
           aria-label="Search permissions"
-          className="h-10 py-0 sm:w-64"
+          className="sm:w-64"
         />
         <p className="text-xs text-textMuted">
           {totalSelected} selected
           {sensitiveSelected > 0 ? (
             <span className="ml-1 font-medium text-warning-text">
-              · {sensitiveSelected} sensitive
+             , {sensitiveSelected} sensitive
             </span>
           ) : null}
         </p>
       </div>
 
-      <div className="max-h-[26rem] space-y-4 overflow-y-auto rounded-control border border-line p-3">
+      <div className="space-y-4 rounded-control border border-line p-3 sm:max-h-[26rem] sm:overflow-y-auto">
         {filtered.map((module) => {
           const grantable = module.permissions.filter((p) => !ungrantable?.has(p.code));
           const allOrdinaryOn =
@@ -108,7 +108,7 @@ export function PermissionEditor({
           return (
             <div key={module.module}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-textMuted">
+                <p className="text-xs font-semibold text-textMuted">
                   {module.label}
                 </p>
                 {!disabled ? (
@@ -117,14 +117,14 @@ export function PermissionEditor({
                       type="button"
                       onClick={() => setModule(module, true)}
                       disabled={allOrdinaryOn}
-                      className="rounded-control px-2 py-1 text-xs text-accent transition hover:bg-accentSoft disabled:opacity-40"
+                      className="rounded-control px-2 py-1 text-xs text-accent max-sm:min-h-10 max-sm:px-3 max-sm:text-[13px] transition hover:bg-accentSoft disabled:opacity-40"
                     >
                       Select all
                     </button>
                     <button
                       type="button"
                       onClick={() => setModule(module, false)}
-                      className="rounded-control px-2 py-1 text-xs text-textMuted transition hover:bg-surfaceMuted"
+                      className="rounded-control px-2 py-1 text-xs text-textMuted max-sm:min-h-10 max-sm:px-3 max-sm:text-[13px] transition hover:bg-surfaceMuted"
                     >
                       Clear
                     </button>
@@ -139,7 +139,7 @@ export function PermissionEditor({
                   return (
                     <li key={p.code}>
                       <label
-                        className={`flex items-start gap-2.5 rounded-control px-2 py-1.5 ${
+                        className={`flex items-start gap-2.5 rounded-control px-2 py-1.5 max-sm:py-2.5 ${
                           disabled || blocked
                             ? "opacity-55"
                             : "cursor-pointer hover:bg-surfaceMuted"
@@ -157,14 +157,14 @@ export function PermissionEditor({
                           <span className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm text-textStrong">{p.label}</span>
                             {p.isSensitive ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-warning-text">
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-warning-text">
                                 <ShieldAlert className="size-3" aria-hidden />
-                                sensitive
+                                Sensitive
                               </span>
                             ) : null}
                           </span>
                           <span className="block text-xs text-textMuted">{p.description}</span>
-                          <span className="block font-mono text-[10px] text-textSubtle">
+                          <span className="block text-xs text-textSubtle">
                             {p.code}
                           </span>
                         </span>

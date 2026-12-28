@@ -21,13 +21,13 @@ export function MarketMark({ name, imageUrl }: { name: string; imageUrl?: string
       <img
         src={imageUrl}
         alt={name}
-        className="size-11 shrink-0 rounded-xl border border-line object-cover ring-1 ring-accent/10"
+        className="size-11 shrink-0 rounded-card border border-line object-cover ring-1 ring-accent/10"
       />
     );
   }
 
   return (
-    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-accentSoft text-sm font-semibold text-accent ring-1 ring-accent/10">
+    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-navSelected text-sm font-semibold text-ink2">
       {name.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -71,7 +71,7 @@ export function MarketNameCell({ market }: { market: Market }) {
       <div className="min-w-0 space-y-0.5">
         <p className="truncate font-semibold text-textStrong">{market.name}</p>
         <p className="truncate text-xs text-textMuted">@{market.slug}</p>
-        <p className="text-[11px] text-textSubtle">Added {formatDate(market.createdAt)}</p>
+        <p className="text-xs text-textSubtle">Added {formatDate(market.createdAt)}</p>
       </div>
     </div>
   );
@@ -80,10 +80,10 @@ export function MarketNameCell({ market }: { market: Market }) {
 export function MarketsDirectorySkeleton() {
   return (
     <div className="space-y-5">
-      <SkeletonBlock className="h-24 rounded-xl" />
-      <SkeletonGrid count={3} className="grid grid-cols-2 gap-3 lg:grid-cols-3" tileClassName="h-28 rounded-2xl" />
-      <SkeletonBlock className="h-10 rounded-xl" />
-      <SkeletonBlock className="h-96 rounded-2xl" />
+      <SkeletonBlock className="h-24 rounded-card" />
+      <SkeletonGrid count={3} className="grid grid-cols-2 gap-3 lg:grid-cols-3" tileClassName="h-28 rounded-card" />
+      <SkeletonBlock className="h-10 rounded-card" />
+      <SkeletonBlock className="h-96 rounded-card" />
     </div>
   );
 }
