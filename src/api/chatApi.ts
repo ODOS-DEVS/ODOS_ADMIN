@@ -39,6 +39,9 @@ type BackendSupportChatMessage = {
   recipient_user_id: string;
   sender_role: "customer" | "vendor" | "admin";
   body: string;
+  attachment_url?: string | null;
+  attachment_type?: string | null;
+  attachment_name?: string | null;
   is_read: boolean;
   read_at?: string | null;
   created_at: string;
