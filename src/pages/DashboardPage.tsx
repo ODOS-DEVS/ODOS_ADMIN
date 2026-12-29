@@ -271,9 +271,9 @@ export function DashboardPage() {
       {
         key: "orders",
         label: "Orders to fulfil",
-        caption: "Placed, not yet confirmed",
+        caption: "Paid, not yet on the way",
         count: s.pendingOrders,
-        route: "/orders/full?status=pending",
+        route: "/orders/full",
         icon: ShoppingCart,
         feature: "orders" as const,
       },

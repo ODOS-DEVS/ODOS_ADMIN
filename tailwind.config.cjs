@@ -24,12 +24,11 @@ module.exports = {
         series: Object.fromEntries(tokens.chart.categorical.map((value, index) => [index + 1, value])),
       },
       fontFamily: {
-        // Lora for the voice of the product (wordmark, titles, section
-        // headings, key figures); Plex Sans for dense working UI; Plex Mono
-        // for real reference IDs only.
-        sans: ['"IBM Plex Sans"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ["Lora", "Georgia", '"Times New Roman"', "serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        // Montserrat throughout, the same as the website. Titles and key figures
+        // differ by size and weight; reference IDs are in the system's fixed-width face.
+        sans: ["Montserrat", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Montserrat", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       borderRadius: {
         // Smooth, tiered corners: chips 6 · controls 8 · containers 12 ·

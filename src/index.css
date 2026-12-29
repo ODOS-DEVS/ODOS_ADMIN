@@ -31,9 +31,9 @@
   --info-text: #235f96;
   --neutral: #a19d94;
 
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: Lora, Georgia, "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: Montserrat, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-control: 8px;
   --radius-container: 12px;
@@ -78,8 +78,7 @@ body {
     outline-offset: 2px;
   }
 
-  /* Lining figures in titles. (Not tabular here: in Lora the tnum feature
-     also widens the word space.) */
+  /* Lining figures in titles. */
   .font-display {
     font-variant-numeric: lining-nums;
   }
@@ -160,7 +159,7 @@ body {
     text-align: right;
   }
 
-  /* Key figures are set in Lora with lining, tabular numerals. */
+  /* Key figures have lining, tabular numerals. */
   /* KPI strip: one container split by hairlines. Cells wrap at a minimum
      width and grow to fill their row, so a short last row never leaves an
      empty grey cell. Each cell draws its own top/left hairline; the outer
@@ -203,7 +202,7 @@ body {
     border-radius: 8px;
     background: var(--surface);
     color: var(--ink);
-    font: 500 13.5px "IBM Plex Sans", system-ui, sans-serif;
+    font: 500 13px var(--font-sans);
     cursor: pointer;
     transition: background-color 150ms;
   }

@@ -14,6 +14,7 @@ export type OpsQueueBadges = {
   supportWaitingOnAdmin: number;
   pendingWithdrawals: number;
   pendingRiderPayouts: number;
+  openRiderAlerts: number;
   openReports: number;
   pendingFlashSaleNominations: number;
   pendingServiceApprovals: number;
@@ -27,6 +28,7 @@ const EMPTY: OpsQueueBadges = {
   supportWaitingOnAdmin: 0,
   pendingWithdrawals: 0,
   pendingRiderPayouts: 0,
+  openRiderAlerts: 0,
   openReports: 0,
   pendingFlashSaleNominations: 0,
   pendingServiceApprovals: 0,
@@ -41,6 +43,7 @@ function fromStats(stats: DashboardStats): OpsQueueBadges {
     supportWaitingOnAdmin: stats.supportWaitingOnAdmin,
     pendingWithdrawals: stats.pendingWithdrawals,
     pendingRiderPayouts: 0,
+    openRiderAlerts: 0,
     openReports: 0,
     pendingFlashSaleNominations: stats.pendingFlashSaleNominations,
     pendingServiceApprovals: stats.pendingServiceListings + stats.pendingServiceProviders,
@@ -60,6 +63,16 @@ async function loadPendingRiderPayouts(token: string): Promise<number> {
   }
 }
 
+/** Null when it couldn't be read, so the last known count stays. */
+async function loadOpenRiderAlerts(token: string): Promise<number | null> {
+  try {
+    const { getRiderAlerts } = await import("@/api/deliveryAdminApi");
+    return (await getRiderAlerts(token)).filter((alert) => alert.isOpen).length;
+  } catch {
+    return null;
+  }
+}
+
 async function loadOpenReports(token: string): Promise<number> {
   try {
     const { getOpenReportCount } = await import("@/api/reportsApi");
@@ -72,10 +85,11 @@ async function loadOpenReports(token: string): Promise<number> {
 /** Lightweight queue counts for sidebar badges / topbar alerts. */
 export function useOpsQueueBadges() {
   const { token } = useAdminAuth();
-  const { canAccessRoute } = useAdminPermissions();
+  const { can, canAccessRoute } = useAdminPermissions();
   // Only ask for rider payouts when this admin may see them, so nobody else
   // collects a 403 every minute.
   const canRiderPayouts = canAccessRoute("/delivery/payouts");
+  const canRiderAlerts = can("delivery.view");
   const canReports = canAccessRoute("/reports/full");
   const [badges, setBadges] = useState<OpsQueueBadges>(EMPTY);
 
@@ -83,6 +97,12 @@ export function useOpsQueueBadges() {
     if (!token) {
       setBadges(EMPTY);
       return;
+    }
+    // On its own, so a rider in trouble still shows when the dashboard can't load.
+    if (canRiderAlerts) {
+      void loadOpenRiderAlerts(token).then((count) => {
+        if (count !== null) setBadges((current) => ({ ...current, openRiderAlerts: count }));
+      });
     }
     try {
       const [payload, riderPayouts, openReports] = await Promise.all([
@@ -102,11 +122,11 @@ export function useOpsQueueBadges() {
         next.pendingWithdrawals = 0;
         next.pendingRiderPayouts = 0;
       }
-      setBadges(next);
+      setBadges((current) => ({ ...next, openRiderAlerts: current.openRiderAlerts }));
     } catch {
       // Non-fatal — badges stay at last known / empty.
     }
-  }, [canReports, canRiderPayouts, token]);
+  }, [canReports, canRiderAlerts, canRiderPayouts, token]);
 
   useEffect(() => {
     void refresh();

@@ -609,6 +609,8 @@ type BackendNotification = {
   message: string;
   read: boolean;
   created_at: string;
+  route_type?: string | null;
+  for_someone_else?: boolean;
 };
 
 type BackendSupportChatThread = {
@@ -1378,6 +1380,8 @@ export function mapNotification(notification: BackendNotification): Notification
     message: notification.message,
     read: notification.read,
     createdAt: notification.created_at,
+    routeType: notification.route_type ?? null,
+    forSomeoneElse: notification.for_someone_else ?? false,
   };
 }
 

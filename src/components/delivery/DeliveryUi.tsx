@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ShieldOff } from "lucide-react";
+import { ExternalLink, Phone, ShieldOff, Waypoints } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 
 import { StatePill } from "@/components/directory/StatePill";
@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { Modal } from "@/components/ui/Modal";
-import type { DeliveryFleet, DeliveryStatus, VendorDeliveryMode } from "@/types/delivery";
+import type { DeliveryFleet, DeliveryStatus, TripKind, VendorDeliveryMode } from "@/types/delivery";
 import {
   DELIVERY_MILESTONES,
   FLEET_LABELS,
   FLEET_SHORT_LABELS,
   MODE_META,
+  TRIP_KIND_META,
   deliveryStatusLabel,
   deliveryStatusTone,
 } from "@/utils/deliveryLabels";
@@ -47,6 +48,55 @@ export function LateMarker() {
     <span className="inline-flex items-center rounded-chip border border-dangerLine px-1.5 text-[12px] font-medium leading-5 text-danger-text">
       Late
     </span>
+  );
+}
+
+/** Marks a package that travels with others. */
+export function TripTag({ kind }: { kind: TripKind }) {
+  return (
+    <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-ink2">
+      <Waypoints className="size-3 shrink-0" aria-hidden />
+      {TRIP_KIND_META[kind].label}
+    </span>
+  );
+}
+
+export function MapLink({
+  latitude,
+  longitude,
+  label,
+  className = "mt-1 inline-flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-ink2 underline-offset-2 hover:text-ink hover:underline max-sm:min-h-11",
+}: {
+  latitude: number | null;
+  longitude: number | null;
+  label: string;
+  className?: string;
+}) {
+  if (latitude === null || longitude === null) return null;
+  return (
+    <a
+      href={`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+    >
+      <ExternalLink className="size-3.5" aria-hidden />
+      {label}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** A link that looks like a secondary button. */
+export const LINK_BUTTON =
+  "inline-flex min-h-9 items-center gap-1.5 rounded-control border border-lineStrong bg-surface px-3 text-[13.5px] font-medium text-ink hover:bg-surfaceMuted max-sm:min-h-11";
+
+export function CallLink({ phone, className = LINK_BUTTON }: { phone: string; className?: string }) {
+  return (
+    <a href={`tel:${phone}`} className={className}>
+      <Phone className="size-3.5" aria-hidden />
+      Call {phone}
+    </a>
   );
 }
 
@@ -162,7 +212,7 @@ export function Figure({ label, value, caption }: { label: string; value: ReactN
 
 /**
  * Asks for a reason before a consequential action (cancel, unassign, suspend,
- * reject). The reason is required, capped at the API's 255 characters, and
+ * reject). The reason is required, capped at what the API takes, and
  * goes to the audit log, so the field says so.
  */
 export function ReasonDialog({
@@ -173,6 +223,7 @@ export function ReasonDialog({
   placeholder,
   helper = "Saved to the audit log. The people affected may see it.",
   quickReasons = [],
+  maxLength = 255,
   confirmLabel,
   danger = false,
   isLoading = false,
@@ -189,6 +240,7 @@ export function ReasonDialog({
   helper?: string;
   /** One-tap reasons the operator can start from and then edit. */
   quickReasons?: string[];
+  maxLength?: number;
   confirmLabel: string;
   danger?: boolean;
   isLoading?: boolean;
@@ -253,7 +305,7 @@ export function ReasonDialog({
             id={fieldId}
             className="app-textarea"
             rows={3}
-            maxLength={255}
+            maxLength={maxLength}
             value={reason}
             placeholder={placeholder}
             aria-required="true"
@@ -263,7 +315,7 @@ export function ReasonDialog({
           />
         </FormField>
         <p className="-mt-2 text-right text-[12px] tabular-nums text-textMuted" aria-live="polite">
-          {reason.length}/255
+          {reason.length}/{maxLength}
         </p>
         {quickReasons.length > 0 ? (
           <div>

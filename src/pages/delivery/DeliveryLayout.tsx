@@ -2,20 +2,21 @@ import clsx from "clsx";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useOutletContext } from "react-router-dom";
 
-import { getDeliveryOverview, getPendingRiderPayoutCount } from "@/api/deliveryAdminApi";
+import { getDeliveryOverview, getPendingRiderPayoutCount, getRiderAlerts } from "@/api/deliveryAdminApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
 import { DeliveryAccessNotice } from "@/components/delivery/DeliveryUi";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { usePolling } from "@/hooks/usePolling";
-import type { DeliveryOverview } from "@/types/delivery";
+import type { DeliveryOverview, RiderAlert } from "@/types/delivery";
 
 /**
  * The Delivery area shell: one header, one row of tabs, the tab's content.
  *
  * The overview figures are loaded here rather than in the Overview tab so the
  * Riders tab can carry the "applications waiting" count wherever you are in
- * the area, and so switching tabs doesn't re-ask for them.
+ * the area, and so switching tabs doesn't re-ask for them. Rider alerts are
+ * here for the same reason: the tab count has to be right on every tab.
  */
 
 export type DeliveryOutletContext = {
@@ -26,6 +27,10 @@ export type DeliveryOutletContext = {
   /** Rider payouts waiting for a decision; null until known or without payouts access. */
   pendingPayouts: number | null;
   refreshPendingPayouts: () => Promise<void>;
+  /** Riders in trouble, open ones first. Null until the first answer. */
+  alerts: RiderAlert[] | null;
+  alertsError: string | null;
+  refreshAlerts: () => Promise<void>;
 };
 
 export function useDeliveryOutlet() {
@@ -33,6 +38,8 @@ export function useDeliveryOutlet() {
 }
 
 const OVERVIEW_POLL_MS = 30_000;
+/** Someone may be in danger, so this is asked more often than the figures. */
+const ALERTS_POLL_MS = 10_000;
 
 export function DeliveryLayout() {
   const { token } = useAdminAuth();
@@ -47,6 +54,9 @@ export function DeliveryLayout() {
   const [overview, setOverview] = useState<DeliveryOverview | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
+
+  const [alerts, setAlerts] = useState<RiderAlert[] | null>(null);
+  const [alertsError, setAlertsError] = useState<string | null>(null);
 
   const refreshOverview = useCallback(async () => {
     if (!token || !canView) return;
@@ -69,6 +79,20 @@ export function DeliveryLayout() {
     }
   }, [canPayouts, token]);
 
+  const refreshAlerts = useCallback(async () => {
+    if (!token || !canView) return;
+    try {
+      setAlerts(await getRiderAlerts(token));
+      setAlertsError(null);
+    } catch (error) {
+      setAlertsError(error instanceof Error ? error.message : "Couldn't load the rider alerts.");
+    }
+  }, [canView, token]);
+
+  useEffect(() => {
+    void refreshAlerts();
+  }, [refreshAlerts]);
+
   useEffect(() => {
     void refreshOverview();
   }, [refreshOverview]);
@@ -78,18 +102,28 @@ export function DeliveryLayout() {
   }, [refreshPendingPayouts]);
 
   usePolling(() => void refreshOverview(), OVERVIEW_POLL_MS, canView);
+  usePolling(() => void refreshAlerts(), ALERTS_POLL_MS, canView);
   usePolling(() => void refreshPendingPayouts(), OVERVIEW_POLL_MS, canPayouts);
 
   const pending = overview?.pendingApplications ?? 0;
+  const openAlerts = alerts?.filter((alert) => alert.isOpen) ?? [];
   const deliveryTabs = [
     { to: "/delivery/overview", label: "Overview" },
+    {
+      to: "/delivery/alerts",
+      label: "Rider alerts",
+      count: openAlerts.length || undefined,
+      countLabel: "riders need help",
+      urgent: openAlerts.some((alert) => alert.kind === "danger"),
+    },
     { to: "/delivery/deliveries", label: "Deliveries", count: overview?.awaitingRider || undefined, countLabel: "waiting for a rider" },
+    { to: "/delivery/trips", label: "Trips" },
     { to: "/delivery/riders", label: "Riders", count: pending || undefined, countLabel: "applications waiting" },
     { to: "/delivery/vendors", label: "Vendor fleets" },
     { to: "/delivery/zones", label: "Zones & pricing" },
   ];
   const payoutsTab = { to: "/delivery/payouts", label: "Rider payouts", count: pendingPayouts || undefined, countLabel: "payouts waiting" };
-  const tabs = [...(canView || !canPayouts ? deliveryTabs : []), ...(canPayouts ? [payoutsTab] : [])];
+  const tabs: Array<{ to: string; label: string; count?: number; countLabel?: string; urgent?: boolean }> = [...(canView || !canPayouts ? deliveryTabs : []), ...(canPayouts ? [payoutsTab] : [])];
   const canSeeThisTab = onPayouts ? canPayouts : canView;
 
   return (
@@ -125,7 +159,12 @@ export function DeliveryLayout() {
             >
               {tab.label}
               {tab.count ? (
-                <span className="rounded-chip bg-accentSoft px-1.5 text-[12px] font-medium tabular-nums leading-5 text-ink">
+                <span
+                  className={clsx(
+                    "rounded-chip px-1.5 text-[12px] font-medium tabular-nums leading-5",
+                    tab.urgent ? "bg-danger text-white" : "bg-accentSoft text-ink",
+                  )}
+                >
                   {tab.count > 99 ? "99+" : tab.count}
                   <span className="sr-only"> {tab.countLabel}</span>
                 </span>
@@ -146,6 +185,9 @@ export function DeliveryLayout() {
                 refreshOverview,
                 pendingPayouts,
                 refreshPendingPayouts,
+                alerts,
+                alertsError,
+                refreshAlerts,
               } satisfies DeliveryOutletContext
             }
           />

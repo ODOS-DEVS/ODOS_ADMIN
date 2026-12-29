@@ -1,11 +1,14 @@
 import type { StateTone } from "@/components/directory/StatePill";
 import type {
+  DayBookingStatus,
   DeliveryFleet,
   DeliveryStatus,
   DeliveryStatusGroup,
   MomoNetwork,
   RiderApplicationStatus,
   RiderPayoutStatus,
+  TripKind,
+  TripStatus,
   VendorDeliveryMode,
 } from "@/types/delivery";
 
@@ -185,6 +188,12 @@ const EVENT_LABELS: Record<string, string> = {
   overdue_return: "Over a day and still not back at the store",
   offer_declined: "A rider declined the offer",
   decline_offer: "A rider declined the offer",
+  rider_silent: "Rider's phone went quiet",
+  taken_over: "Another rider took it over",
+  rider_credited_handover: "First rider paid for their part",
+  rider_told_earned: "Rider told what they earned",
+  rider_credited_waiting: "Rider paid for waiting at the store",
+  rider_credited_wasted_trip: "Rider paid for a trip called off at the store",
 };
 
 export function deliveryEventLabel(kind: string): string {
@@ -204,6 +213,40 @@ export function actorLabel(role: string | null | undefined): string | null {
   if (!role) return null;
   return ACTOR_LABELS[role] ?? humanize(role);
 }
+
+/* ---------- Trips, riders' days and alerts ---------- */
+
+export const TRIP_KIND_META: Record<TripKind, { label: string; hint: string; whole: string }> = {
+  combined: {
+    label: "Combined trip",
+    hint: "One rider collects from several stores for this order and brings everything in one visit.",
+    whole: "the whole trip",
+  },
+  day: {
+    label: "Rider's day",
+    hint: "One rider collects many orders, then delivers them one after another.",
+    whole: "the whole day's round",
+  },
+};
+
+export const TRIP_STATUS_META: Record<TripStatus, { label: string; tone: StateTone }> = {
+  waiting: { label: "Waiting for a rider", tone: "warning" },
+  offered: { label: "Waiting for the rider's answer", tone: "warning" },
+  active: { label: "Under way", tone: "info" },
+  done: { label: "Finished", tone: "success" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+};
+
+export const BOOKING_STATUS_META: Record<DayBookingStatus, { label: string; tone: StateTone }> = {
+  booked: { label: "Booked", tone: "success" },
+  running: { label: "Has a round", tone: "info" },
+  no_run: { label: "Too few orders", tone: "neutral" },
+};
+
+export const ALERT_KIND_META = {
+  danger: { label: "Danger", tone: "danger" },
+  breakdown: { label: "Breakdown", tone: "warning" },
+} as const;
 
 /* ---------- Offers ---------- */
 
@@ -233,6 +276,18 @@ export function offerClosedReasonLabel(reason: string | null): string | null {
   if (!reason) return null;
   return CLOSED_REASONS[reason] ?? humanize(reason);
 }
+
+const FAILURE_REASONS: Record<string, string> = {
+  customer_unavailable: "Nobody answered at the door",
+  customer_refused: "The customer didn't want it",
+  address_not_found: "The rider couldn't find the address",
+  package_damaged: "The package is damaged",
+  shop_not_ready: "The store wasn't ready",
+  rider_unable: "The rider couldn't do it",
+};
+
+export const failureReasonLabel = (reason: string | null): string =>
+  reason ? (FAILURE_REASONS[reason] ?? humanize(reason)) : "Delivery problem";
 
 /* ---------- Fleets, modes, riders ---------- */
 
@@ -366,6 +421,18 @@ export function formatAgo(value: string | null | undefined, now = Date.now()): s
   if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
   return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+/** "Today", "Tomorrow" or "Thu 31 Dec" for a plain yyyy-mm-dd date. */
+export function formatDay(date: string, now = Date.now()): string {
+  // Ghana is on UTC all year, so the UTC date is the date there.
+  const dayFrom = (offset: number) => new Date(now + offset * 86_400_000).toISOString().slice(0, 10);
+  if (date === dayFrom(0)) return "Today";
+  if (date === dayFrom(1)) return "Tomorrow";
+  if (date === dayFrom(-1)) return "Yesterday";
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(date),
+  );
 }
 
 /** Minutes since a timestamp, for "waiting 23 min". */

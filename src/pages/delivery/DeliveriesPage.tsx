@@ -127,6 +127,7 @@ export function DeliveriesPage() {
             fleet: row.fleet,
             store: row.store,
             currentRiderId: row.rider?.courierId ?? null,
+            tripKind: row.tripKind,
           }),
         canAssign,
         omit: courierId ? ["rider"] : vendorId ? ["store"] : [],
