@@ -10,6 +10,8 @@ import {
   MapPinned,
   Receipt,
   Route,
+  Siren,
+  Waypoints,
   Boxes,
   Handshake,
   FolderKanban,
@@ -114,7 +116,9 @@ export const navGroups: NavGroup[] = [
     label: "Delivery",
     items: [
       { to: "/delivery/overview", label: "Delivery overview", icon: Gauge },
+      { to: "/delivery/alerts", label: "Rider alerts", icon: Siren, badgeKey: "openRiderAlerts" },
       { to: "/delivery/deliveries", label: "Deliveries", icon: Truck },
+      { to: "/delivery/trips", label: "Trips", icon: Waypoints },
       { to: "/delivery/riders", label: "Riders", icon: Bike },
       { to: "/delivery/vendors", label: "Vendor fleets", icon: Store },
       { to: "/delivery/zones", label: "Zones & pricing", icon: MapPinned },

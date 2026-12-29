@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { getDeliveriesPage } from "@/api/deliveryAdminApi";
 import { AssignRiderDialog, type AssignTarget } from "@/components/delivery/AssignRiderDialog";
 import { DeliveryStatusPill, Figure } from "@/components/delivery/DeliveryUi";
+import { OpenRiderAlerts } from "@/components/delivery/RiderAlerts";
 import { MetricStat } from "@/components/directory/MetricStat";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -110,7 +111,8 @@ export function DeliveryOverviewPage() {
   const { showToast } = useToast();
   const { can } = useAdminPermissions();
   const canAssign = can("delivery.assign");
-  const { overview, overviewError, overviewLoading, refreshOverview } = useDeliveryOutlet();
+  const { overview, overviewError, overviewLoading, refreshOverview, alerts, alertsError, refreshAlerts } =
+    useDeliveryOutlet();
   const [attention, setAttention] = useState<Attention | null>(null);
   const [attentionError, setAttentionError] = useState<string | null>(null);
   const [assignTarget, setAssignTarget] = useState<AssignTarget | null>(null);
@@ -149,6 +151,7 @@ export function DeliveryOverviewPage() {
 
   const refreshAll = () => {
     void refreshOverview();
+    void refreshAlerts();
     void loadAttention();
   };
 
@@ -159,16 +162,26 @@ export function DeliveryOverviewPage() {
       fleet: row.fleet,
       store: row.store,
       currentRiderId: row.rider?.courierId ?? null,
+      tripKind: row.tripKind,
     });
 
+  const riderAlerts = <OpenRiderAlerts alerts={alerts} error={alertsError} onChanged={refreshAlerts} />;
+
   if (overviewError && !overview) {
-    return <ErrorState description={overviewError} onRetry={() => void refreshOverview()} />;
+    return (
+      <div className="space-y-4">
+        {riderAlerts}
+        <ErrorState description={overviewError} onRetry={() => void refreshOverview()} />
+      </div>
+    );
   }
 
   const ridersOnline = overview ? overview.ridersOnline.odos + overview.ridersOnline.vendor : 0;
 
   return (
     <div className="space-y-4">
+      {riderAlerts}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] text-textMuted">Updates every 30 seconds while this tab is open.</p>
         <Button variant="secondary" onClick={refreshAll}>
@@ -324,7 +337,7 @@ export function DeliveryOverviewPage() {
             <li className="flex flex-wrap items-center justify-between gap-2 pt-3">
               <div className="min-w-0">
                 <p className="font-medium text-ink">Shopper delivery fees</p>
-                <p className="text-textMuted">What shoppers pay at checkout. Separate from rider pay.</p>
+                <p className="text-textMuted">Prices by distance, free delivery and collecting. Separate from rider pay.</p>
               </div>
               <Link
                 to="/delivery-settings"

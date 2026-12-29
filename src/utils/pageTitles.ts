@@ -26,6 +26,8 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/delivery-settings")) return "Shopper delivery fees";
   if (pathname.startsWith("/delivery/deliveries/")) return "Delivery detail";
   if (pathname.startsWith("/delivery/deliveries")) return "Deliveries";
+  if (pathname.startsWith("/delivery/trips")) return "Trips";
+  if (pathname.startsWith("/delivery/alerts")) return "Rider alerts";
   if (pathname.startsWith("/delivery/riders/applications")) return "Rider applications";
   if (pathname.startsWith("/delivery/applications/")) return "Rider application";
   if (pathname.startsWith("/delivery/riders/")) return "Rider profile";

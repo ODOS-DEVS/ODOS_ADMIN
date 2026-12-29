@@ -16,10 +16,13 @@ import {
 import { AdminDetailHeader, AdminPageSkeleton, HeaderActionButton } from "@/components/admin/AdminShell";
 import { AssignRiderDialog, type AssignTarget } from "@/components/delivery/AssignRiderDialog";
 import {
+  CallLink,
   DeliveryAccessNotice,
   DeliveryRail,
   DeliveryStatusPill,
   FleetTag,
+  LINK_BUTTON,
+  MapLink,
   MoneyValue,
   ReasonDialog,
   minimumTopUp,
@@ -41,9 +44,11 @@ import type { DeliveryDetail, DeliveryOfferEntry, HandoverCode, HandoverCodeProo
 import {
   FLEET_LABELS,
   HANDOVER_CODE_LABELS,
+  TRIP_KIND_META,
   actorLabel,
   deliveryEventLabel,
   deliveryStatusHint,
+  failureReasonLabel,
   formatKm,
   offerClosedReasonLabel,
   offerStatusMeta,
@@ -75,28 +80,6 @@ const LOST_REASONS = [
 
 type ReasonAction = "unassign" | "cancel" | "return" | "lost";
 
-function mapsUrl(latitude: number | null, longitude: number | null) {
-  if (latitude === null || longitude === null) return null;
-  return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
-}
-
-function MapLink({ latitude, longitude, label }: { latitude: number | null; longitude: number | null; label: string }) {
-  const href = mapsUrl(latitude, longitude);
-  if (!href) return null;
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-ink2 underline-offset-2 hover:text-ink hover:underline max-sm:min-h-11"
-    >
-      <ExternalLink className="size-3.5" aria-hidden />
-      {label}
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  );
-}
-
 function Stop({ title, name, address, children }: { title: string; name?: ReactNode; address: ReactNode; children?: ReactNode }) {
   return (
     <div className="relative min-w-0 pl-6">
@@ -108,6 +91,9 @@ function Stop({ title, name, address, children }: { title: string; name?: ReactN
     </div>
   );
 }
+
+/** After a failed try the rider set off again, so the reason belongs to the timeline only. */
+const BACK_ON_TRACK: ReadonlySet<string> = new Set(["en_route_to_customer", "arrived_at_customer", "delivery_verification", "delivered"]);
 
 function PayRow({ label, value, strong = false }: { label: ReactNode; value: ReactNode; strong?: boolean }) {
   return (
@@ -371,6 +357,7 @@ export function DeliveryDetailPage() {
   const awaiting = delivery.status === "pending_assignment" || delivery.status === "offered";
   const anyAction = delivery.allowedActions.length > 0;
   const breakdown = delivery.riderPayBreakdown;
+  const trip = delivery.tripKind ? TRIP_KIND_META[delivery.tripKind] : null;
   const distanceKm = breakdown?.distanceKm ?? delivery.distanceKm;
 
   const openAssign = () =>
@@ -380,6 +367,7 @@ export function DeliveryDetailPage() {
       fleet: delivery.fleet,
       store: delivery.store,
       currentRiderId: delivery.rider?.courierId ?? null,
+      tripKind: delivery.tripKind,
     });
 
   async function runReasonAction(kind: ReasonAction, reason: string) {
@@ -391,7 +379,7 @@ export function DeliveryDetailPage() {
         await unassignDelivery(token, delivery.id, reason);
         showToast({
           title: "Rider taken off",
-          description: "The delivery is back on offer to riders.",
+          description: trip ? "Every package on the trip is back on offer to riders." : "The delivery is back on offer to riders.",
           tone: "success",
         });
       } else if (kind === "return") {
@@ -550,6 +538,17 @@ export function DeliveryDetailPage() {
         <div className="mt-4">
           <DeliveryRail status={delivery.status} />
         </div>
+        {trip ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5">
+            <div className="min-w-0 flex-1 basis-[14rem] text-[13.5px]">
+              <p className="font-medium text-ink">Part of a {trip.label.toLowerCase()}</p>
+              <p className="text-textMuted">{trip.hint}</p>
+            </div>
+            <Link to={`/delivery/trips?trip=${delivery.tripId}`} className={LINK_BUTTON}>
+              See the whole trip
+            </Link>
+          </div>
+        ) : null}
         {delivery.isLate ? (
           <InlineAlert tone="warning" className="mt-4">
             This delivery is running late.{" "}
@@ -575,9 +574,9 @@ export function DeliveryDetailPage() {
             The drop-off code is locked. See Handover below.
           </InlineAlert>
         ) : null}
-        {delivery.failureReason || delivery.failureNote ? (
+        {!BACK_ON_TRACK.has(delivery.status) && (delivery.failureReason || delivery.failureNote) ? (
           <InlineAlert tone="danger" className="mt-4">
-            <span className="font-medium">{delivery.failureReason ?? "Delivery problem"}</span>
+            <span className="font-medium">{failureReasonLabel(delivery.failureReason)}</span>
             {delivery.failureNote ? <span>. {delivery.failureNote}</span> : null}
           </InlineAlert>
         ) : null}
@@ -611,6 +610,15 @@ export function DeliveryDetailPage() {
               >
                 {delivery.dropoffAddress ? (
                   <MapLink latitude={delivery.dropoffLatitude} longitude={delivery.dropoffLongitude} label="Open drop-off in Maps" />
+                ) : null}
+                {delivery.customerPhone ? (
+                  <a
+                    href={`tel:${delivery.customerPhone}`}
+                    className="mt-1.5 flex w-fit items-center gap-1.5 text-[13px] text-ink underline-offset-2 hover:underline max-sm:py-2"
+                  >
+                    <Phone className="size-3.5 shrink-0" aria-hidden />
+                    Call {delivery.customerName ?? "the customer"}, {delivery.customerPhone}
+                  </a>
                 ) : null}
               </Stop>
             </div>
@@ -721,13 +729,7 @@ export function DeliveryDetailPage() {
                 </Link>
                 <p className="text-[13px] text-textMuted">{FLEET_LABELS[delivery.fleet]}</p>
                 {delivery.rider.phoneNumber ? (
-                  <a
-                    href={`tel:${delivery.rider.phoneNumber}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-lineStrong px-3 text-[13.5px] font-medium text-ink hover:bg-surfaceMuted max-sm:min-h-11"
-                  >
-                    <Phone className="size-3.5" aria-hidden />
-                    Call {delivery.rider.phoneNumber}
-                  </a>
+                  <CallLink phone={delivery.rider.phoneNumber} />
                 ) : null}
               </div>
             ) : (
@@ -761,7 +763,14 @@ export function DeliveryDetailPage() {
                 </InlineAlert>
               ) : (
                 <dl className="text-[13.5px]">
-                  {breakdown ? (
+                  {breakdown?.trip ? (
+                    <>
+                      <PayRow label="Pay for the whole trip" value={formatMoney(breakdown.trip.total)} />
+                      {breakdown.trip.packages > 1 ? (
+                        <PayRow label="Shared over" value={`${breakdown.trip.packages} packages`} />
+                      ) : null}
+                    </>
+                  ) : breakdown ? (
                     <>
                       <PayRow label="Base pay" value={<MoneyValue value={breakdown.base} />} />
                       <PayRow
@@ -777,7 +786,11 @@ export function DeliveryDetailPage() {
                       {breakdown.bonus ? <PayRow label="Busy-time bonus" value={formatMoney(breakdown.bonus)} /> : null}
                     </>
                   ) : null}
-                  <PayRow label="Rider gets" value={<MoneyValue value={delivery.riderPayAmount} />} strong />
+                  <PayRow
+                    label={breakdown?.trip ? "For this package" : "Rider gets"}
+                    value={<MoneyValue value={delivery.riderPayAmount} />}
+                    strong
+                  />
                   {breakdown?.zone ?? delivery.zone ? (
                     <p className="pt-1 text-[12.5px] text-textMuted">Zone: {breakdown?.zone ?? delivery.zone?.name}</p>
                   ) : null}
@@ -884,8 +897,12 @@ export function DeliveryDetailPage() {
 
       <ReasonDialog
         open={dialog === "unassign"}
-        title="Take the rider off this delivery?"
-        description={`${delivery.rider?.fullName ?? "The rider"} stops carrying order ${delivery.orderNumber}. It goes back on offer to riders straight away.`}
+        title={trip ? `Take the rider off ${trip.whole}?` : "Take the rider off this delivery?"}
+        description={
+          trip
+            ? `Order ${delivery.orderNumber} travels with other packages, so ${delivery.rider?.fullName ?? "the rider"} comes off ${trip.whole}, not just this one. All of it goes back on offer to riders straight away.`
+            : `${delivery.rider?.fullName ?? "The rider"} stops carrying order ${delivery.orderNumber}. It goes back on offer to riders straight away.`
+        }
         fieldLabel="Why are you taking them off?"
         placeholder="e.g. Rider hasn't moved for 20 minutes and isn't answering"
         quickReasons={UNASSIGN_REASONS}
@@ -955,7 +972,11 @@ export function DeliveryDetailPage() {
       <ReasonDialog
         open={dialog === "cancel"}
         title="Cancel this delivery?"
-        description={`No rider will carry order ${delivery.orderNumber}. This only cancels the delivery; to cancel or refund the order itself, use the order page.`}
+        description={`${
+          trip
+            ? `Only this package comes off the trip. The rest of ${trip.whole} goes on.`
+            : `No rider will carry order ${delivery.orderNumber}.`
+        } This only cancels the delivery; to cancel or refund the order itself, use the order page.`}
         fieldLabel="Why are you cancelling it?"
         placeholder="e.g. Store is out of stock and the order is being cancelled"
         quickReasons={CANCEL_REASONS}

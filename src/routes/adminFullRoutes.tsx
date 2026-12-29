@@ -118,7 +118,7 @@ const UserDetailPage = lazy(() =>
   import("@/pages/UserDetailPage").then((module) => ({ default: module.UserDetailPage })),
 );
 
-// The Delivery area: one shell (header + tabs) around the five list pages;
+// The Delivery area: one shell (header + tabs) around the list pages;
 // detail pages sit outside it with their own back-link header.
 const DeliveryLayout = lazy(() =>
   import("@/pages/delivery/DeliveryLayout").then((module) => ({ default: module.DeliveryLayout })),
@@ -131,6 +131,12 @@ const DeliveryOverviewPage = lazy(() =>
 );
 const DeliveriesPage = lazy(() =>
   import("@/pages/delivery/DeliveriesPage").then((module) => ({ default: module.DeliveriesPage })),
+);
+const TripsPage = lazy(() =>
+  import("@/pages/delivery/TripsPage").then((module) => ({ default: module.TripsPage })),
+);
+const RiderAlertsPage = lazy(() =>
+  import("@/pages/delivery/RiderAlertsPage").then((module) => ({ default: module.RiderAlertsPage })),
 );
 const DeliveryDetailPage = lazy(() =>
   import("@/pages/delivery/DeliveryDetailPage").then((module) => ({ default: module.DeliveryDetailPage })),
@@ -171,6 +177,8 @@ export function AdminFullRoutes() {
         <Route index element={<DeliveryIndexRedirect />} />
         <Route path="overview" element={<DeliveryOverviewPage />} />
         <Route path="deliveries" element={<DeliveriesPage />} />
+        <Route path="trips" element={<TripsPage />} />
+        <Route path="alerts" element={<RiderAlertsPage />} />
         <Route path="riders" element={<RidersPage />} />
         <Route path="riders/applications" element={<RiderApplicationsPage />} />
         <Route path="vendors" element={<VendorFleetsPage />} />

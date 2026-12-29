@@ -1,5 +1,10 @@
 import { requestJson } from "@/api/client";
 
+export type DistanceBand = { upToKm: number; day: number; fast: number };
+
+/** A band as typed in the form, so a half-typed number isn't rewritten. */
+export type DistanceBandDraft = { upToKm: string; day: string; fast: string };
+
 export type DeliverySettings = {
   freeShippingThreshold: number;
   economyFee: number;
@@ -16,6 +21,12 @@ export type DeliverySettings = {
   expressEta: string;
   sameDayTitle: string;
   sameDayEta: string;
+  distancePricing: boolean;
+  distanceBands: DistanceBand[];
+  extraShopFee: number;
+  dayCutoffHour: number;
+  odosFreeDelivery: boolean;
+  collectEnabled: boolean;
   updatedAt: string;
 };
 
@@ -35,6 +46,12 @@ export type DeliverySettingsDraft = {
   expressEta: string;
   sameDayTitle: string;
   sameDayEta: string;
+  distancePricing: boolean;
+  distanceBands: DistanceBandDraft[];
+  extraShopFee: string;
+  dayCutoffHour: number;
+  odosFreeDelivery: boolean;
+  collectEnabled: boolean;
 };
 
 type BackendDeliverySettings = {
@@ -53,6 +70,12 @@ type BackendDeliverySettings = {
   express_eta: string;
   same_day_title: string;
   same_day_eta: string;
+  distance_pricing: boolean;
+  distance_bands: Array<{ up_to_km: number; day: number; fast: number }>;
+  extra_shop_fee: number;
+  day_cutoff_hour: number;
+  odos_free_delivery: boolean;
+  collect_enabled: boolean;
   updated_at: string;
 };
 
@@ -73,6 +96,12 @@ function mapDeliverySettings(settings: BackendDeliverySettings): DeliverySetting
     expressEta: settings.express_eta,
     sameDayTitle: settings.same_day_title,
     sameDayEta: settings.same_day_eta,
+    distancePricing: settings.distance_pricing,
+    distanceBands: settings.distance_bands.map((band) => ({ upToKm: band.up_to_km, day: band.day, fast: band.fast })),
+    extraShopFee: settings.extra_shop_fee,
+    dayCutoffHour: settings.day_cutoff_hour,
+    odosFreeDelivery: settings.odos_free_delivery,
+    collectEnabled: settings.collect_enabled,
     updatedAt: settings.updated_at,
   };
 }
@@ -94,6 +123,16 @@ export function buildDeliverySettingsDraft(settings: DeliverySettings): Delivery
     expressEta: settings.expressEta,
     sameDayTitle: settings.sameDayTitle,
     sameDayEta: settings.sameDayEta,
+    distancePricing: settings.distancePricing,
+    distanceBands: settings.distanceBands.map((band) => ({
+      upToKm: String(band.upToKm),
+      day: String(band.day),
+      fast: String(band.fast),
+    })),
+    extraShopFee: String(settings.extraShopFee),
+    dayCutoffHour: settings.dayCutoffHour,
+    odosFreeDelivery: settings.odosFreeDelivery,
+    collectEnabled: settings.collectEnabled,
   };
 }
 
@@ -114,6 +153,16 @@ function buildPayload(draft: DeliverySettingsDraft) {
     express_eta: draft.expressEta.trim(),
     same_day_title: draft.sameDayTitle.trim(),
     same_day_eta: draft.sameDayEta.trim(),
+    distance_pricing: draft.distancePricing,
+    distance_bands: draft.distanceBands.map((band) => ({
+      up_to_km: Number(band.upToKm),
+      day: Number(band.day),
+      fast: Number(band.fast),
+    })),
+    extra_shop_fee: Number(draft.extraShopFee),
+    day_cutoff_hour: draft.dayCutoffHour,
+    odos_free_delivery: draft.odosFreeDelivery,
+    collect_enabled: draft.collectEnabled,
   };
 }
 

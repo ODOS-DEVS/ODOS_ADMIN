@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 
 import { ApiError } from "@/api/client";
-import { createDeliveryZone, updateDeliveryZone } from "@/api/deliveryAdminApi";
+import { createDeliveryZone, updateDeliveryZone, type NewDeliveryZone } from "@/api/deliveryAdminApi";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ToggleRow } from "@/components/ui/Toggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useToast } from "@/hooks/useToast";
-import type { DeliveryZone, DeliveryZoneInput } from "@/types/delivery";
+import type { DeliveryZone } from "@/types/delivery";
 import { formatMoney } from "@/utils/money";
 
 type Draft = {
@@ -24,11 +24,17 @@ type Draft = {
   minPay: string;
   busyBonus: string;
   busyActive: boolean;
+  extraShopPay: string;
+  dayRunsEnabled: boolean;
+  dayStartPay: string;
+  dayPerOrder: string;
+  dayMinPay: string;
+  dayMinOrders: string;
   isDefault: boolean;
   isActive: boolean;
 };
 
-type FieldKey = keyof Omit<Draft, "busyActive" | "isDefault" | "isActive">;
+type FieldKey = keyof Omit<Draft, "busyActive" | "dayRunsEnabled" | "isDefault" | "isActive">;
 
 const EMPTY: Draft = {
   name: "",
@@ -42,6 +48,12 @@ const EMPTY: Draft = {
   minPay: "",
   busyBonus: "0",
   busyActive: false,
+  extraShopPay: "3.00",
+  dayRunsEnabled: true,
+  dayStartPay: "20.00",
+  dayPerOrder: "5.00",
+  dayMinPay: "70.00",
+  dayMinOrders: "4",
   isDefault: false,
   isActive: true,
 };
@@ -58,6 +70,11 @@ const API_FIELDS: Record<string, FieldKey> = {
   rider_per_km: "perKm",
   rider_min_pay: "minPay",
   busy_bonus: "busyBonus",
+  extra_shop_pay: "extraShopPay",
+  day_start_pay: "dayStartPay",
+  day_per_order: "dayPerOrder",
+  day_min_pay: "dayMinPay",
+  day_min_orders: "dayMinOrders",
 };
 
 function money(value: number) {
@@ -77,9 +94,22 @@ function fromZone(zone: DeliveryZone): Draft {
     minPay: money(zone.riderMinPay),
     busyBonus: money(zone.busyBonus),
     busyActive: zone.busyActive,
+    extraShopPay: money(zone.extraShopPay),
+    dayRunsEnabled: zone.dayRunsEnabled,
+    dayStartPay: money(zone.dayStartPay),
+    dayPerOrder: money(zone.dayPerOrder),
+    dayMinPay: money(zone.dayMinPay),
+    dayMinOrders: String(zone.dayMinOrders),
     isDefault: zone.isDefault,
     isActive: zone.isActive,
   };
+}
+
+/** The most orders the backend puts in one rider's day. */
+const MOST_DAY_ORDERS = 14;
+
+function isWholeBetween(value: string, least: number, most: number) {
+  return /^\d+$/.test(value.trim()) && Number(value) >= least && Number(value) <= most;
 }
 
 const MONEY_PATTERN = /^\d{1,7}(\.\d{1,2})?$/;
@@ -107,6 +137,10 @@ function validate(draft: Draft): Partial<Record<FieldKey, string>> {
     ["perKm", "pay per km"],
     ["minPay", "minimum pay"],
     ["busyBonus", "busy-time bonus"],
+    ["extraShopPay", "pay for each extra store"],
+    ["dayStartPay", "pay for starting"],
+    ["dayPerOrder", "pay per order"],
+    ["dayMinPay", "least a day pays"],
   ];
   for (const [key, label] of moneyFields) {
     const value = draft[key].trim();
@@ -116,12 +150,92 @@ function validate(draft: Draft): Partial<Record<FieldKey, string>> {
   if (draft.busyActive && !errors.busyBonus && Number(draft.busyBonus) <= 0) {
     errors.busyBonus = "Set a bonus above zero, or turn the busy-time bonus off.";
   }
+  if (!isWholeBetween(draft.dayMinOrders, 1, MOST_DAY_ORDERS)) {
+    errors.dayMinOrders = `Enter a whole number from 1 to ${MOST_DAY_ORDERS}.`;
+  }
   return errors;
 }
 
 /** Same formula the backend uses: max(minimum, base + per km × km) + bonus when busy. */
 export function riderPayFor(km: number, base: number, perKm: number, minimum: number, bonus: number, busy: boolean) {
   return Math.max(minimum, base + perKm * km) + (busy ? bonus : 0);
+}
+
+/** Same formula the backend uses for a rider's day: max(minimum, start + per km × km + per order × orders) + bonus when busy. */
+function dayPayFor(draft: Draft, orders: number, km: number) {
+  const distance = Math.round(Number(draft.perKm) * km * 100) / 100;
+  const worked = Number(draft.dayStartPay) + distance + Number(draft.dayPerOrder) * orders;
+  return {
+    distance,
+    topUp: Math.max(0, Number(draft.dayMinPay) - worked),
+    total: Math.max(Number(draft.dayMinPay), worked) + (draft.busyActive ? Number(draft.busyBonus) : 0),
+  };
+}
+
+function DayPayExample({ draft, ready }: { draft: Draft; ready: boolean }) {
+  const ordersId = useId();
+  const kmId = useId();
+  const [orders, setOrders] = useState("8");
+  const [km, setKm] = useState("30");
+  const ordersOk = isWholeBetween(orders, 1, MOST_DAY_ORDERS);
+  const kmOk = /^\d{1,3}(\.\d)?$/.test(km.trim());
+  const pay = ready && ordersOk && kmOk ? dayPayFor(draft, Number(orders), Number(km)) : null;
+  const row = "flex justify-between gap-3 px-3 py-1.5";
+  return (
+    <div className="rounded-card border border-line">
+      <p className="border-b border-lineSoft px-3 py-2 text-[13px] font-medium text-ink">What a day would pay</p>
+      <div className="grid grid-cols-2 gap-3 px-3 py-3">
+        <FormField label="Orders" htmlFor={ordersId} error={ordersOk ? undefined : `From 1 to ${MOST_DAY_ORDERS}`}>
+          <input id={ordersId} className="app-input" inputMode="numeric" value={orders} onChange={(event) => setOrders(event.target.value)} />
+        </FormField>
+        <FormField label="Distance in km" htmlFor={kmId} error={kmOk ? undefined : "For example 30"}>
+          <input id={kmId} className="app-input" inputMode="decimal" value={km} onChange={(event) => setKm(event.target.value)} />
+        </FormField>
+      </div>
+      <div aria-live="polite" className="border-t border-lineSoft pb-1.5 text-[13.5px]">
+        {!pay ? (
+          <p className="px-3 pb-1.5 pt-3 text-[13px] text-textMuted">Fill in the pay above to see an example.</p>
+        ) : Number(orders) < Number(draft.dayMinOrders) ? (
+          <p className="px-3 pb-1.5 pt-3 text-[13px] text-textMuted">
+            Too few orders for a day here. They go out one by one, at the single trip pay above.
+          </p>
+        ) : (
+          <dl className="pt-1.5">
+            <div className={row}>
+              <dt className="text-textMuted">Starting the day</dt>
+              <dd className="tabular-nums text-ink">{formatMoney(Number(draft.dayStartPay))}</dd>
+            </div>
+            <div className={row}>
+              <dt className="text-textMuted">{km.trim()} km at {formatMoney(Number(draft.perKm))}</dt>
+              <dd className="tabular-nums text-ink">{formatMoney(pay.distance)}</dd>
+            </div>
+            <div className={row}>
+              <dt className="text-textMuted">
+                {orders.trim()} {Number(orders) === 1 ? "order" : "orders"} at {formatMoney(Number(draft.dayPerOrder))}
+              </dt>
+              <dd className="tabular-nums text-ink">{formatMoney(Number(draft.dayPerOrder) * Number(orders))}</dd>
+            </div>
+            {pay.topUp > 0 ? (
+              <div className={row}>
+                <dt className="text-textMuted">Topped up to the least a day pays</dt>
+                <dd className="tabular-nums text-ink">{formatMoney(pay.topUp)}</dd>
+              </div>
+            ) : null}
+            {draft.busyActive ? (
+              <div className={row}>
+                <dt className="text-textMuted">Busy-time bonus</dt>
+                <dd className="tabular-nums text-ink">{formatMoney(Number(draft.busyBonus))}</dd>
+              </div>
+            ) : null}
+            <div className={`${row} font-semibold`}>
+              <dt className="text-ink">Rider gets</dt>
+              <dd className="tabular-nums text-ink">{formatMoney(pay.total)}</dd>
+            </div>
+          </dl>
+        )}
+      </div>
+    </div>
+  );
 }
 
 /** Splits "5.6037, -0.1870" (as copied from Google Maps) into its two numbers. */
@@ -133,6 +247,8 @@ export function parseCoordinates(text: string): { latitude: number; longitude: n
   if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
   return { latitude, longitude };
 }
+
+const DAY_PAY_FIELDS: FieldKey[] = ["perKm", "busyBonus", "dayStartPay", "dayPerOrder", "dayMinPay", "dayMinOrders"];
 
 export function ZoneFormDialog({
   open,
@@ -207,7 +323,7 @@ export function ZoneFormDialog({
   async function save() {
     setSubmitted(true);
     if (!token || Object.keys(errors).length > 0) return;
-    const input: DeliveryZoneInput = {
+    const input: NewDeliveryZone = {
       name: draft.name,
       city: draft.city,
       region: draft.region,
@@ -219,6 +335,12 @@ export function ZoneFormDialog({
       riderMinPay: Number(draft.minPay).toFixed(2),
       busyBonus: Number(draft.busyBonus).toFixed(2),
       busyActive: draft.busyActive,
+      extraShopPay: Number(draft.extraShopPay).toFixed(2),
+      dayRunsEnabled: draft.dayRunsEnabled,
+      dayStartPay: Number(draft.dayStartPay).toFixed(2),
+      dayPerOrder: Number(draft.dayPerOrder).toFixed(2),
+      dayMinPay: Number(draft.dayMinPay).toFixed(2),
+      dayMinOrders: Number(draft.dayMinOrders),
       isDefault: draft.isDefault,
       isActive: draft.isActive,
     };
@@ -255,7 +377,7 @@ export function ZoneFormDialog({
   const otherDefault = currentDefault && currentDefault.id !== zone?.id ? currentDefault : null;
   const errorCount = submitted ? Object.keys(errors).length : 0;
 
-  const textField = (key: FieldKey, label: string, props: { placeholder?: string; inputMode?: "decimal" | "text"; prefix?: string; helper?: string; optional?: boolean } = {}) => (
+  const textField = (key: FieldKey, label: string, props: { placeholder?: string; inputMode?: "decimal" | "numeric" | "text"; prefix?: string; helper?: string; optional?: boolean } = {}) => (
     <FormField label={label} htmlFor={id(key)} required={!props.optional} optional={props.optional} error={shown(key)} helper={props.helper}>
       <div className="relative">
         {props.prefix ? (
@@ -354,7 +476,7 @@ export function ZoneFormDialog({
         </section>
 
         <section className="space-y-4">
-          <h3 className="text-[13.5px] font-medium text-ink">What riders are paid</h3>
+          <h3 className="text-[13.5px] font-medium text-ink">What a single trip pays</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {textField("basePay", "Base pay", { inputMode: "decimal", prefix: "GH₵", placeholder: "8.00" })}
             {textField("perKm", "Per km", { inputMode: "decimal", prefix: "GH₵", placeholder: "2.00" })}
@@ -380,6 +502,15 @@ export function ZoneFormDialog({
                 onChange={(value) => set("busyActive", value)}
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {textField("extraShopPay", "Each extra store", {
+              inputMode: "decimal",
+              prefix: "GH₵",
+              placeholder: "3.00",
+              helper: "Added for every store after the first, when one trip collects from several.",
+            })}
           </div>
 
           <div className="rounded-card border border-line">
@@ -412,6 +543,38 @@ export function ZoneFormDialog({
               <p className="px-3 py-3 text-[13px] text-textMuted">Fill in base, per km and minimum to see examples.</p>
             )}
           </div>
+        </section>
+
+        <section className="space-y-4">
+          <div>
+            <h3 className="text-[13.5px] font-medium text-ink">What a rider&apos;s day pays</h3>
+            <p className="mt-0.5 text-[13px] text-textMuted">
+              A rider books this area for a day, collects every day order, then delivers them one after another. The
+              distance is paid at the same rate per km as a single trip.
+            </p>
+          </div>
+          <ToggleRow
+            label="Riders can book days here"
+            description="When off, day orders go out one by one instead."
+            checked={draft.dayRunsEnabled}
+            onChange={(value) => set("dayRunsEnabled", value)}
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {textField("dayStartPay", "Starting the day", { inputMode: "decimal", prefix: "GH₵", placeholder: "20.00" })}
+            {textField("dayPerOrder", "Per order", { inputMode: "decimal", prefix: "GH₵", placeholder: "5.00" })}
+            {textField("dayMinPay", "Least a day pays", {
+              inputMode: "decimal",
+              prefix: "GH₵",
+              placeholder: "70.00",
+              helper: "Riders see this before they book.",
+            })}
+            {textField("dayMinOrders", "Fewest orders", {
+              inputMode: "numeric",
+              placeholder: "4",
+              helper: "With fewer, no day opens and the orders go out one by one.",
+            })}
+          </div>
+          <DayPayExample draft={draft} ready={DAY_PAY_FIELDS.every((key) => !errors[key])} />
         </section>
 
         <section className="divide-y divide-lineSoft">

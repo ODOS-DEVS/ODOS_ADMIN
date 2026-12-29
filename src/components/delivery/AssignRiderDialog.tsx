@@ -1,17 +1,16 @@
 import clsx from "clsx";
-import { Star } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import { assignDelivery, getRiderCandidates, getRidersPage } from "@/api/deliveryAdminApi";
-import { OnlineState } from "@/components/delivery/DeliveryUi";
+import { RiderOption } from "@/components/delivery/RiderOption";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import type { DeliveryFleet, NamedRef, RiderCandidate, RiderListItem } from "@/types/delivery";
-import { formatAgo, formatKm, vehicleLabel } from "@/utils/deliveryLabels";
+import type { DeliveryFleet, NamedRef, RiderCandidate, RiderListItem, TripKind } from "@/types/delivery";
+import { TRIP_KIND_META, formatKm } from "@/utils/deliveryLabels";
 
 export type AssignTarget = {
   deliveryId: string;
@@ -19,6 +18,7 @@ export type AssignTarget = {
   fleet: DeliveryFleet;
   store: NamedRef | null;
   currentRiderId?: string | null;
+  tripKind: TripKind | null;
 };
 
 /**
@@ -217,6 +217,12 @@ export function AssignRiderDialog({
       }
     >
       <div className="space-y-4">
+        {target?.tripKind ? (
+          <InlineAlert>
+            This package travels with others. The rider you choose gets {TRIP_KIND_META[target.tripKind].whole}, not just
+            this one.
+          </InlineAlert>
+        ) : null}
         <SearchInput
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -272,62 +278,19 @@ export function AssignRiderDialog({
                   <p className="mb-2 mt-0.5 text-[13px] text-textMuted">{group.description}</p>
                   <ul className="divide-y divide-lineSoft overflow-hidden rounded-card border border-line">
                     {group.riders.map((rider) => {
-                      const checked = rider.courierId === selectedId;
                       const candidate = candidates.find((item) => item.courierId === rider.courierId);
                       const isCurrent = rider.courierId === target?.currentRiderId;
                       return (
-                        <li key={rider.courierId}>
-                          <label
-                            className={clsx(
-                              "flex min-h-14 cursor-pointer items-start gap-3 px-3.5 py-3 transition-colors",
-                              checked ? "bg-accentSoft/60" : "hover:bg-surfaceMuted",
-                              isCurrent && "cursor-not-allowed opacity-60",
-                            )}
-                          >
-                            <input
-                              type="radio"
-                              name="assign-rider"
-                              value={rider.courierId}
-                              checked={checked}
-                              disabled={isCurrent}
-                              onChange={() => setSelectedId(rider.courierId)}
-                              className="mt-1 size-4 shrink-0 accent-accent"
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                                <span className="min-w-0 truncate text-[14px] font-medium text-ink">
-                                  {rider.fullName}
-                                  {isCurrent ? <span className="font-normal text-textMuted"> (has it now)</span> : null}
-                                  {candidate?.recommended ? (
-                                    <span className="ml-2 rounded-full bg-success-bg px-2 py-0.5 text-[12px] font-medium text-success-text">
-                                      Best choice
-                                    </span>
-                                  ) : null}
-                                </span>
-                                <OnlineState isOnline={rider.isOnline} />
-                              </span>
-                              <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-textMuted">
-                                <RiderFit candidate={candidate} />
-                                <span>
-                                  {vehicleLabel(rider.vehicleType)}
-                                  {rider.plateNumber ? `, ${rider.plateNumber}` : ""}
-                                </span>
-                                <span className="tabular-nums">{rider.totalDeliveries} deliveries</span>
-                                {rider.rating !== null ? (
-                                  <span className="inline-flex items-center gap-1 tabular-nums">
-                                    <Star className="size-3" aria-hidden />
-                                    {rider.rating.toFixed(1)}
-                                    <span className="sr-only"> rating</span>
-                                  </span>
-                                ) : null}
-                                {rider.activeDeliveryId ? (
-                                  <span className="text-warning-text">Already carrying a delivery</span>
-                                ) : null}
-                                {!rider.isOnline && rider.locationUpdatedAt ? <span>Last seen {formatAgo(rider.locationUpdatedAt).toLowerCase()}</span> : null}
-                              </span>
-                            </span>
-                          </label>
-                        </li>
+                        <RiderOption
+                          key={rider.courierId}
+                          rider={rider}
+                          checked={rider.courierId === selectedId}
+                          disabled={isCurrent}
+                          disabledNote="has it now"
+                          recommended={candidate?.recommended}
+                          details={<RiderFit candidate={candidate} />}
+                          onSelect={() => setSelectedId(rider.courierId)}
+                        />
                       );
                     })}
                   </ul>

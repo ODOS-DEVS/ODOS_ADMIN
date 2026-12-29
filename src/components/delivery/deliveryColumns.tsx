@@ -1,6 +1,6 @@
 import { ExternalLink, PackageSearch, UserPlus } from "lucide-react";
 
-import { DeliveryStatusPill, FleetTag, MoneyValue } from "@/components/delivery/DeliveryUi";
+import { DeliveryStatusPill, FleetTag, MoneyValue, TripTag } from "@/components/delivery/DeliveryUi";
 import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
 import { RowMenu, type RowMenuItem } from "@/components/ui/RowMenu";
 import type { DeliveryListItem } from "@/types/delivery";
@@ -55,6 +55,7 @@ export function buildDeliveryColumns({
           {!omit.includes("store") ? (
             <p className="truncate text-xs text-textMuted">{row.store?.name ?? "Unknown store"}</p>
           ) : null}
+          {row.tripKind ? <TripTag kind={row.tripKind} /> : null}
         </div>
       ),
     },

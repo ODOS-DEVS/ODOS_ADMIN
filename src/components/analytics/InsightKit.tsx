@@ -200,8 +200,7 @@ export type HealthItem = {
 };
 
 /**
- * "3 of 3", "23 hours": numbers in Lora, the words between them in Plex, so a
- * value never reads as letter-spaced Lora.
+ * "3 of 3", "23 hours": the numbers stand out, the words between them stay small.
  */
 function MixedFigure({ value }: { value: string }) {
   const parts = value.split(/(\d[\d,.]*%?)/).filter(Boolean);

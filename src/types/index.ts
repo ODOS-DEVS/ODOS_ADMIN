@@ -804,6 +804,10 @@ export type NotificationItem = {
   message: string;
   read: boolean;
   createdAt: string;
+  /** What the notification opens, when the API says. */
+  routeType?: string | null;
+  /** Delivery news written to a shopper, shop or rider, not to staff. */
+  forSomeoneElse?: boolean;
 };
 
 export type SupportChatStoreSummary = {

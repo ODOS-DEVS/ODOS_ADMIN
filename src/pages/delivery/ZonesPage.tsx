@@ -1,7 +1,8 @@
-import { Flame, MapPinned, Pencil, Power, Star } from "lucide-react";
+import { Flame, MapPinned, PauseCircle, Pencil, PlayCircle, Power, Star } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { deactivateDeliveryZone, getDeliveryZones, updateDeliveryZone } from "@/api/deliveryAdminApi";
+import { ReasonDialog } from "@/components/delivery/DeliveryUi";
 import { PayCalculator } from "@/components/delivery/PayCalculator";
 import { ZoneFormDialog } from "@/components/delivery/ZoneFormDialog";
 import { DirectorySection } from "@/components/directory/DirectorySection";
@@ -18,6 +19,8 @@ import { useToast } from "@/hooks/useToast";
 import type { DeliveryZone } from "@/types/delivery";
 import { formatMoney } from "@/utils/money";
 
+const PAUSE_REASONS = ["Heavy rain", "Flooded roads", "Roads are closed today", "All our riders are busy"];
+
 export function ZonesPage() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
@@ -33,6 +36,8 @@ export function ZonesPage() {
   const [deactivating, setDeactivating] = useState<DeliveryZone | null>(null);
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [pausing, setPausing] = useState<DeliveryZone | null>(null);
+  const [pauseError, setPauseError] = useState<string | null>(null);
 
   const load = useCallback(
     async (background = false) => {
@@ -58,6 +63,7 @@ export function ZonesPage() {
   const activeZones = zones.filter((zone) => zone.isActive);
   const defaultZone = activeZones.find((zone) => zone.isDefault) ?? null;
   const busyCount = activeZones.filter((zone) => zone.busyActive).length;
+  const pausedZones = activeZones.filter((zone) => zone.fastPaused);
   const visible = useMemo(
     () =>
       [...zones]
@@ -102,6 +108,22 @@ export function ZonesPage() {
     [load, showToast, token, zones],
   );
 
+  async function confirmPause(reason: string) {
+    if (!token || !pausing) return;
+    setConfirmLoading(true);
+    setPauseError(null);
+    try {
+      await updateDeliveryZone(token, pausing.id, { fastPaused: true, pauseReason: reason });
+      showToast({ title: `Fast deliveries paused in ${pausing.name}`, tone: "success" });
+      setPausing(null);
+      void load(true);
+    } catch (failure) {
+      setPauseError(failure instanceof Error ? failure.message : "Fast deliveries weren't paused. Try again.");
+    } finally {
+      setConfirmLoading(false);
+    }
+  }
+
   async function confirmDeactivate() {
     if (!token || !deactivating) return;
     setConfirmLoading(true);
@@ -126,6 +148,19 @@ export function ZonesPage() {
   }
 
   const columns = useMemo<Array<DirectoryColumn<DeliveryZone>>>(() => {
+    const setPaused = (zone: DeliveryZone, paused: boolean) => {
+      if (paused) {
+        setPauseError(null);
+        setPausing(zone);
+        return;
+      }
+      void quickUpdate(
+        zone,
+        { fastPaused: false, pauseReason: null },
+        { fastPaused: false, pauseReason: "" },
+        `Fast deliveries are back on in ${zone.name}`,
+      );
+    };
     const all: Array<DirectoryColumn<DeliveryZone>> = [
       {
         key: "zone",
@@ -155,6 +190,9 @@ export function ZonesPage() {
               {formatMoney(zone.riderBasePay)} + {formatMoney(zone.riderPerKm)}/km
             </p>
             <p className="text-xs text-textMuted">At least {formatMoney(zone.riderMinPay)}</p>
+            <p className="text-xs text-textMuted">
+              {zone.dayRunsEnabled ? `A day pays at least ${formatMoney(zone.dayMinPay)}` : "No rider days"}
+            </p>
           </div>
         ),
       },
@@ -187,6 +225,28 @@ export function ZonesPage() {
               {zone.busyActive ? `On, +${formatMoney(zone.busyBonus)}` : zone.busyBonus > 0 ? `Off (${formatMoney(zone.busyBonus)})` : "Not set"}
             </span>
           ),
+      },
+      {
+        key: "fast",
+        header: "Pause fast deliveries",
+        className: "min-w-[11rem]",
+        render: (zone) => (
+          <span className="inline-flex items-center gap-2.5">
+            {canEdit && zone.isActive ? (
+              <Toggle
+                checked={zone.fastPaused}
+                disabled={busyIds.has(zone.id)}
+                label={`Pause fast deliveries in ${zone.name}`}
+                onChange={(value) => setPaused(zone, value)}
+              />
+            ) : null}
+            {zone.fastPaused ? (
+              <span className="min-w-0 text-warning-text">Paused{zone.pauseReason ? `: ${zone.pauseReason}` : ""}</span>
+            ) : (
+              <span className="text-textMuted">Not paused</span>
+            )}
+          </span>
+        ),
       },
       {
         key: "riders",
@@ -239,6 +299,14 @@ export function ZonesPage() {
                 ),
             });
           }
+          if (zone.isActive) {
+            items.push({
+              key: "pause",
+              label: zone.fastPaused ? "Start fast deliveries again" : "Pause fast deliveries",
+              icon: zone.fastPaused ? <PlayCircle /> : <PauseCircle />,
+              onSelect: () => setPaused(zone, !zone.fastPaused),
+            });
+          }
           items.push(
             zone.isActive
               ? { key: "off", label: "Switch zone off", icon: <Power />, tone: "danger", onSelect: () => setDeactivating(zone) }
@@ -268,6 +336,13 @@ export function ZonesPage() {
       {!isLoading && !error && !defaultZone ? (
         <InlineAlert tone="warning">
           There is no default zone. A delivery whose pickup is outside every zone gets no rider pay until one is set.
+        </InlineAlert>
+      ) : null}
+
+      {pausedZones.length > 0 ? (
+        <InlineAlert tone="warning">
+          Fast deliveries are paused in {pausedZones.map((zone) => zone.name).join(", ")}. Shoppers there can still
+          choose day delivery. Switch the pause off when it&apos;s over.
         </InlineAlert>
       ) : null}
 
@@ -345,6 +420,22 @@ export function ZonesPage() {
           setFormOpen(false);
           void load(true);
         }}
+      />
+
+      <ReasonDialog
+        open={Boolean(pausing)}
+        title={`Pause fast deliveries in ${pausing?.name ?? "this zone"}?`}
+        description="Shoppers can't choose fast delivery from stores here until you switch it back on. Fast orders already placed still go out."
+        fieldLabel="Why?"
+        placeholder="e.g. Heavy rain"
+        helper="Shoppers read this at checkout, so keep it short."
+        quickReasons={PAUSE_REASONS}
+        maxLength={160}
+        confirmLabel="Pause fast deliveries"
+        isLoading={confirmLoading}
+        error={pauseError}
+        onClose={() => setPausing(null)}
+        onConfirm={(reason) => void confirmPause(reason)}
       />
 
       <ConfirmDialog

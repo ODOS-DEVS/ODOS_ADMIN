@@ -82,6 +82,70 @@ export type DeliveryListItem = {
   pickedUpAt: string | null;
   deliveredAt: string | null;
   isLate: boolean;
+  /** Set when one rider carries it together with other packages. */
+  tripId: string | null;
+  tripKind: TripKind | null;
+};
+
+/** Several stores on one order, or a rider's whole day of orders. */
+export type TripKind = "combined" | "day";
+
+export type TripStatus = "waiting" | "offered" | "active" | "done" | "cancelled";
+
+export type TripPackage = {
+  deliveryId: string;
+  orderNumber: string;
+  shop: string | null;
+  area: string | null;
+  status: string;
+  /** Places in the route, from 0. Packages with the same number share a stop. */
+  pickupStop: number;
+  dropoffStop: number;
+};
+
+export type DeliveryTrip = {
+  id: string;
+  kind: TripKind;
+  status: TripStatus;
+  zone: NamedRef | null;
+  /** For a day that is still being offered, the rider who was asked. */
+  rider: DeliveryRiderRef | null;
+  runDate: string | null;
+  respondBy: string | null;
+  distanceKm: number | null;
+  riderPayAmount: number | null;
+  createdAt: string;
+  packages: TripPackage[];
+};
+
+export type DayBookingStatus = "booked" | "running" | "no_run";
+
+export type DayBooking = {
+  id: string;
+  runDate: string;
+  status: DayBookingStatus;
+  zone: NamedRef | null;
+  rider: DeliveryRiderRef;
+};
+
+export type WaitingDayOrders = { zone: string | null; date: string | null; orders: number };
+
+export type TripBoard = { trips: DeliveryTrip[]; bookings: DayBooking[]; waiting: WaitingDayOrders[] };
+
+/** A rider asking ODOS for help. */
+export type RiderAlert = {
+  id: string;
+  kind: "danger" | "breakdown";
+  isOpen: boolean;
+  rider: DeliveryRiderRef;
+  deliveryId: string | null;
+  note: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  /** The rider ODOS sent to take over, on a breakdown. */
+  rescuer: DeliveryRiderRef | null;
+  createdAt: string;
+  closedAt: string | null;
 };
 
 export type RiderPayBreakdown = {
@@ -90,6 +154,8 @@ export type RiderPayBreakdown = {
   bonus: number | null;
   zone: string | null;
   distanceKm: number | null;
+  /** Set when the pay is this package's share of a whole trip's. */
+  trip: { total: number; packages: number } | null;
 };
 
 export type DeliveryEventEntry = {
@@ -136,6 +202,8 @@ export type DeliveryDetail = DeliveryListItem & {
   pickupLongitude: number | null;
   /** Null when the API withheld it for lack of the customer-details permission. */
   dropoffAddress: string | null;
+  customerName: string | null;
+  customerPhone: string | null;
   dropoffLatitude: number | null;
   dropoffLongitude: number | null;
   riderPayBreakdown: RiderPayBreakdown | null;
@@ -159,6 +227,8 @@ export type RiderListItem = {
   status: RiderStatus;
   isOnline: boolean;
   locationUpdatedAt: string | null;
+  currentLatitude: number | null;
+  currentLongitude: number | null;
   totalDeliveries: number;
   rating: number | null;
   activeDeliveryId: string | null;
@@ -176,8 +246,6 @@ export type RiderStats30d = {
 
 export type RiderDetail = RiderListItem & {
   stats30d: RiderStats30d;
-  currentLatitude: number | null;
-  currentLongitude: number | null;
   suspendedReason: string | null;
   suspendedAt: string | null;
   licenceExpiresAt: string | null;
@@ -252,6 +320,15 @@ export type DeliveryZone = {
   riderMinPay: number;
   busyBonus: number;
   busyActive: boolean;
+  extraShopPay: number;
+  dayRunsEnabled: boolean;
+  dayStartPay: number;
+  dayPerOrder: number;
+  dayMinPay: number;
+  dayMinOrders: number;
+  fastPaused: boolean;
+  /** Shown to shoppers while fast deliveries are paused. */
+  pauseReason: string | null;
   activeRiderCount: number;
   createdAt: string | null;
   updatedAt: string | null;
@@ -272,6 +349,14 @@ export type DeliveryZoneInput = {
   riderMinPay: string;
   busyBonus: string;
   busyActive: boolean;
+  extraShopPay: string;
+  dayRunsEnabled: boolean;
+  dayStartPay: string;
+  dayPerOrder: string;
+  dayMinPay: string;
+  dayMinOrders: number;
+  fastPaused: boolean;
+  pauseReason: string;
 };
 
 export type DeliveryQuote = {

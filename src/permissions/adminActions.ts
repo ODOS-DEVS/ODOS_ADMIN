@@ -85,13 +85,17 @@ export const ADMIN_ACTIONS = {
     anyOf: ["delivery.assign"],
     reason: "Assigning, taking off or cancelling a rider's delivery needs the Assign deliveries permission.",
   },
+  deliveryHandleAlerts: {
+    anyOf: ["delivery.assign"],
+    reason: "Sending another rider or closing an alert needs the Assign deliveries permission. You can still call them.",
+  },
   deliveryManagePersonnel: {
     anyOf: ["delivery.manage_personnel"],
     reason: "Approving rider applications and suspending riders needs the Manage delivery personnel permission.",
   },
   deliveryManageSettings: {
     anyOf: ["delivery.manage_settings"],
-    reason: "Changing zones, rider pay or a store's delivery mode needs the Manage delivery settings permission.",
+    reason: "Changing zones, rider pay, shopper delivery fees or a store's delivery mode needs the Manage delivery settings permission.",
   },
   deliveryViewCustomer: {
     anyOf: ["delivery.view_proof", "orders.view_customer_details"],

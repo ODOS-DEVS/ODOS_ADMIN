@@ -1,5 +1,6 @@
 import { API_BASE_URL, requestJson } from "@/api/client";
 import type {
+  DayBookingStatus,
   DeliveryAction,
   DeliveryDetailStage2,
   DeliveryDetail,
@@ -9,6 +10,7 @@ import type {
   DeliveryOfferEntry,
   DeliveryOverview,
   DeliveryQuote,
+  DeliveryRiderRef,
   DeliveryStatus,
   DeliveryStatusGroup,
   DeliveryZone,
@@ -17,6 +19,7 @@ import type {
   HandoverCodeProof,
   MomoNetwork,
   NamedRef,
+  RiderAlert,
   RiderCandidate,
   RiderApplicationDetail,
   RiderApplicationListItem,
@@ -27,6 +30,9 @@ import type {
   RiderPayout,
   RiderPayoutStatus,
   RiderStatus,
+  TripBoard,
+  TripKind,
+  TripStatus,
   VendorDeliveryMode,
   VendorFleetItem,
 } from "@/types/delivery";
@@ -89,6 +95,8 @@ type BackendDeliveryListItem = {
   picked_up_at?: string | null;
   delivered_at?: string | null;
   is_late?: boolean | null;
+  trip_id?: string | null;
+  trip_kind?: string | null;
 };
 
 type BackendPayBreakdown = {
@@ -97,6 +105,8 @@ type BackendPayBreakdown = {
   bonus?: Money;
   zone?: string | null;
   distance_km?: Money;
+  trip_total?: Money;
+  packages?: number | null;
 } | null;
 
 type BackendDeliveryEvent = {
@@ -187,6 +197,8 @@ type BackendDeliveryDetail = BackendDeliveryListItem & BackendProof & {
   pickup_latitude?: Money;
   pickup_longitude?: Money;
   dropoff_address?: string | null;
+  customer_name?: string | null;
+  customer_phone?: string | null;
   dropoff_latitude?: Money;
   dropoff_longitude?: Money;
   rider_pay_breakdown?: BackendPayBreakdown;
@@ -213,6 +225,8 @@ type BackendRiderListItem = {
   total_deliveries?: number | null;
   rating?: Money;
   active_delivery_id?: string | null;
+  current_latitude?: Money;
+  current_longitude?: Money;
   joined_at?: string | null;
 };
 
@@ -225,8 +239,6 @@ type BackendRiderDetail = BackendRiderListItem & {
     avg_minutes_to_pickup?: number | null;
     earnings?: Money;
   } | null;
-  current_latitude?: Money;
-  current_longitude?: Money;
   suspended_reason?: string | null;
   suspended_at?: string | null;
   licence_expires_at?: string | null;
@@ -291,6 +303,14 @@ type BackendZone = {
   rider_min_pay: Money;
   busy_bonus?: Money;
   busy_active?: boolean | null;
+  extra_shop_pay: Money;
+  day_runs_enabled: boolean;
+  day_start_pay: Money;
+  day_per_order: Money;
+  day_min_pay: Money;
+  day_min_orders: number;
+  fast_paused: boolean;
+  pause_reason: string | null;
   active_rider_count?: number | null;
   created_at?: string | null;
   updated_at?: string | null;
@@ -318,6 +338,22 @@ function num(value: Money): number | null {
 function ref(value: BackendRef): NamedRef | null {
   if (!value || value.id === undefined || value.id === null) return null;
   return { id: String(value.id), name: value.name?.trim() || "Unnamed" };
+}
+
+function riderRef(value: BackendRiderRef): DeliveryRiderRef | null {
+  return value?.courier_id ? requiredRider(value) : null;
+}
+
+function requiredRider(value: NonNullable<BackendRiderRef>): DeliveryRiderRef {
+  return {
+    courierId: value.courier_id,
+    fullName: value.full_name?.trim() || "Unnamed rider",
+    phoneNumber: value.phone_number ?? null,
+  };
+}
+
+function asTripKind(value: string | null | undefined): TripKind {
+  return value === "day" ? "day" : "combined";
 }
 
 function asFleet(value: string | null | undefined): DeliveryFleet {
@@ -388,13 +424,7 @@ function mapDeliveryListItem(item: BackendDeliveryListItem): DeliveryListItem {
     status: item.status as DeliveryStatus,
     fleet: asFleet(item.fleet),
     store: ref(item.store),
-    rider: item.rider?.courier_id
-      ? {
-          courierId: item.rider.courier_id,
-          fullName: item.rider.full_name?.trim() || "Unnamed rider",
-          phoneNumber: item.rider.phone_number ?? null,
-        }
-      : null,
+    rider: riderRef(item.rider),
     zone: ref(item.zone),
     dropoffArea: item.dropoff_area ?? null,
     distanceKm: num(item.distance_km),
@@ -404,17 +434,21 @@ function mapDeliveryListItem(item: BackendDeliveryListItem): DeliveryListItem {
     pickedUpAt: item.picked_up_at ?? null,
     deliveredAt: item.delivered_at ?? null,
     isLate: Boolean(item.is_late),
+    tripId: item.trip_id ?? null,
+    tripKind: item.trip_id ? asTripKind(item.trip_kind) : null,
   };
 }
 
 function mapBreakdown(value: BackendPayBreakdown | undefined): RiderPayBreakdown | null {
   if (!value) return null;
+  const tripTotal = num(value.trip_total);
   return {
     base: num(value.base),
     distance: num(value.distance),
     bonus: num(value.bonus),
     zone: value.zone ?? null,
     distanceKm: num(value.distance_km),
+    trip: tripTotal === null ? null : { total: tripTotal, packages: value.packages ?? 1 },
   };
 }
 
@@ -526,6 +560,8 @@ function mapDeliveryDetail(item: BackendDeliveryDetail): DeliveryDetail {
     pickupLatitude: num(item.pickup_latitude),
     pickupLongitude: num(item.pickup_longitude),
     dropoffAddress: item.dropoff_address ?? null,
+    customerName: item.customer_name ?? null,
+    customerPhone: item.customer_phone ?? null,
     dropoffLatitude: num(item.dropoff_latitude),
     dropoffLongitude: num(item.dropoff_longitude),
     riderPayBreakdown: mapBreakdown(item.rider_pay_breakdown),
@@ -558,6 +594,8 @@ function mapRider(item: BackendRiderListItem): RiderListItem {
     totalDeliveries: item.total_deliveries ?? 0,
     rating: num(item.rating),
     activeDeliveryId: item.active_delivery_id ?? null,
+    currentLatitude: num(item.current_latitude),
+    currentLongitude: num(item.current_longitude),
     joinedAt: item.joined_at ?? null,
   };
 }
@@ -574,8 +612,6 @@ function mapRiderDetail(item: BackendRiderDetail): RiderDetail {
       avgMinutesToPickup: stats.avg_minutes_to_pickup ?? null,
       earnings: num(stats.earnings),
     },
-    currentLatitude: num(item.current_latitude),
-    currentLongitude: num(item.current_longitude),
     suspendedReason: item.suspended_reason ?? null,
     suspendedAt: item.suspended_at ?? null,
     licenceExpiresAt: item.licence_expires_at ?? null,
@@ -658,6 +694,14 @@ function mapZone(item: BackendZone): DeliveryZone {
     riderMinPay: num(item.rider_min_pay) ?? 0,
     busyBonus: num(item.busy_bonus) ?? 0,
     busyActive: Boolean(item.busy_active),
+    extraShopPay: num(item.extra_shop_pay) ?? 0,
+    dayRunsEnabled: item.day_runs_enabled,
+    dayStartPay: num(item.day_start_pay) ?? 0,
+    dayPerOrder: num(item.day_per_order) ?? 0,
+    dayMinPay: num(item.day_min_pay) ?? 0,
+    dayMinOrders: item.day_min_orders,
+    fastPaused: item.fast_paused,
+    pauseReason: item.pause_reason,
     activeRiderCount: item.active_rider_count ?? 0,
     createdAt: item.created_at ?? null,
     updatedAt: item.updated_at ?? null,
@@ -838,6 +882,130 @@ export async function resetDeliveryCode(token: string, deliveryId: string, which
   });
 }
 
+/* ---------- Trips and riders' days ---------- */
+
+type BackendTripBoard = {
+  trips: Array<{
+    id: string;
+    kind: string;
+    status: string;
+    zone: BackendRef;
+    rider: BackendRiderRef;
+    run_date: string | null;
+    respond_by: string | null;
+    distance_km: Money;
+    rider_pay_amount: Money;
+    created_at: string;
+    packages: Array<{
+      delivery_id: string;
+      order_number: string | null;
+      shop: string | null;
+      area: string | null;
+      status: string;
+      pickup_stop: number;
+      dropoff_stop: number;
+    }>;
+  }>;
+  bookings: Array<{
+    id: string;
+    run_date: string;
+    status: string;
+    zone: BackendRef;
+    rider: NonNullable<BackendRiderRef>;
+  }>;
+  waiting: Array<{ zone: string | null; date: string | null; orders: number }>;
+};
+
+/** Every live trip, plus those of the last two days; who booked which day; and paid day orders waiting. */
+export async function getTripBoard(token: string): Promise<TripBoard> {
+  const raw = await requestJson<BackendTripBoard>("/admin/delivery/trips", { token });
+  return {
+    trips: raw.trips.map((trip) => ({
+      id: trip.id,
+      kind: asTripKind(trip.kind),
+      status: trip.status as TripStatus,
+      zone: ref(trip.zone),
+      rider: riderRef(trip.rider),
+      runDate: trip.run_date,
+      respondBy: trip.respond_by,
+      distanceKm: num(trip.distance_km),
+      riderPayAmount: num(trip.rider_pay_amount),
+      createdAt: trip.created_at,
+      packages: trip.packages.map((item) => ({
+        deliveryId: item.delivery_id,
+        orderNumber: item.order_number ?? item.delivery_id.slice(0, 8).toUpperCase(),
+        shop: item.shop,
+        area: item.area,
+        status: item.status,
+        pickupStop: item.pickup_stop,
+        dropoffStop: item.dropoff_stop,
+      })),
+    })),
+    bookings: raw.bookings.map((booking) => ({
+      id: booking.id,
+      runDate: booking.run_date,
+      status: booking.status as DayBookingStatus,
+      zone: ref(booking.zone),
+      rider: requiredRider(booking.rider),
+    })),
+    waiting: raw.waiting,
+  };
+}
+
+/* ---------- Riders in trouble ---------- */
+
+type BackendRiderAlert = {
+  id: string;
+  kind: RiderAlert["kind"];
+  status: string;
+  rider: NonNullable<BackendRiderRef>;
+  delivery_id: string | null;
+  note: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  rescuer: BackendRiderRef;
+  created_at: string;
+  closed_at: string | null;
+};
+
+/** Open alerts, danger first and then the longest waiting, followed by those closed in the last two days. */
+export async function getRiderAlerts(token: string): Promise<RiderAlert[]> {
+  const raw = await requestJson<BackendRiderAlert[]>("/admin/delivery/alerts", { token });
+  const alerts = raw.map((alert) => ({
+    id: alert.id,
+    kind: alert.kind,
+    isOpen: alert.status === "open",
+    rider: requiredRider(alert.rider),
+    deliveryId: alert.delivery_id,
+    note: alert.note,
+    latitude: alert.latitude,
+    longitude: alert.longitude,
+    rescuer: riderRef(alert.rescuer),
+    createdAt: alert.created_at,
+    closedAt: alert.closed_at,
+  }));
+  const open = alerts.filter((alert) => alert.isOpen);
+  open.sort(
+    (a, b) =>
+      Number(b.kind === "danger") - Number(a.kind === "danger") ||
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+  );
+  return [...open, ...alerts.filter((alert) => !alert.isOpen)];
+}
+
+/** Sends another rider to take over the packages of one who broke down. */
+export async function sendRescue(token: string, alertId: string, courierId: string) {
+  await requestJson<unknown>(`/admin/delivery/alerts/${encodeURIComponent(alertId)}/rescue`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({ courier_id: courierId }),
+  });
+}
+
+export async function closeRiderAlert(token: string, alertId: string) {
+  await requestJson<unknown>(`/admin/delivery/alerts/${encodeURIComponent(alertId)}/close`, { method: "POST", token });
+}
+
 /* ---------- Riders ---------- */
 
 export type RiderListFilters = {
@@ -999,10 +1167,21 @@ function zoneBody(input: Partial<DeliveryZoneInput>) {
   if (input.riderMinPay !== undefined) body.rider_min_pay = input.riderMinPay;
   if (input.busyBonus !== undefined) body.busy_bonus = input.busyBonus;
   if (input.busyActive !== undefined) body.busy_active = input.busyActive;
+  if (input.extraShopPay !== undefined) body.extra_shop_pay = input.extraShopPay;
+  if (input.dayRunsEnabled !== undefined) body.day_runs_enabled = input.dayRunsEnabled;
+  if (input.dayStartPay !== undefined) body.day_start_pay = input.dayStartPay;
+  if (input.dayPerOrder !== undefined) body.day_per_order = input.dayPerOrder;
+  if (input.dayMinPay !== undefined) body.day_min_pay = input.dayMinPay;
+  if (input.dayMinOrders !== undefined) body.day_min_orders = input.dayMinOrders;
+  if (input.fastPaused !== undefined) body.fast_paused = input.fastPaused;
+  if (input.pauseReason !== undefined) body.pause_reason = input.pauseReason.trim();
   return body;
 }
 
-export async function createDeliveryZone(token: string, input: DeliveryZoneInput): Promise<DeliveryZone> {
+/** A new zone never starts paused, so the form doesn't ask. */
+export type NewDeliveryZone = Omit<DeliveryZoneInput, "fastPaused" | "pauseReason">;
+
+export async function createDeliveryZone(token: string, input: NewDeliveryZone): Promise<DeliveryZone> {
   const raw = await requestJson<BackendZone>("/admin/delivery/zones", {
     method: "POST",
     token,

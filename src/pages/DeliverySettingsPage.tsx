@@ -9,14 +9,29 @@ import {
   type DeliverySettingsDraft,
 } from "@/api/deliverySettingsApi";
 import { AdminPageSkeleton } from "@/components/admin/AdminShell";
+import { DistanceBandsEditor, checkBands, parseAmount } from "@/components/delivery/DistanceBandsEditor";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { FormField } from "@/components/ui/FormField";
+import { InlineAlert } from "@/components/ui/InlineAlert";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { Toggle, ToggleRow } from "@/components/ui/Toggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { useToast } from "@/hooks/useToast";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { formatMoney } from "@/utils/money";
+
+const MOST_EXTRA_FEE = 100;
+/** The hours the API accepts for closing day orders. */
+const CUTOFF_HOURS = Array.from({ length: 11 }, (_, index) => index + 6);
+const EXAMPLE_KM = 5;
+
+function hourLabel(hour: number) {
+  if (hour === 12) return "12 noon";
+  return hour < 12 ? `${hour} am` : `${hour - 12} pm`;
+}
 
 function MethodFields({
   title,
@@ -89,6 +104,8 @@ function MethodFields({
 export function DeliverySettingsPage() {
   const { token } = useAdminAuth();
   const { showToast } = useToast();
+  const { allows, deniedReason } = useAdminPermissions();
+  const canEdit = allows("deliveryManageSettings");
   const [settings, setSettings] = useState<DeliverySettings | null>(null);
   const [draft, setDraft] = useState<DeliverySettingsDraft | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -140,8 +157,21 @@ export function DeliverySettingsPage() {
     setDraft((current) => (current ? { ...current, [key]: value } : current));
   }
 
+  const bandErrors = useMemo(() => checkBands(draft?.distanceBands ?? []), [draft?.distanceBands]);
+  const extraFee = parseAmount(draft?.extraShopFee ?? "");
+  const extraFeeOk = extraFee !== null && extraFee <= MOST_EXTRA_FEE;
+  const hasErrors = bandErrors.some(Boolean) || !extraFeeOk;
+
   async function handleSave() {
     if (!token || !draft) {
+      return;
+    }
+    if (hasErrors) {
+      showToast({
+        title: "Some prices need fixing first",
+        description: "Look for the notes in red under Prices by distance.",
+        tone: "error",
+      });
       return;
     }
 
@@ -152,7 +182,7 @@ export function DeliverySettingsPage() {
       setDraft(buildDeliverySettingsDraft(updated));
       showToast({
         title: "Delivery settings saved",
-        description: "Checkout quotes and order validation now use these fees and rules.",
+        description: "New orders use these prices from now on.",
         tone: "success",
       });
     } catch (saveError) {
@@ -174,50 +204,102 @@ export function DeliverySettingsPage() {
     return <ErrorState description={error ?? "Delivery settings could not be loaded."} />;
   }
 
+  const exampleBand = hasErrors ? null : draft.distanceBands.find((band) => Number(band.upToKm) >= EXAMPLE_KM);
+  const lastBand = draft.distanceBands[draft.distanceBands.length - 1];
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Operations"
         title="Shopper delivery fees"
-        description="Control shipping fees, free-delivery thresholds, same-day regions, and the labels shoppers see at checkout."
+        description="What shoppers pay for delivery, who gets it free, and what the choices at checkout are called."
+        actions={
+          <Button
+            onClick={() => void handleSave()}
+            isLoading={isSaving}
+            disabled={!hasChanges || !canEdit}
+            leftIcon={<Save className="size-4" />}
+          >
+            Save changes
+          </Button>
+        }
       />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-6">
+      {canEdit ? null : <InlineAlert>{deniedReason("deliveryManageSettings")} You can still look.</InlineAlert>}
+
+      <fieldset disabled={!canEdit} className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="min-w-0 space-y-6">
           <SectionCard
-            title="Pricing & free shipping"
-            description="Standard delivery becomes free when the cart subtotal meets the threshold below."
-            action={
-              <Button
-                onClick={() => void handleSave()}
-                isLoading={isSaving}
-                disabled={!hasChanges}
-                leftIcon={<Save className="size-4" />}
-              >
-                Save changes
-              </Button>
-            }
+            title="Prices by distance"
+            description="How far the store is from the shopper sets the price. The farthest store counts when one rider collects from several."
           >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-textStrong">Free shipping threshold</label>
-                <input
-                  className="app-input"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={draft.freeShippingThreshold}
-                  onChange={(event) => updateDraft("freeShippingThreshold", Number(event.target.value))}
-                />
-                <p className="mt-2 text-sm text-textMuted">
-                  Orders at or above {formatCurrency(draft.freeShippingThreshold)} get free standard delivery.
-                </p>
+            <div className="space-y-5">
+              <ToggleRow
+                label="Use prices by distance"
+                description={
+                  draft.distancePricing
+                    ? "The shopping app charges the prices below."
+                    : "Switched off. Every order uses the older flat fees further down."
+                }
+                checked={draft.distancePricing}
+                onChange={(value) => updateDraft("distancePricing", value)}
+              />
+              <DistanceBandsEditor
+                bands={draft.distanceBands}
+                errors={bandErrors}
+                onChange={(value) => updateDraft("distanceBands", value)}
+              />
+              <p className="text-[13px] text-textMuted">
+                Past {lastBand.upToKm || "the last"} km, the store sends the order by rider, bus or parcel at the older
+                standard fee.
+              </p>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <FormField
+                  label="Each extra store (GH₵)"
+                  htmlFor="extra-shop-fee"
+                  helper="Added for every store after the first on the same trip."
+                  error={extraFeeOk ? undefined : `Enter an amount from 0 to ${MOST_EXTRA_FEE}, like 6 or 6.50.`}
+                >
+                  <input
+                    id="extra-shop-fee"
+                    className="app-input"
+                    inputMode="decimal"
+                    value={draft.extraShopFee}
+                    aria-invalid={extraFeeOk ? undefined : true}
+                    onChange={(event) => updateDraft("extraShopFee", event.target.value)}
+                  />
+                </FormField>
+                <FormField
+                  label="Day orders close at"
+                  htmlFor="day-cutoff"
+                  helper={`Ordered before ${hourLabel(draft.dayCutoffHour)}, it can go out the same day. Later orders go the next riding day.`}
+                >
+                  <select
+                    id="day-cutoff"
+                    className="app-select"
+                    value={draft.dayCutoffHour}
+                    onChange={(event) => updateDraft("dayCutoffHour", Number(event.target.value))}
+                  >
+                    {CUTOFF_HOURS.map((hour) => (
+                      <option key={hour} value={hour}>
+                        {hourLabel(hour)}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
               </div>
             </div>
           </SectionCard>
 
-          <SectionCard title="Delivery methods" description="Enable methods and tune how each one appears in the app.">
+          <SectionCard
+            title="Older flat fees"
+            description="Used by the older shopping app, and for orders too far away for the distances above."
+          >
             <div className="space-y-4">
+              <p className="text-[13.5px] text-textMuted">
+                Far-away orders use only the standard fee and its name. Switching same-day off also takes Fast delivery
+                away from the newer app.
+              </p>
               <MethodFields
                 title="Standard delivery"
                 titleValue={draft.economyTitle}
@@ -258,8 +340,47 @@ export function DeliverySettingsPage() {
           </SectionCard>
         </div>
 
-        <div className="space-y-6">
-          <SectionCard title="Same-day rules" description="Same-day is only offered when the address and order time qualify.">
+        <div className="min-w-0 space-y-6">
+          <SectionCard title="Free delivery" description="Stores can also give free delivery themselves, and then pay for it.">
+            <div className="space-y-4">
+              <ToggleRow
+                label="ODOS gives free delivery"
+                description={
+                  draft.odosFreeDelivery
+                    ? `ODOS pays for delivery on orders of ${formatCurrency(draft.freeShippingThreshold)} or more. Nothing is taken from the stores.`
+                    : "Switched off. Shoppers pay for delivery unless a store gives it free, and that store pays for it out of its payout."
+                }
+                checked={draft.odosFreeDelivery}
+                onChange={(value) => updateDraft("odosFreeDelivery", value)}
+              />
+              <FormField
+                label="Free from (GH₵)"
+                htmlFor="free-from"
+                helper="The older shopping app always gives free standard delivery from this amount, even with the switch off."
+              >
+                <input
+                  id="free-from"
+                  className="app-input"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={draft.freeShippingThreshold}
+                  onChange={(event) => updateDraft("freeShippingThreshold", Number(event.target.value))}
+                />
+              </FormField>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Collecting">
+            <ToggleRow
+              label="Shoppers can collect it themselves"
+              description="Free. Offered when everything comes from one store that has an address."
+              checked={draft.collectEnabled}
+              onChange={(value) => updateDraft("collectEnabled", value)}
+            />
+          </SectionCard>
+
+          <SectionCard title="Same-day rules in the older app" description="The older shopping app offers same-day only when the address and order time qualify.">
             <div className="space-y-4">
               <div>
                 <label className="mb-2 block text-sm font-medium text-textStrong">Order cutoff hour (24h, Accra time)</label>
@@ -287,12 +408,6 @@ export function DeliverySettingsPage() {
                   One region per line or comma-separated. Matching is case-insensitive and checks if the shopper&apos;s region contains these values.
                 </p>
               </div>
-              <ToggleRow
-                label="Same-day delivery enabled"
-                description="When off, same-day is hidden from checkout entirely."
-                checked={draft.sameDayEnabled}
-                onChange={(value) => updateDraft("sameDayEnabled", value)}
-              />
             </div>
           </SectionCard>
 
@@ -301,6 +416,19 @@ export function DeliverySettingsPage() {
               <p className="text-textMuted">
                 Last updated {formatDateTime(settings.updatedAt)}
               </p>
+              {draft.distancePricing ? (
+                <div className="rounded-card border border-line px-4 py-3">
+                  <p className="font-medium text-textStrong">A store {EXAMPLE_KM} km away</p>
+                  <p className="mt-1 text-textMuted">
+                    {exampleBand
+                      ? `Day delivery ${formatMoney(Number(exampleBand.day))}, fast ${formatMoney(Number(exampleBand.fast))}. With a second store on the trip, ${formatMoney(Number(draft.extraShopFee))} more.`
+                      : hasErrors
+                        ? "Fix the prices to see an example."
+                        : `Too far for these distances: ${formatMoney(draft.economyFee)}, sent by the store.`}
+                  </p>
+                </div>
+              ) : null}
+              <p className="text-textMuted">In the older app</p>
               <div className="rounded-card border border-line px-4 py-3">
                 <p className="font-medium text-textStrong">Standard</p>
                 <p className="mt-1 text-textMuted">
@@ -322,7 +450,7 @@ export function DeliverySettingsPage() {
             </div>
           </SectionCard>
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }
