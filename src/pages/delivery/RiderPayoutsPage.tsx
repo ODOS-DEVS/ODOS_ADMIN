@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { getRiderPayoutsPage } from "@/api/deliveryAdminApi";
 import { RiderPayoutDialogs, type RiderPayoutTarget } from "@/components/delivery/RiderPayoutDialogs";
+import { PayoutSenderNote } from "@/components/payouts/PayoutSenderNote";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import type { DirectoryColumn } from "@/components/directory/DirectoryTable";
 import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
@@ -13,6 +14,7 @@ import { InlineAlert } from "@/components/ui/InlineAlert";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
 import { usePaginatedAdminList } from "@/hooks/usePaginatedAdminList";
+import { usePayoutSender } from "@/hooks/usePayoutSender";
 import { useDeliveryOutlet } from "@/pages/delivery/DeliveryLayout";
 import type { RiderPayout, RiderPayoutStatus } from "@/types/delivery";
 import type { AdminListParams } from "@/types/pagination";
@@ -63,6 +65,7 @@ export function RiderPayoutsPage() {
   const canPay = can("payouts.process");
   const { pendingPayouts, refreshPendingPayouts } = useDeliveryOutlet();
   const [status, setStatus] = useState<RiderPayoutStatus>("pending");
+  const { sender, setSender } = usePayoutSender();
   const [total, setTotal] = useState<number | null>(null);
   const [target, setTarget] = useState<RiderPayoutTarget | null>(null);
 
@@ -147,6 +150,7 @@ export function RiderPayoutsPage() {
               <p className="mt-0.5 text-xs text-textMuted [overflow-wrap:anywhere]">
                 {row.paidReference ? `Ref ${row.paidReference}` : "No reference recorded"}
                 {row.paidAt ? `, ${formatDate(row.paidAt)}` : ""}
+                {row.paidFromEnding ? `, from the number ending ${row.paidFromEnding}` : ""}
               </p>
             ) : null}
             {row.reviewedByName && row.status !== "pending" ? (
@@ -181,7 +185,7 @@ export function RiderPayoutsPage() {
               </div>
             );
           }
-          if (row.status === "approved" && canPay) {
+          if (row.status === "approved" && row.youPay) {
             return (
               <div className="flex justify-end">
                 <Button
@@ -194,11 +198,18 @@ export function RiderPayoutsPage() {
               </div>
             );
           }
+          if (row.status === "approved" && sender?.payer_id && !sender.is_you) {
+            return (
+              <span className="block text-right text-[13px] text-textMuted">
+                Waiting for {sender.payer_name?.split(" ")[0]}
+              </span>
+            );
+          }
           return <span className="block text-right text-textMuted">—</span>;
         },
       },
     ],
-    [canApprove, canPay],
+    [canApprove, sender],
   );
 
   const tabs = STATUS_TABS.map((tab) => ({
@@ -218,14 +229,11 @@ export function RiderPayoutsPage() {
 
   return (
     <>
-      <div className="mb-4 rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px]">
-        <p className="font-medium text-ink">How rider payouts work</p>
-        <p className="mt-1.5 text-textMuted">
-          Riders earn into their ODOS wallet when a delivery is completed with the customer&apos;s code. They cash out to
-          mobile money from the Rider app. Approve first, send the money yourself, then{" "}
-          <span className="font-medium text-textStrong">Mark as paid</span> with the MoMo transaction ID. ODOS doesn&apos;t
-          send the money for you.
-        </p>
+      <div className="mb-4">
+        <PayoutSenderNote sender={sender} onChange={(saved) => { setSender(saved); void list.refresh(); }}>
+          Riders cash out what they earned from the Rider app. Approve a request first. Then send the money by mobile
+          money, and mark it as paid with the transaction ID.
+        </PayoutSenderNote>
       </div>
 
       {missing ? <InlineAlert className="mb-4">{missing}</InlineAlert> : null}

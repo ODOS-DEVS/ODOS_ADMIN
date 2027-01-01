@@ -6,6 +6,8 @@ import {
   getVendorWithdrawalRequestsPage,
   updateVendorWithdrawalRequest,
 } from "@/api/payoutsApi";
+import { PayoutSenderNote } from "@/components/payouts/PayoutSenderNote";
+import { PayShopDialog } from "@/components/payouts/PayShopDialog";
 import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
@@ -16,8 +18,10 @@ import { labelForStatus, toneForStatus } from "@/components/directory/statusTone
 import { SearchInput } from "@/components/ui/SearchInput";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
+import { usePayoutSender } from "@/hooks/usePayoutSender";
 import { useToast } from "@/hooks/useToast";
 import type { AdminVendorWithdrawalRequest, VendorWithdrawalStatus } from "@/types";
+import { formatPhone } from "@/utils/deliveryLabels";
 import { formatMoney } from "@/utils/money";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 
@@ -47,7 +51,6 @@ function nextStatusOptions(
   if (request.status === "approved") {
     return [
       { label: "Approved", value: "approved" },
-      { label: "Start Paystack payout", value: "paid" },
       { label: "Rejected", value: "rejected" },
     ];
   }
@@ -86,6 +89,8 @@ export function FullPayoutsPage() {
   const [draftAdminNote, setDraftAdminNote] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [quickActionId, setQuickActionId] = useState<string | null>(null);
+  const [paying, setPaying] = useState<AdminVendorWithdrawalRequest | null>(null);
+  const { sender, setSender } = usePayoutSender();
 
   useEffect(() => {
     const requestedStatus = searchParams.get("status");
@@ -196,7 +201,6 @@ export function FullPayoutsPage() {
   async function handleQuickUpdate(
     request: AdminVendorWithdrawalRequest,
     status: VendorWithdrawalStatus,
-    options?: { confirmManualPayout?: boolean },
   ) {
     if (!token) {
       return;
@@ -207,7 +211,6 @@ export function FullPayoutsPage() {
       const updated = await updateVendorWithdrawalRequest(token, request.id, {
         status,
         adminNote: request.adminNote ?? null,
-        confirmManualPayout: options?.confirmManualPayout,
       });
       replaceItem(updated);
       if (selectedRequest?.id === request.id) {
@@ -278,9 +281,14 @@ export function FullPayoutsPage() {
       {
         key: "status",
         header: "Status",
-        className: "w-[8.5rem]",
+        className: "min-w-[10.5rem]",
         render: (request) => (
-          <StatePill label={labelForStatus(request.status)} tone={toneForStatus(request.status)} />
+          <div className="min-w-0">
+            <StatePill label={labelForStatus(request.status)} tone={toneForStatus(request.status)} />
+            {request.payoutReference ? (
+              <p className="mt-0.5 text-xs text-textMuted [overflow-wrap:anywhere]">Ref {request.payoutReference}</p>
+            ) : null}
+          </div>
         ),
       },
       {
@@ -311,24 +319,23 @@ export function FullPayoutsPage() {
             ) : null}
             {request.status === "approved" ? (
               <>
-                <Button
-                  variant="primary"
-                  className="h-8 px-3 text-[13px]"
-                  isLoading={quickActionId === request.id}
-                  onClick={() => void handleQuickUpdate(request, "paid")}
-                >
-                  Send via Paystack
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="h-8 px-3 text-[13px]"
-                  isLoading={quickActionId === request.id}
-                  onClick={() =>
-                    void handleQuickUpdate(request, "paid", { confirmManualPayout: true })
-                  }
-                >
-                  Confirm manual
-                </Button>
+                {request.youPay ? (
+                  <Button className="h-8 px-3 text-[13px]" onClick={() => setPaying(request)}>
+                    Pay this shop
+                  </Button>
+                ) : sender?.payer_id ? (
+                  <span className="text-[13px] text-textMuted">Waiting for {sender.payer_name?.split(" ")[0]}</span>
+                ) : null}
+                {sender?.automatic_ready && request.youPay ? (
+                  <Button
+                    variant="secondary"
+                    className="h-8 px-3 text-[13px]"
+                    isLoading={quickActionId === request.id}
+                    onClick={() => void handleQuickUpdate(request, "paid")}
+                  >
+                    Send via Paystack
+                  </Button>
+                ) : null}
               </>
             ) : null}
             <Button
@@ -344,7 +351,7 @@ export function FullPayoutsPage() {
         ),
       },
     ],
-    [quickActionId],
+    [quickActionId, sender],
   );
 
   return (
@@ -362,17 +369,10 @@ export function FullPayoutsPage() {
         { label: "Paid out", value: formatCurrency(summary.paidTotal), icon: Wallet, tone: "success", caption: "Settled to vendors" },
       ]}
       notice={
-        <div className="rounded-control border border-line bg-surfaceMuted px-3.5 py-2.5 text-[13.5px]">
-          <p className="font-medium text-ink">How vendor payouts work</p>
-          <p className="mt-1.5 text-textMuted">
-            Approve first, then pay the vendor. Use{" "}
-            <span className="font-medium text-textStrong">Send via Paystack</span> only if your
-            Paystack business is Registered and transfers are enabled. If Paystack shows a
-            Starter-business error, send the money yourself by mobile money or bank transfer, then
-            click <span className="font-medium text-textStrong">Confirm manual</span> so ODOS
-            deducts the vendor wallet and records the payout.
-          </p>
-        </div>
+        <PayoutSenderNote sender={sender} onChange={(saved) => { setSender(saved); void refresh(); }}>
+          Approve a request first. Then send the money by mobile money or bank transfer, and mark it as paid with the
+          transaction ID. That takes it out of the shop&apos;s wallet and tells the shop.
+        </PayoutSenderNote>
       }
       search={
         <SearchInput
@@ -454,25 +454,28 @@ export function FullPayoutsPage() {
               </DetailFields>
             </DetailSection>
 
-            <DetailSection title="Bank details">
+            <DetailSection title="Where to pay">
               <DetailFields columns={2}>
               <DetailField label="Account name" value={selectedRequest.payoutAccountName} />
               <DetailField
                 label="Account number"
-                value={selectedRequest.payoutAccountNumberMasked}
+                value={formatPhone(selectedRequest.payoutAccountNumber ?? selectedRequest.payoutAccountNumberMasked)}
               />
               <DetailField
                 label="Provider"
                 value={selectedRequest.payoutProvider ?? "Not specified"}
               />
               <DetailField
-                label="Transfer reference"
-                value={selectedRequest.paystackTransferReference ?? "Not started yet"}
+                label="Transaction ID"
+                value={selectedRequest.payoutReference ?? selectedRequest.paystackTransferReference ?? "Not paid yet"}
               />
               <DetailField
                 label="Reviewed by"
                 value={selectedRequest.reviewedByName ?? "Not reviewed yet"}
               />
+              {selectedRequest.paidFromEnding ? (
+                <DetailField label="Paid from" value={`Number ending ${selectedRequest.paidFromEnding}`} />
+              ) : null}
               </DetailFields>
             </DetailSection>
 
@@ -546,6 +549,15 @@ export function FullPayoutsPage() {
           </DetailStack>
         ) : null}
       </Modal>
+      <PayShopDialog
+        request={paying}
+        sender={sender}
+        onClose={() => setPaying(null)}
+        onPaid={(updated) => {
+          replaceItem(updated);
+          if (selectedRequest?.id === updated.id) setSelectedRequest(updated);
+        }}
+      />
     </DirectoryPage>
   );
 }

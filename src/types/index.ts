@@ -658,6 +658,14 @@ export type AdminVendorWithdrawalRequest = {
   payoutMethodType: string;
   payoutAccountName: string;
   payoutAccountNumberMasked: string;
+  /** The whole number, only for administrators who send the money. */
+  payoutAccountNumber: string | null;
+  /** Transaction ID of a payment made by hand. */
+  payoutReference: string | null;
+  /** Last digits of the number it was sent from. */
+  paidFromEnding: string | null;
+  /** Whether you are the one who pays this. */
+  youPay: boolean;
   payoutProvider?: string | null;
   paystackTransferReference?: string | null;
   paystackTransferCode?: string | null;
