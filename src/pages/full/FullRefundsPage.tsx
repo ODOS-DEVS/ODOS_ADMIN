@@ -24,6 +24,7 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useInfiniteAdminList } from "@/hooks/useInfiniteAdminList";
 import { useToast } from "@/hooks/useToast";
 import { formatDate } from "@/utils/format";
+import { loadedCaption } from "@/utils/paginationUi";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -101,6 +102,8 @@ export function FullRefundsPage() {
   const refunds = useInfiniteAdminList({
     loadPage: loadRefunds,
     getId: (row: AdminRefund) => row.id,
+    // Ask the server again when the filter changes; without this the old rows stayed.
+    resetKey: statusFilter,
   });
 
   const cancellations = useInfiniteAdminList({
@@ -118,6 +121,10 @@ export function FullRefundsPage() {
       paid: rows.filter((r) => r.status === "successful").length,
     };
   }, [refunds.items]);
+
+  // The server gives no totals, so the tiles count the rows shown and say so.
+  const isWholeList = statusFilter === "all" && !refunds.hasMore;
+  const shownCaption = (whenComplete: string) => (isWholeList ? whenComplete : "In the refunds shown below");
 
   const closeDialogs = () => {
     setPaying(null);
@@ -169,7 +176,7 @@ export function FullRefundsPage() {
           value={totals.open.toLocaleString()}
           icon={HandCoins}
           tone={totals.open > 0 ? "warning" : "default"}
-          caption={`${money(totals.openValue)} owed`}
+          caption={`${money(totals.openValue)} owed${isWholeList ? "" : ", in the refunds shown below"}`}
           animationDelay={40}
         />
         <MetricStat
@@ -177,7 +184,7 @@ export function FullRefundsPage() {
           value={totals.paid.toLocaleString()}
           icon={BanknoteArrowDown}
           tone="success"
-          caption="Confirmed with a reference"
+          caption={shownCaption("Money sent back")}
           animationDelay={80}
         />
         <MetricStat
@@ -185,7 +192,7 @@ export function FullRefundsPage() {
           value={totals.failed.toLocaleString()}
           icon={CircleAlert}
           tone={totals.failed > 0 ? "danger" : "default"}
-          caption={totals.failed > 0 ? "Need another attempt" : "None"}
+          caption={shownCaption(totals.failed > 0 ? "Need another attempt" : "None")}
           animationDelay={120}
         />
         <MetricStat
@@ -193,7 +200,7 @@ export function FullRefundsPage() {
           value={cancellations.items.length.toLocaleString()}
           icon={Clock}
           tone={cancellations.items.length > 0 ? "warning" : "default"}
-          caption="Awaiting a decision"
+          caption={loadedCaption(cancellations.hasMore, "Waiting for a decision")}
           animationDelay={160}
         />
       </div>

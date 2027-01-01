@@ -54,6 +54,12 @@ export function FullNegotiationsPage() {
   const { showToast } = useToast();
 
   const [query, setQuery] = useState("");
+  /** What was typed, once typing stops, so each letter isn't its own request. */
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(query.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [stats, setStats] = useState<NegotiationStats | null>(null);
   const [detail, setDetail] = useState<AdminNegotiationDetail | null>(null);
@@ -71,16 +77,18 @@ export function FullNegotiationsPage() {
     (tokenValue: string, params: Parameters<typeof getNegotiationsPage>[1] = {}) =>
       getNegotiationsPage(tokenValue, {
         ...params,
-        ...(query.trim() ? { search: query.trim() } : {}),
+        ...(search ? { search } : {}),
         ...(statusFilter !== "all" ? { status: statusFilter } : {}),
       }),
-    [query, statusFilter],
+    [search, statusFilter],
   );
 
   const { items, isLoading, page, pageSize, isLoadingPage, hasMore, error, goToPage, refresh } =
     useInfiniteAdminList({
       loadPage,
       getId: (row: AdminNegotiation) => row.id,
+      // Ask the server again when the search or status changes; without this the old rows stayed.
+      resetKey: `${statusFilter}|${search}`,
     });
 
   useEffect(() => {
