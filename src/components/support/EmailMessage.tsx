@@ -6,7 +6,7 @@ import { formatWait } from "@/components/support/inbox";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { formatDateTime } from "@/utils/format";
 
-const textClass = "whitespace-pre-wrap text-[14px] leading-[22px] text-ink [overflow-wrap:anywhere]";
+const textClass = "whitespace-pre-wrap text-[13.5px] leading-5 text-ink [overflow-wrap:anywhere]";
 
 export function EmailMessage({
   message,
@@ -24,9 +24,9 @@ export function EmailMessage({
   const wasNotSent = message.delivery === "failed" || message.delivery === "unconfirmed";
 
   return (
-    <article className={`rounded-card border px-4 py-3.5 ${message.fromUs ? "border-line bg-navHover" : "border-line bg-surface"}`}>
+    <article className={`rounded-card border px-3.5 py-2.5 ${message.fromUs ? "border-line bg-navHover" : "border-line bg-surface"}`}>
       <header className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <p className="min-w-0 text-[13.5px] [overflow-wrap:anywhere]">
+        <p className="min-w-0 text-[13px] [overflow-wrap:anywhere]">
           <span className="font-semibold text-ink">
             {message.fromUs ? (message.authorName ?? "ODOS Support, sent from Gmail") : message.fromName}
           </span>
@@ -50,7 +50,7 @@ export function EmailMessage({
         </InlineAlert>
       ) : null}
 
-      <p className={`mt-2.5 ${textClass}`}>
+      <p className={`mt-1.5 ${textClass}`}>
         {message.body || (onlyQuoted ? message.quoted : message.attachments.length ? "" : "This email has no text.")}
       </p>
       <EmailAttachments files={message.attachments} />

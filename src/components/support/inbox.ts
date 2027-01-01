@@ -24,19 +24,21 @@ export type InboxItem = {
 };
 
 export type InboxFilter = SupportChatStatus | "all" | "set_aside";
-export type InboxChannel = "all" | "chat" | "email";
+/** Everybody's, the ones given to me, or one kind. */
+export type InboxChannel = "all" | "mine" | "chat" | "email";
 
-export const INBOX_FILTERS: Array<{ value: InboxFilter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "waiting_on_admin", label: "Waiting on us" },
-  { value: "waiting_on_customer", label: "Waiting on them" },
+/** The queue first: what still needs an answer. */
+export const INBOX_FILTERS: Array<{ value: InboxFilter; label: string; showsCount?: boolean }> = [
+  { value: "waiting_on_admin", label: "To answer", showsCount: true },
+  { value: "waiting_on_customer", label: "Answered", showsCount: true },
   { value: "resolved", label: "Resolved" },
-  { value: "set_aside", label: "Set aside" },
+  { value: "set_aside", label: "Spam" },
+  { value: "all", label: "All" },
 ];
 
 export const STATUS_LABEL: Record<SupportChatStatus, string> = {
-  waiting_on_admin: "Waiting on us",
-  waiting_on_customer: "Waiting on them",
+  waiting_on_admin: "To answer",
+  waiting_on_customer: "Answered",
   resolved: "Resolved",
 };
 
@@ -104,6 +106,10 @@ export function inFilter(item: InboxItem, filter: InboxFilter) {
 
 export const newestFirst = (left: InboxItem, right: InboxItem) =>
   new Date(right.at).getTime() - new Date(left.at).getTime();
+
+/** Whoever has waited longest is answered first. */
+export const longestWaitFirst = (left: InboxItem, right: InboxItem) =>
+  new Date(left.waitingSince ?? left.at).getTime() - new Date(right.waitingSince ?? right.at).getTime();
 
 /** "4 min", "3 h 20 min", "2 days": how long somebody waited. */
 export function formatWait(seconds: number) {

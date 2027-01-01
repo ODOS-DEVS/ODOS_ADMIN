@@ -33,12 +33,12 @@ export function SupportChatsPage() {
     <BriefSectionPage
       config={ADMIN_BRIEF_SECTIONS.supportChats}
       load={loadSupport}
-      getMeta={(support) => `${support.waiting} waiting on us`}
+      getMeta={(support) => `${support.waiting} to answer`}
     >
       {(support) => (
         <>
           <div className="kpi-strip">
-            <StatCard label="Waiting on us" value={String(support.waiting)} icon={Clock} />
+            <StatCard label="To answer" value={String(support.waiting)} icon={Clock} />
             <StatCard label="Longest wait" value={support.longestWait} icon={Inbox} />
             <StatCard label="Open chats" value={String(support.openChats)} icon={MessageSquareMore} />
             <StatCard label="Open emails" value={String(support.openEmails)} icon={Mail} />

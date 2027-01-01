@@ -23,7 +23,7 @@ export function DashboardLayout() {
       </a>
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       {/* Offset must track the sidebar width in Sidebar.tsx. */}
-      <div className="lg:pl-[15rem]">
+      <div className="shell-column lg:pl-[15rem]">
         <Topbar onMenu={() => setIsSidebarOpen(true)} />
         <UrgentBanner />
         <main
