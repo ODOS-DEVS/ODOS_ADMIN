@@ -1,0 +1,57 @@
+# How the admin is served in production. Railpack (Coolify) uses this file instead
+# of its own. Checked after every build by scripts/check-csp.mjs.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges 100.0.0.0/8
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+
+	handle /health {
+		respond 200
+	}
+
+	root * /app/dist
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-lJuTp6HBoIw3aMIjzn3jL9t/Nvm2lfuK0G+sHd+LihE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self' blob: https://api.cloudinary.com https://appbe.odos.market wss://appbe.odos.market https://appbe-staging.odos.market wss://appbe-staging.odos.market; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+
+	encode gzip zstd
+
+	# Built files carry a hash in their name, so a copy never goes out of date. One that
+	# is gone must be a 404: answering with the page would be kept as if it were the file.
+	handle /assets/* {
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# The page itself is always asked for again, so a release shows at once.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server {
+			hide .git .env*
+		}
+	}
+}
