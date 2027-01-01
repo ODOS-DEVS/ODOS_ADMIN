@@ -12,7 +12,6 @@ import type {
   Product,
   PromoBanner,
   Store,
-  SupportChatThread,
   Vendor,
   VendorApplication,
   VoucherCampaign,
@@ -140,15 +139,6 @@ export function buildFlashEventSnapshot(events: FlashSaleEvent[]) {
     total: events.length,
     active: events.filter((e) => e.status === "active").length,
     products: events.reduce((sum, e) => sum + e.productIds.length, 0),
-  };
-}
-
-export function buildSupportSnapshot(threads: SupportChatThread[]) {
-  return {
-    total: threads.length,
-    open: threads.filter((t) => t.supportStatus !== "resolved").length,
-    waitingAdmin: threads.filter((t) => t.supportStatus === "waiting_on_admin").length,
-    unread: threads.reduce((sum, t) => sum + t.unreadCount, 0),
   };
 }
 

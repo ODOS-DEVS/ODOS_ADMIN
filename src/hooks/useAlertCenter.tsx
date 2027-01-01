@@ -15,6 +15,7 @@ import { getOrdersPage, getReturnRequestsPage } from "@/api/ordersApi";
 import { getVendorWithdrawalRequestsPage } from "@/api/payoutsApi";
 import { getProductsPage } from "@/api/productsApi";
 import { getSupportChatThreads } from "@/api/chatApi";
+import { getSupportEmails } from "@/api/supportEmailApi";
 import { getVendorApplicationsPage } from "@/api/vendorApplicationsApi";
 import {
   deriveTasks,
@@ -264,23 +265,22 @@ export function AlertCenterProvider({ children }: { children: ReactNode }) {
         );
       }
       if (due("support")) {
-        // Support threads come back whole, so this wait is exact. The wait is
-        // measured from the last message, which is the customer's when the
-        // thread is waiting on an admin.
+        // Chats and emails that are waiting come back whole, so this wait is
+        // exact. A chat's is measured from its last message, which is the
+        // customer's when it is waiting on us; an email says since when.
         wrap("support", async () => {
-          const threads = await getSupportChatThreads(token);
-          const waiting = threads.filter((t) => t.supportStatus === "waiting_on_admin");
-          let oldest: string | null = null;
-          for (const t of waiting) {
-            const at = t.lastMessageAt ?? t.updatedAt;
-            if (at && (!oldest || new Date(at) < new Date(oldest))) oldest = at;
-          }
-          const dates = waiting.map((t) => t.lastMessageAt ?? t.updatedAt).filter(Boolean) as string[];
+          const [chats, emails] = await Promise.all([getSupportChatThreads(token), getSupportEmails(token)]);
+          const dates = [
+            ...chats
+              .filter((chat) => chat.supportStatus === "waiting_on_admin")
+              .map((chat) => chat.lastMessageAt ?? chat.updatedAt),
+            ...emails.flatMap((email) => email.waitingSince ?? []),
+          ].sort((left, right) => new Date(left).getTime() - new Date(right).getTime());
           return {
-            matched: waiting.length,
+            matched: dates.length,
             complete: true,
-            oldestAt: oldest,
-            subsetCount: waiting.length,
+            oldestAt: dates[0] ?? null,
+            subsetCount: dates.length,
             subsetDates: dates,
           };
         });

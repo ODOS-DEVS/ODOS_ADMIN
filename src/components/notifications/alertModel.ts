@@ -197,7 +197,7 @@ export function deriveTasks({ stats, scans, canAccess, prefs, spikes, now = Date
       key: "support",
       priority: urgent ? "urgent" : "attention",
       count: stats.supportWaitingOnAdmin,
-      title: `${plural(stats.supportWaitingOnAdmin, "support chat", "support chats")} waiting for a reply`,
+      title: `${plural(stats.supportWaitingOnAdmin, "support message", "support messages")} waiting for a reply`,
       detail: age != null ? `Longest wait ${formatDuration(age)}` : undefined,
       bannerText: urgent
         ? `${plural(Math.max(1, countOlderThan(scan, URGENT_SUPPORT_WAIT_MS, now)), "customer has", "customers have")} waited more than an hour for support.`
@@ -205,7 +205,7 @@ export function deriveTasks({ stats, scans, canAccess, prefs, spikes, now = Date
       route: "/support-chats/full?status=waiting_on_admin",
       cta: "Reply",
       feature: "support",
-      noun: ["support chat", "support chats"],
+      noun: ["support message", "support messages"],
     });
   }
 

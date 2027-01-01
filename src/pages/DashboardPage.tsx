@@ -306,7 +306,7 @@ export function DashboardPage() {
       },
       {
         key: "support",
-        label: "Support chats",
+        label: "Support inbox",
         caption: "Waiting on a reply from us",
         count: s.supportWaitingOnAdmin,
         route: "/support-chats/full?status=waiting_on_admin",

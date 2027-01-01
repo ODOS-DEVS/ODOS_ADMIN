@@ -18,7 +18,7 @@ export function resolvePageTitle(pathname: string): string {
   if (pathname.startsWith("/settings")) return "Settings";
   if (pathname.startsWith("/finance/full")) return "Finance";
   if (pathname.startsWith("/payouts")) return "Payouts";
-  if (pathname.startsWith("/support-chats/full")) return "Support chats";
+  if (pathname.startsWith("/support-chats")) return "Support inbox";
   if (pathname.startsWith("/returns/full")) return "Returns";
   if (pathname.startsWith("/reviews/full")) return "Reviews";
   if (pathname.startsWith("/reports")) return "Reports";

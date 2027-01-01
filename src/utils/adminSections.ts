@@ -173,13 +173,13 @@ export const ADMIN_BRIEF_SECTIONS = {
     calloutCta: "Open campaign studio",
   },
   supportChats: {
-    eyebrow: "Support chats",
+    eyebrow: "Support inbox",
     title: "Support inbox overview",
-    description: "Open threads, admin workload, and unread message pressure.",
+    description: "Who is waiting, for how long, and who is answering.",
     fullRoute: "/support-chats/full",
     fullLabel: "Open full support inbox",
     calloutTitle: "Handle every conversation",
-    calloutDescription: "Full inbox with thread metadata, messages, status updates, and store context.",
+    calloutDescription: "Chats from the app and emails to support, with the customer's orders beside them.",
     calloutCta: "Open full support inbox",
   },
   notifications: {
