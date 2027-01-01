@@ -55,6 +55,8 @@ export function FullSupportChatsPage() {
   const [channel, setChannel] = useState<InboxChannel>("all");
   const [mineOnly, setMineOnly] = useState(false);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  // Opened from another conversation. It may be too old to be in the list until it has loaded.
+  const [linkedKey, setLinkedKey] = useState<string | null>(null);
   // Below `lg` the list and the open conversation take turns filling the card.
   const [phonePane, setPhonePane] = useState<"list" | "thread">("list");
   const threadPaneRef = useRef<HTMLElement>(null);
@@ -119,10 +121,11 @@ export function FullSupportChatsPage() {
   const firstKey = visible[0]?.key ?? null;
   const isSelectedVisible = visible.some((item) => item.key === selectedKey);
   useEffect(() => {
-    if (!isLoading && !isSelectedVisible) setSelectedKey(firstKey);
-  }, [firstKey, isLoading, isSelectedVisible]);
+    if (!isLoading && !isSelectedVisible && selectedKey !== linkedKey) setSelectedKey(firstKey);
+  }, [firstKey, isLoading, isSelectedVisible, linkedKey, selectedKey]);
 
-  function choose(key: string) {
+  function choose(key: string, { isLinked = false } = {}) {
+    setLinkedKey(isLinked ? key : null);
     setSelectedKey(key);
     setPhonePane("thread");
     if (window.matchMedia("(max-width: 1023px)").matches) {
@@ -131,6 +134,7 @@ export function FullSupportChatsPage() {
   }
 
   function clearSelectionFor(change: () => void) {
+    setLinkedKey(null);
     setSelectedKey(null);
     change();
   }
@@ -163,10 +167,18 @@ export function FullSupportChatsPage() {
 
   async function sendEmail(threadId: string) {
     const draft = emailDrafts[threadId];
-    const newest = emails.details[threadId]?.messages.at(-1);
-    if (!draft || !newest) return;
-    const wasSent = await emails.reply(threadId, { ...draft, body: draft.body.trim(), seenMessageId: newest.id });
-    if (wasSent) setEmailDrafts((current) => ({ ...current, [threadId]: newDraft() }));
+    const shown = emails.details[threadId]?.thread;
+    if (!draft || !shown) return;
+    const outcome = await emails.reply(threadId, {
+      ...draft,
+      body: draft.body.trim(),
+      seenCount: shown.messageCount,
+    });
+    if (outcome === "failed") return; // The same key goes again, so it can't be sent twice.
+    setEmailDrafts((current) => ({
+      ...current,
+      [threadId]: outcome === "kept" ? newDraft() : { ...draft, clientKey: newDraft().clientKey },
+    }));
   }
 
   return (
@@ -239,7 +251,10 @@ export function FullSupportChatsPage() {
             counts={counts}
             isEmptyInbox={all.length === 0}
             search={search}
-            onSearch={setSearch}
+            onSearch={(value) => {
+              setLinkedKey(null);
+              setSearch(value);
+            }}
             filter={filter}
             onFilter={(value) => clearSelectionFor(() => setStatusFilter(value))}
             channel={channel}
@@ -258,7 +273,13 @@ export function FullSupportChatsPage() {
           aria-label="Conversation"
           className={`flex min-w-0 scroll-mt-[calc(var(--topbar-h)+0.5rem)] flex-col max-lg:h-[calc(100dvh-var(--topbar-h)-1rem)] lg:min-h-0 ${phonePane === "list" ? "max-lg:hidden" : ""}`}
         >
-          {!selected ? (
+          {!selected && selectedKey && selectedKey === linkedKey ? (
+            emails.openError ? (
+              <ErrorState description={emails.openError} onRetry={() => void emails.open(openId("email") ?? "")} />
+            ) : (
+              <LoadingState label="Opening the email..." />
+            )
+          ) : !selected ? (
             <div className="flex flex-1 items-center justify-center p-6">
               <EmptyState title="Choose a conversation" description="Pick one on the left to read and answer it." />
             </div>
@@ -346,8 +367,11 @@ export function FullSupportChatsPage() {
                   onSend={() => sendEmail(selected.id)}
                   onSendAgain={(messageId) => emails.sendAgain(selected.id, messageId)}
                   onOpenEmail={(threadId) => {
+                    setSearch("");
                     setStatusFilter("all");
-                    choose(itemKey("email", threadId));
+                    setChannel("all");
+                    setMineOnly(false);
+                    choose(itemKey("email", threadId), { isLinked: true });
                   }}
                 />
               )}

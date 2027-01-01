@@ -97,6 +97,10 @@ export function EmailConversation({
         <div className="border-t border-lineSoft bg-surface px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
           {detail.thread.setAside === "spam" ? (
             <p className="py-2 text-sm text-textMuted">This is in spam. Move it to the inbox to answer it.</p>
+          ) : !detail.thread.customerEmail ? (
+            <p className="py-2 text-sm text-textMuted">
+              This email came without an address to answer. Open it in the support Gmail.
+            </p>
           ) : canReply ? (
             <EmailReplyBox
               draft={draft}

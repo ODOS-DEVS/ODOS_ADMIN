@@ -17,6 +17,7 @@ type BackendThread = {
   waiting_since?: string | null;
   resolved_at?: string | null;
   unread_count: number;
+  message_count: number;
   last_message_text: string;
   last_message_at: string;
   created_at: string;
@@ -93,6 +94,7 @@ export function mapSupportEmailThread(thread: BackendThread) {
     assigneeName: thread.assigned_admin_name ?? null,
     waitingSince: thread.waiting_since ?? null,
     unreadCount: thread.unread_count,
+    messageCount: thread.message_count,
     lastMessageText: thread.last_message_text,
     lastMessageAt: thread.last_message_at,
   };
@@ -195,26 +197,27 @@ export type SupportEmailReply = {
   files: File[];
   /** Made once per reply, so a second try can't send it twice. */
   clientKey: string;
-  /** The newest message on screen. The server refuses the reply if there is a newer one. */
-  seenMessageId: string;
+  /** How many messages were on screen. The server refuses the reply if there are more. */
+  seenCount: number;
 };
 
 export async function replyToSupportEmail(token: string, threadId: string, reply: SupportEmailReply) {
   const form = new FormData();
   form.append("body", reply.body);
   form.append("client_key", reply.clientKey);
-  form.append("seen_message_id", reply.seenMessageId);
+  form.append("seen_count", String(reply.seenCount));
   for (const file of reply.files) form.append("files", file);
   return mapDetail(
     await requestJson<BackendDetail>(`${BASE}/${threadId}/reply`, { method: "POST", token, body: form }),
   );
 }
 
-export async function sendSupportReplyAgain(token: string, threadId: string, messageId: string) {
+export async function sendSupportReplyAgain(token: string, threadId: string, messageId: string, seenCount: number) {
   return mapDetail(
     await requestJson<BackendDetail>(`${BASE}/${threadId}/messages/${messageId}/send-again`, {
       method: "POST",
       token,
+      body: JSON.stringify({ seen_count: seenCount }),
     }),
   );
 }

@@ -28,6 +28,8 @@ function upsert(threads: SupportEmailThread[], next: SupportEmailThread) {
   return [next, ...threads.filter((thread) => thread.id !== next.id)];
 }
 
+const isOutOfDate = (error: unknown) => error instanceof ApiError && error.status === 409;
+
 /** Email to support, kept live. `openId` is the email on screen, `search` looks inside every email. */
 export function useSupportEmails(openId: string | null, search: string) {
   const { token } = useAdminAuth();
@@ -59,7 +61,11 @@ export function useSupportEmails(openId: string | null, search: string) {
   const load = useCallback(async () => {
     if (!token) return;
     const [nextThreads, nextDesk] = await Promise.all([getSupportEmails(token), getSupportDesk(token)]);
-    setThreads(nextThreads);
+    // An old conversation opened from a link isn't in the list, and must not close while it is read.
+    setThreads((current) => [
+      ...nextThreads,
+      ...current.filter(({ id }) => id === openIdRef.current && !nextThreads.some((thread) => thread.id === id)),
+    ]);
     setDesk(nextDesk);
   }, [token]);
 
@@ -94,11 +100,15 @@ export function useSupportEmails(openId: string | null, search: string) {
   );
 
   // Something newer than what is on screen: the customer wrote again, or a colleague answered.
-  const listedAt = threads.find((thread) => thread.id === openId)?.lastMessageAt;
-  const shownAt = openId ? details[openId]?.thread.lastMessageAt : undefined;
+  // The count notices an email that was written earlier but only read from Gmail now.
+  const listed = threads.find((thread) => thread.id === openId);
+  const shown = openId ? details[openId]?.thread : undefined;
+  const isBehind =
+    Boolean(listed && shown) &&
+    (listed?.messageCount !== shown?.messageCount || listed?.lastMessageAt !== shown?.lastMessageAt);
   useEffect(() => {
-    if (openId && shownAt && listedAt && listedAt !== shownAt) void open(openId);
-  }, [listedAt, open, openId, shownAt]);
+    if (openId && isBehind) void open(openId);
+  }, [isBehind, open, openId]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -125,13 +135,19 @@ export function useSupportEmails(openId: string | null, search: string) {
     };
   }, [term, token]);
 
-  async function change(action: (token: string) => Promise<SupportEmailDetail>, failed: string, done?: string) {
+  async function change(
+    threadId: string,
+    action: (token: string) => Promise<SupportEmailDetail>,
+    failed: string,
+    done?: string,
+  ) {
     if (!token) return;
     try {
       keep(await action(token));
       if (done) showToast({ title: done, tone: "success" });
     } catch (error) {
       fail(failed, error);
+      if (isOutOfDate(error)) void open(threadId);
     }
   }
 
@@ -143,34 +159,43 @@ export function useSupportEmails(openId: string | null, search: string) {
     desk,
     load,
     open,
-    /** True when the server has the reply. Whether it reached the customer shows on the message. */
-    async reply(threadId: string, reply: SupportEmailReply) {
-      if (!token) return false;
+    /**
+     * "kept": the server has the reply, and the message says whether it reached the customer.
+     * "changed": refused, because the conversation is not what was on screen. Now it is.
+     */
+    async reply(threadId: string, reply: SupportEmailReply): Promise<"kept" | "changed" | "failed"> {
+      if (!token) return "failed";
       try {
         keep(await replyToSupportEmail(token, threadId, reply));
-        return true;
+        return "kept";
       } catch (error) {
         fail("Reply not sent", error);
-        // Somebody else answered, or the customer wrote again: show it before they retry.
-        if (error instanceof ApiError && error.status === 409) void open(threadId);
-        return false;
+        if (!isOutOfDate(error)) return "failed";
+        await open(threadId);
+        return "changed";
       }
     },
     sendAgain: (threadId: string, messageId: string) =>
-      change((t) => sendSupportReplyAgain(t, threadId, messageId), "Reply not sent"),
+      change(
+        threadId,
+        (t) => sendSupportReplyAgain(t, threadId, messageId, details[threadId]?.thread.messageCount ?? 0),
+        "Reply not sent",
+      ),
     setStatus: (threadId: string, status: "waiting_on_admin" | "resolved") =>
       change(
+        threadId,
         (t) => setSupportEmailStatus(t, threadId, status),
         "Unable to update the conversation",
         status === "resolved" ? "Marked resolved" : "Reopened",
       ),
     setSpam: (threadId: string, spam: boolean) =>
       change(
+        threadId,
         (t) => setSupportEmailSpam(t, threadId, spam),
         "Unable to move the email",
         spam ? "Moved to Set aside" : "Moved back to the inbox",
       ),
     assign: (threadId: string, adminId: string, name: string) =>
-      change((t) => assignSupportEmail(t, threadId, adminId), "Unable to pass it on", `Now with ${name}`),
+      change(threadId, (t) => assignSupportEmail(t, threadId, adminId), "Unable to pass it on", `Now with ${name}`),
   };
 }
