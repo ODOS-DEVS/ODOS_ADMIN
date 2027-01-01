@@ -430,6 +430,10 @@ export type RiderPayout = {
   note: string | null;
   rejectionReason: string | null;
   paidReference: string | null;
+  /** Last digits of the number it was sent from. */
+  paidFromEnding: string | null;
+  /** Whether you are the one who pays this. */
+  youPay: boolean;
   requestedAt: string;
   reviewedAt: string | null;
   reviewedByName: string | null;

@@ -790,11 +790,11 @@ export function PayoutDetailPage() {
                 <DetailFields columns={2}>
                   <AdminDetailTile label="Method" value={payout.payoutMethodType} />
                   <AdminDetailTile label="Account name" value={payout.payoutAccountName} />
-                  <AdminDetailTile label="Account" value={payout.payoutAccountNumberMasked} />
+                  <AdminDetailTile label="Account" value={payout.payoutAccountNumber ?? payout.payoutAccountNumberMasked} />
                   <AdminDetailTile label="Provider" value={payout.payoutProvider ?? "—"} />
                   <AdminDetailTile
-                    label="Paystack reference"
-                    value={payout.paystackTransferReference ?? "—"}
+                    label="Transaction ID"
+                    value={payout.payoutReference ?? payout.paystackTransferReference ?? "—"}
                   />
                   <AdminDetailTile
                     label="Transfer code"

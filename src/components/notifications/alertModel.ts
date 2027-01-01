@@ -370,6 +370,7 @@ export const NOTIFICATION_CATEGORY_LABEL: Record<NotificationCategory, string> =
  */
 export function routeForNotification(item: NotificationItem): string | null {
   if (item.routeType === "rider_alert") return "/delivery/alerts";
+  if (item.routeType === "admin_rider_payout") return "/delivery/payouts";
   const text = `${item.title} ${item.message}`;
   const orderNumber = text.match(/\bORD-[A-Z0-9-]+\b/i)?.[0];
   if (orderNumber) return `/orders/full?q=${encodeURIComponent(orderNumber)}`;

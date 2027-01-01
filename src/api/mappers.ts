@@ -519,6 +519,10 @@ type BackendAdminVendorWithdrawalRequest = {
   payout_method_type: string;
   payout_account_name: string;
   payout_account_number_masked: string;
+  payout_account_number?: string | null;
+  payout_reference?: string | null;
+  paid_from_ending?: string | null;
+  you_pay?: boolean;
   payout_provider?: string | null;
   paystack_transfer_reference?: string | null;
   paystack_transfer_code?: string | null;
@@ -1212,6 +1216,10 @@ export function mapAdminVendorWithdrawalRequest(
     payoutMethodType: request.payout_method_type,
     payoutAccountName: request.payout_account_name,
     payoutAccountNumberMasked: request.payout_account_number_masked,
+    payoutAccountNumber: request.payout_account_number ?? null,
+    payoutReference: request.payout_reference ?? null,
+    paidFromEnding: request.paid_from_ending ?? null,
+    youPay: request.you_pay ?? false,
     payoutProvider: request.payout_provider ?? null,
     paystackTransferReference: request.paystack_transfer_reference ?? null,
     paystackTransferCode: request.paystack_transfer_code ?? null,

@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 
 import { updateVendorWithdrawalRequest } from "@/api/payoutsApi";
+import { PayShopDialog } from "@/components/payouts/PayShopDialog";
 import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
+import { usePayoutSender } from "@/hooks/usePayoutSender";
 import { useToast } from "@/hooks/useToast";
 import type { AdminVendorWithdrawalRequest, VendorWithdrawalStatus } from "@/types";
 import { formatCurrencyExact } from "@/utils/format";
@@ -22,7 +24,6 @@ function nextStatusOptions(
   if (request.status === "approved") {
     return [
       { label: "Approved", value: "approved" },
-      { label: "Start Paystack payout", value: "paid" },
       { label: "Rejected", value: "rejected" },
     ];
   }
@@ -43,6 +44,8 @@ export function VendorWithdrawalApprovalPanel({
   const [draftStatus, setDraftStatus] = useState<VendorWithdrawalStatus>(request.status);
   const [draftAdminNote, setDraftAdminNote] = useState(request.adminNote ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
+  const { sender } = usePayoutSender();
 
   const isLocked = useMemo(
     () => ["paid", "processing", "rejected", "failed"].includes(request.status),
@@ -51,7 +54,6 @@ export function VendorWithdrawalApprovalPanel({
 
   async function saveStatus(
     status: VendorWithdrawalStatus,
-    options?: { adminNote?: string | null; confirmManualPayout?: boolean },
   ) {
     if (!token) {
       return;
@@ -61,8 +63,7 @@ export function VendorWithdrawalApprovalPanel({
     try {
       const updated = await updateVendorWithdrawalRequest(token, request.id, {
         status,
-        adminNote: options?.adminNote ?? (draftAdminNote.trim() || null),
-        confirmManualPayout: options?.confirmManualPayout,
+        adminNote: draftAdminNote.trim() || null,
       });
       setDraftStatus(updated.status);
       setDraftAdminNote(updated.adminNote ?? "");
@@ -150,22 +151,16 @@ export function VendorWithdrawalApprovalPanel({
         ) : null}
         {request.status === "approved" ? (
           <>
-            <Button
-              variant="primary"
-              isLoading={isSaving}
-              onClick={() => void saveStatus("paid")}
-            >
-              Send via Paystack
-            </Button>
-            <Button
-              variant="secondary"
-              isLoading={isSaving}
-              onClick={() =>
-                void saveStatus("paid", { confirmManualPayout: true })
-              }
-            >
-              Confirm manual payout
-            </Button>
+            {request.youPay ? (
+              <Button onClick={() => setIsPaying(true)}>Pay this shop</Button>
+            ) : sender?.payer_id ? (
+              <p className="text-sm text-textMuted">Waiting for {sender.payer_name?.split(" ")[0]}</p>
+            ) : null}
+            {sender?.automatic_ready && request.youPay ? (
+              <Button variant="secondary" isLoading={isSaving} onClick={() => void saveStatus("paid")}>
+                Send via Paystack
+              </Button>
+            ) : null}
           </>
         ) : null}
       </div>
@@ -208,6 +203,15 @@ export function VendorWithdrawalApprovalPanel({
           Save update
         </Button>
       </div>
+      <PayShopDialog
+        request={isPaying ? request : null}
+        sender={sender}
+        onClose={() => setIsPaying(false)}
+        onPaid={(updated) => {
+          setDraftStatus(updated.status);
+          onUpdated?.(updated);
+        }}
+      />
     </SectionCard>
   );
 }

@@ -1262,6 +1262,8 @@ type BackendRiderPayout = {
   admin_note?: string | null;
   reference?: string | null;
   paid_reference?: string | null;
+  paid_from_ending?: string | null;
+  you_pay?: boolean;
   requested_at?: string | null;
   created_at?: string | null;
   reviewed_at?: string | null;
@@ -1302,6 +1304,8 @@ function mapRiderPayout(item: BackendRiderPayout): RiderPayout {
     rejectionReason:
       item.rejection_reason ?? item.reason ?? (status === "rejected" ? item.admin_note ?? null : null),
     paidReference: item.paid_reference ?? item.reference ?? (status === "paid" ? item.admin_note ?? null : null),
+    paidFromEnding: item.paid_from_ending ?? null,
+    youPay: item.you_pay ?? false,
     requestedAt: item.requested_at ?? item.created_at ?? "",
     reviewedAt: item.reviewed_at ?? null,
     reviewedByName: item.reviewed_by_name ?? null,

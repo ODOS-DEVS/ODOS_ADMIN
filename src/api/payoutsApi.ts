@@ -18,6 +18,10 @@ type BackendAdminVendorWithdrawalRequest = {
   payout_method_type: string;
   payout_account_name: string;
   payout_account_number_masked: string;
+  payout_account_number?: string | null;
+  payout_reference?: string | null;
+  paid_from_ending?: string | null;
+  you_pay?: boolean;
   payout_provider?: string | null;
   paystack_transfer_reference?: string | null;
   paystack_transfer_code?: string | null;
@@ -54,6 +58,7 @@ export async function updateVendorWithdrawalRequest(
     status: AdminVendorWithdrawalRequest["status"];
     adminNote?: string | null;
     confirmManualPayout?: boolean;
+    payoutReference?: string;
   },
 ) {
   const request = await requestJson<BackendAdminVendorWithdrawalRequest>(
@@ -65,6 +70,7 @@ export async function updateVendorWithdrawalRequest(
         status: payload.status,
         admin_note: payload.adminNote ?? null,
         confirm_manual_payout: payload.confirmManualPayout ?? false,
+        payout_reference: payload.payoutReference ?? null,
       }),
     },
   );
