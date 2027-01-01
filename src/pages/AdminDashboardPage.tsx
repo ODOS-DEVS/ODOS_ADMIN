@@ -9,6 +9,7 @@ import { compareSameTime } from "@/utils/analyticsInsights";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { formatCurrency, formatCurrencyExact } from "@/utils/format";
+import { formatGrowth } from "@/utils/formatGrowth";
 
 type TrendPoint = Record<string, string | number>;
 
@@ -160,7 +161,7 @@ export default function AdminDashboardPage() {
   const growthText = (percent: number, current: number) =>
     percent === 0 && current > 0
       ? "None last month to compare"
-      : `${percent > 0 ? "+" : ""}${percent.toFixed(1)}% vs last month`;
+      : `${formatGrowth(percent)} vs last month`;
   const cell = "min-w-0 bg-surface px-4 py-3.5";
   const label = "flex items-center gap-1 text-[13px] font-medium text-textMuted";
   const figure = "figure mt-1.5 text-[26px] font-semibold leading-[30px] text-ink";
@@ -276,7 +277,7 @@ export default function AdminDashboardPage() {
           <div className={`transition-opacity duration-200 motion-reduce:transition-none ${chartLoading ? "opacity-60" : ""}`}>
           {/* Two charts rather than one dual-axis chart: revenue and orders
               are different units, and two y-scales make any crossing meaningless. */}
-          <div className="grid gap-px bg-lineSoft lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px bg-lineSoft lg:grid-cols-2">
             <div className="bg-surface px-2 pb-2 pt-3">
               <p className="px-2 pb-2 text-[13px] font-medium text-textMuted">Revenue</p>
               <TrendChart
@@ -333,7 +334,7 @@ export default function AdminDashboardPage() {
           <h2 className="border-b border-lineSoft px-4 py-3 font-display text-base font-semibold text-ink">
             Top vendors, last 30 days
           </h2>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[34rem] text-[13.5px]">
               <thead>
                 <tr className="border-b border-line">

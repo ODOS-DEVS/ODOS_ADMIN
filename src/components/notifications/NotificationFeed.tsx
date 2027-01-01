@@ -133,7 +133,7 @@ export function NotificationFeed({
       <div
         role="tablist"
         aria-label="Filter notifications"
-        className="flex gap-1 overflow-x-auto border-b border-lineSoft px-3 py-2 sm:px-4"
+        className="relative flex gap-1 overflow-x-auto border-b border-lineSoft px-3 py-2 sm:px-4"
       >
         {FILTERS.map((option) => {
           const active = filter === option.id;

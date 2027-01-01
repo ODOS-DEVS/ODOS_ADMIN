@@ -37,7 +37,7 @@ export function AuthPasswordInput({
       />
       <button
         type="button"
-        className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-control text-textMuted transition-colors hover:text-ink"
+        className="absolute right-0.5 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-control text-textMuted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20"
         onClick={() => setVisible((current) => !current)}
         aria-label={visible ? "Hide password" : "Show password"}
       >

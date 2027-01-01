@@ -124,7 +124,7 @@ function AudienceChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-8 items-center rounded-chip border px-3 text-[13px] font-medium transition-colors ${
+      className={`max-sm:min-h-10 inline-flex h-8 items-center rounded-chip border px-3 text-[13px] font-medium transition-colors ${
         active
           ? "border-ink bg-navSelected text-ink"
           : "border-line bg-surface text-textMuted hover:border-lineStrong hover:text-ink"
@@ -688,7 +688,7 @@ export function FullStoresPage() {
           </div>
         }
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <label className="block text-sm font-medium text-textStrong">Store name</label>
             <input
@@ -976,7 +976,7 @@ export function FullStoresPage() {
               </div>
             </div>
 
-            <div className="grid gap-10 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
               <DetailSection title="Store profile">
                 <DetailFields columns={2}>
                   <DetailField label="Status" value={selectedStore.status} />

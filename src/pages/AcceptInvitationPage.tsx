@@ -205,7 +205,7 @@ export function AcceptInvitationPage() {
               </div>
               <Link
                 to="/login"
-                className="inline-block text-sm font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:text-accentHover hover:underline sm:min-h-0"
               >
                 Back to sign in
               </Link>

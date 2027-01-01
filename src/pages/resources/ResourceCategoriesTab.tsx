@@ -306,7 +306,7 @@ export function ResourceCategoriesTab() {
               onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))}
             />
           </FormField>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Mostly for" optional helper="A hint for recommendations; it doesn't hide anything.">
               <select
                 className="app-select"

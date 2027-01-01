@@ -134,7 +134,7 @@ export function ResourcePreviewView({ model }: { model: PreviewModel }) {
               No related resources yet — the site fills this from the same category, tags and type once more are published.
             </p>
           ) : (
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {model.related.map((item) => (
                 <li key={item.id} className="flex gap-3 rounded-card border border-line bg-surface p-3">
                   <div className="h-14 w-20 shrink-0 overflow-hidden rounded-control bg-surfaceMuted">

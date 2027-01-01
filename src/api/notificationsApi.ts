@@ -16,6 +16,8 @@ type BackendNotification = {
   message: string;
   read: boolean;
   created_at: string;
+  route_type?: string | null;
+  for_someone_else?: boolean;
 };
 
 export async function getNotificationsPage(token: string, params: AdminListParams = {}) {

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { getAdminMe, loginAdmin, signupFirstAdmin } from "@/api/adminAuthApi";
+import { getAdminMe, loginAdmin, logoutAdmin, signupFirstAdmin } from "@/api/adminAuthApi";
 import { setUnauthorizedHandler } from "@/api/client";
 import type { AdminSession, AdminUser } from "@/types";
 import {
@@ -96,6 +96,9 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    // Read before it's cleared. This page is signed out either way.
+    const ending = getStoredAdminToken();
+    if (ending) void logoutAdmin(ending);
     clearStoredAdminToken();
     setToken(null);
     setAdminUser(null);

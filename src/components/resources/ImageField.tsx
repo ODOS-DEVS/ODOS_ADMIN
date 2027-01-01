@@ -83,7 +83,7 @@ export function ImageField({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="absolute right-1.5 top-1.5 inline-flex size-7 items-center justify-center rounded-full bg-ink/70 text-white hover:bg-ink"
+              className="max-sm:size-10 absolute right-1.5 top-1.5 inline-flex size-7 items-center justify-center rounded-full bg-ink/70 text-white hover:bg-ink"
               aria-label="Remove image"
               title="Remove image"
             >

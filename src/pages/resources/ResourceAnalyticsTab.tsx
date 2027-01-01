@@ -152,7 +152,7 @@ export function ResourceAnalyticsTab() {
           {data.topResources.length === 0 ? (
             <ChartEmpty message="Nothing viewed in this period yet." />
           ) : (
-            <div className="overflow-x-auto px-2">
+            <div className="relative overflow-x-auto px-2">
               <table className="w-full min-w-[36rem] text-[13.5px]">
                 <thead>
                   <tr className="border-b border-lineSoft text-left text-[12.5px] text-textMuted">
@@ -184,7 +184,7 @@ export function ResourceAnalyticsTab() {
           )}
         </ChartCard>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <ChartCard title="By category" description="Views">
             <RankedBars
               rows={data.byCategory.map((row) => ({ id: row.title, label: row.title, value: row.views, valueLabel: count(row.views) }))}
@@ -210,7 +210,7 @@ export function ResourceAnalyticsTab() {
           </ChartCard>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="Searches that found nothing"
             description="What people looked for and didn't find — the clearest list of what to write next."
@@ -227,7 +227,7 @@ export function ResourceAnalyticsTab() {
                       <button
                         type="button"
                         onClick={() => navigate(`/resources/new?${new URLSearchParams({ title: row.term }).toString()}`)}
-                        className="shrink-0 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink2 hover:bg-navHover hover:text-ink"
+                        className="max-sm:min-h-10 shrink-0 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink2 hover:bg-navHover hover:text-ink"
                       >
                         Write it
                       </button>

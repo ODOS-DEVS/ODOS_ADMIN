@@ -64,7 +64,7 @@ export function UserSectionNav({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto pb-1">
+    <div className="relative overflow-x-auto pb-1">
       <div className="flex min-w-max gap-1 rounded-card border border-line/80 bg-surfaceMuted/80 p-1.5">
         {sections.map((section) => (
           <button

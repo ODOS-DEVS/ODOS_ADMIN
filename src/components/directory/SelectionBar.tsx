@@ -40,7 +40,7 @@ export function SelectionBar({
           type="button"
           onClick={onClear}
           aria-label="Clear selection"
-          className="ml-1 inline-flex size-8 items-center justify-center rounded-control text-textMuted transition-colors hover:bg-navHover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="max-sm:size-10 ml-1 inline-flex size-8 items-center justify-center rounded-control text-textMuted transition-colors hover:bg-navHover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
         >
           <X className="size-4" />
         </button>

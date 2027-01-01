@@ -172,7 +172,7 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[220px,minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px,minmax(0,1fr)] lg:items-start">
         {/* Identity + section nav: underline tabs on small screens, a quiet list on desktop */}
         <div className="min-w-0 space-y-4 lg:sticky lg:top-6">
           <div className="flex items-center gap-3">
@@ -201,7 +201,7 @@ export function SettingsPage() {
 
           <nav
             aria-label="Settings sections"
-            className="no-scrollbar flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.lineSoft)] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:shadow-none"
+            className="relative no-scrollbar flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.lineSoft)] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:shadow-none"
           >
             {sections.map((section) => {
               const Icon = section.icon;
@@ -243,7 +243,7 @@ export function SettingsPage() {
                 </Button>
               }
             >
-              <div className="grid gap-6 lg:grid-cols-[220px,minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px,minmax(0,1fr)]">
                 <div className="flex flex-col items-center gap-3 rounded-card border border-line p-5 text-center">
                   {avatarPreviewUrl ? (
                     <img
@@ -277,7 +277,7 @@ export function SettingsPage() {
                   </p>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField label="Full name">
                     <input
                       className="app-input"

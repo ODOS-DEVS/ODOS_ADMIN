@@ -319,7 +319,9 @@ export function categorizeNotification(item: NotificationItem): NotificationCate
  *      password, profile or booking ("Your account is ready", "Email verified",
  *      "Password changed", "Booking accepted/confirmed", "Pay to lock in…"), and
  *   3. chat messages delivered to a user ("Message from …", "Reply from …");
- *      support threads waiting on an admin already arrive as a To do task.
+ *      support threads waiting on an admin already arrive as a To do task, and
+ *   4. delivery news the API marks as written to a shopper, shop or rider
+ *      ("Your rider has arrived"); staff get their own alert when needed.
  * Everything else (orders, payouts, vendors, stores, system) stays.
  */
 const RECIPIENT_FACING_PATTERN =
@@ -331,7 +333,7 @@ const ADMIN_RELEVANT_TITLE = /\b(suspended|locked|blocked|banned|booking (was )?
 
 export function isAdminFacingUpdate(item: NotificationItem): boolean {
   if (ADMIN_RELEVANT_TITLE.test(item.title)) return true;
-  if (item.type === "user") return false;
+  if (item.type === "user" || item.forSomeoneElse) return false;
   return !RECIPIENT_FACING_PATTERN.test(`${item.title} ${item.message}`);
 }
 
@@ -367,6 +369,7 @@ export const NOTIFICATION_CATEGORY_LABEL: Record<NotificationCategory, string> =
  * number in the text opens the orders list filtered to it.
  */
 export function routeForNotification(item: NotificationItem): string | null {
+  if (item.routeType === "rider_alert") return "/delivery/alerts";
   const text = `${item.title} ${item.message}`;
   const orderNumber = text.match(/\bORD-[A-Z0-9-]+\b/i)?.[0];
   if (orderNumber) return `/orders/full?q=${encodeURIComponent(orderNumber)}`;

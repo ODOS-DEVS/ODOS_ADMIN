@@ -10,7 +10,7 @@ export function DashboardSkeleton() {
           <SkeletonBlock key={`metric-${index}`} className="rounded-card" />
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <SkeletonBlock variant="surface" className="h-72 rounded-card xl:col-span-7" />
         <div className="space-y-4 xl:col-span-5">
           <SkeletonBlock variant="surface" className="h-36 rounded-card" />

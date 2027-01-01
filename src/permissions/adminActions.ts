@@ -52,6 +52,14 @@ export const ADMIN_ACTIONS = {
     reason:
       "Settling a dispute moves held money, so it needs the Resolve service disputes or Approve refunds permission.",
   },
+  reviewsModerate: {
+    anyOf: ["reviews.moderate"],
+    reason: "Acting on a report needs the Moderate content permission. You can still read it.",
+  },
+  productsHide: {
+    anyOf: ["products.unpublish", "products.reject"],
+    reason: "Hiding a product needs the Unpublish products permission.",
+  },
   guidesManage: {
     anyOf: ["guides.manage"],
     reason: "Adding, editing or removing guide videos needs the Manage guides permission.",
@@ -68,6 +76,30 @@ export const ADMIN_ACTIONS = {
   homepagePublish: {
     anyOf: ["promotions.publish"],
     reason: "Publishing or restoring the homepage needs the Publish promotions permission.",
+  },
+  deliveryView: {
+    anyOf: ["delivery.view"],
+    reason: "Seeing deliveries, riders and zones needs the View deliveries permission.",
+  },
+  deliveryAssign: {
+    anyOf: ["delivery.assign"],
+    reason: "Assigning, taking off or cancelling a rider's delivery needs the Assign deliveries permission.",
+  },
+  deliveryHandleAlerts: {
+    anyOf: ["delivery.assign"],
+    reason: "Sending another rider or closing an alert needs the Assign deliveries permission. You can still call them.",
+  },
+  deliveryManagePersonnel: {
+    anyOf: ["delivery.manage_personnel"],
+    reason: "Approving rider applications and suspending riders needs the Manage delivery personnel permission.",
+  },
+  deliveryManageSettings: {
+    anyOf: ["delivery.manage_settings"],
+    reason: "Changing zones, rider pay, shopper delivery fees or a store's delivery mode needs the Manage delivery settings permission.",
+  },
+  deliveryViewCustomer: {
+    anyOf: ["delivery.view_proof", "orders.view_customer_details"],
+    reason: "The customer's full address needs the View delivery proof or View customer details permission.",
   },
 } as const satisfies Record<string, { anyOf: readonly string[]; reason: string }>;
 

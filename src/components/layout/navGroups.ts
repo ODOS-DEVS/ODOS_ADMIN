@@ -3,6 +3,15 @@ import {
   BanknoteArrowDown,
   BarChart3,
   Bell,
+  Bike,
+  Flag,
+  Gauge,
+  HandCoins,
+  MapPinned,
+  Receipt,
+  Route,
+  Siren,
+  Waypoints,
   Boxes,
   Handshake,
   FolderKanban,
@@ -99,7 +108,23 @@ export const navGroups: NavGroup[] = [
         icon: Wallet,
         badgeKey: "pendingWithdrawals",
       },
-      { to: "/delivery-settings", label: "Delivery", icon: Truck },
+    ],
+  },
+  {
+    // Delivery sits right under Commerce: it is the other place where work
+    // waits (deliveries with no rider, riders waiting for approval).
+    label: "Delivery",
+    items: [
+      { to: "/delivery/overview", label: "Delivery overview", icon: Gauge },
+      { to: "/delivery/alerts", label: "Rider alerts", icon: Siren, badgeKey: "openRiderAlerts" },
+      { to: "/delivery/deliveries", label: "Deliveries", icon: Truck },
+      { to: "/delivery/trips", label: "Trips", icon: Waypoints },
+      { to: "/delivery/riders", label: "Riders", icon: Bike },
+      { to: "/delivery/vendors", label: "Vendor fleets", icon: Store },
+      { to: "/delivery/zones", label: "Zones & pricing", icon: MapPinned },
+      { to: "/delivery/payouts", label: "Rider payouts", icon: HandCoins, badgeKey: "pendingRiderPayouts" },
+      { to: "/orders/delivery-ops", label: "Order pipeline", icon: Route },
+      { to: "/delivery-settings", label: "Shopper delivery fees", icon: Receipt },
     ],
   },
   {
@@ -135,7 +160,14 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: "Services",
-    items: [{ to: "/services/full", label: "Service marketplace", icon: Wrench }],
+    items: [
+      {
+        to: "/services/full",
+        label: "Services & approvals",
+        icon: Wrench,
+        badgeKey: "pendingServiceApprovals",
+      },
+    ],
   },
   {
     label: "Marketing",
@@ -144,7 +176,12 @@ export const navGroups: NavGroup[] = [
       { to: "/promo-banners/full", label: "Promo banners", icon: Megaphone },
       { to: "/merchandising-campaigns/full", label: "Campaigns", icon: Tags },
       { to: "/negotiations/full", label: "Negotiations", icon: Handshake },
-      { to: "/flash-sale-events/full", label: "Flash sale events", icon: Zap },
+      {
+        to: "/flash-sale-events/full",
+        label: "Flash sales & approvals",
+        icon: Zap,
+        badgeKey: "pendingFlashSaleNominations",
+      },
       { to: "/promo-analytics/full", label: "Promo performance", icon: BarChart3 },
     ],
   },
@@ -169,6 +206,7 @@ export const navGroups: NavGroup[] = [
     label: "Community",
     items: [
       { to: "/reviews/full", label: "Reviews", icon: Star },
+      { to: "/reports/full", label: "Reports", icon: Flag, badgeKey: "openReports" },
       {
         to: "/support-chats/full",
         label: "Support chats",

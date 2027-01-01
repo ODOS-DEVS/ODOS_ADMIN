@@ -714,7 +714,7 @@ export function FullProductsPage() {
               </div>
             ) : null}
 
-            <div className="grid gap-6 border-b border-line/90 pb-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.85fr)]">
+            <div className="grid grid-cols-1 gap-6 border-b border-line/90 pb-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.85fr)]">
               <div className="overflow-hidden rounded-lg bg-surfaceMuted ring-1 ring-line/80">
                 {selectedProduct.images[detailImageIndex] ? (
                   <img
@@ -956,7 +956,7 @@ export function FullProductsPage() {
           </select>
           {statusProduct?.status === "pending" ? (
             <p className="text-xs text-textMuted">
-              `Active` approves the product and makes it available to ODOS shoppers. `Hidden` keeps the listing out of the app without removing the submission.
+              Active approves the product and makes it available to ODOS shoppers. Hidden keeps the listing out of the app without removing the submission.
             </p>
           ) : null}
           {isRejecting ? (

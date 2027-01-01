@@ -12,6 +12,8 @@ import {
   UserCheck,
   Users,
   WalletCards,
+  Wrench,
+  Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -269,9 +271,9 @@ export function DashboardPage() {
       {
         key: "orders",
         label: "Orders to fulfil",
-        caption: "Placed, not yet confirmed",
+        caption: "Paid, not yet on the way",
         count: s.pendingOrders,
-        route: "/orders/full?status=pending",
+        route: "/orders/full",
         icon: ShoppingCart,
         feature: "orders" as const,
       },
@@ -310,6 +312,33 @@ export function DashboardPage() {
         route: "/support-chats/full?status=waiting_on_admin",
         icon: MessageSquareMore,
         feature: "support" as const,
+      },
+      {
+        key: "flashSales",
+        label: "Flash sale requests",
+        caption: "Vendor prices to approve",
+        count: s.pendingFlashSaleNominations,
+        route: "/flash-sale-events/full?view=nominations",
+        icon: Zap,
+        feature: "promotions" as const,
+      },
+      {
+        key: "serviceListings",
+        label: "Services to review",
+        caption: "Hidden from shoppers until approved",
+        count: s.pendingServiceListings,
+        route: "/services/full?view=listings&status=pending_review",
+        icon: Wrench,
+        feature: "services" as const,
+      },
+      {
+        key: "serviceProviders",
+        label: "Service providers",
+        caption: "Applied to offer services",
+        count: s.pendingServiceProviders,
+        route: "/services/full?view=providers",
+        icon: Wrench,
+        feature: "services" as const,
       },
       {
         key: "stock",
@@ -531,7 +560,7 @@ export function DashboardPage() {
       />
 
       {/* Working lists come before analysis: these are what an admin acts on. */}
-      <div className="grid items-start gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
         <SectionCard
           compact
           className="xl:col-span-7"
@@ -665,7 +694,7 @@ export function DashboardPage() {
             description="Reviews and marketplace signals"
             bodyClassName="p-0"
           >
-            <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_theme(colors.lineSoft)]" role="tablist">
+            <div className="relative no-scrollbar flex gap-5 overflow-x-auto px-4 shadow-[inset_0_-1px_0_theme(colors.lineSoft)]" role="tablist">
               {(
                 [
                   {
@@ -916,7 +945,7 @@ export function DashboardPage() {
             ))}
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <ChartCard
               className="xl:col-span-2"
               title={

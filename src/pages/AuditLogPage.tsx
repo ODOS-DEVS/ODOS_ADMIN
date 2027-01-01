@@ -109,7 +109,7 @@ export function AuditLogPage() {
         </div>
       ) : null}
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
       <SectionCard
         title="Audit explorer"
         description="Filter by actor, event type, or free-text search"
@@ -119,7 +119,7 @@ export function AuditLogPage() {
           </Button>
         }
       >
-        <div className="mb-4 grid gap-3 md:grid-cols-3">
+        <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}

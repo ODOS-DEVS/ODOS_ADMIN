@@ -932,7 +932,7 @@ export function FullMerchandisingCampaignsPage() {
             />
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <ArtworkField
               label="Banner"
               hint="Wide artwork, shown on the campaign card and its landing page."
@@ -951,7 +951,7 @@ export function FullMerchandisingCampaignsPage() {
             />
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Status</span>
               <select
@@ -1001,7 +1001,7 @@ export function FullMerchandisingCampaignsPage() {
             </label>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block space-y-2">
               <span className="text-sm text-textMuted">Starts at</span>
               <input
@@ -1022,7 +1022,7 @@ export function FullMerchandisingCampaignsPage() {
             </label>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {(
               [
                 ["isActive", "Active"],
@@ -1051,7 +1051,7 @@ export function FullMerchandisingCampaignsPage() {
           {form.allowVendorOptIn && (
             <div className="space-y-3 rounded-card border border-line p-4">
               <p className="text-sm font-semibold text-textStrong">Vendor participation</p>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <label className="block space-y-2">
                   <span className="text-sm text-textMuted">
                     Submission deadline

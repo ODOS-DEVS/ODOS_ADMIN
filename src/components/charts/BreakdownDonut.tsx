@@ -114,7 +114,7 @@ export function BreakdownDonut({
         ) : null}
       </div>
 
-      <div className="min-w-0 overflow-x-auto">
+      <div className="relative min-w-0 overflow-x-auto">
         <table className="min-w-full">
           <thead>
             <tr className="border-b border-line">

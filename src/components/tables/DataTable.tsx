@@ -18,7 +18,8 @@ type DataTableProps<T> = {
   onRowClick?: (row: T) => void;
 };
 
-const ACTIONS_HEADER = /^actions?$/i;
+/** "Actions", or a blank header, marks the row-actions column. */
+const ACTIONS_HEADER = /^(actions?)?$/i;
 
 function fromInteractive(event: React.MouseEvent) {
   return Boolean((event.target as HTMLElement).closest("a,button,input,select,textarea,label,[role='menu']"));
@@ -45,9 +46,11 @@ export function DataTable<T>({
           onClick={onRowClick ? (event) => { if (!fromInteractive(event)) onRowClick(row); } : undefined}
           className={clsx("px-4 py-3", onRowClick && "cursor-pointer active:bg-surfaceMuted")}
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1 text-[13.5px] text-ink">{primaryColumn?.render(row)}</div>
-            {actionsColumn ? <div className="-mr-2 -mt-1 shrink-0">{actionsColumn.render(row)}</div> : null}
+          {/* Wraps: an icon menu sits beside the title; a group of text buttons
+              that would not fit drops onto its own line instead of widening the row. */}
+          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-2">
+            <div className="min-w-0 flex-1 basis-[12rem] text-[13.5px] text-ink">{primaryColumn?.render(row)}</div>
+            {actionsColumn ? <div className="-mr-2 -mt-1 min-w-0 max-w-full shrink-0">{actionsColumn.render(row)}</div> : null}
           </div>
           {restColumns.length > 0 ? (
             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
@@ -62,7 +65,7 @@ export function DataTable<T>({
         </li>
       ))}
     </ul>
-    <div className="hidden overflow-x-auto sm:block">
+    <div className="relative hidden overflow-x-auto sm:block">
       <table className="w-full min-w-[34rem] text-[13.5px]">
         <thead className="border-b border-line bg-surface">
           <tr>
@@ -76,7 +79,7 @@ export function DataTable<T>({
                 )}
               >
                 {ACTIONS_HEADER.test(column.header.trim()) ? (
-                  <span className="sr-only">{column.header}</span>
+                  <span className="sr-only">{column.header || "Actions"}</span>
                 ) : (
                   column.header
                 )}

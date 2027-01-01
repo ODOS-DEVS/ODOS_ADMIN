@@ -88,7 +88,7 @@ export function UsersPage() {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <SectionCard compact className="xl:col-span-7" title="Role composition" description="How the user base splits by role">
           <div className="space-y-3">
             <MetricBar label="Customers" value={snapshot.customers} max={roleMax} displayValue={String(snapshot.customers)} tone="accent" />

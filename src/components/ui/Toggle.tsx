@@ -15,7 +15,7 @@ export function Toggle({ checked, onChange, disabled = false, label }: TogglePro
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-[18px] w-8 shrink-0 rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 max-sm:my-[13px] ${
+      className={`relative inline-flex h-[18px] w-8 shrink-0 rounded-full transition-colors duration-150 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] disabled:cursor-not-allowed disabled:opacity-50 max-sm:my-[13px] ${
         checked ? "bg-ink" : "bg-lineStrong"
       }`}
     >

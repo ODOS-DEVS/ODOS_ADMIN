@@ -804,6 +804,10 @@ export type NotificationItem = {
   message: string;
   read: boolean;
   createdAt: string;
+  /** What the notification opens, when the API says. */
+  routeType?: string | null;
+  /** Delivery news written to a shopper, shop or rider, not to staff. */
+  forSomeoneElse?: boolean;
 };
 
 export type SupportChatStoreSummary = {
@@ -847,6 +851,9 @@ export type SupportChatMessage = {
   recipientUserId: string;
   senderRole: SupportChatRole;
   text: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
+  attachmentName?: string | null;
   isRead: boolean;
   readAt?: string | null;
   time: string;
@@ -868,6 +875,9 @@ export type DashboardStats = {
   openReturnRequests: number;
   supportWaitingOnAdmin: number;
   pendingWithdrawals: number;
+  pendingFlashSaleNominations: number;
+  pendingServiceListings: number;
+  pendingServiceProviders: number;
 };
 
 export type DashboardPayload = {

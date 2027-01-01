@@ -122,7 +122,7 @@ function OverviewSection({
       <UserOverviewKpiRow user={user} />
 
       <SectionCard compact title="Account snapshot">
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <UserSnapshotGroup title="Activity" description="Sessions & account">
             <UserSnapshotMetric label="Joined" value={formatDate(user.joinedAt)} />
             <UserSnapshotMetric
@@ -152,7 +152,7 @@ function OverviewSection({
         </div>
       </SectionCard>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard
           compact
           title="Recent orders"
@@ -207,7 +207,7 @@ function ProfileSection({ user }: { user: AdminUserDetail }) {
         </DetailFields>
       </SectionCard>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard compact title="Saved addresses" description={`${user.addresses.length} on file`}>
           {user.addresses.length === 0 ? (
             <EmptyState title="No addresses" description="This user has not saved any delivery addresses." />
@@ -309,7 +309,7 @@ function CommerceSection({ user }: { user: AdminUserDetail }) {
         )}
       </SectionCard>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard compact title="Payment transactions" description="Checkout payment records">
           {user.paymentTransactions.length === 0 ? (
             <EmptyState title="No payments" description="No payment transactions for this user." />
@@ -409,7 +409,7 @@ function EngagementSection({
         />
       </SectionCard>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard compact title="Reviews" description="Product reviews submitted by this user">
           {user.reviews.length === 0 ? (
             <EmptyState title="No reviews" description="This user has not written any reviews." />
@@ -447,7 +447,7 @@ function EngagementSection({
         </SectionCard>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard compact title="Cart" description="Items currently in cart">
           {user.cartItems.length === 0 ? (
             <EmptyState title="Empty cart" description="No items in this user's cart." />
@@ -537,7 +537,7 @@ function VendorSection({ user }: { user: AdminUserDetail }) {
 
       {user.stores.length > 0 ? (
         <SectionCard compact title="Linked stores" description="Stores owned by this vendor account">
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {user.stores.map((store) => (
               <div key={store.id} className="overflow-hidden rounded-card border border-line">
                 {store.bannerImage ? (
@@ -584,7 +584,7 @@ function SettingsSection({ user }: { user: AdminUserDetail }) {
 
   return (
     <SectionCard compact title="Preferences & privacy" description="Notification and tracking settings">
-      <div className="grid gap-2 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {toggles.map(({ label, enabled }) => (
           <PreferenceToggle key={label} label={label} enabled={enabled} />
         ))}

@@ -108,7 +108,7 @@ export function VideoSourceField({
 
   return (
     <div className="space-y-4">
-      <div role="radiogroup" aria-label="Where the video comes from" className="grid gap-2 sm:grid-cols-3">
+      <div role="radiogroup" aria-label="Where the video comes from" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {MODES.map((mode) => (
           <button
             key={mode.value}
@@ -221,7 +221,7 @@ export function VideoSourceField({
       ) : null}
 
       {draft.videoSource !== "guide" ? (
-        <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_10rem]">
           <FormField label="Thumbnail" optional helper="Shown before the video plays and on cards. Uploads make one automatically.">
             <ImageField
               aspect="compact"

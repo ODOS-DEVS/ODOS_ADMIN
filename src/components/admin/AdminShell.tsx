@@ -9,13 +9,33 @@ import { Button } from "@/components/ui/Button";
 import { DetailField } from "@/components/ui/DetailList";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { SkeletonBlock, SkeletonGrid } from "@/components/ui/Skeleton";
+import { useTabStrip } from "@/hooks/useTabStrip";
 
 export const HEADER_ACTION_BUTTON_CLASS = "whitespace-nowrap";
 
 /** H1 + description. The eyebrow prop is accepted by the headers but not rendered. */
-function PageTitle({ title, description }: { title: string; description?: ReactNode }) {
+function PageTitle({
+  title,
+  description,
+  back,
+}: {
+  title: string;
+  description?: ReactNode;
+  /** Phones only: a labelled back link above the title (the header's icon button is hidden there). */
+  back?: { label: string; onClick: () => void };
+}) {
   return (
     <div className="min-w-0">
+      {back ? (
+        <button
+          type="button"
+          onClick={back.onClick}
+          className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-ink2 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 sm:hidden"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          {back.label}
+        </button>
+      ) : null}
       <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
         {title}
       </h1>
@@ -110,14 +130,15 @@ export function AdminFullHeader({
   const navigate = useNavigate();
   return (
     <div className={HEADER_ROW_CLASS} data-section={eyebrow}>
-      <PageTitle title={title} description={description} />
+      <PageTitle title={title} description={description} back={{ label: backLabel, onClick: () => navigate(backRoute) }} />
       <AdminHeaderActions>
         <HeaderActionButton
           variant="ghost"
           leftIcon={<ArrowLeft className="size-4" />}
           onClick={() => navigate(backRoute)}
+          className="max-sm:hidden"
         >
-          <span className="max-sm:sr-only">{backLabel}</span>
+          {backLabel}
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -159,15 +180,20 @@ export function AdminDetailHeader({
   const parentLabel = backLabel ?? resolvePageTitle(backRoute);
   return (
     <div className={HEADER_ROW_CLASS} data-section={eyebrow}>
-      <PageTitle title={title} description={description} />
+      <PageTitle
+        title={title}
+        description={description}
+        back={{ label: parentLabel, onClick: () => navigate(backRoute) }}
+      />
       <AdminHeaderActions>
         <HeaderActionButton
           variant="ghost"
           leftIcon={<ArrowLeft className="size-4" />}
           onClick={() => navigate(backRoute)}
           title={`Back to ${parentLabel.toLowerCase()}`}
+          className="max-sm:hidden"
         >
-          <span className="max-sm:sr-only">{parentLabel}</span>
+          {parentLabel}
         </HeaderActionButton>
         {onRefresh ? (
           <HeaderActionButton
@@ -194,18 +220,21 @@ export function AdminTabNav({
   activeId: string;
   onSelect: (id: string) => void;
 }) {
+  const strip = useTabStrip(activeId, sections.map((section) => section.id), onSelect);
   return (
-    <div className="no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.line)]">
-      <div className="flex min-w-max gap-5" role="tablist">
+    <div ref={strip.ref} className="relative no-scrollbar overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.line)]">
+      <div className="flex min-w-max gap-5" role="tablist" onKeyDown={strip.onKeyDown}>
         {sections.map((section) => (
           <button
             key={section.id}
             type="button"
             role="tab"
             aria-selected={activeId === section.id}
+            tabIndex={activeId === section.id ? 0 : -1}
             onClick={() => onSelect(section.id)}
             className={clsx(
               "h-10 border-b-2 text-[13.5px] font-medium transition-colors max-sm:h-11",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/30",
               activeId === section.id
                 ? "border-ink text-ink"
                 : "border-transparent text-textMuted hover:text-ink",

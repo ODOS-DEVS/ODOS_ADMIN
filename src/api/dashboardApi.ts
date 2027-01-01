@@ -20,6 +20,9 @@ export async function getDashboardOverview(token: string) {
       open_return_requests?: number;
       support_waiting_on_admin?: number;
       pending_withdrawals?: number;
+      pending_flash_sale_nominations?: number;
+      pending_service_listings?: number;
+      pending_service_providers?: number;
     };
     recent_orders: Array<{
       id: string;

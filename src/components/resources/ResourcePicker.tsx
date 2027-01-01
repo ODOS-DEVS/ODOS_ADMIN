@@ -101,7 +101,7 @@ export function ResourcePicker({
                   <button
                     type="button"
                     onClick={() => onChange(value.filter((entry) => entry !== id))}
-                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-textMuted hover:bg-danger-soft hover:text-danger-text"
+                    className="max-sm:size-10 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-textMuted hover:bg-danger-soft hover:text-danger-text"
                     aria-label={`Remove ${resource?.title ?? "resource"}`}
                     title="Remove"
                   >

@@ -7,11 +7,34 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <meta name="theme-color" content="#F3F3F1" />
     <title>ODOS Admin</title>
+    <script>
+      // A release replaces the files an open or cached page points at. Load the new page,
+      // once, instead of showing an error or a blank screen.
+      (function () {
+        var KEY = "odos-admin-release-reload";
+        function recover(event) {
+          try {
+            if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 30000) return;
+            sessionStorage.setItem(KEY, String(Date.now()));
+          } catch (_) {
+            return;
+          }
+          if (event.type === "vite:preloadError") event.preventDefault();
+          document.documentElement.style.visibility = "hidden";
+          setTimeout(function () { location.reload(); }, 1500);
+        }
+        window.addEventListener("vite:preloadError", recover);
+        window.addEventListener("error", function (event) {
+          var el = event.target;
+          if (el && el.tagName === "SCRIPT" && el.type === "module") recover(event);
+        }, true);
+      })();
+    </script>
   </head>
   <body class="bg-canvas">
     <div id="root"></div>

@@ -421,6 +421,8 @@ type BackendOrderDetail = BackendOrder & {
   address_full_name: string;
   address_phone: string;
   address_street: string;
+  /** Landmark, street, area and GhanaPost code in one line. */
+  address_line?: string | null;
   address_city: string;
   address_region: string;
   payment_type: string;
@@ -609,6 +611,8 @@ type BackendNotification = {
   message: string;
   read: boolean;
   created_at: string;
+  route_type?: string | null;
+  for_someone_else?: boolean;
 };
 
 type BackendSupportChatThread = {
@@ -648,6 +652,9 @@ type BackendSupportChatMessage = {
   recipient_user_id: string;
   sender_role: "customer" | "vendor" | "admin";
   body: string;
+  attachment_url?: string | null;
+  attachment_type?: string | null;
+  attachment_name?: string | null;
   is_read: boolean;
   read_at?: string | null;
   created_at: string;
@@ -670,6 +677,9 @@ type BackendDashboardPayload = {
     open_return_requests?: number;
     support_waiting_on_admin?: number;
     pending_withdrawals?: number;
+    pending_flash_sale_nominations?: number;
+    pending_service_listings?: number;
+    pending_service_providers?: number;
   };
   recent_orders: BackendOrder[];
   recent_vendor_applications: BackendVendorApplication[];
@@ -1257,7 +1267,7 @@ export function mapOrderDetail(order: BackendOrderDetail): AdminOrderDetail {
     })),
     addressFullName: order.address_full_name,
     addressPhone: order.address_phone,
-    addressStreet: order.address_street,
+    addressStreet: order.address_line || order.address_street,
     addressCity: order.address_city,
     addressRegion: order.address_region,
     paymentType: order.payment_type,
@@ -1372,6 +1382,8 @@ export function mapNotification(notification: BackendNotification): Notification
     message: notification.message,
     read: notification.read,
     createdAt: notification.created_at,
+    routeType: notification.route_type ?? null,
+    forSomeoneElse: notification.for_someone_else ?? false,
   };
 }
 
@@ -1415,6 +1427,9 @@ export function mapSupportChatMessage(message: BackendSupportChatMessage): Suppo
     recipientUserId: message.recipient_user_id,
     senderRole: message.sender_role,
     text: message.body,
+    attachmentUrl: message.attachment_url ?? null,
+    attachmentType: message.attachment_type ?? null,
+    attachmentName: message.attachment_name ?? null,
     isRead: message.is_read,
     readAt: message.read_at ?? null,
     time: message.created_at,
@@ -1439,6 +1454,9 @@ export function mapDashboard(payload: BackendDashboardPayload): DashboardPayload
       openReturnRequests: payload.stats.open_return_requests ?? 0,
       supportWaitingOnAdmin: payload.stats.support_waiting_on_admin ?? 0,
       pendingWithdrawals: payload.stats.pending_withdrawals ?? 0,
+      pendingFlashSaleNominations: payload.stats.pending_flash_sale_nominations ?? 0,
+      pendingServiceListings: payload.stats.pending_service_listings ?? 0,
+      pendingServiceProviders: payload.stats.pending_service_providers ?? 0,
     },
     recentOrders: payload.recent_orders.map(mapOrder),
     recentVendorApplications: payload.recent_vendor_applications.map(mapVendorApplication),

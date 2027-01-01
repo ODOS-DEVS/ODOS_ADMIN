@@ -585,7 +585,7 @@ export function AnalyticsPage() {
             </div>
           ) : null}
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <InsightCard
               className="xl:col-span-2"
               title={series ? `${formatCurrency(Math.round(seriesTotal("sales")))} in confirmed sales` : "Revenue"}
@@ -672,7 +672,7 @@ export function AnalyticsPage() {
             </InsightCard>
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <InsightCard
               className="xl:col-span-2"
               title={series ? `${seriesTotal("orders")} orders placed` : "Orders per day"}
@@ -757,7 +757,7 @@ export function AnalyticsPage() {
               </Button>
             }
           >
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <InsightCard
                 title="Order journey"
                 description={`The ${funnel.stages[0].count} orders placed in the last ${rangeDays} days, by how far they got.`}
@@ -830,7 +830,7 @@ export function AnalyticsPage() {
           finding={customerFinding}
           context="Who is paying, whether they come back, and how the customer base splits."
         >
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <section className="rounded-card border border-line bg-surface p-4">
               <h3 className="flex items-center gap-1 font-display text-base font-semibold text-ink">
                 New and returning
@@ -904,7 +904,7 @@ export function AnalyticsPage() {
           finding={storeFinding}
           context="Which stores, categories and products bring the money in."
         >
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <InsightCard
               title="Top stores"
               description={`By gross merchandise value, last ${rangeDays} days.`}
@@ -968,7 +968,7 @@ export function AnalyticsPage() {
             </InsightCard>
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <ChartCard
               title="Catalog health"
               description="How much of the catalog is sellable right now."
@@ -1050,7 +1050,7 @@ export function AnalyticsPage() {
               </Button>
             }
           >
-            <div className="grid gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
               {payments ? (
                 <InsightCard
                   title="Payment attempts"
@@ -1121,7 +1121,7 @@ export function AnalyticsPage() {
                 ],
               }}
             >
-              <div className="overflow-x-auto px-2">
+              <div className="relative overflow-x-auto px-2">
                 <table className="min-w-full text-[13.5px]">
                   <thead>
                     <tr className="border-b border-line text-[12.5px] text-textMuted">

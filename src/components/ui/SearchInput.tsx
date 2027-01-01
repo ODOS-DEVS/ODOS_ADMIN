@@ -9,7 +9,7 @@ type SearchInputProps = InputHTMLAttributes<HTMLInputElement>;
 export function SearchInput({ className = "", ...rest }: SearchInputProps) {
   return (
     <label
-      className={`flex h-9 items-center gap-2 rounded-control border border-lineStrong bg-surface px-2.5 text-textMuted transition-colors hover:border-textSubtle focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15 ${className}`}
+      className={`flex h-9 items-center gap-2 rounded-control border max-sm:h-11 border-lineStrong bg-surface px-2.5 text-textMuted transition-colors hover:border-textSubtle focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15 ${className}`}
     >
       <Search className="size-4 shrink-0 text-textSubtle" strokeWidth={1.75} aria-hidden />
       <input

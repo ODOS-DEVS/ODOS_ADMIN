@@ -1,3 +1,4 @@
+import { LOW_STOCK_THRESHOLD } from "@/components/directory/StockMeter";
 import type {
   AdminFinanceOverview,
   AdminPaymentTransaction,
@@ -67,7 +68,7 @@ export function buildProductSnapshot(products: Product[]) {
     total: products.length,
     active: products.filter((p) => p.status === "active").length,
     pending: products.filter((p) => p.status === "pending").length,
-    lowStock: products.filter((p) => p.stock <= 5).length,
+    lowStock: products.filter((p) => p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD).length,
   };
 }
 

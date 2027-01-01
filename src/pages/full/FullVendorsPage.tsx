@@ -360,7 +360,7 @@ export function FullVendorsPage() {
                 <StatePill label={labelForStatus(selectedVendor.status)} tone={toneForStatus(selectedVendor.status)} />
               </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <VendorDetailRow label="Email" value={selectedVendor.email} />
               <VendorDetailRow
                 label="Phone"

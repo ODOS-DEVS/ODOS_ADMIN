@@ -304,7 +304,7 @@ export function ResourceSectionsTab() {
       >
         <div className="space-y-4">
           {draftError ? <p className="text-[13px] text-danger-text">{draftError}</p> : null}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Title" required>
               <input
                 className="app-input"
@@ -384,7 +384,7 @@ export function ResourceSectionsTab() {
             </FormField>
           ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {draft.kind !== "for_you" ? (
               <FormField label="Only for" optional helper="Narrow the row to resources for one audience.">
                 <select

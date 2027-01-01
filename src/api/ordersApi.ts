@@ -65,6 +65,7 @@ export async function getOrder(
     address_full_name: string;
     address_phone: string;
     address_street: string;
+    address_line?: string | null;
     address_city: string;
     address_region: string;
     payment_type: string;

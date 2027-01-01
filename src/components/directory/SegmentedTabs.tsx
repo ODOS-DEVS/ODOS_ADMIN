@@ -1,5 +1,7 @@
 import clsx from "clsx";
 
+import { useTabStrip } from "@/hooks/useTabStrip";
+
 export type SegmentedTab<T extends string> = {
   value: T;
   label: string;
@@ -27,11 +29,14 @@ export function SegmentedTabs<T extends string>({
   onChange,
   ariaLabel,
 }: SegmentedTabsProps<T>) {
+  const strip = useTabStrip(value, tabs.map((tab) => tab.value), onChange);
   return (
     <div
+      ref={strip.ref}
       role="tablist"
       aria-label={ariaLabel}
-      className="no-scrollbar flex min-w-0 max-w-full gap-5 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.lineSoft)]"
+      onKeyDown={strip.onKeyDown}
+      className="relative no-scrollbar flex min-w-0 max-w-full gap-5 overflow-x-auto shadow-[inset_0_-1px_0_theme(colors.lineSoft)]"
     >
       {tabs.map((tab) => {
         const isActive = tab.value === value;
@@ -41,6 +46,7 @@ export function SegmentedTabs<T extends string>({
             type="button"
             role="tab"
             aria-selected={isActive}
+            tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.value)}
             className={clsx(
               "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13.5px] font-medium transition-colors max-sm:h-11",

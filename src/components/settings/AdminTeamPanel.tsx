@@ -122,7 +122,7 @@ export function AdminTeamPanel() {
         description="Super admins can invite staff with a permission band. Each band limits which sidebar desks and actions appear after sign-in."
         compact
       >
-        <form className="grid gap-4 lg:grid-cols-2" onSubmit={handleCreate}>
+        <form className="grid grid-cols-1 gap-4 lg:grid-cols-2" onSubmit={handleCreate}>
           <div>
             <label className="mb-2 block text-sm font-medium text-textStrong">Full name</label>
             <input
