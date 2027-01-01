@@ -121,7 +121,8 @@ export function FullSupportChatsPage() {
   const firstKey = visible[0]?.key ?? null;
   const isSelectedVisible = visible.some((item) => item.key === selectedKey);
   useEffect(() => {
-    if (!isLoading && !isSelectedVisible && selectedKey !== linkedKey) setSelectedKey(firstKey);
+    const isOpeningLink = linkedKey !== null && selectedKey === linkedKey;
+    if (!isLoading && !isSelectedVisible && !isOpeningLink) setSelectedKey(firstKey);
   }, [firstKey, isLoading, isSelectedVisible, linkedKey, selectedKey]);
 
   function choose(key: string, { isLinked = false } = {}) {
