@@ -36,8 +36,9 @@ const TARGET_LABEL: Record<ReportTarget, string> = {
   chat_thread: "Chat",
   review: "Product review",
   service_review: "Service review",
-  store: "Store",
+  store: "Shop",
   product: "Product",
+  service: "Service",
 };
 
 /** Same words the person reporting chose from. */
@@ -52,12 +53,13 @@ const REASON_LABEL: Record<string, string> = {
   other: "Something else",
 };
 
-/** What Hide does to each. A chat or a store has nothing to hide: suspend the account or the store. */
+/** What Hide does to each. A chat or a shop has nothing to hide: suspend the account or the shop. */
 const HIDE: Partial<Record<ReportTarget, { label: string; effect: string }>> = {
   chat_message: { label: "Remove message", effect: "It leaves the chat for both people. This can't be undone." },
   review: { label: "Hide review", effect: "It leaves the product page and the rating." },
   service_review: { label: "Hide review", effect: "It leaves the service page and the rating." },
   product: { label: "Hide product", effect: "Shoppers can't see or buy it until it is shown again on its own page." },
+  service: { label: "Take service down", effect: "Nobody can book it. The provider can correct it and send it for review again. Booked jobs carry on." },
 };
 
 const STATUS: Record<AdminReport["status"], { label: string; tone: StateTone }> = {

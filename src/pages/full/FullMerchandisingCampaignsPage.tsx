@@ -13,7 +13,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   archiveMerchandisingCampaign,
@@ -28,7 +28,7 @@ import {
   type MerchandisingCampaign,
   type MerchandisingCampaignUpsert,
 } from "@/api/merchandisingCampaignsApi";
-import { getCampaignOptInsPage, reviewCampaignOptIn } from "@/api/campaignOptInsApi";
+import { getCampaignOptInsPage, reviewCampaignOptIn, type CampaignOptIn } from "@/api/campaignOptInsApi";
 import { getProducts } from "@/api/productsApi";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import { MetricStat } from "@/components/directory/MetricStat";
@@ -36,6 +36,7 @@ import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { StatePill } from "@/components/directory/StatePill";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
 import { AdminFullHeader } from "@/components/admin/AdminShell";
+import { RejectRequestDialog } from "@/components/promotions/RejectRequestDialog";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -199,6 +200,7 @@ export function FullMerchandisingCampaignsPage() {
     getId: (campaign) => campaign.id,
     enabled: view === "campaigns",
   });
+  const [optInStatusFilter, setOptInStatusFilter] = useState("pending");
   const {
     items: optIns,
     isLoading: isLoadingOptIns,
@@ -211,11 +213,14 @@ export function FullMerchandisingCampaignsPage() {
     refresh: refreshOptIns,
     replaceItem: replaceOptIn,
   } = useInfiniteAdminList({
-    loadPage: getCampaignOptInsPage,
+    // Filtered by the server: filtering one loaded page hid older requests.
+    loadPage: (authToken, params) => getCampaignOptInsPage(authToken, { ...params, status: optInStatusFilter }),
     getId: (optIn) => optIn.id,
     enabled: view === "opt-ins",
+    resetKey: optInStatusFilter,
   });
-  const [optInStatusFilter, setOptInStatusFilter] = useState("pending");
+  const [pendingOptInCount, setPendingOptInCount] = useState(0);
+  const [rejectingOptIn, setRejectingOptIn] = useState<CampaignOptIn | null>(null);
   const [optInActionLoading, setOptInActionLoading] = useState(false);
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -255,28 +260,27 @@ export function FullMerchandisingCampaignsPage() {
     return optIns.filter((optIn) => optIn.status === optInStatusFilter);
   }, [optInStatusFilter, optIns]);
 
-  const pendingOptInCount = useMemo(
-    () => optIns.filter((optIn) => optIn.status === "pending").length,
-    [optIns],
-  );
+  // Counted on its own, so the badge is right on both tabs and under any filter.
+  const loadPendingOptInCount = useCallback(async () => {
+    if (!token) return;
+    try {
+      const pending = await getCampaignOptInsPage(token, { status: "pending", limit: 100 });
+      setPendingOptInCount(pending.items.length);
+    } catch {
+      // Only a badge: the list itself reports its own errors.
+    }
+  }, [token]);
 
-  async function handleReviewOptIn(
-    optIn: (typeof optIns)[number],
-    status: "approved" | "rejected",
-  ) {
+  useEffect(() => {
+    void loadPendingOptInCount();
+  }, [loadPendingOptInCount]);
+
+  async function handleApproveOptIn(optIn: CampaignOptIn) {
     if (!token) return;
 
-    let reviewNotes: string | null = null;
     let campaignPrice: number | null = null;
 
-    if (status === "rejected") {
-      const entered = window.prompt(
-        `Optional rejection note for ${optIn.productTitle}`,
-        optIn.reviewNotes ?? "",
-      );
-      if (entered === null) return;
-      reviewNotes = entered.trim() || null;
-    } else if (optIn.proposedPrice != null) {
+    if (optIn.proposedPrice != null) {
       // Approving a priced nomination is the moment to settle on the number, so the admin is
       // shown what was proposed and can change it. The shelf price is never touched either way.
       const entered = window.prompt(
@@ -300,17 +304,15 @@ export function FullMerchandisingCampaignsPage() {
     setOptInActionLoading(true);
     try {
       const updated = await reviewCampaignOptIn(token, optIn.id, {
-        status,
-        reviewNotes,
+        status: "approved",
+        reviewNotes: null,
         campaignPrice,
       });
       replaceOptIn(updated);
+      void loadPendingOptInCount();
       showToast({
-        title: status === "approved" ? "Opt-in approved" : "Opt-in rejected",
-        description:
-          status === "approved"
-            ? `${optIn.productTitle} is now featured in ${optIn.campaignTitle}.`
-            : `${optIn.productTitle} was not selected for ${optIn.campaignTitle}.`,
+        title: "Opt-in approved",
+        description: `${optIn.productTitle} is now featured in ${optIn.campaignTitle}.`,
         tone: "success",
       });
     } catch (reviewError) {
@@ -324,9 +326,21 @@ export function FullMerchandisingCampaignsPage() {
     }
   }
 
+  async function handleRejectOptIn(optIn: CampaignOptIn, reviewNotes: string) {
+    if (!token) return;
+    replaceOptIn(await reviewCampaignOptIn(token, optIn.id, { status: "rejected", reviewNotes }));
+    void loadPendingOptInCount();
+    showToast({
+      title: "Opt-in rejected",
+      description: `${optIn.productTitle} was not selected for ${optIn.campaignTitle}.`,
+      tone: "success",
+    });
+  }
+
   const [participation, setParticipation] = useState<CampaignParticipation | null>(null);
   const [participationCampaign, setParticipationCampaign] = useState<MerchandisingCampaign | null>(null);
   const [participationLoading, setParticipationLoading] = useState(false);
+  const [confirmInvite, setConfirmInvite] = useState(false);
 
   async function openParticipation(campaign: MerchandisingCampaign) {
     if (!token) return;
@@ -586,7 +600,10 @@ export function FullMerchandisingCampaignsPage() {
         title="Campaigns"
         description="Create seasonal and featured campaigns with product, category, and store targeting."
         backRoute="/merchandising-campaigns"
-        onRefresh={() => void (view === "campaigns" ? refresh() : refreshOptIns())}
+        onRefresh={() => {
+          void loadPendingOptInCount();
+          void (view === "campaigns" ? refresh() : refreshOptIns());
+        }}
         refreshing={view === "campaigns" ? isLoading : isLoadingOptIns}
         actions={
           view === "campaigns" ? (
@@ -701,7 +718,7 @@ export function FullMerchandisingCampaignsPage() {
                         variant="secondary"
                         leftIcon={<CheckCircle2 className="size-4" />}
                         isLoading={optInActionLoading}
-                        onClick={() => void handleReviewOptIn(optIn, "approved")}
+                        onClick={() => void handleApproveOptIn(optIn)}
                       >
                         Approve
                       </Button>
@@ -709,7 +726,7 @@ export function FullMerchandisingCampaignsPage() {
                         variant="danger"
                         leftIcon={<XCircle className="size-4" />}
                         isLoading={optInActionLoading}
-                        onClick={() => void handleReviewOptIn(optIn, "rejected")}
+                        onClick={() => setRejectingOptIn(optIn)}
                       >
                         Reject
                       </Button>
@@ -1224,12 +1241,7 @@ export function FullMerchandisingCampaignsPage() {
                 variant="secondary"
                 leftIcon={<Users className="size-4" />}
                 isLoading={participationLoading}
-                onClick={() =>
-                  void handleNotifyVendors(
-                    participationCampaign,
-                    Boolean(participation.vendorsNotifiedAt),
-                  )
-                }
+                onClick={() => setConfirmInvite(true)}
               >
                 {participation.vendorsNotifiedAt ? "Re-send invitations" : "Invite all vendors"}
               </Button>
@@ -1237,6 +1249,32 @@ export function FullMerchandisingCampaignsPage() {
           </div>
         ) : null}
       </Modal>
+
+      <ConfirmDialog
+        open={confirmInvite && Boolean(participationCampaign)}
+        title={participation?.vendorsNotifiedAt ? "Send the invitations again?" : "Invite all shops?"}
+        description={`Every shop that can join gets a message about ${participationCampaign?.title ?? "this campaign"}. It can't be taken back once sent.`}
+        confirmLabel={participation?.vendorsNotifiedAt ? "Send again" : "Send invitations"}
+        isLoading={participationLoading}
+        onClose={() => setConfirmInvite(false)}
+        onConfirm={() => {
+          if (!participationCampaign) return;
+          void handleNotifyVendors(participationCampaign, Boolean(participation?.vendorsNotifiedAt)).finally(() =>
+            setConfirmInvite(false),
+          );
+        }}
+      />
+
+      <RejectRequestDialog
+        open={Boolean(rejectingOptIn)}
+        name={rejectingOptIn?.productTitle ?? "this request"}
+        effect={`It won't be part of ${rejectingOptIn?.campaignTitle ?? "the campaign"}.`}
+        initialReason={rejectingOptIn?.reviewNotes}
+        onClose={() => setRejectingOptIn(null)}
+        onReject={async (reason) => {
+          if (rejectingOptIn) await handleRejectOptIn(rejectingOptIn, reason);
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

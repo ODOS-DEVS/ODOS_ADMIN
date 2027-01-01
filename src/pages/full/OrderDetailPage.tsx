@@ -15,6 +15,7 @@ import {
 import { EntityTimeline, RelatedRecordsCard } from "@/components/admin/EntityOps";
 import { ApiError } from "@/api/client";
 import { forceDeliverOrder, getOrder, updateOrderStatus } from "@/api/ordersApi";
+import { CancelOrderDialog } from "@/components/orders/CancelOrderDialog";
 import { DataTable } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -83,6 +84,7 @@ export function OrderDetailPage() {
   const [pendingStatus, setPendingStatus] = useState<OrderStatus>("pending");
   const [overrideNote, setOverrideNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   // D17: the API's reason for refusing "delivered" on an order nobody
   // dispatched. While set, roles with orders.cancel get "Force deliver".
   const [notDispatched, setNotDispatched] = useState<string | null>(null);
@@ -122,6 +124,11 @@ export function OrderDetailPage() {
 
   async function handleStatusUpdate() {
     if (!token || !order) return;
+    // Cancelling asks for a reason first.
+    if (pendingStatus === "cancelled") {
+      setIsCancelling(true);
+      return;
+    }
     setActionLoading(true);
     try {
       await updateOrderStatus(token, order.id, pendingStatus, overrideNote.trim() || undefined);
@@ -412,10 +419,13 @@ export function OrderDetailPage() {
             </div>
             <Button
               isLoading={actionLoading}
-              disabled={requiresOverrideReason && !overrideNote.trim()}
+              disabled={
+                (requiresOverrideReason && !overrideNote.trim()) ||
+                (pendingStatus === "cancelled" && order.status === "cancelled")
+              }
               onClick={() => void handleStatusUpdate()}
             >
-              Save status
+              {pendingStatus === "cancelled" ? "Cancel order" : "Save status"}
             </Button>
           </div>
           {requiresOverrideReason ? (
@@ -518,6 +528,11 @@ export function OrderDetailPage() {
       <AdminTabPanel activeSection={activeSection} sectionId="timeline">
         <EntityTimeline entityType="order" entityId={order.id} actorId={order.customerId} />
       </AdminTabPanel>
+      <CancelOrderDialog
+        order={isCancelling ? order : null}
+        onClose={() => setIsCancelling(false)}
+        onCancelled={() => reload(true)}
+      />
     </div>
   );
 }

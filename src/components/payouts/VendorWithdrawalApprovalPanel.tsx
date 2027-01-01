@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { updateVendorWithdrawalRequest } from "@/api/payoutsApi";
+import { PayoutDecisionDialogs, type PayoutDecision } from "@/components/payouts/PayoutDecisionDialogs";
 import { PayShopDialog } from "@/components/payouts/PayShopDialog";
 import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -45,6 +46,7 @@ export function VendorWithdrawalApprovalPanel({
   const [draftAdminNote, setDraftAdminNote] = useState(request.adminNote ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
+  const [deciding, setDeciding] = useState<PayoutDecision | null>(null);
   const { sender } = usePayoutSender();
 
   const isLocked = useMemo(
@@ -56,6 +58,10 @@ export function VendorWithdrawalApprovalPanel({
     status: VendorWithdrawalStatus,
   ) {
     if (!token) {
+      return;
+    }
+    if (status === "rejected") {
+      setDeciding({ request, action: "reject", note: draftAdminNote });
       return;
     }
 
@@ -157,7 +163,10 @@ export function VendorWithdrawalApprovalPanel({
               <p className="text-sm text-textMuted">Waiting for {sender.payer_name?.split(" ")[0]}</p>
             ) : null}
             {sender?.automatic_ready && request.youPay ? (
-              <Button variant="secondary" isLoading={isSaving} onClick={() => void saveStatus("paid")}>
+              <Button
+                variant="secondary"
+                onClick={() => setDeciding({ request, action: "paystack", note: draftAdminNote })}
+              >
                 Send via Paystack
               </Button>
             ) : null}
@@ -209,6 +218,15 @@ export function VendorWithdrawalApprovalPanel({
         onClose={() => setIsPaying(false)}
         onPaid={(updated) => {
           setDraftStatus(updated.status);
+          onUpdated?.(updated);
+        }}
+      />
+      <PayoutDecisionDialogs
+        decision={deciding}
+        onClose={() => setDeciding(null)}
+        onDone={(updated) => {
+          setDraftStatus(updated.status);
+          setDraftAdminNote(updated.adminNote ?? "");
           onUpdated?.(updated);
         }}
       />

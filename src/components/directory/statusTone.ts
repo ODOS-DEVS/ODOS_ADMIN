@@ -29,6 +29,9 @@ const TONES: Record<string, StateTone> = {
   not_applicable: "neutral",
   // cancellation
   requested: "warning",
+  // returns
+  awaiting_return: "warning",
+  received: "info",
   completed: "danger",
   rejected: "neutral",
   expired: "neutral",
@@ -42,6 +45,8 @@ const TONES: Record<string, StateTone> = {
 
 const LABELS: Record<string, string> = {
   out_for_delivery: "Out for delivery",
+  awaiting_return: "Waiting for the item",
+  received: "Item received",
   pending_payment: "Awaiting payment",
   partially_refunded: "Part refunded",
   non_refundable: "Non-refundable (terms)",

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dangerSolid";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -22,6 +22,9 @@ const variantClasses: Record<ButtonVariant, string> = {
     "border border-transparent bg-transparent text-ink2 hover:bg-navHover hover:text-ink focus-visible:ring-accent/20",
   danger:
     "border border-dangerLine bg-surface text-danger-text hover:bg-danger-soft focus-visible:ring-danger/25",
+  // For the button that carries out something serious, in the window that asks.
+  dangerSolid:
+    "border border-danger bg-danger text-white hover:border-danger-text hover:bg-danger-text focus-visible:ring-danger/25",
 };
 
 export function Button({

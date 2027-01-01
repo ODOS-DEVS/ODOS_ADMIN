@@ -49,6 +49,8 @@ const toneMap: Record<string, Tone> = {
   pending: "warning",
   pending_payment: "warning",
   requested: "warning",
+  awaiting_return: "warning",
+  received: "info",
   limit_reached: "warning",
   partially_refunded: "neutral", // money already went back (part of it): closed like "refunded", not waiting
   non_refundable: "neutral", // D25: cancelled booking, terms kept the whole payment

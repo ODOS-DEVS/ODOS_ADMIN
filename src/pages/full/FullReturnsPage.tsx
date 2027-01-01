@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { getReturnRequestsPage, updateReturnRequest } from "@/api/ordersApi";
+import { WaiveReturnField } from "@/components/returns/WaiveReturnField";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -26,24 +27,16 @@ import { useToast } from "@/hooks/useToast";
 import type { AdminReturnRequest } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { resolveAdminMediaUrl } from "@/utils/media";
-
-type ReturnStatusFilter =
-  | "all"
-  | "requested"
-  | "under_review"
-  | "approved"
-  | "rejected"
-  | "refunded"
-  | "exchanged";
-
-const statusOptions: Array<{ label: string; value: AdminReturnRequest["status"] }> = [
-  { label: "Requested", value: "requested" },
-  { label: "Under review", value: "under_review" },
-  { label: "Approved", value: "approved" },
-  { label: "Rejected", value: "rejected" },
-  { label: "Refunded", value: "refunded" },
-  { label: "Exchanged", value: "exchanged" },
-];
+import { loadedCaption } from "@/utils/paginationUi";
+import {
+  OPEN_RETURN_STATUSES,
+  RETURN_STATUS_OPTIONS,
+  RETURN_STATUS_VALUES,
+  isReturnClosed,
+  needsReturnWaiver,
+  returnConfirmText,
+  returnStatusOptionsFor,
+} from "@/utils/returnStatus";
 
 export function FullReturnsPage() {
   const { token } = useAdminAuth();
@@ -71,28 +64,21 @@ export function FullReturnsPage() {
     setStatusFilter,
     queueFilter,
   } = useQueueSearchParams({
-    statusValues: [
-      "requested",
-      "under_review",
-      "approved",
-      "rejected",
-      "refunded",
-      "exchanged",
-    ],
+    statusValues: RETURN_STATUS_VALUES,
   });
   const [selectedRequest, setSelectedRequest] = useState<AdminReturnRequest | null>(null);
   const [draftStatus, setDraftStatus] = useState<AdminReturnRequest["status"]>("requested");
   const [draftAdminNote, setDraftAdminNote] = useState("");
   const [draftRefundAmount, setDraftRefundAmount] = useState("");
+  const [waiveReturn, setWaiveReturn] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
 
   const filteredRequests = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    const openStatuses = new Set(["requested", "under_review", "approved"]);
     return requests.filter((request) => {
       const matchesQueue =
-        queueFilter !== "open" ? true : openStatuses.has(request.status);
+        queueFilter !== "open" ? true : OPEN_RETURN_STATUSES.includes(request.status);
       const matchesStatus =
         statusFilter === "all" ? true : request.status === statusFilter;
       if (!matchesQueue || !matchesStatus) {
@@ -121,10 +107,10 @@ export function FullReturnsPage() {
 
   const summary = useMemo(() => {
     const openCount = requests.filter((request) =>
-      ["requested", "under_review", "approved"].includes(request.status),
+      OPEN_RETURN_STATUSES.includes(request.status),
     ).length;
     const resolvedCount = requests.filter((request) =>
-      ["rejected", "refunded", "exchanged"].includes(request.status),
+      isReturnClosed(request.status),
     ).length;
     const refundedTotal = requests.reduce(
       (sum, request) => sum + (request.status === "refunded" ? request.refundAmount ?? 0 : 0),
@@ -143,12 +129,16 @@ export function FullReturnsPage() {
     setSelectedRequest(request);
     setDraftStatus(request.status);
     setDraftAdminNote(request.adminNote ?? "");
+    setWaiveReturn(false);
     setDraftRefundAmount(
       request.refundAmount !== null && request.refundAmount !== undefined
         ? String(request.refundAmount)
         : "",
     );
   }
+
+  const isClosed = selectedRequest ? isReturnClosed(selectedRequest.status) : false;
+  const needsWaiver = selectedRequest ? needsReturnWaiver(selectedRequest.status, draftStatus) : false;
 
   function requestSave() {
     if (!selectedRequest) {
@@ -183,13 +173,14 @@ export function FullReturnsPage() {
         status: draftStatus,
         adminNote: draftAdminNote.trim() || null,
         refundAmount: nextRefundAmount,
+        waiveReturn: needsWaiver && waiveReturn,
       });
       replaceItem(updated);
-      setSelectedRequest(updated);
+      openRequest(updated);
       setConfirmSaveOpen(false);
       showToast({
         title: "Return request updated",
-        description: `${updated.productTitle} is now marked ${updated.status.replace(/_/g, " ")}.`,
+        description: `${updated.productTitle} is now marked "${labelForStatus(updated.status)}".`,
         tone: "success",
       });
     } catch (updateError) {
@@ -209,7 +200,7 @@ export function FullReturnsPage() {
         key: "request",
         header: "Request",
         sortable: true,
-        className: "min-w-[14rem] max-w-[20rem]",
+        className: "min-w-[13rem] max-w-[20rem]",
         render: (request) => {
           const variant = [request.selectedColor, request.selectedSize].filter(Boolean).join(", ");
           return (
@@ -226,21 +217,13 @@ export function FullReturnsPage() {
       },
       {
         key: "customer",
-        header: "Customer",
-        className: "min-w-[11rem] max-w-[15rem]",
+        header: "Customer and shop",
+        className: "min-w-[10rem] max-w-[14rem]",
         render: (request) => (
           <div className="min-w-0">
             <p className="truncate font-medium text-textStrong">{request.customerName}</p>
-            <p className="truncate text-xs text-textMuted">{request.customerEmail}</p>
+            <p className="truncate text-xs text-textMuted">{request.storeName}</p>
           </div>
-        ),
-      },
-      {
-        key: "store",
-        header: "Store",
-        className: "min-w-[9rem] max-w-[12rem]",
-        render: (request) => (
-          <p className="truncate text-sm text-textStrong">{request.storeName}</p>
         ),
       },
       {
@@ -312,28 +295,28 @@ export function FullReturnsPage() {
           label: "Total requests",
           value: summary.total.toLocaleString(),
           icon: PackageOpen,
-          caption: "All time",
+          caption: loadedCaption(hasMore, "All time"),
         },
         {
           label: "Open",
           value: summary.openCount.toLocaleString(),
           icon: Clock3,
           tone: "warning",
-          caption: "Waiting on a decision",
+          caption: loadedCaption(hasMore, "Not finished yet"),
         },
         {
           label: "Resolved",
           value: summary.resolvedCount.toLocaleString(),
           icon: CheckCircle2,
           tone: "success",
-          caption: "Closed cases",
+          caption: loadedCaption(hasMore, "Closed cases"),
         },
         {
           label: "Refunded",
           value: formatCurrency(summary.refundedTotal),
           icon: Wallet,
           tone: "info",
-          caption: "Returned to shoppers",
+          caption: loadedCaption(hasMore, "Returned to shoppers"),
         },
       ]}
       search={
@@ -346,8 +329,8 @@ export function FullReturnsPage() {
       filters={
         <FilterSelect
           value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value as ReturnStatusFilter)}
-          options={[{ label: "All statuses", value: "all" }, ...statusOptions]}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          options={[{ label: "All statuses", value: "all" }, ...RETURN_STATUS_OPTIONS]}
         />
       }
       cardTitle="Return queue"
@@ -376,7 +359,7 @@ export function FullReturnsPage() {
             setSelectedRequest(null);
           }
         }}
-        title={selectedRequest ? `${selectedRequest.requestType}, ${selectedRequest.orderNumber}` : "Return request"}
+        title={selectedRequest ? `${selectedRequest.requestType.replace(/^./, (letter) => letter.toUpperCase())}, ${selectedRequest.orderNumber}` : "Return request"}
         description="Review the request context, then update the case status, note, and refund amount if needed."
         size="xl"
         footer={
@@ -392,6 +375,7 @@ export function FullReturnsPage() {
               leftIcon={<RefreshCcw className="size-4" />}
               onClick={requestSave}
               isLoading={actionLoading}
+              disabled={isClosed || (needsWaiver && !waiveReturn)}
             >
               Save update
             </Button>
@@ -411,10 +395,10 @@ export function FullReturnsPage() {
                       .join(", ") || "—"
                   }
                 />
-                <DetailField label="Store" value={selectedRequest.storeName} />
+                <DetailField label="Shop" value={selectedRequest.storeName} />
                 <DetailField label="Customer" value={selectedRequest.customerName} />
                 <DetailField label="Email" value={selectedRequest.customerEmail} />
-                <DetailField label="Current status" value={selectedRequest.status.replace(/_/g, " ")} />
+                <DetailField label="Current status" value={labelForStatus(selectedRequest.status)} />
                 <DetailField label="Reason" value={selectedRequest.reason} />
                 <DetailField label="Requested on" value={formatDateTime(selectedRequest.createdAt)} />
                 <DetailField
@@ -486,15 +470,23 @@ export function FullReturnsPage() {
                     <select
                       className="app-select"
                       value={draftStatus}
-                      onChange={(event) => setDraftStatus(event.target.value as AdminReturnRequest["status"])}
+                      disabled={isClosed}
+                      onChange={(event) => {
+                        setDraftStatus(event.target.value);
+                        setWaiveReturn(false);
+                      }}
                     >
-                      {statusOptions.map((option) => (
+                      {returnStatusOptionsFor(selectedRequest.status).map((option) => (
                         <option key={option.value} value={option.value} className="bg-panel">
                           {option.label}
                         </option>
                       ))}
                     </select>
+                    {isClosed ? (
+                      <p className="text-xs text-textMuted">This return is closed and can&apos;t be changed again.</p>
+                    ) : null}
                   </div>
+                  {needsWaiver ? <WaiveReturnField checked={waiveReturn} onChange={setWaiveReturn} /> : null}
 
                   <div className="space-y-2">
                     <label className="block text-sm font-medium text-textStrong">Refund amount</label>
@@ -530,13 +522,7 @@ export function FullReturnsPage() {
         onConfirm={() => void handleSave()}
         title="Confirm return update"
         description={
-          selectedRequest
-            ? `Mark ${selectedRequest.orderNumber} as "${draftStatus.replace(/_/g, " ")}"` +
-              (draftRefundAmount.trim()
-                ? ` with a refund of ${formatCurrency(Number(draftRefundAmount))}. ` +
-                  "This moves money and can't be reversed from here."
-                : ". Terminal statuses (refunded, rejected, exchanged) can't be changed again once saved.")
-            : ""
+          selectedRequest ? returnConfirmText(selectedRequest, draftStatus, draftRefundAmount) : ""
         }
         confirmLabel="Save update"
         confirmVariant={draftStatus === "rejected" ? "danger" : "primary"}

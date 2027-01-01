@@ -33,6 +33,8 @@ export function statusUpdateErrorToast(error: unknown, target: OrderStatus) {
   const status = error instanceof ApiError ? error.status : undefined;
   if (status === 409 || status === 400) {
     return {
+      // The reason can be a full sentence or two: leave time to read it.
+      durationMs: 9000,
       title: target === "cancelled" ? "This order can't be cancelled" : "Order status not changed",
       description: message,
     };
@@ -46,7 +48,7 @@ export function statusUpdateErrorToast(error: unknown, target: OrderStatus) {
 /** After a cancel, say where the money goes: a paid order now has a refund waiting. */
 export function statusUpdateSuccessDescription(order: Pick<Order, "orderNumber" | "paymentStatus">, target: OrderStatus) {
   if (target === "cancelled" && order.paymentStatus === "paid") {
-    return `${order.orderNumber} is cancelled. Its refund is waiting in Refunds.`;
+    return `${order.orderNumber} is cancelled. Its refund is in Refunds, already paid back if it came from their ODOS wallet.`;
   }
   return `${order.orderNumber} is now ${target.replace(/_/g, " ")}.`;
 }

@@ -7,6 +7,7 @@ import {
   updateVendorWithdrawalRequest,
 } from "@/api/payoutsApi";
 import { PayoutSenderNote } from "@/components/payouts/PayoutSenderNote";
+import { PayoutDecisionDialogs, type PayoutDecision } from "@/components/payouts/PayoutDecisionDialogs";
 import { PayShopDialog } from "@/components/payouts/PayShopDialog";
 import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -24,6 +25,7 @@ import type { AdminVendorWithdrawalRequest, VendorWithdrawalStatus } from "@/typ
 import { formatPhone } from "@/utils/deliveryLabels";
 import { formatMoney } from "@/utils/money";
 import { formatCurrency, formatDateTime } from "@/utils/format";
+import { loadedCaption } from "@/utils/paginationUi";
 
 type StatusFilter = "all" | VendorWithdrawalStatus;
 
@@ -90,6 +92,7 @@ export function FullPayoutsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [quickActionId, setQuickActionId] = useState<string | null>(null);
   const [paying, setPaying] = useState<AdminVendorWithdrawalRequest | null>(null);
+  const [deciding, setDeciding] = useState<PayoutDecision | null>(null);
   const { sender, setSender } = usePayoutSender();
 
   useEffect(() => {
@@ -141,18 +144,17 @@ export function FullPayoutsPage() {
       }
       return sum + request.amount;
     }, 0);
-    const pendingTotal = requests.reduce((sum, request) => {
-      if (!["pending", "approved"].includes(request.status)) {
-        return sum;
-      }
-      return sum + request.amount;
-    }, 0);
+    // Pending ones still need a decision, so they aren't awaiting payout yet.
+    const approvedTotal = requests.reduce(
+      (sum, request) => (request.status === "approved" ? sum + request.amount : sum),
+      0,
+    );
 
     return {
       total: requests.length,
       pendingCount,
       paidTotal,
-      pendingTotal,
+      approvedTotal,
     };
   }, [requests]);
 
@@ -164,6 +166,10 @@ export function FullPayoutsPage() {
 
   async function handleSave() {
     if (!token || !selectedRequest) {
+      return;
+    }
+    if (draftStatus === "rejected") {
+      setDeciding({ request: selectedRequest, action: "reject", note: draftAdminNote });
       return;
     }
 
@@ -240,24 +246,14 @@ export function FullPayoutsPage() {
     () => [
       {
         key: "vendor",
-        header: "Vendor",
+        header: "Shop",
         sortable: true,
-        className: "min-w-[12rem] max-w-[16rem]",
+        className: "min-w-[10rem] max-w-[14rem]",
         render: (request) => (
           <div className="min-w-0">
-            <p className="truncate text-ink">{request.vendorName}</p>
-            <p className="truncate text-[12.5px] text-textMuted">{request.vendorEmail}</p>
+            <p className="truncate text-ink">{request.storeName ?? "Shop not linked"}</p>
+            <p className="truncate text-[12.5px] text-textMuted">{request.vendorName}</p>
           </div>
-        ),
-      },
-      {
-        key: "store",
-        header: "Store",
-        className: "min-w-[9rem] max-w-[13rem]",
-        render: (request) => (
-          <p className="truncate text-sm text-textStrong">
-            {request.storeName ?? "Store not linked"}
-          </p>
         ),
       },
       {
@@ -281,7 +277,7 @@ export function FullPayoutsPage() {
       {
         key: "status",
         header: "Status",
-        className: "min-w-[10.5rem]",
+        className: "min-w-[7.5rem]",
         render: (request) => (
           <div className="min-w-0">
             <StatePill label={labelForStatus(request.status)} tone={toneForStatus(request.status)} />
@@ -294,7 +290,7 @@ export function FullPayoutsPage() {
       {
         key: "actions",
         header: "Actions",
-        className: "w-[19rem] text-right",
+        className: "min-w-[15rem] text-right",
         render: (request) => (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {request.status === "pending" ? (
@@ -311,7 +307,7 @@ export function FullPayoutsPage() {
                   variant="secondary"
                   className="h-8 px-3 text-[13px]"
                   isLoading={quickActionId === request.id}
-                  onClick={() => void handleQuickUpdate(request, "rejected")}
+                  onClick={() => setDeciding({ request, action: "reject" })}
                 >
                   Reject
                 </Button>
@@ -330,8 +326,7 @@ export function FullPayoutsPage() {
                   <Button
                     variant="secondary"
                     className="h-8 px-3 text-[13px]"
-                    isLoading={quickActionId === request.id}
-                    onClick={() => void handleQuickUpdate(request, "paid")}
+                    onClick={() => setDeciding({ request, action: "paystack" })}
                   >
                     Send via Paystack
                   </Button>
@@ -363,10 +358,10 @@ export function FullPayoutsPage() {
       onRefresh={() => void refresh()}
       refreshing={isLoading}
       metrics={[
-        { label: "Total requests", value: summary.total.toLocaleString(), icon: Inbox, caption: "All time" },
-        { label: "Pending review", value: summary.pendingCount.toLocaleString(), icon: Clock3, tone: "warning", caption: "Waiting on a decision" },
-        { label: "Awaiting payout", value: formatCurrency(summary.pendingTotal), icon: Hourglass, tone: "info", caption: "Approved, not yet sent" },
-        { label: "Paid out", value: formatCurrency(summary.paidTotal), icon: Wallet, tone: "success", caption: "Settled to vendors" },
+        { label: "Total requests", value: summary.total.toLocaleString(), icon: Inbox, caption: loadedCaption(hasMore, "All time") },
+        { label: "Pending review", value: summary.pendingCount.toLocaleString(), icon: Clock3, tone: "warning", caption: loadedCaption(hasMore, "Waiting on a decision") },
+        { label: "Awaiting payout", value: formatCurrency(summary.approvedTotal), icon: Hourglass, tone: "info", caption: loadedCaption(hasMore, "Approved, not yet sent") },
+        { label: "Paid out", value: formatCurrency(summary.paidTotal), icon: Wallet, tone: "success", caption: loadedCaption(hasMore, "Sent to shops") },
       ]}
       notice={
         <PayoutSenderNote sender={sender} onChange={(saved) => { setSender(saved); void refresh(); }}>
@@ -444,7 +439,7 @@ export function FullPayoutsPage() {
             <DetailSection title="Withdrawal">
               <DetailFields columns={2}>
               <DetailField label="Vendor" value={selectedRequest.vendorName} />
-              <DetailField label="Store" value={selectedRequest.storeName ?? "Store not linked"} />
+              <DetailField label="Shop" value={selectedRequest.storeName ?? "Shop not linked"} />
               <DetailField label="Requested amount" value={`${selectedRequest.currency} ${selectedRequest.amount.toFixed(2)}`} />
               <DetailField label="Current status" value={selectedRequest.status.replace(/_/g, " ")} />
               <DetailField label="Available balance" value={`${selectedRequest.currency} ${selectedRequest.walletAvailableBalance.toFixed(2)}`} />
@@ -556,6 +551,14 @@ export function FullPayoutsPage() {
         onPaid={(updated) => {
           replaceItem(updated);
           if (selectedRequest?.id === updated.id) setSelectedRequest(updated);
+        }}
+      />
+      <PayoutDecisionDialogs
+        decision={deciding}
+        onClose={() => setDeciding(null)}
+        onDone={(updated) => {
+          replaceItem(updated);
+          if (selectedRequest?.id === updated.id) openRequest(updated);
         }}
       />
     </DirectoryPage>

@@ -8,7 +8,8 @@ export type ReportTarget =
   | "review"
   | "service_review"
   | "store"
-  | "product";
+  | "product"
+  | "service";
 
 export type ReportView = "open" | "closed";
 

@@ -32,6 +32,7 @@ import { MetricStat } from "@/components/directory/MetricStat";
 import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
 import { StatePill } from "@/components/directory/StatePill";
+import { DisputeOutcomeField, disputeSettledToast } from "@/components/services/DisputeOutcomeField";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -97,7 +98,7 @@ export function FullServicesPage() {
   const [deactivating, setDeactivating] = useState<ServiceCategory | null>(null);
 
   const [resolving, setResolving] = useState<ServiceBooking | null>(null);
-  const [outcome, setOutcome] = useState<DisputeOutcome>("completed");
+  const [outcome, setOutcome] = useState<DisputeOutcome | null>(null);
   const [disputeNote, setDisputeNote] = useState("");
   const [savingDispute, setSavingDispute] = useState(false);
 
@@ -215,7 +216,7 @@ export function FullServicesPage() {
   }
 
   async function handleResolveDispute() {
-    if (!token || !resolving) return;
+    if (!token || !resolving || !outcome) return;
     if (!disputeNote.trim()) {
       showToast({
         title: "Record why",
@@ -232,14 +233,7 @@ export function FullServicesPage() {
         note: disputeNote.trim(),
       });
       bookings.replaceItem(updated);
-      showToast({
-        title: outcome === "completed" ? "Released to the provider" : "Held for refund",
-        description:
-          outcome === "completed"
-            ? "The escrow hold has been paid out through the normal path."
-            : "The funds stay in treasury for the existing refund process.",
-        tone: "success",
-      });
+      showToast({ ...disputeSettledToast(outcome, resolving.amountPaid), tone: "success" });
       setResolving(null);
       setDisputeNote("");
       void loadOverview();
@@ -724,7 +718,7 @@ export function FullServicesPage() {
                     variant="ghost"
                     onClick={() => {
                       setResolving(row);
-                      setOutcome("completed");
+                      setOutcome(null);
                       setDisputeNote("");
                     }}
                   >
@@ -873,13 +867,16 @@ export function FullServicesPage() {
         open={resolving !== null}
         onClose={() => setResolving(null)}
         title={resolving ? `Settle dispute on ${resolving.bookingNumber}` : "Settle dispute"}
-        description="Two outcomes, and they mean different things to the money."
+        description="Settling moves the held payment straight away."
         footer={
           <>
             <Button variant="ghost" onClick={() => setResolving(null)}>
               Cancel
             </Button>
-            <Button onClick={() => void handleResolveDispute()} disabled={savingDispute}>
+            <Button
+              onClick={() => void handleResolveDispute()}
+              disabled={savingDispute || !outcome || !disputeNote.trim()}
+            >
               {savingDispute ? "Settling…" : "Settle"}
             </Button>
           </>
@@ -892,45 +889,11 @@ export function FullServicesPage() {
             </p>
           )}
 
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-[13px] font-medium text-textStrong">Outcome</legend>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line p-3">
-              <input
-                type="radio"
-                name="outcome"
-                checked={outcome === "completed"}
-                onChange={() => setOutcome("completed")}
-                className="mt-0.5"
-              />
-              <span>
-                <span className="block text-[13.5px] font-medium text-textStrong">
-                  The work stands: release to the provider
-                </span>
-                <span className="block text-[12.5px] text-textMuted">
-                  Pays out through the ordinary escrow path; the ledger entry is identical to a customer
-                  confirmation, only the recorded reason differs.
-                </span>
-              </span>
-            </label>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line p-3">
-              <input
-                type="radio"
-                name="outcome"
-                checked={outcome === "cancelled"}
-                onChange={() => setOutcome("cancelled")}
-                className="mt-0.5"
-              />
-              <span>
-                <span className="block text-[13.5px] font-medium text-textStrong">
-                  The work does not stand: hold for refund
-                </span>
-                <span className="block text-[12.5px] text-textMuted">
-                  The hold is <strong>not</strong> released. Funds stay in treasury for the existing refund
-                  process.
-                </span>
-              </span>
-            </label>
-          </fieldset>
+          <DisputeOutcomeField
+            amountHeld={resolving?.amountPaid ?? 0}
+            value={outcome}
+            onChange={setOutcome}
+          />
 
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-textStrong">Why (required)</span>

@@ -625,6 +625,8 @@ export type AdminReturnRequest = {
     | "requested"
     | "under_review"
     | "approved"
+    | "awaiting_return"
+    | "received"
     | "rejected"
     | "refunded"
     | "exchanged"

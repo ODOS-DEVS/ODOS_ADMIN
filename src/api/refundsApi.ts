@@ -93,6 +93,7 @@ const mapRefund = (r: BackendRefund): AdminRefund => ({
 
 const refundsApi = createPaginatedAdminApi<BackendRefund, AdminRefund>({
   path: "/admin/order-refunds",
+  bareArrayPages: true,
   mapItem: mapRefund,
 });
 
@@ -208,6 +209,7 @@ const cancellationsApi = createPaginatedAdminApi<
   AdminCancellationRequest
 >({
   path: "/admin/cancellation-requests",
+  bareArrayPages: true,
   mapItem: mapCancellationRequest,
 });
 

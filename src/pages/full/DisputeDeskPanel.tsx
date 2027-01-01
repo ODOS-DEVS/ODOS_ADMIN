@@ -14,6 +14,7 @@ import {
 } from "@/api/adminServicesApi";
 import { DirectorySection } from "@/components/directory/DirectorySection";
 import { StatePill } from "@/components/directory/StatePill";
+import { DisputeOutcomeField, disputeSettledToast } from "@/components/services/DisputeOutcomeField";
 import { Button } from "@/components/ui/Button";
 import { FilterSelect } from "@/components/ui/FilterSelect";
 import { Modal } from "@/components/ui/Modal";
@@ -105,7 +106,7 @@ export function DisputeDeskPanel() {
   const [error, setError] = useState<string | null>(null);
 
   const [reading, setReading] = useState<ServiceDispute | null>(null);
-  const [outcome, setOutcome] = useState<DisputeOutcome>("completed");
+  const [outcome, setOutcome] = useState<DisputeOutcome | null>(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -127,7 +128,7 @@ export function DisputeDeskPanel() {
   }, [load]);
 
   const settle = async () => {
-    if (!token || !reading) return;
+    if (!token || !reading || !outcome) return;
     if (!note.trim()) {
       showToast({
         title: "Say why",
@@ -142,14 +143,7 @@ export function DisputeDeskPanel() {
         outcome,
         note: note.trim(),
       });
-      showToast({
-        title: "Dispute settled",
-        description:
-          outcome === "completed"
-            ? `${formatCurrency(reading.amountHeld)} released to the provider.`
-            : `${formatCurrency(reading.amountHeld)} held for refund.`,
-        tone: "success",
-      });
+      showToast({ ...disputeSettledToast(outcome, reading.amountHeld), tone: "success" });
       setReading(null);
       setNote("");
       await load();
@@ -261,7 +255,7 @@ export function DisputeDeskPanel() {
           variant="ghost"
           onClick={() => {
             setReading(row);
-            setOutcome("completed");
+            setOutcome(null);
             setNote("");
           }}
         >
@@ -313,7 +307,7 @@ export function DisputeDeskPanel() {
         title={reading ? `${reading.reference}, ${reading.bookingNumber ?? ""}` : "Dispute"}
         description={
           isOpenCase
-            ? "Read both accounts before settling. The outcome moves the held payment."
+            ? "Read both accounts before settling. Settling moves the held payment straight away."
             : "This case has been settled."
         }
         footer={
@@ -329,7 +323,7 @@ export function DisputeDeskPanel() {
                 <Button variant="ghost" onClick={() => void saveNote()} disabled={saving || !note.trim()}>
                   {saving ? "Saving…" : "Save as note"}
                 </Button>
-                <Button onClick={() => void settle()} disabled={saving}>
+                <Button onClick={() => void settle()} disabled={saving || !outcome || !note.trim()}>
                   {saving ? "Settling…" : "Settle"}
                 </Button>
               </>
@@ -469,8 +463,8 @@ export function DisputeDeskPanel() {
                 <p className="text-[13px] font-medium text-textStrong">
                   <ShieldCheck className="mr-1.5 inline size-3.5 align-[-2px]" aria-hidden />
                   {reading.resolution === "completed"
-                    ? "Settled for the provider, payment released"
-                    : "Settled for the customer, payment held for refund"}
+                    ? "Settled for the provider, payment released to their wallet"
+                    : "Settled for the customer, payment returned to their ODOS wallet"}
                 </p>
                 {reading.resolvedAt && (
                   <p className="mt-1 text-[12px] text-textMuted">{formatDate(reading.resolvedAt)}</p>
@@ -480,45 +474,11 @@ export function DisputeDeskPanel() {
 
             {open && (
               <>
-                <fieldset className="space-y-2">
-                  <legend className="mb-1 text-[13px] font-medium text-textStrong">Outcome</legend>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-border p-3">
-                    <input
-                      type="radio"
-                      name="dispute-outcome"
-                      checked={outcome === "completed"}
-                      onChange={() => setOutcome("completed")}
-                      className="mt-0.5"
-                    />
-                    <span>
-                      <span className="block text-[13.5px] font-medium text-textStrong">
-                        The work stands: release {formatCurrency(reading.amountHeld)} to the provider
-                      </span>
-                      <span className="block text-[12.5px] text-textMuted">
-                        Pays out through the ordinary escrow path; the ledger entry is identical to a
-                        customer confirmation, only the recorded reason differs.
-                      </span>
-                    </span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-border p-3">
-                    <input
-                      type="radio"
-                      name="dispute-outcome"
-                      checked={outcome === "cancelled"}
-                      onChange={() => setOutcome("cancelled")}
-                      className="mt-0.5"
-                    />
-                    <span>
-                      <span className="block text-[13.5px] font-medium text-textStrong">
-                        The work does not stand: hold for refund
-                      </span>
-                      <span className="block text-[12.5px] text-textMuted">
-                        The hold is <strong>not</strong> released. Funds stay in treasury for the
-                        existing refund process.
-                      </span>
-                    </span>
-                  </label>
-                </fieldset>
+                <DisputeOutcomeField
+                  amountHeld={reading.amountHeld}
+                  value={outcome}
+                  onChange={setOutcome}
+                />
 
                 <label className="block">
                   <span className="mb-1.5 block text-[13px] font-medium text-textStrong">

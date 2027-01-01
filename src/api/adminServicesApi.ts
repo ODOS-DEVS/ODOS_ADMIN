@@ -502,8 +502,8 @@ export type DisputeOutcome = (typeof DISPUTE_OUTCOMES)[number];
  *
  * `outcome` and `note` are **query parameters**, not a body, and the note is mandatory: it is
  * the audit trail for a decision that moves money. `completed` releases the hold to the provider
- * through the ordinary escrow path; `cancelled` leaves the funds in treasury for the existing
- * refund process rather than releasing them anywhere.
+ * through the ordinary escrow path; `cancelled` pays everything back to the customer's ODOS
+ * wallet at once.
  */
 export async function resolveBookingDispute(
   token: string,

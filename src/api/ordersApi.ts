@@ -242,6 +242,8 @@ export async function updateReturnRequest(
     status: AdminReturnRequest["status"];
     adminNote?: string | null;
     refundAmount?: number | null;
+    /** The shop doesn't want the item back, so settle without it. */
+    waiveReturn?: boolean;
   },
 ): Promise<AdminReturnRequest> {
   const request = await requestJson<{
@@ -278,6 +280,7 @@ export async function updateReturnRequest(
       status: payload.status,
       admin_note: payload.adminNote ?? null,
       refund_amount: payload.refundAmount ?? null,
+      waive_return: payload.waiveReturn ?? false,
     }),
   });
   return mapAdminReturnRequest(request);
