@@ -23,6 +23,7 @@ import { SelectionAction, SelectionBar } from "@/components/directory/SelectionB
 import { StatePill } from "@/components/directory/StatePill";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
 import { AdminFullHeader, HeaderActionButton } from "@/components/admin/AdminShell";
+import { CancelOrderDialog } from "@/components/orders/CancelOrderDialog";
 import {
   OrderAmountCell,
   OrdersDirectorySkeleton,
@@ -102,6 +103,7 @@ export function FullOrdersPage() {
   const [orderDetailError, setOrderDetailError] = useState<string | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
+  const [cancellingOrder, setCancellingOrder] = useState<Order | null>(null);
   const [pendingStatus, setPendingStatus] = useState<OrderStatus>("pending");
   const [overrideNote, setOverrideNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
@@ -252,6 +254,13 @@ export function FullOrdersPage() {
 
   async function handleStatusUpdate() {
     if (!token || !editingOrder) return;
+    // Cancelling asks for a reason first.
+    if (pendingStatus === "cancelled") {
+      setCancellingOrder(editingOrder);
+      setEditingOrder(null);
+      setOverrideNote("");
+      return;
+    }
     setActionLoading(true);
     try {
       const updated = await updateOrderStatus(
@@ -781,14 +790,17 @@ export function FullOrdersPage() {
         footer={
           <div className="flex justify-end gap-3">
             <Button variant="ghost" onClick={() => setEditingOrder(null)} disabled={actionLoading}>
-              Cancel
+              Go back
             </Button>
             <Button
               onClick={() => void handleStatusUpdate()}
               isLoading={actionLoading}
-              disabled={pendingStatus === "delivered" && !overrideNote.trim()}
+              disabled={
+                (pendingStatus === "delivered" && !overrideNote.trim()) ||
+                (pendingStatus === "cancelled" && editingOrder?.status === "cancelled")
+              }
             >
-              Save status
+              {pendingStatus === "cancelled" ? "Cancel order" : "Save status"}
             </Button>
           </div>
         }
@@ -826,6 +838,12 @@ export function FullOrdersPage() {
           ) : null}
         </div>
       </Modal>
+
+      <CancelOrderDialog
+        order={cancellingOrder}
+        onClose={() => setCancellingOrder(null)}
+        onCancelled={replaceItem}
+      />
     </div>
   );
 }
