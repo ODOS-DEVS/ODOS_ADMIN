@@ -6,6 +6,8 @@ React admin dashboard for operating the ODOS marketplace — catalog, users, ven
 |------------|--------|
 | Backend API | [ODOS_MOBILE_BACKEND](https://github.com/ODOS-DEVS/ODOS_MOBILE_BACKEND) |
 | Mobile app | [ODOS_MOBILE_CLIENT](https://github.com/ODOS-DEVS/ODOS_MOBILE_CLIENT) |
+| Website | [web_odos](https://github.com/ODOS-DEVS/web_odos) |
+| Rider app | [ODOS_DELIVERY_APP](https://github.com/ODOS-DEVS/ODOS_DELIVERY_APP) |
 
 ## Stack
 

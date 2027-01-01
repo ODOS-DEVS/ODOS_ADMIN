@@ -421,6 +421,8 @@ type BackendOrderDetail = BackendOrder & {
   address_full_name: string;
   address_phone: string;
   address_street: string;
+  /** Landmark, street, area and GhanaPost code in one line. */
+  address_line?: string | null;
   address_city: string;
   address_region: string;
   payment_type: string;
@@ -1265,7 +1267,7 @@ export function mapOrderDetail(order: BackendOrderDetail): AdminOrderDetail {
     })),
     addressFullName: order.address_full_name,
     addressPhone: order.address_phone,
-    addressStreet: order.address_street,
+    addressStreet: order.address_line || order.address_street,
     addressCity: order.address_city,
     addressRegion: order.address_region,
     paymentType: order.payment_type,
