@@ -246,24 +246,14 @@ export function FullPayoutsPage() {
     () => [
       {
         key: "vendor",
-        header: "Vendor",
+        header: "Shop",
         sortable: true,
-        className: "min-w-[12rem] max-w-[16rem]",
+        className: "min-w-[10rem] max-w-[14rem]",
         render: (request) => (
           <div className="min-w-0">
-            <p className="truncate text-ink">{request.vendorName}</p>
-            <p className="truncate text-[12.5px] text-textMuted">{request.vendorEmail}</p>
+            <p className="truncate text-ink">{request.storeName ?? "Shop not linked"}</p>
+            <p className="truncate text-[12.5px] text-textMuted">{request.vendorName}</p>
           </div>
-        ),
-      },
-      {
-        key: "store",
-        header: "Shop",
-        className: "min-w-[9rem] max-w-[13rem]",
-        render: (request) => (
-          <p className="truncate text-sm text-textStrong">
-            {request.storeName ?? "Shop not linked"}
-          </p>
         ),
       },
       {
@@ -287,7 +277,7 @@ export function FullPayoutsPage() {
       {
         key: "status",
         header: "Status",
-        className: "min-w-[10.5rem]",
+        className: "min-w-[7.5rem]",
         render: (request) => (
           <div className="min-w-0">
             <StatePill label={labelForStatus(request.status)} tone={toneForStatus(request.status)} />
@@ -300,7 +290,7 @@ export function FullPayoutsPage() {
       {
         key: "actions",
         header: "Actions",
-        className: "w-[19rem] text-right",
+        className: "min-w-[15rem] text-right",
         render: (request) => (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {request.status === "pending" ? (

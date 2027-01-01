@@ -200,7 +200,7 @@ export function FullReturnsPage() {
         key: "request",
         header: "Request",
         sortable: true,
-        className: "min-w-[14rem] max-w-[20rem]",
+        className: "min-w-[13rem] max-w-[20rem]",
         render: (request) => {
           const variant = [request.selectedColor, request.selectedSize].filter(Boolean).join(", ");
           return (
@@ -217,21 +217,13 @@ export function FullReturnsPage() {
       },
       {
         key: "customer",
-        header: "Customer",
-        className: "min-w-[11rem] max-w-[15rem]",
+        header: "Customer and shop",
+        className: "min-w-[10rem] max-w-[14rem]",
         render: (request) => (
           <div className="min-w-0">
             <p className="truncate font-medium text-textStrong">{request.customerName}</p>
-            <p className="truncate text-xs text-textMuted">{request.customerEmail}</p>
+            <p className="truncate text-xs text-textMuted">{request.storeName}</p>
           </div>
-        ),
-      },
-      {
-        key: "store",
-        header: "Shop",
-        className: "min-w-[9rem] max-w-[12rem]",
-        render: (request) => (
-          <p className="truncate text-sm text-textStrong">{request.storeName}</p>
         ),
       },
       {
@@ -367,7 +359,7 @@ export function FullReturnsPage() {
             setSelectedRequest(null);
           }
         }}
-        title={selectedRequest ? `${selectedRequest.requestType}, ${selectedRequest.orderNumber}` : "Return request"}
+        title={selectedRequest ? `${selectedRequest.requestType.replace(/^./, (letter) => letter.toUpperCase())}, ${selectedRequest.orderNumber}` : "Return request"}
         description="Review the request context, then update the case status, note, and refund amount if needed."
         size="xl"
         footer={

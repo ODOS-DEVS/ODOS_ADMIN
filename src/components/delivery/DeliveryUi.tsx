@@ -286,10 +286,9 @@ export function ReasonDialog({
             Go back
           </Button>
           <Button
-            variant={danger ? "danger" : "primary"}
+            variant={danger ? "dangerSolid" : "primary"}
             onClick={submit}
             isLoading={isLoading}
-            className={danger ? "border-danger bg-danger text-white hover:border-danger-text hover:bg-danger-text" : undefined}
           >
             {confirmLabel}
           </Button>

@@ -38,14 +38,9 @@ export function ConfirmDialog({
             Cancel
           </Button>
           <Button
-            variant={confirmVariant}
+            variant={confirmVariant === "danger" ? "dangerSolid" : confirmVariant}
             onClick={onConfirm}
             isLoading={isLoading}
-            className={
-              confirmVariant === "danger"
-                ? "border-danger bg-danger text-white hover:border-danger-text hover:bg-danger-text"
-                : undefined
-            }
           >
             {confirmLabel}
           </Button>
