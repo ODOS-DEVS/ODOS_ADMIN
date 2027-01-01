@@ -19,6 +19,7 @@ import { MetricStat } from "@/components/directory/MetricStat";
 import { SegmentedTabs } from "@/components/directory/SegmentedTabs";
 import { StatePill } from "@/components/directory/StatePill";
 import { labelForStatus, toneForStatus } from "@/components/directory/statusTone";
+import { RejectRequestDialog } from "@/components/promotions/RejectRequestDialog";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -135,6 +136,7 @@ export function FullFlashSaleEventsPage() {
   });
   const [pendingNominationCount, setPendingNominationCount] = useState(0);
   const [approvingNomination, setApprovingNomination] = useState<FlashSaleNomination | null>(null);
+  const [rejectingNomination, setRejectingNomination] = useState<FlashSaleNomination | null>(null);
   const [approveEventId, setApproveEventId] = useState("");
   const [approvePrice, setApprovePrice] = useState("");
   const [approveOldPrice, setApproveOldPrice] = useState("");
@@ -252,36 +254,17 @@ export function FullFlashSaleEventsPage() {
     }
   }
 
-  async function handleRejectNomination(nomination: FlashSaleNomination) {
+  async function handleRejectNomination(nomination: FlashSaleNomination, reviewNotes: string) {
     if (!token) return;
-    const entered = window.prompt(
-      `Optional rejection note for ${nomination.productTitle ?? "this nomination"}`,
-      nomination.reviewNotes ?? "",
+    replaceNomination(
+      await reviewFlashSaleNomination(token, nomination.id, { status: "rejected", reviewNotes }),
     );
-    if (entered === null) return;
-
-    setNominationActionLoading(true);
-    try {
-      const updated = await reviewFlashSaleNomination(token, nomination.id, {
-        status: "rejected",
-        reviewNotes: entered.trim() || null,
-      });
-      replaceNomination(updated);
-      void loadPendingNominationCount();
-      showToast({
-        title: "Nomination rejected",
-        description: `${nomination.productTitle ?? "The product"} was not selected for this flash sale.`,
-        tone: "success",
-      });
-    } catch (rejectError) {
-      showToast({
-        title: "Unable to reject nomination",
-        description: rejectError instanceof Error ? rejectError.message : "Please try again.",
-        tone: "error",
-      });
-    } finally {
-      setNominationActionLoading(false);
-    }
+    void loadPendingNominationCount();
+    showToast({
+      title: "Request rejected",
+      description: `${nomination.productTitle ?? "The product"} was not selected for this flash sale.`,
+      tone: "success",
+    });
   }
 
   const filteredProducts = useMemo(() => {
@@ -563,7 +546,7 @@ export function FullFlashSaleEventsPage() {
                       <Button
                         variant="danger"
                         leftIcon={<XCircle className="size-4" />}
-                        onClick={() => void handleRejectNomination(nomination)}
+                        onClick={() => setRejectingNomination(nomination)}
                       >
                         Reject
                       </Button>
@@ -945,6 +928,17 @@ export function FullFlashSaleEventsPage() {
         isLoading={actionLoading}
         onConfirm={() => void handleArchive()}
         onClose={() => setDeleteTarget(null)}
+      />
+
+      <RejectRequestDialog
+        open={Boolean(rejectingNomination)}
+        name={rejectingNomination?.productTitle ?? "this request"}
+        effect="It won't be part of the flash sale."
+        initialReason={rejectingNomination?.reviewNotes}
+        onClose={() => setRejectingNomination(null)}
+        onReject={async (reason) => {
+          if (rejectingNomination) await handleRejectNomination(rejectingNomination, reason);
+        }}
       />
     </div>
   );

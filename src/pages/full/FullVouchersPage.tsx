@@ -18,6 +18,7 @@ import {
 } from "@/api/vouchersApi";
 import type { PromotionAnalytics, PromotionType } from "@/types";
 import { getStores } from "@/api/storesApi";
+import { RejectRequestDialog } from "@/components/promotions/RejectRequestDialog";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FilterSelect } from "@/components/ui/FilterSelect";
@@ -339,6 +340,7 @@ export function FullVouchersPage() {
   const [editingVoucher, setEditingVoucher] = useState<VoucherCampaign | null>(null);
   const [voucherForm, setVoucherForm] = useState<VoucherFormValues>(initialVoucherForm);
   const [archiveTarget, setArchiveTarget] = useState<VoucherCampaign | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<VoucherCampaign | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [analytics, setAnalytics] = useState<PromotionAnalytics | null>(null);
   const [isBulkOpen, setIsBulkOpen] = useState(false);
@@ -686,40 +688,19 @@ export function FullVouchersPage() {
     }
   }
 
-  async function handleReview(
-    voucher: VoucherCampaign,
-    approvalStatus: "approved" | "rejected",
-  ) {
+  async function handleApprove(voucher: VoucherCampaign) {
     if (!token) {
       return;
     }
 
-    let reviewNotes: string | null = null;
-    if (approvalStatus === "rejected") {
-      const entered = window.prompt(
-        `Optional rejection note for ${voucher.code}`,
-        voucher.reviewNotes ?? "",
-      );
-      if (entered === null) {
-        return;
-      }
-      reviewNotes = entered.trim() || null;
-    }
-
     setActionLoading(true);
     try {
-      const updated = await reviewVoucher(token, voucher.id, {
-        approvalStatus,
-        reviewNotes,
-        isActive: approvalStatus === "approved",
-      });
-      replaceItem(updated);
+      replaceItem(
+        await reviewVoucher(token, voucher.id, { approvalStatus: "approved", reviewNotes: null, isActive: true }),
+      );
       showToast({
-        title: approvalStatus === "approved" ? "Voucher approved" : "Voucher rejected",
-        description:
-          approvalStatus === "approved"
-            ? `${voucher.code} is now live for eligible shoppers.`
-            : `${voucher.code} was rejected and disabled.`,
+        title: "Voucher approved",
+        description: `${voucher.code} is now live for eligible shoppers.`,
         tone: "success",
       });
     } catch (reviewError) {
@@ -731,6 +712,18 @@ export function FullVouchersPage() {
     } finally {
       setActionLoading(false);
     }
+  }
+
+  async function handleReject(voucher: VoucherCampaign, reviewNotes: string) {
+    if (!token) return;
+    replaceItem(
+      await reviewVoucher(token, voucher.id, { approvalStatus: "rejected", reviewNotes, isActive: false }),
+    );
+    showToast({
+      title: "Voucher rejected",
+      description: `${voucher.code} was rejected and disabled.`,
+      tone: "success",
+    });
   }
 
   async function handleBulkGenerate() {
@@ -889,7 +882,7 @@ export function FullVouchersPage() {
                 <Button
                   variant="primary"
                   className="h-9 px-2.5 py-0 text-[13px]"
-                  onClick={() => void handleReview(voucher, "approved")}
+                  onClick={() => void handleApprove(voucher)}
                   disabled={actionLoading}
                 >
                   Approve
@@ -897,7 +890,7 @@ export function FullVouchersPage() {
                 <Button
                   variant="secondary"
                   className="h-9 px-2.5 py-0 text-[13px]"
-                  onClick={() => void handleReview(voucher, "rejected")}
+                  onClick={() => setRejectTarget(voucher)}
                   disabled={actionLoading}
                 >
                   Reject
@@ -1660,6 +1653,17 @@ export function FullVouchersPage() {
         isLoading={actionLoading}
         onClose={() => setArchiveTarget(null)}
         onConfirm={() => void handleArchive()}
+      />
+
+      <RejectRequestDialog
+        open={Boolean(rejectTarget)}
+        name={rejectTarget?.code ?? "this voucher"}
+        effect="Shoppers won't be able to use it."
+        initialReason={rejectTarget?.reviewNotes}
+        onClose={() => setRejectTarget(null)}
+        onReject={async (reason) => {
+          if (rejectTarget) await handleReject(rejectTarget, reason);
+        }}
       />
     </DirectoryPage>
   );
