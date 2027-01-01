@@ -39,6 +39,8 @@ import {
 } from "@/api/vendorApplicationsApi";
 import { getVouchers, pauseVoucher, resumeVoucher } from "@/api/vouchersApi";
 import { VendorApplicationDetails } from "@/components/vendor/VendorApplicationDetails";
+import { HideProductDialog } from "@/components/products/HideProductDialog";
+import { WaiveReturnField } from "@/components/returns/WaiveReturnField";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -54,6 +56,12 @@ import { useToast } from "@/hooks/useToast";
 import type { AdminReturnRequest, ProductStatus } from "@/types";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { resolveAdminMediaUrl } from "@/utils/media";
+import {
+  isReturnClosed,
+  needsReturnWaiver,
+  returnConfirmText,
+  returnStatusOptionsFor,
+} from "@/utils/returnStatus";
 
 function DetailPageGate<T>({
   isLoading,
@@ -471,15 +479,14 @@ export function ProductDetailPage() {
   });
   const [pendingStatus, setPendingStatus] = useState<ProductStatus>("active");
   const [actionLoading, setActionLoading] = useState(false);
-  // Optional note for the vendor when a pending product is not approved (A5-R5).
-  const [rejectReason, setRejectReason] = useState("");
-  const isRejecting = record?.status === "pending" && pendingStatus !== "pending" && pendingStatus !== "active";
+  // Taking a product off ODOS is confirmed first; a pending one needs a reason (A5-R5).
+  const [hidingAs, setHidingAs] = useState<"hidden" | "suspended" | null>(null);
 
   useEffect(() => {
     if (record) setPendingStatus(record.status);
   }, [record]);
 
-  async function handleStatusUpdate(nextStatus: ProductStatus = pendingStatus) {
+  async function handleStatusUpdate(nextStatus: ProductStatus, reason?: string) {
     if (!token || !record) return;
     setActionLoading(true);
     try {
@@ -487,10 +494,10 @@ export function ProductDetailPage() {
         token,
         record.id,
         nextStatus,
-        isRejecting && nextStatus === pendingStatus ? rejectReason : undefined,
+        reason,
       );
       setRecord(updated);
-      setRejectReason("");
+      setHidingAs(null);
       showToast({
         title: "Product updated",
         description: `${updated.name} is now ${updated.status}.`,
@@ -516,6 +523,7 @@ export function ProductDetailPage() {
       onRetry={() => void reload()}
     >
       {(product) => (
+        <>
         <DetailShell
           eyebrow="Product dossier"
           title={product.name}
@@ -553,7 +561,7 @@ export function ProductDetailPage() {
                     <Button
                       variant="secondary"
                       disabled={actionLoading}
-                      onClick={() => void handleStatusUpdate("hidden")}
+                      onClick={() => setHidingAs("hidden")}
                     >
                       Keep hidden
                     </Button>
@@ -649,26 +657,17 @@ export function ProductDetailPage() {
                       ]}
                     />
                   </div>
-                  <Button isLoading={actionLoading} onClick={() => void handleStatusUpdate()}>
+                  <Button
+                    isLoading={actionLoading}
+                    onClick={() => {
+                      const takesDown = pendingStatus === "hidden" || pendingStatus === "suspended";
+                      if (takesDown && pendingStatus !== product.status) setHidingAs(pendingStatus);
+                      else void handleStatusUpdate(pendingStatus);
+                    }}
+                  >
                     Save status
                   </Button>
                 </div>
-                {isRejecting ? (
-                  <FormField
-                    label="Reason (optional)"
-                    helper="The vendor gets a “Product not approved” notification. Say what to fix so they can submit it again."
-                    className="mt-3"
-                  >
-                    <textarea
-                      className="app-textarea"
-                      rows={2}
-                      maxLength={500}
-                      value={rejectReason}
-                      onChange={(event) => setRejectReason(event.target.value)}
-                      placeholder="e.g. Photos show a different brand from the title"
-                    />
-                  </FormField>
-                ) : null}
               </SectionCard>
             ) : tab === "relationships" ? (
               <RelatedRecordsCard
@@ -706,6 +705,14 @@ export function ProductDetailPage() {
             )
           }
         </DetailShell>
+        <HideProductDialog
+          product={product}
+          nextStatus={hidingAs}
+          isLoading={actionLoading}
+          onClose={() => setHidingAs(null)}
+          onConfirm={(reason) => hidingAs && void handleStatusUpdate(hidingAs, reason)}
+        />
+        </>
       )}
     </DetailPageGate>
   );
@@ -855,12 +862,16 @@ export function ReturnDetailPage() {
   const [draftStatus, setDraftStatus] = useState<AdminReturnRequest["status"]>("requested");
   const [draftNote, setDraftNote] = useState("");
   const [draftRefund, setDraftRefund] = useState("");
+  const [waiveReturn, setWaiveReturn] = useState(false);
+  const isClosed = record ? isReturnClosed(record.status) : false;
+  const needsWaiver = record ? needsReturnWaiver(record.status, draftStatus) : false;
   const [actionLoading, setActionLoading] = useState(false);
   const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
 
   useEffect(() => {
     if (!record) return;
     setDraftStatus(record.status);
+    setWaiveReturn(false);
     setDraftNote(record.adminNote ?? "");
     setDraftRefund(record.refundAmount != null ? String(record.refundAmount) : "");
   }, [record]);
@@ -873,6 +884,7 @@ export function ReturnDetailPage() {
         status: draftStatus,
         adminNote: draftNote.trim() || null,
         refundAmount: draftRefund.trim() ? Number(draftRefund) : null,
+        waiveReturn: needsWaiver && waiveReturn,
       });
       setRecord(updated);
       setConfirmSaveOpen(false);
@@ -965,17 +977,12 @@ export function ReturnDetailPage() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <FilterSelect
                     value={draftStatus}
-                    onChange={(event) =>
-                      setDraftStatus(event.target.value as AdminReturnRequest["status"])
-                    }
-                    options={[
-                      { label: "Requested", value: "requested" },
-                      { label: "Under review", value: "under_review" },
-                      { label: "Approved", value: "approved" },
-                      { label: "Rejected", value: "rejected" },
-                      { label: "Refunded", value: "refunded" },
-                      { label: "Exchanged", value: "exchanged" },
-                    ]}
+                    disabled={isClosed}
+                    onChange={(event) => {
+                      setDraftStatus(event.target.value);
+                      setWaiveReturn(false);
+                    }}
+                    options={returnStatusOptionsFor(item.status)}
                   />
                   <input
                     className="app-input"
@@ -1002,8 +1009,20 @@ export function ReturnDetailPage() {
                   value={draftNote}
                   onChange={(event) => setDraftNote(event.target.value)}
                 />
+                {needsWaiver ? (
+                  <div className="mt-3">
+                    <WaiveReturnField checked={waiveReturn} onChange={setWaiveReturn} />
+                  </div>
+                ) : null}
+                {isClosed ? (
+                  <p className="mt-3 text-xs text-textMuted">This return is closed and can&apos;t be changed again.</p>
+                ) : null}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button isLoading={actionLoading} onClick={() => setConfirmSaveOpen(true)}>
+                  <Button
+                    isLoading={actionLoading}
+                    disabled={isClosed || (needsWaiver && !waiveReturn)}
+                    onClick={() => setConfirmSaveOpen(true)}
+                  >
                     Save resolution
                   </Button>
                 </div>
@@ -1012,13 +1031,7 @@ export function ReturnDetailPage() {
                   onClose={() => setConfirmSaveOpen(false)}
                   onConfirm={() => void handleSave()}
                   title="Confirm return update"
-                  description={
-                    `Mark ${item.orderNumber} as "${draftStatus.replace(/_/g, " ")}"` +
-                    (draftRefund.trim()
-                      ? ` with a refund of ${formatCurrency(Number(draftRefund) || 0)}. ` +
-                        "This moves money and can't be reversed from here."
-                      : ". Terminal statuses (refunded, rejected, exchanged) can't be changed again once saved.")
-                  }
+                  description={returnConfirmText(item, draftStatus, draftRefund)}
                   confirmLabel="Save resolution"
                   confirmVariant={draftStatus === "rejected" ? "danger" : "primary"}
                   isLoading={actionLoading}

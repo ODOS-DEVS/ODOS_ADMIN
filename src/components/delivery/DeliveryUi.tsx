@@ -223,6 +223,7 @@ export function ReasonDialog({
   placeholder,
   helper = "Saved to the audit log. The people affected may see it.",
   quickReasons = [],
+  initialReason = "",
   maxLength = 255,
   confirmLabel,
   danger = false,
@@ -240,6 +241,8 @@ export function ReasonDialog({
   helper?: string;
   /** One-tap reasons the operator can start from and then edit. */
   quickReasons?: string[];
+  /** A note already typed elsewhere, kept as the starting text. */
+  initialReason?: string;
   maxLength?: number;
   confirmLabel: string;
   danger?: boolean;
@@ -255,9 +258,10 @@ export function ReasonDialog({
 
   useEffect(() => {
     if (open) {
-      setReason("");
+      setReason(initialReason);
       setTouched(false);
     }
+    // Only on opening: later changes must not overwrite what is being typed.
   }, [open]);
 
   const trimmed = reason.trim();
