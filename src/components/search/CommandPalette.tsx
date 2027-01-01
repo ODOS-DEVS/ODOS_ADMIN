@@ -51,7 +51,7 @@ const QUICK_ACTIONS: Array<{ id: string; label: string; hint: string; route: str
   { id: "approve-payouts", label: "Approve payouts", hint: "Payout requests waiting", route: "/payouts?status=pending", feature: "payouts", keywords: "payouts withdrawals approve pay vendors" },
   { id: "review-products", label: "Review pending products", hint: "New listings to check", route: "/products/full?status=pending", feature: "products", keywords: "products pending review approve listings" },
   { id: "review-applications", label: "Review vendor applications", hint: "People asking to sell", route: "/vendor-applications/full?status=pending", feature: "vendors", keywords: "vendor applications approve sellers" },
-  { id: "reply-support", label: "Reply to support chats", hint: "Chats waiting on an admin", route: "/support-chats/full?status=waiting_on_admin", feature: "support", keywords: "support chats reply customers help" },
+  { id: "reply-support", label: "Reply to support messages", hint: "Chats and emails waiting on us", route: "/support-chats/full?status=waiting_on_admin", feature: "support", keywords: "support inbox chats emails reply customers help" },
   { id: "create-voucher", label: "Create voucher", hint: "Opens Vouchers", route: "/vouchers/full", feature: "promotions", keywords: "voucher coupon discount create new promo" },
   { id: "add-product", label: "Add a product", hint: "Opens the product studio", route: "/products/full/new", feature: "products", keywords: "product create new add listing" },
 ];

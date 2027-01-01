@@ -23,7 +23,7 @@ export const ADMIN_PERMISSION_OPTIONS: Array<{
   {
     value: "support",
     label: "Support",
-    description: "Users, orders, returns, notifications, and support chats.",
+    description: "Users, orders, returns, notifications, and the support inbox.",
   },
   {
     value: "finance",

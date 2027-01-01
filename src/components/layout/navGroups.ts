@@ -209,7 +209,7 @@ export const navGroups: NavGroup[] = [
       { to: "/reports/full", label: "Reports", icon: Flag, badgeKey: "openReports" },
       {
         to: "/support-chats/full",
-        label: "Support chats",
+        label: "Support inbox",
         icon: MessageSquareMore,
         badgeKey: "supportWaitingOnAdmin",
       },
