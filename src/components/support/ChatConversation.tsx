@@ -2,6 +2,7 @@ import { Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { MessageAttachment } from "@/components/support/MessageAttachment";
+import { SavedReplies, withSavedReply } from "@/components/support/SavedReplies";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -25,6 +26,7 @@ export function ChatConversation({
   isVisible,
   canReply,
   adminId,
+  customerName,
   draft,
   onDraft,
   onSend,
@@ -35,11 +37,13 @@ export function ChatConversation({
   isVisible: boolean;
   canReply: boolean;
   adminId?: string;
+  customerName: string;
   draft: string;
   onDraft: (text: string) => void;
   onSend: () => Promise<void>;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [isSending, setIsSending] = useState(false);
   const newestId = messages.at(-1)?.id;
 
@@ -65,7 +69,7 @@ export function ChatConversation({
         role="log"
         aria-label="Messages"
         aria-live="polite"
-        className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain bg-surfaceMuted px-3 py-4 sm:px-4"
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain bg-surfaceMuted p-3"
       >
         {isLoading && messages.length === 0 ? (
           <LoadingState label="Loading messages..." />
@@ -87,7 +91,7 @@ export function ChatConversation({
                 ) : null}
                 <div className={`flex ${isAdmin ? "justify-end" : "justify-start"}`}>
                   <div
-                    className={`max-w-[85%] rounded-card px-3.5 py-2.5 [overflow-wrap:anywhere] sm:max-w-[72%] ${
+                    className={`max-w-[85%] rounded-card px-3 py-2 [overflow-wrap:anywhere] sm:max-w-[72%] ${
                       isAdmin
                         ? "rounded-br-md bg-navSelected text-ink"
                         : "rounded-bl-md border border-line bg-surface text-ink"
@@ -111,11 +115,11 @@ export function ChatConversation({
         )}
       </div>
 
-      <div className="border-t border-lineSoft bg-surface px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+      <div className="border-t border-lineSoft bg-surface p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         {canReply ? (
-          <>
-            <div className="flex items-end gap-2 rounded-card border border-lineStrong bg-surface p-1.5 pl-3 transition-colors focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15">
+            <div className="flex items-end gap-1 rounded-card border border-lineStrong bg-surface p-1.5 pl-3 transition-colors focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/15">
               <textarea
+                ref={fieldRef}
                 value={draft}
                 onChange={(event) => onDraft(event.target.value)}
                 onKeyDown={(event) => {
@@ -123,13 +127,22 @@ export function ChatConversation({
                   event.preventDefault();
                   void send();
                 }}
-                placeholder="Write a reply…"
+                placeholder="Write a reply"
+                title="Enter sends it, Shift+Enter starts a new line"
                 aria-label="Reply"
-                rows={1}
-                className="min-h-[40px] max-h-32 flex-1 resize-none bg-transparent py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle max-sm:text-base"
+                rows={draft.includes("\n") ? 4 : 1}
+                className="min-h-8 max-h-40 flex-1 resize-none bg-transparent py-1.5 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle max-sm:text-base"
+              />
+              <SavedReplies
+                customerName={customerName}
+                draft={draft}
+                onPick={(text) => {
+                  onDraft(withSavedReply(draft, text));
+                  fieldRef.current?.focus();
+                }}
               />
               <Button
-                className="shrink-0"
+                className="!h-8 shrink-0 max-sm:!h-11"
                 onClick={() => void send()}
                 isLoading={isSending}
                 disabled={!draft.trim()}
@@ -138,10 +151,6 @@ export function ChatConversation({
                 Send
               </Button>
             </div>
-            <p className="mt-1.5 px-1 text-xs text-textMuted max-lg:hidden">
-              Enter to send, Shift+Enter for a new line
-            </p>
-          </>
         ) : (
           <p className="py-2 text-sm text-textMuted">Your role can read support messages but not answer them.</p>
         )}

@@ -1,8 +1,16 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { STATUS_DOT, STATUS_LABEL, type InboxItem } from "@/components/support/inbox";
+import { STATUS_DOT, STATUS_LABEL, waitedFor, type InboxItem } from "@/components/support/inbox";
 import type { SupportDesk } from "@/api/supportEmailApi";
+
+const stepButton =
+  "flex size-8 items-center justify-center rounded-control text-ink2 hover:bg-navHover hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 disabled:opacity-35 disabled:hover:bg-transparent max-sm:size-11";
+
+function statusOf(item: InboxItem) {
+  if (item.setAside) return item.setAside === "spam" ? "Spam" : "Automatic email";
+  return item.waitingSince ? `Waiting ${waitedFor(item.waitingSince)}` : STATUS_LABEL[item.status];
+}
 
 /** The top of an open conversation: who it is, where it stands and who has it. */
 export function ConversationHeader({
@@ -10,6 +18,8 @@ export function ConversationHeader({
   title,
   detail,
   onBack,
+  onPrevious,
+  onNext,
   people,
   onAssign,
   assignableTo,
@@ -19,6 +29,8 @@ export function ConversationHeader({
   title: string;
   detail: string;
   onBack: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
   people: SupportDesk["people"];
   onAssign: (adminId: string) => void;
   /** Everyone, only me, or nobody. */
@@ -30,36 +42,37 @@ export function ConversationHeader({
   const canChange = people.some((person) => person.id !== item.assigneeId && assignableTo(person.id));
   const isListed = people.some((person) => person.id === item.assigneeId);
 
-  const status = (
-    <span className="inline-flex items-center gap-2 text-[13px] text-ink">
-      <span className={`size-[7px] rounded-full ${item.setAside ? "bg-neutral" : STATUS_DOT[item.status]}`} aria-hidden />
-      {item.setAside ? (item.setAside === "spam" ? "Spam" : "Automatic email") : STATUS_LABEL[item.status]}
-    </span>
-  );
-
   return (
-    <div className="border-b border-lineSoft px-4 py-3 sm:px-5">
-      <div className="flex items-center justify-between gap-3 lg:hidden">
-        <button
-          type="button"
-          onClick={onBack}
-          className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-ink2 hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20"
-        >
+    <div className="border-b border-lineSoft px-3 py-2 sm:px-4">
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={onBack} aria-label="All conversations" className={`-ml-2 lg:hidden ${stepButton}`}>
           <ArrowLeft className="size-4" aria-hidden />
-          All conversations
         </button>
-        {status}
+        <h2 title={title} className="min-w-0 flex-1 truncate text-[14.5px] font-semibold leading-6 text-ink">
+          {title}
+        </h2>
+        <button type="button" onClick={onPrevious} disabled={!onPrevious} aria-label="Previous conversation" title="Previous (K)" className={stepButton}>
+          <ChevronUp className="size-4" aria-hidden />
+        </button>
+        <button type="button" onClick={onNext} disabled={!onNext} aria-label="Next conversation" title="Next (J)" className={stepButton}>
+          <ChevronDown className="size-4" aria-hidden />
+        </button>
       </div>
-      <h2 className="font-display text-lg font-semibold leading-6 text-ink [overflow-wrap:anywhere]">{title}</h2>
-      <p className="mt-0.5 text-[13px] text-textMuted [overflow-wrap:anywhere]">{detail}</p>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:flex-nowrap max-sm:gap-x-2 text-[13px]">
-        <span className="max-lg:hidden">{status}</span>
-        {canChange ? (
-          <label className="inline-flex min-w-0 items-center gap-2 text-textMuted max-sm:flex-1">
-            <span className="max-sm:sr-only">With</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-ink">
+          <span className={`size-[7px] rounded-full ${item.setAside ? "bg-neutral" : STATUS_DOT[item.status]}`} aria-hidden />
+          {statusOf(item)}
+        </span>
+        <span title={detail} className="min-w-0 flex-1 basis-32 truncate text-textMuted">
+          {detail}
+        </span>
+        <span className="flex min-w-0 shrink-0 items-center gap-1 max-sm:w-full">
+          {canChange ? (
             <select
-              className="app-select h-8 w-auto min-w-0 max-w-[13rem] py-0 text-[13px] max-sm:h-11 max-sm:w-full max-sm:max-w-none"
+              aria-label="Who answers this"
+              title="Who answers this"
+              className="app-select !h-8 !w-auto min-w-0 max-w-[10rem] !pl-2.5 !pr-7 !text-[13px] max-sm:!h-11 max-sm:!max-w-none max-sm:flex-1"
               value={item.assigneeId ?? ""}
               onChange={(event) => event.target.value && onAssign(event.target.value)}
             >
@@ -70,11 +83,11 @@ export function ConversationHeader({
                 </option>
               ))}
             </select>
-          </label>
-        ) : item.assigneeName ? (
-          <span className="min-w-0 truncate text-textMuted">With {item.assigneeName}</span>
-        ) : null}
-        <span className="ml-auto flex shrink-0 items-center gap-2 max-sm:gap-1">{children}</span>
+          ) : item.assigneeName ? (
+            <span className="truncate text-textMuted">With {item.assigneeName}</span>
+          ) : null}
+          {children}
+        </span>
       </div>
     </div>
   );

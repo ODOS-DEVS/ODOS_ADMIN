@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, RefreshCw, RotateCcw, ShieldAlert } from "lucide-react";
+import { Check, RefreshCw, RotateCcw, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -13,6 +13,7 @@ import {
   inFilter,
   INBOX_FILTERS,
   itemKey,
+  longestWaitFirst,
   newestFirst,
   waitedFor,
   type InboxChannel,
@@ -50,16 +51,17 @@ export function FullSupportChatsPage() {
 
   const { query: search, setQuery: setSearch, statusFilter, setStatusFilter } = useQueueSearchParams({
     statusValues: INBOX_FILTERS.map((option) => option.value),
+    defaultStatus: "waiting_on_admin",
   });
   const filter = statusFilter as InboxFilter;
   const [channel, setChannel] = useState<InboxChannel>("all");
-  const [mineOnly, setMineOnly] = useState(false);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   // Opened from another conversation. It may be too old to be in the list until it has loaded.
   const [linkedKey, setLinkedKey] = useState<string | null>(null);
   // Below `lg` the list and the open conversation take turns filling the card.
   const [phonePane, setPhonePane] = useState<"list" | "thread">("list");
   const threadPaneRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
   const [chatDrafts, setChatDrafts] = useState<Record<string, string>>({});
   const [emailDrafts, setEmailDrafts] = useState<Record<string, EmailDraft>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -96,22 +98,20 @@ export function FullSupportChatsPage() {
   );
   const foundByServer = useMemo(() => emails.found.map(emailItem), [emails.found]);
 
-  // Answering moves a conversation out of "Waiting on us". The open one stays listed until
+  // Answering moves a conversation out of "To answer". The open one stays listed until
   // another is chosen, so the screen never swaps to somebody else mid-conversation.
   const inChannel = (item: { kind: string; assigneeId: string | null }) =>
-    (channel === "all" || item.kind === channel) && (!mineOnly || item.assigneeId === adminUser?.id);
+    channel === "all" || (channel === "mine" ? item.assigneeId === adminUser?.id : item.kind === channel);
   const pool = all.filter(inChannel);
   const term = search.trim().toLowerCase();
   const listed = pool.filter(
-    (item) => (inFilter(item, filter) || item.key === selectedKey) && (!term || item.searchText.includes(term)),
+    (item) => (term ? item.searchText.includes(term) : inFilter(item, filter) || item.key === selectedKey),
   );
+  const order = !term && filter === "waiting_on_admin" ? longestWaitFirst : newestFirst;
   const listedKeys = new Set(listed.map((item) => item.key));
   const visible = term
-    ? [
-        ...listed,
-        ...foundByServer.filter((item) => !listedKeys.has(item.key) && inChannel(item) && inFilter(item, filter)),
-      ].sort(newestFirst)
-    : listed;
+    ? [...listed, ...foundByServer.filter((item) => !listedKeys.has(item.key) && inChannel(item))].sort(order)
+    : [...listed].sort(order);
 
   const counts = Object.fromEntries(
     INBOX_FILTERS.map(({ value }) => [value, pool.filter((item) => inFilter(item, value)).length]),
@@ -125,13 +125,22 @@ export function FullSupportChatsPage() {
     if (!isLoading && !isSelectedVisible && !isOpeningLink) setSelectedKey(firstKey);
   }, [firstKey, isLoading, isSelectedVisible, linkedKey, selectedKey]);
 
+  const selected =
+    visible.find((item) => item.key === selectedKey) ?? all.find((item) => item.key === selectedKey) ?? null;
+  const position = visible.findIndex((item) => item.key === selectedKey);
+  const stepTo = (step: 1 | -1) => {
+    const item = position < 0 ? undefined : visible[position + step];
+    return item ? () => choose(item.key) : undefined;
+  };
+  // Whoever has waited longest, apart from the one on screen.
+  const nextWaiting = pool
+    .filter((item) => item.key !== selectedKey && inFilter(item, "waiting_on_admin"))
+    .sort(longestWaitFirst)[0];
+
   function choose(key: string, { isLinked = false } = {}) {
     setLinkedKey(isLinked ? key : null);
     setSelectedKey(key);
     setPhonePane("thread");
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      requestAnimationFrame(() => threadPaneRef.current?.scrollIntoView({ block: "start" }));
-    }
   }
 
   function clearSelectionFor(change: () => void) {
@@ -140,11 +149,43 @@ export function FullSupportChatsPage() {
     change();
   }
 
+  function toggleResolved() {
+    if (!selected || !canManage || selected.setAside) return;
+    const isOpen = selected.status !== "resolved";
+    void (selected.kind === "chat" ? chats : emails).setStatus(selected.id, isOpen ? "resolved" : "waiting_on_admin");
+    if (isOpen && filter === "waiting_on_admin" && nextWaiting) choose(nextWaiting.key);
+  }
+
+  const onShortcut = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement;
+    if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+    if (target.closest("input, textarea, select, [contenteditable], [role=dialog]")) {
+      if (event.key === "Escape") target.blur();
+      return;
+    }
+    const actions: Record<string, (() => void) | undefined> = {
+      j: stepTo(1),
+      k: stepTo(-1),
+      e: toggleResolved,
+      r: () => threadPaneRef.current?.querySelector("textarea")?.focus(),
+      s: () => searchRef.current?.querySelector("input")?.focus(),
+    };
+    const action = actions[event.key.toLowerCase()];
+    if (!action) return;
+    event.preventDefault();
+    action();
+  };
+  const onShortcutRef = useRef(onShortcut);
+  onShortcutRef.current = onShortcut;
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onShortcutRef.current(event);
+    document.addEventListener("keydown", listener);
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
+
   if (isLoading) return <LoadingState label="Loading the support inbox..." />;
   if (error) return <ErrorState description={error} onRetry={() => void load()} />;
 
-  const selected =
-    visible.find((item) => item.key === selectedKey) ?? all.find((item) => item.key === selectedKey) ?? null;
   const open = all.filter((item) => item.setAside === null && item.status !== "resolved");
   const waiting = open.filter((item) => item.status === "waiting_on_admin");
   const longest = waiting
@@ -154,12 +195,12 @@ export function FullSupportChatsPage() {
   const mailbox = emails.desk?.mailbox;
   const people = emails.desk?.people ?? [];
   const figures = [
-    { label: "Open", value: open.length },
-    { label: "Waiting on us", value: waiting.length },
+    { label: "To answer", value: waiting.length },
     { label: "Longest wait", value: longest ? waitedFor(longest) : "None" },
+    { label: "Open", value: open.length },
     {
       label: "Usual email reply",
-      value: emails.desk?.typicalReplySeconds == null ? "No replies yet" : formatWait(emails.desk.typicalReplySeconds),
+      value: emails.desk?.typicalReplySeconds == null ? "None yet" : formatWait(emails.desk.typicalReplySeconds),
     },
   ];
   const emailDetail = selected?.kind === "email" ? emails.details[selected.id] : undefined;
@@ -169,110 +210,95 @@ export function FullSupportChatsPage() {
   async function sendEmail(threadId: string) {
     const draft = emailDrafts[threadId];
     const shown = emails.details[threadId]?.thread;
-    if (!draft || !shown) return;
+    if (!draft || !shown) return false;
     const outcome = await emails.reply(threadId, {
       ...draft,
       body: draft.body.trim(),
       seenCount: shown.messageCount,
     });
-    if (outcome === "failed") return; // The same key goes again, so it can't be sent twice.
+    if (outcome === "failed") return false; // The same key goes again, so it can't be sent twice.
     setEmailDrafts((current) => ({
       ...current,
       [threadId]: outcome === "kept" ? newDraft() : { ...draft, clientKey: newDraft().clientKey },
     }));
+    return outcome === "kept";
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <button
-            type="button"
-            onClick={() => navigate("/support-chats")}
-            className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-ink2 hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 sm:hidden"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Brief overview
-          </button>
-          <h1 className="font-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink sm:text-[26px] sm:leading-8">
-            Support inbox
-          </h1>
-          <p className="mt-1 max-w-[70ch] text-sm text-textMuted">
-            Chats from the app and emails to {mailbox?.address ?? "support"}, in one place.
-          </p>
-        </div>
-        <div className="admin-header-actions">
-          <div className="px-1">
+    <div className="workspace flex min-h-0 flex-1 flex-col bg-surface">
+      <header
+        className={`flex min-h-11 shrink-0 items-center gap-x-5 border-b border-line px-3 sm:px-4 ${phonePane === "thread" ? "max-lg:hidden" : ""}`}
+      >
+        <h1 className="shrink-0 text-[15px] font-semibold text-ink">Support inbox</h1>
+        <dl className="flex min-w-0 flex-1 items-center gap-x-5 overflow-hidden whitespace-nowrap text-[12.5px] text-textMuted">
+          {figures.map(({ label, value }) => (
+            <div key={label} className="flex gap-1.5 max-sm:[&:nth-child(n+2)]:hidden max-lg:[&:nth-child(n+4)]:hidden">
+              <dt>{label}</dt>
+              <dd className="font-medium tabular-nums text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="mr-1 max-sm:hidden">
             <LiveIndicator {...CONNECTION[connectionState]} />
-          </div>
+          </span>
+          <Button variant="ghost" className="!h-8 !px-2.5 max-sm:!h-11" onClick={() => navigate("/support-chats")}>
+            Team
+          </Button>
           <Button
             variant="ghost"
-            className="max-sm:hidden"
-            leftIcon={<ArrowLeft className="size-4" />}
-            onClick={() => navigate("/support-chats")}
-          >
-            Brief overview
-          </Button>
-          <Button
-            variant="secondary"
-            leftIcon={<RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />}
+            className="!size-8 !p-0 max-sm:!size-11"
+            aria-label="Refresh"
+            title="Refresh"
             onClick={() => void load()}
           >
-            Refresh
+            <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden />
           </Button>
         </div>
-      </div>
+      </header>
 
       {mailbox?.problem ? (
-        <InlineAlert tone="warning">
+        <InlineAlert tone="warning" className="m-2 shrink-0">
           {mailbox.problem} Nothing is lost: new emails are still in the support Gmail
           {mailbox.problemSince ? `, since ${formatDateTime(mailbox.problemSince)}` : ""}, and will appear here once it
           is fixed.
         </InlineAlert>
       ) : mailbox && !mailbox.connected ? (
-        <InlineAlert>Email isn't connected yet, so only chats appear here. Emails are in the support Gmail.</InlineAlert>
+        <InlineAlert className="m-2 shrink-0">
+          Email isn't connected yet, so only chats appear here. Emails are in the support Gmail.
+        </InlineAlert>
       ) : null}
 
-      <div className="kpi-strip">
-        {figures.map((figure) => (
-          <div key={figure.label} className="min-w-0 bg-surface px-4 py-3">
-            <p className="text-[13px] font-medium text-textMuted">{figure.label}</p>
-            <p className="figure mt-1 truncate text-[22px] font-semibold leading-7 text-ink">{figure.value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 overflow-hidden rounded-card border border-line bg-surface lg:h-[max(640px,calc(100dvh-var(--topbar-h)-3rem))] lg:grid-cols-[360px,minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(290px,340px),minmax(0,1fr)]">
         <section
           aria-label="Conversations"
-          className={`flex min-h-[420px] min-w-0 flex-col lg:min-h-0 lg:border-r lg:border-line ${phonePane === "thread" ? "max-lg:hidden" : ""}`}
+          className={`flex min-h-0 min-w-0 flex-col lg:border-r lg:border-line ${phonePane === "thread" ? "max-lg:hidden" : ""}`}
         >
           <InboxList
             items={visible}
             counts={counts}
-            isEmptyInbox={all.length === 0}
             search={search}
             onSearch={(value) => {
               setLinkedKey(null);
               setSearch(value);
             }}
+            searchRef={searchRef}
             filter={filter}
             onFilter={(value) => clearSelectionFor(() => setStatusFilter(value))}
             channel={channel}
             onChannel={setChannel}
-            mineOnly={mineOnly}
-            onMineOnly={setMineOnly}
             selectedKey={selectedKey}
             onSelect={(item) => choose(item.key)}
           />
+          <p className="shrink-0 border-t border-lineSoft px-3 py-1.5 text-xs text-textMuted max-lg:hidden">
+            Keys: J next, K back, R reply, E resolve, S search
+          </p>
         </section>
 
-        {/* Phones: the conversation fills the screen under the top bar, so the reply box
-            stays at the bottom and the messages scroll on their own. */}
         <section
           ref={threadPaneRef}
           aria-label="Conversation"
-          className={`flex min-w-0 scroll-mt-[calc(var(--topbar-h)+0.5rem)] flex-col max-lg:h-[calc(100dvh-var(--topbar-h)-1rem)] lg:min-h-0 ${phonePane === "list" ? "max-lg:hidden" : ""}`}
+          className={`flex min-h-0 min-w-0 flex-col ${phonePane === "list" ? "max-lg:hidden" : ""}`}
         >
           {!selected && selectedKey && selectedKey === linkedKey ? (
             emails.openError ? (
@@ -295,6 +321,8 @@ export function FullSupportChatsPage() {
                     : selected.about
                 }
                 onBack={() => setPhonePane("list")}
+                onPrevious={stepTo(-1)}
+                onNext={stepTo(1)}
                 people={people}
                 assignableTo={(personId) => canManage || (canReply && personId === adminUser?.id)}
                 onAssign={(adminId) =>
@@ -311,10 +339,11 @@ export function FullSupportChatsPage() {
                   <Button
                     variant="ghost"
                     className="!h-8 max-sm:!h-11"
-                    leftIcon={<ShieldAlert className="size-4" aria-hidden />}
+                    leftIcon={selected.setAside ? undefined : <ShieldAlert className="size-4" aria-hidden />}
+                    title={selected.setAside ? undefined : "Spam"}
                     onClick={() => void emails.setSpam(selected.id, !selected.setAside)}
                   >
-                    {selected.setAside ? "Move to inbox" : <span className="max-sm:sr-only">Spam</span>}
+                    {selected.setAside ? "Move to inbox" : <span className="sr-only">Spam</span>}
                   </Button>
                 ) : null}
                 {canManage && !selected.setAside ? (
@@ -322,10 +351,8 @@ export function FullSupportChatsPage() {
                     variant="secondary"
                     className="!h-8 max-sm:!h-11"
                     leftIcon={isResolved ? <RotateCcw className="size-4" aria-hidden /> : <Check className="size-4" aria-hidden />}
-                    onClick={() => {
-                      const next = isResolved ? "waiting_on_admin" : "resolved";
-                      void (selected.kind === "chat" ? chats : emails).setStatus(selected.id, next);
-                    }}
+                    title={isResolved ? "Reopen (E)" : "Resolve (E)"}
+                    onClick={toggleResolved}
                   >
                     {isResolved ? "Reopen" : "Resolve"}
                   </Button>
@@ -340,6 +367,7 @@ export function FullSupportChatsPage() {
                   isVisible={phonePane === "thread"}
                   canReply={canReply}
                   adminId={adminUser?.id}
+                  customerName={selected.isVendor ? "" : selected.name}
                   draft={chatDrafts[selected.id] ?? ""}
                   onDraft={(text) => setChatDrafts((current) => ({ ...current, [selected.id]: text }))}
                   onSend={async () => {
@@ -365,13 +393,22 @@ export function FullSupportChatsPage() {
                       [selected.id]: draft.clientKey ? draft : { ...draft, clientKey: newDraft().clientKey },
                     }))
                   }
-                  onSend={() => sendEmail(selected.id)}
+                  onSend={async () => {
+                    await sendEmail(selected.id);
+                  }}
+                  onSendAndNext={
+                    nextWaiting &&
+                    (async () => {
+                      // Unless they opened another one while it was sending.
+                      if (await sendEmail(selected.id))
+                        setSelectedKey((current) => (current === selected.key ? nextWaiting.key : current));
+                    })
+                  }
                   onSendAgain={(messageId) => emails.sendAgain(selected.id, messageId)}
                   onOpenEmail={(threadId) => {
                     setSearch("");
                     setStatusFilter("all");
                     setChannel("all");
-                    setMineOnly(false);
                     choose(itemKey("email", threadId), { isLinked: true });
                   }}
                 />

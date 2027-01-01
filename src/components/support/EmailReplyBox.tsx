@@ -2,6 +2,7 @@ import { Paperclip, Send, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { formatSize } from "@/components/support/EmailAttachments";
+import { SavedReplies, withSavedReply } from "@/components/support/SavedReplies";
 import { Button } from "@/components/ui/Button";
 
 const ACCEPTED = ".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt";
@@ -15,15 +16,20 @@ export function EmailReplyBox({
   draft,
   onChange,
   onSend,
+  onSendAndNext,
   isSending,
   to,
+  customerName,
   signedBy,
 }: {
   draft: EmailDraft;
   onChange: (draft: EmailDraft) => void;
   onSend: () => void;
+  /** Sends, then opens whoever has waited longest. Missing when nobody else is waiting. */
+  onSendAndNext?: () => void;
   isSending: boolean;
   to: string;
+  customerName: string;
   signedBy: string;
 }) {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -56,15 +62,16 @@ export function EmailReplyBox({
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
-            onSend();
+            if (event.shiftKey && onSendAndNext) onSendAndNext();
+            else onSend();
           }
         }}
         placeholder="Write your reply"
         aria-label="Reply"
-        rows={3}
+        rows={2}
         maxLength={10_000}
         readOnly={isSending}
-        className="block w-full resize-none bg-transparent px-3.5 pb-1 pt-3 text-[14px] leading-[22px] text-ink outline-none placeholder:text-textSubtle max-sm:text-base"
+        className="block w-full resize-none bg-transparent px-3 pb-1 pt-2.5 text-[13.5px] leading-5 text-ink outline-none placeholder:text-textSubtle max-sm:text-base"
       />
       {draft.files.length ? (
         <ul className="flex flex-wrap gap-2 px-3 pb-1 pt-1">
@@ -88,9 +95,9 @@ export function EmailReplyBox({
           ))}
         </ul>
       ) : null}
-      <div className="flex items-center gap-2 p-1.5 pl-3.5">
-        <p className="min-w-0 flex-1 truncate text-xs text-textMuted">
-          To {to}. Signed {signedBy}, ODOS Support
+      <div className="flex items-center gap-1 p-1.5 pl-3">
+        <p title={`To ${to}`} className="min-w-0 flex-1 truncate text-xs text-textMuted">
+          Signed {signedBy}, ODOS Support
         </p>
         <input
           ref={filesRef}
@@ -104,9 +111,17 @@ export function EmailReplyBox({
             event.target.value = "";
           }}
         />
+        <SavedReplies
+          customerName={customerName}
+          draft={draft.body}
+          onPick={(text) => {
+            onChange({ ...draft, body: withSavedReply(draft.body, text) });
+            fieldRef.current?.focus();
+          }}
+        />
         <Button
           variant="ghost"
-          className="!px-2.5"
+          className="!size-8 !p-0 max-sm:!size-11"
           aria-label="Attach files"
           title="Attach files"
           disabled={isSending}
@@ -114,14 +129,26 @@ export function EmailReplyBox({
         >
           <Paperclip className="size-4" aria-hidden />
         </Button>
+        {onSendAndNext ? (
+          <Button
+            variant="secondary"
+            className="!h-8 max-sm:hidden"
+            onClick={onSendAndNext}
+            disabled={!draft.body.trim() || isSending}
+            title="Ctrl or ⌘ + Shift + Enter"
+          >
+            Send and next
+          </Button>
+        ) : null}
         <Button
+          className="!h-8 max-sm:!h-11"
           onClick={onSend}
           isLoading={isSending}
           disabled={!draft.body.trim()}
           title="Ctrl or ⌘ + Enter"
           leftIcon={<Send className="size-4" aria-hidden />}
         >
-          Send email
+          Send
         </Button>
       </div>
     </div>

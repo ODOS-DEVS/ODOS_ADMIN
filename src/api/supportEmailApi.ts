@@ -253,3 +253,21 @@ export async function fetchSupportAttachment(token: string, attachmentId: string
   if (!response.ok) throw new Error("We couldn't open that file. Try again, or open the email in Gmail.");
   return response.blob();
 }
+
+/** A reply the team keeps to use again. `{name}` stands for the customer's first name. */
+export type SavedReply = { id: string; title: string; body: string };
+type SavedReplyInput = Pick<SavedReply, "title" | "body">;
+
+const SAVED = `${BASE}/saved-replies`;
+const asInput = ({ title, body }: SavedReplyInput) => JSON.stringify({ title, body });
+
+export const getSavedReplies = (token: string) => requestJson<SavedReply[]>(SAVED, { token });
+
+export const addSavedReply = (token: string, reply: SavedReplyInput) =>
+  requestJson<SavedReply>(SAVED, { method: "POST", token, body: asInput(reply) });
+
+export const changeSavedReply = (token: string, id: string, reply: SavedReplyInput) =>
+  requestJson<SavedReply>(`${SAVED}/${id}`, { method: "PUT", token, body: asInput(reply) });
+
+export const deleteSavedReply = (token: string, id: string) =>
+  requestJson<void>(`${SAVED}/${id}`, { method: "DELETE", token });

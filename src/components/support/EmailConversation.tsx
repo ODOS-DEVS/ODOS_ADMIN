@@ -20,6 +20,7 @@ export function EmailConversation({
   draft,
   onDraft,
   onSend,
+  onSendAndNext,
   onSendAgain,
   onOpenEmail,
 }: {
@@ -33,6 +34,7 @@ export function EmailConversation({
   draft: EmailDraft;
   onDraft: (draft: EmailDraft) => void;
   onSend: () => Promise<void>;
+  onSendAndNext?: () => Promise<void>;
   onSendAgain: (messageId: string) => Promise<void>;
   onOpenEmail: (threadId: string) => void;
 }) {
@@ -48,7 +50,7 @@ export function EmailConversation({
     window.requestAnimationFrame(() => {
       const scroller = scrollerRef.current;
       const newest = newestRef.current;
-      if (scroller && newest) scroller.scrollTo({ top: newest.offsetTop - scroller.offsetTop - 16 });
+      if (scroller && newest) scroller.scrollTo({ top: newest.offsetTop - scroller.offsetTop - 12 });
     });
   }, [isVisible, newestId]);
 
@@ -56,10 +58,10 @@ export function EmailConversation({
     return error ? <ErrorState description={error} onRetry={onRetry} /> : <LoadingState label="Opening the email..." />;
   }
 
-  async function send() {
+  async function send(deliver: () => Promise<void>) {
     if (!draft.body.trim() || isSending) return;
     setIsSending(true);
-    await onSend();
+    await deliver();
     setIsSending(false);
   }
 
@@ -68,24 +70,24 @@ export function EmailConversation({
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="border-b border-lineSoft 2xl:hidden">
+        <div className="border-b border-lineSoft min-[1360px]:hidden">
           <button
             type="button"
             aria-expanded={showCustomer}
             onClick={() => setShowCustomer((shown) => !shown)}
-            className="flex min-h-10 w-full items-center justify-between gap-3 px-4 py-2 text-left text-[13px] text-ink2 hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-accent/20 max-sm:min-h-11 sm:px-5"
+            className="flex min-h-8 w-full items-center justify-between gap-3 px-3 py-1 text-left text-[12.5px] text-ink2 hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-accent/20 max-sm:min-h-11 sm:px-4"
           >
             <span className="min-w-0 truncate">{customerSummary(detail)}</span>
             <ChevronDown className={`size-4 shrink-0 transition-transform ${showCustomer ? "rotate-180" : ""}`} aria-hidden />
           </button>
-          {showCustomer ? <div className="max-h-[40vh] overflow-y-auto px-4 pb-4 pt-1 sm:px-5">{panel}</div> : null}
+          {showCustomer ? <div className="max-h-[40vh] overflow-y-auto px-3 pb-4 pt-1 sm:px-4">{panel}</div> : null}
         </div>
 
         <div
           ref={scrollerRef}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surfaceMuted px-3 py-4 sm:px-4"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surfaceMuted px-3 py-3"
         >
-          <ul aria-label="Emails" className="space-y-3">
+          <ul aria-label="Emails" className="space-y-2">
             {detail.messages.map((message) => (
               <li key={message.id} ref={message.id === newestId ? newestRef : undefined}>
                 <EmailMessage message={message} canReply={canReply} onSendAgain={() => onSendAgain(message.id)} />
@@ -94,7 +96,7 @@ export function EmailConversation({
           </ul>
         </div>
 
-        <div className="border-t border-lineSoft bg-surface px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+        <div className="border-t border-lineSoft bg-surface p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           {detail.thread.setAside === "spam" ? (
             <p className="py-2 text-sm text-textMuted">This is in spam. Move it to the inbox to answer it.</p>
           ) : !detail.thread.customerEmail ? (
@@ -105,9 +107,11 @@ export function EmailConversation({
             <EmailReplyBox
               draft={draft}
               onChange={onDraft}
-              onSend={() => void send()}
+              onSend={() => void send(onSend)}
+              onSendAndNext={onSendAndNext ? () => void send(onSendAndNext) : undefined}
               isSending={isSending}
               to={detail.thread.customerEmail}
+              customerName={detail.thread.customerName}
               signedBy={signedBy}
             />
           ) : (
@@ -115,7 +119,7 @@ export function EmailConversation({
           )}
         </div>
       </div>
-      <aside aria-label="About the customer" className="hidden w-[272px] shrink-0 overflow-y-auto border-l border-line p-4 2xl:block">
+      <aside aria-label="About the customer" className="hidden w-[252px] shrink-0 overflow-y-auto border-l border-line px-3.5 py-3 min-[1360px]:block">
         {panel}
       </aside>
     </div>

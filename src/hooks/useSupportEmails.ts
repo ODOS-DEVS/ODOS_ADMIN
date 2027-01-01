@@ -193,7 +193,7 @@ export function useSupportEmails(openId: string | null, search: string) {
         threadId,
         (t) => setSupportEmailSpam(t, threadId, spam),
         "Unable to move the email",
-        spam ? "Moved to Set aside" : "Moved back to the inbox",
+        spam ? "Moved to Spam" : "Moved back to the inbox",
       ),
     assign: (threadId: string, adminId: string, name: string) =>
       change(threadId, (t) => assignSupportEmail(t, threadId, adminId), "Unable to pass it on", `Now with ${name}`),
